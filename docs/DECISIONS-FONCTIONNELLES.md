@@ -115,8 +115,18 @@ Elles sont présentées dans `RAPPORT-V1.2.0.md` § 6 (branche Nutrition) : D-N1
 
 Autre point ouvert : les catégories « Avant l'entraînement » et « Pendant l'entraînement » sont affichées comme des **collations** sur les pastilles de recettes (icône pomme). C'est une **proposition** à confirmer.
 
+## 3 bis. Améliorations futures (consignées, non planifiées)
+
+Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
+
+| N° | Amélioration | Origine | Statut |
+|---|---|---|---|
+| AF-01 | Indicateur **« Restauration en cours… »** pendant une restauration (et éventuellement pendant le chargement de la démo). Sur Safari, une restauration complète prend environ 3 s sans indication à l'écran ; l'app affiche « Données restaurées » seulement à la fin. | Tests WebKit de la RC5 (`RAPPORT-TESTS.md` § 0) | Consignée le 2026-12-19. **Ne pas implémenter maintenant.** |
+
 ## 4. Historique
 
 | Date | Décision | Statut |
 |---|---|---|
 | 2026-12-19 | Bug du sauna : garder la pastille seule, ne pas corriger. | **Remplacée** par DEV-02 (même jour). |
+| 2026-12-19 | Aperçu RC5 (`1.1.5-rc.5`) validé par l'utilisatrice sur son iPhone (parties A0 et A′) : aucune anomalie. | Consigné |
+| 2026-12-19 | Publication coordonnée de la V1.1.5 stable : la consolidation documentaire et la RC5 sont regroupées dans une branche d'intégration `integration/v1.1.5`. Fusion dans `main` seulement après l'autorisation explicite de l'utilisatrice. | Validée (utilisatrice et ChatGPT) |

@@ -4,8 +4,10 @@
 
 Le but est de vérifier sur **votre** iPhone, dans **Safari** et dans l'app installée, ce que les tests automatisés ne peuvent pas vérifier. Ces tests tournent sous Chromium et WebKit (le moteur de Safari), avec des tailles d'iPhone simulées, mais **jamais sur un vrai iPhone**.
 
+> **Résultat consigné le 2026-12-19 :** l'utilisatrice a validé l'aperçu RC5 sur son iPhone (parties A0 et A′). **Aucune anomalie constatée.** Reste la partie B, après la publication autorisée.
+
 **Dans quel ordre :**
-- **A0** + **A′** dans l'aperçu : environ 10 minutes. C'est la validation de la RC5.
+- **A0** + **A′** dans l'aperçu : environ 10 minutes. C'est la validation de la RC5. ✓ Faite le 2026-12-19.
 - **A** (facultatif) : 25 minutes, si la RC4 n'a pas déjà été parcourue en entier.
 - **B** après la publication autorisée : environ 10 minutes, dans la vraie application.
 
@@ -99,7 +101,7 @@ Notez tout ce qui vous gêne : libellé, ordre, bouton difficile à toucher.
 
 ## B. Publication de la version stable 1.1.5 et vérification (vraie application)
 
-Après votre validation des parties A0 et A′, et seulement avec votre **autorisation explicite**, je prépare la version stable `1.1.5` : seuls le numéro de version et la date du journal changent. Je la publie ensuite par git (`PUBLICATION-GITHUB.md` § 3). Vous ne faites plus de téléversement à la main.
+Après votre validation des parties A0 et A′, et seulement avec votre **autorisation explicite**, je publie la version stable `1.1.5`, déjà préparée sur la branche `integration/v1.1.5` : par rapport à la RC5 validée, seuls le numéro de version et la documentation changent. La publication se fait par git (`PUBLICATION-GITHUB.md` § 5 bis). Vous ne faites plus de téléversement à la main.
 
 1. □ **Avant la publication**, dans l'application actuelle (RC4, depuis l'icône) : ⚙︎ › **Sauvegarde complète**, enregistrée dans Fichiers. Gardez ce fichier.
 2. □ Je fusionne dans `main` après votre « oui », je pousse, puis je vérifie que GitHub Pages sert la 1.1.5.

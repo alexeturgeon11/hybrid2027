@@ -7,7 +7,7 @@
 
 | Version | Périmètre | État au 2026-12-19 |
 |---|---|---|
-| **V1.1.5** | Stabilisation Training & Wellness. **Aucun changement de navigation** (NAV-07) | `1.1.5-rc.4` en ligne. RC5 prête (commit `7453b46`, branche `correctif/v1.1.5-sauna`) : développement terminé et validation technique faite (Chromium 15/15 ; WebKit 11/15, échecs documentés). Reste à faire : validation par l’utilisatrice, puis publication avec autorisation. |
+| **V1.1.5** | Stabilisation Training & Wellness. **Aucun changement de navigation** (NAV-07) | `1.1.5-rc.4` en ligne. RC5 : validation technique faite (Chromium et WebKit 15/15, CI réussie) et aperçu validé sur l’iPhone par l’utilisatrice le 2026-12-19. Version stable `1.1.5` préparée sur la branche `integration/v1.1.5`. Reste à faire : autorisation de publication, publication, vérification sur l’iPhone (partie B), étiquette `v1.1.5`. |
 | **V1.2.0** | Fondation et planification Nutrition | `1.2.0-rc.1` sur la branche `amelioration/nutrition-v1.2.0`. **Pas en production.** En attente de validation. |
 | V1.2.1 | Journal alimentaire et intégration de la Nutrition au bilan hebdomadaire. **Nouvelle navigation** : Nutrition remplace Progression comme onglet (NAV-01 à NAV-07, P-NAV-A à P-NAV-E). La composition corporelle existante est déplacée telle quelle dans Nutrition, import CSV compris | Non commencé. Démarre seulement après la V1.1.5 stable et l’approbation de la V1.2.0. Analyse d’impacts de la navigation approuvée le 2026-12-19. |
 | V1.2.2 | AI Food Exchange : descriptions, photos et échanges JSON | Non commencé |

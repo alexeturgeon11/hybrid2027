@@ -129,7 +129,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.5-rc.4**. En cours : 1.1.5-rc.5 (branche `correctif/v1.1.5-sauna`) et 1.2.0-rc.1 (branche Nutrition). Voir `package.json` de chaque branche.
+- Version en production : **1.1.5-rc.4**. Prête à publier : **1.1.5** (branche `integration/v1.1.5`, en attente d'autorisation). En cours : 1.2.0-rc.1 (branche Nutrition). Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
@@ -139,8 +139,9 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
-- **Bug du sauna** (feuille de détails : la durée est perdue si on saisit vite la température) : correction en cours (DEV-02).
-- **V1.1.5 stable** : après la validation de la RC5 sur l'iPhone, passer à `1.1.5`, publier, étiqueter `v1.1.5`.
-- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` existe sur la branche `correctif/v1.1.5-sauna` : 11/15 étapes, 197/199 vérifications, échecs restants dans `docs/RAPPORT-TESTS.md` § 0 de cette branche (DEV-06).
-- **Intégration continue** : `.github/workflows/tests.yml` (branche `correctif/v1.1.5-sauna`) lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
+- **Bug du sauna** : corrigé dans la RC5 (DEV-02). Aperçu RC5 validé sur l'iPhone par l'utilisatrice le 2026-12-19, sans anomalie.
+- **V1.1.5 stable** : préparée sur la branche `integration/v1.1.5` (documentation + RC5, version `1.1.5`). Publication dans `main` seulement après l'autorisation explicite de l'utilisatrice, selon `docs/PUBLICATION-GITHUB.md` § 5 bis. Puis étiquette `v1.1.5`.
+- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
+- **Intégration continue** : `.github/workflows/tests.yml` lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
+- **Après la V1.1.5 stable** : intégrer le correctif sauna, `_engine.mjs` et la CI dans la branche Nutrition, puis relancer ses tests.
 - **Visibilité du dépôt** : décision à prendre (DEV-01).

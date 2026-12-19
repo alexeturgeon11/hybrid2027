@@ -1,8 +1,8 @@
 # Rapport de stabilisation — V1.1 Training & Wellness RC5 (`1.1.5-rc.5`)
 
 > Rapport de version du 2026-12-19. Branche `correctif/v1.1.5-sauna`, créée à partir de `main` (= `1.1.5-rc.4` en ligne, commit `6c3d512`).
-> **Statut :** développement terminé ✓ · validation technique ✓ · **validation par l'utilisatrice à faire** · **publication non autorisée** (rien n'est fusionné dans `main`).
-> Décisions appliquées : DEV-02 (correctif sur une branche indépendante), DEV-04 (la V1.1.5 stable avant la Nutrition), DEV-06 (WebKit et contrôles automatisés). Voir `DECISIONS-FONCTIONNELLES.md` sur la branche `documentation/consolidation-2026-12`.
+> **Statut :** développement terminé ✓ · validation technique ✓ · **aperçu validé sur l'iPhone par l'utilisatrice le 2026-12-19, sans anomalie** ✓ · publication non autorisée (rien n'est fusionné dans `main`). Suite : `RAPPORT-INTEGRATION-V1.1.5.md`.
+> Décisions appliquées : DEV-02 (correctif sur une branche indépendante), DEV-04 (la V1.1.5 stable avant la Nutrition), DEV-06 (WebKit et contrôles automatisés). Voir `DECISIONS-FONCTIONNELLES.md`.
 
 ## 1. Changement dans l'application (un seul)
 

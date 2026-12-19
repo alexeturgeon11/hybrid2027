@@ -64,6 +64,32 @@ Recommandation : **A** tant que rien de personnel n'entre dans le dépôt, ou **
 2. `git revert` du commit de fusion sur `main`, avec autorisation. Pages republie alors l'ancienne version.
 3. **Précaution IndexedDB.** Si la nouvelle version a fait monter la base, par exemple de v5 à v6 avec la Nutrition, l'ancienne app ne peut plus l'ouvrir. Elle démarre en « mode mémoire » avec un bandeau rouge et **n'efface rien** (test RC1 n° R15). Pour retrouver ses données dans l'ancienne version, il faut effacer les données du site, puis restaurer une sauvegarde faite **avant** la mise à jour, et les saisies faites depuis seraient perdues. Sauf défaut bloquant, il vaut mieux garder la nouvelle version et corriger.
 
+## 5 bis. Procédure de publication de la V1.1.5 stable
+
+Branche à publier : `integration/v1.1.5`. Elle regroupe `documentation/consolidation-2026-12` et `correctif/v1.1.5-sauna`, sans conflit, avec la version `1.1.5`. **Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.**
+
+**Avant (déjà fait, voir `RAPPORT-INTEGRATION-V1.1.5.md`) :** fusions sans conflit ; `npm run typecheck`, `npm test` (Chromium) et `npm run test:webkit` sur la branche combinée ; CI GitHub réussie sur le dernier commit de la branche ; `sw.js` porte une nouvelle constante `CACHE` (`hybrid2027-1.1.5-…`).
+
+**1. Sauvegarde (utilisatrice, juste avant)**
+- Dans l'application actuelle (RC4), ouverte depuis l'icône : ⚙︎ › **Sauvegarde complète**, enregistrée dans Fichiers. Gardez ce fichier jusqu'à la fin de la partie B.
+
+**2. Publication (Claude, après le « oui » de l'utilisatrice)**
+1. `git fetch` : vérifier que `main` n'a pas bougé depuis `6c3d512`. Sinon, s'arrêter et en parler.
+2. `git switch main`, puis `git merge --no-ff integration/v1.1.5`. Un seul commit de fusion, facile à annuler.
+3. `git push origin main`. GitHub Pages republie en 1 à 2 minutes.
+4. Vérifier en ligne que `https://alexeturgeon11.github.io/hybrid2027/sw.js` contient bien `hybrid2027-1.1.5-`.
+5. Après la partie B réussie, et avec l'accord de l'utilisatrice : étiquette `v1.1.5` sur le commit de fusion, puis `git push origin v1.1.5`.
+
+**3. Vérification (utilisatrice)** : `VALIDATION-MANUELLE.md`, partie B (10 minutes, attendre le cache d'environ 10 minutes, ne jamais supprimer l'icône).
+
+**4. Retour arrière, si un défaut bloquant apparaît**
+- Ne plus rien saisir et le signaler.
+- Claude, avec autorisation : `git revert -m 1 <commit de fusion>` sur `main`, puis push. Pages republie la RC4. Sa constante `CACHE` est différente, donc les téléphones repassent à la RC4 au prochain chargement.
+- **Aucun risque pour les données :** la 1.1.5 ne change ni la base IndexedDB (v5) ni les formats. La RC4 relit donc les données saisies avec la 1.1.5, sans perte. La sauvegarde de l'étape 1 n'est qu'une précaution.
+- Ensuite, on corrige sur une nouvelle branche et on republie avec une nouvelle version.
+
+**5. Après la publication** (chacune sur demande) : supprimer les branches fusionnées (`documentation/consolidation-2026-12`, `correctif/v1.1.5-sauna`, `integration/v1.1.5`) ; intégrer `main` dans la branche Nutrition et relancer ses tests. La V1.2.1 ne commence pas sans autorisation.
+
 ## 6. Points de vigilance
 
 - **Icône de l'écran d'accueil :** ne jamais la supprimer sans sauvegarde. La supprimer peut effacer les données associées.
