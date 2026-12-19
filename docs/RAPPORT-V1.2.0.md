@@ -31,6 +31,7 @@ Branche : `amelioration/nutrition-v1.2.0`. Point de retour : étiquette `pre-v1.
 - Objectifs modifiables seulement par import (pas d'édition manuelle dans l'app).
 - Déplacement limité aux dates du menu ; interchange limité au même menu.
 - Pas de journal réel, pas d'export Nutrition dans le bilan hebdomadaire (V1.2.1), pas d'ajustement nutritionnel (V1.2.2), pas d'analyse de photo (V1.2.3), pas de connecteurs.
+  - *Note du 2026-12-19 :* la feuille de route officielle (`ROADMAP.md`, branche `documentation/consolidation-2026-12`) place les descriptions, photos et échanges JSON avec l’IA en **V1.2.2** (AI Food Exchange) et la bibliothèque d’aliments personnelle en **V1.2.3**. Les numéros ci-dessus datent de la livraison.
 - Node.js v26 a été installé (winget) sur le laptop ; `node_modules` vit dans le dossier OneDrive (ignoré par git, mais synchronisé par OneDrive).
 - Captures : ~4,7 Mo ajoutés au dépôt.
 

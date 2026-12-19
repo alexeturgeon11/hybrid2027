@@ -2,6 +2,8 @@
 
 ## 1.2.0-rc.1 — V1.2.0 Nutrition Foundation & Meal Planning (version candidate 1)
 Premier module Nutrition, centré sur la **planification** : aucun journal de consommation (V1.2.1), aucune analyse de photo (V1.2.3). Training et Wellness inchangés.
+*Note du 2026-12-19 : selon la feuille de route officielle (`docs/ROADMAP.md`), les photos et les échanges avec l’IA relèvent de la V1.2.2 (AI Food Exchange).*
+- *Ajouté sur la branche après la livraison (2026-12-19, commits `546fcad` et `006219a`) :* les recettes du menu et « Tous les menus » s’affichent en pastilles (grille de 2), avec des icônes Repas / Collation et le temps total. Le test N7a vérifie les pastilles.
 - **Import du menu de la semaine** (`hybrid2027.nutritionPlan` 1.0) : Coaching › « Importer mon menu de la semaine ». Fichier ou texte collé, vérification, aperçu (journées, repas, collations, recettes, repas familiaux, restants, données manquantes), confirmation explicite, écriture atomique. Doublon détecté, nouvelle version d'un même menu conservée dans l'historique, chevauchement résolu sans rien écraser. Menu futur importable d'avance.
 - **Nutrition › Journée** : apports prévus (énergie, protéines, glucides, lipides, fibres), objectif du jour s'il est fourni par le coach, profil de journée, prochain repas, liste des repas et collations. Accès par l'icône bol d'Aujourd'hui et une ligne discrète « Nutrition prévue ».
 - **Nutrition › Menu de la semaine** : 7 jours, totaux par jour, recettes, historique des menus (en cours, à venir, passés), suppression explicite d'un menu.

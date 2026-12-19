@@ -129,7 +129,7 @@ Mesure normalisée :
 
 Contraintes documentées :
 - **Apple Health** : une application web n'y a **pas** accès (ni HealthKit, ni Apple Watch). Options : export XML de l'app Santé (volumineux, import manuel), un raccourci iOS qui exporte des mesures choisies en JSON ou CSV, ou une app native compagnon (hors local-first strict).
-- **Renpho** : pas d'API publique officielle connue. L'option fiable reste l'export CSV, déjà géré, ou le passage par Apple Health.
+- **Renpho** : pas d'API publique officielle connue. L'option fiable reste l'export CSV, déjà géré, ou le passage par Apple Health. *(Note du 2026-12-19 : tout nouveau format CSV est reporté à la V1.3.x ; seul l’import CSV de composition corporelle existant reste.)*
 - **Permissions** : l'utilisatrice choisit les types importés. Rien n'est automatique ni en arrière-plan, et rien ne part vers un service.
 - **Doublons** : `dedupKey` + fenêtre de tolérance. En cas de doute, la mesure existante prime ; le conflit est présenté, jamais fusionné en silence.
 
