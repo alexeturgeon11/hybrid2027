@@ -7,27 +7,28 @@
 
 | Version | Périmètre | État au 2026-12-19 |
 |---|---|---|
-| **V1.1.5** | Stabilisation Training & Wellness | `1.1.5-rc.4` en ligne. RC5 en préparation (correctif du sauna, branche `correctif/v1.1.5-sauna`). Stable à publier après validation sur l'iPhone. |
+| **V1.1.5** | Stabilisation Training & Wellness. **Aucun changement de navigation** (NAV-07) | `1.1.5-rc.4` en ligne. RC5 en préparation (correctif du sauna, branche `correctif/v1.1.5-sauna`). Stable à publier après validation sur l'iPhone. |
 | **V1.2.0** | Fondation et planification Nutrition | `1.2.0-rc.1` sur la branche `amelioration/nutrition-v1.2.0`. **Pas en production.** En attente de validation. |
-| V1.2.1 | Journal alimentaire et intégration de la Nutrition au bilan hebdomadaire | Non commencé. Démarre seulement après l'approbation de la V1.2.0. |
+| V1.2.1 | Journal alimentaire et intégration de la Nutrition au bilan hebdomadaire. **Nouvelle navigation** : Nutrition remplace Progression comme onglet (NAV-01 à NAV-06), sous réserve de l’analyse d’impacts | Non commencé. Démarre seulement après l’approbation de la V1.2.0 et de l’analyse d’impacts de la navigation. |
 | V1.2.2 | AI Food Exchange : descriptions, photos et échanges JSON | Non commencé |
 | V1.2.3 | Personal Food Library (bibliothèque d'aliments personnelle) | Non commencé |
 | V1.2.4 | Planification familiale, recettes, épicerie et restants | Non commencé |
 | V1.2.5 | « J'ai faim » | Non commencé |
 | V1.2.6 | Hydratation et suppléments | Non commencé |
-| V1.2.7 | Composition corporelle | Non commencé |
-| V1.2.8 | Intelligence nutritionnelle | Non commencé |
+| V1.2.7 | Composition corporelle, intégrée à l’onglet Nutrition en réutilisant l’existant (NAV-04) | Non commencé |
+| V1.2.8 | Intelligence nutritionnelle, avec la consolidation des analyses croisées Sport, Wellness et Nutrition (NAV-07) | Non commencé |
 | V1.2.9 | Consolidation Nutrition | Non commencé |
 | V1.3.x | Connectivité : Apple Health, Renpho, évolution des échanges de données (incluant éventuellement le CSV) | Non commencé |
 
-**Le CSV est explicitement reporté** à la V1.3.x : aucun nouvel import ni export CSV n'est prévu avant (par exemple pour la Nutrition). L'import CSV de composition corporelle déjà en production (en-têtes RENPHO, écran Progression) reste tel quel.
+**Le CSV est explicitement reporté** à la V1.3.x : aucun nouvel import ni export CSV n'est prévu avant (par exemple pour la Nutrition). L'import CSV de composition corporelle déjà en production (en-têtes RENPHO, écran Progression, puis Nutrition à la V1.2.7) reste tel quel.
 
 ## Règles de séquencement
 
 1. **La V1.1.5 stable passe avant toute Nutrition en production** (décision DEV-04).
 2. Une version Nutrition n'est fusionnée dans `main` qu'après la stabilisation de Training & Wellness et la validation explicite de l'utilisatrice.
 3. Une fonctionnalité n'est pas développée avant son incrément, même si elle est déjà décidée (voir les décisions NUT-01 à NUT-08).
-4. Chaque incrément suit le protocole décrit dans [`CLAUDE.md`](../CLAUDE.md) (section « Protocole à chaque incrément »).
+4. **Navigation** : orientation NAV-01 à NAV-07 validée le 2026-12-19, mais pas implémentée. Le développement attend la validation de l’analyse d’impacts (`DECISIONS-FONCTIONNELLES.md` § 2 ter).
+5. Chaque incrément suit le protocole décrit dans [`CLAUDE.md`](../CLAUDE.md) (section « Protocole à chaque incrément »).
 
 ## États d'une version
 
