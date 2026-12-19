@@ -32,27 +32,31 @@ Ces formats ont chacun un champ `schemaVersion`. Ils font partie du « contrat �
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | **Toute l'application** : HTML, CSS et JavaScript dans un seul fichier. |
-| `sw.js` | Service worker : cache hors ligne. Réseau d'abord pour la page, cache en secours. |
-| `manifest.webmanifest` | Déclaration PWA : nom, couleurs, icônes. |
-| `icon*.png`, `icon.svg`, `apple-touch-icon.png` | Icônes de l'app. |
-| `hybrid2027-v1.1-mise-a-jour.zip` | Archive de la mise à jour 1.1 (`index.html` + `sw.js`). |
+| `src/` | **Code source** React 19 + TypeScript : `screens/` (écrans), `logic/` (calculs, import/export, Readiness…), `ui/kit.tsx` (composants), `db.ts` (IndexedDB), `types.ts`. |
+| `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`, `.nojekyll` | **App compilée publiée** par GitHub Pages. C'est ce que l'iPhone charge. Ces fichiers sont générés par le build et ne se modifient pas à la main. |
+| `scripts/` | Build (`build.mjs`), copie à la racine (`deploy-root.mjs`) et tests (`test-all.mjs`, `e2e-*.mjs`…). |
+| `schemas/`, `examples/` | Schémas JSON et exemples des formats échangés avec le coach IA. |
+| `docs/` | Documentation détaillée : fonctionnalités, formats, modèle de données, migrations, Readiness, publication, rapports de tests. |
+| `tests/fixtures/` | Anciennes versions compilées et sauvegarde de démo, pour tester les migrations. |
+| `README.md`, `CHANGELOG.md` | Présentation et historique des versions. |
 
-**Hébergement :** GitHub Pages, à partir de la branche `main`. Le dépôt est privé.
+**Hébergement :** GitHub Pages, à partir de la racine de la branche `main`. Le dépôt est privé.
 
 ### Côté technique
 
-- L'app est écrite en **React 19**, puis **compilée et minifiée** dans `index.html`. Le **code source d'origine** (composants séparés, outil de build) **n'est pas dans ce dépôt**.
-- Les données sont stockées dans **IndexedDB**, base `hybrid2027`, version 1. Elle contient les stores `programs`, `versions`, `logs`, `recovery`, `bodycomp`, `references`, `reviews` et `kv`. Un réglage d'export est aussi gardé dans `localStorage` (`h27-export-opts`).
+- Version actuelle : **1.1.5-rc.4** (`package.json`). L'app est écrite en **React 19 + TypeScript**, puis compilée par esbuild dans un seul `index.html`.
+- **Build :** il faut Node.js. Lancer `npm install`, puis `npm run build` (sortie dans `dist/`), puis `npm run deploy:root` (copie à la racine du dépôt). `npm run dev` fait le build et sert l'app sur http://localhost:5173. Les tests se lancent avec `npm test` et `npm run typecheck`.
+- Les données sont stockées dans **IndexedDB** (base `hybrid2027`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
+- Le service worker ne s'active qu'en HTTPS. En local (http), l'app marche, mais pas le mode hors ligne.
 - L'interface est en **français**, avec une palette douce : fond crème `#F4F2ED`, vert sauge, encre gris foncé.
 
 ## Règles générales pour les améliorations
 
 1. **Ne jamais perdre les données de l'utilisateur.** Tout changement de structure des données (stores IndexedDB, formats JSON) doit rester compatible avec l'existant ou prévoir une migration. On ne renomme ni ne supprime un champ sans plan de migration.
 2. **Préserver le local-first et le hors-ligne.** Pas de serveur, pas de compte, pas de dépendance réseau obligatoire, pas d'envoi de données vers l'extérieur.
-3. **Petits changements, un à la fois.** Chaque amélioration se fait sur sa propre branche Git, se teste, puis est fusionnée dans `main`. Ne pas pousser directement sur `main` sans test, puisque `main` est ce qui est en ligne.
-4. **Bien choisir où modifier.** Tant que le code source React n'est pas disponible, une modification se fait directement dans le `index.html` minifié. Ça marche pour de petites retouches (textes, couleurs, CSS), mais c'est fragile pour de vraies fonctionnalités. Pour un gros chantier, il faut d'abord retrouver le code source ou en reconstruire un.
-5. **Changer la version du cache à chaque mise en ligne.** Dans `sw.js`, la constante `CACHE` (ex. `hybrid2027-1.1.0-…`) doit changer à chaque nouvelle version, sinon les téléphones gardent l'ancienne.
+3. **Petits changements, un à la fois.** Une seule personne code sur ce projet. Les retouches sans effet sur l'app (doc) peuvent aller directement sur `main`. Tout ce qui touche l'app passe par une branche, se teste, puis est fusionné dans `main`, puisque `main` est ce qui est en ligne sur l'iPhone.
+4. **Modifier le code source, pas le compilé.** Les changements se font dans `src/`, puis on rebuild. On n'édite jamais `index.html` ou `sw.js` à la main.
+5. **Changer la version à chaque mise en ligne.** On augmente `version` dans `package.json`. Le build génère alors une nouvelle constante `CACHE` dans `sw.js`, sans quoi les téléphones gardent l'ancienne version. On ajoute aussi une entrée dans `CHANGELOG.md`.
 6. **Faire évoluer les formats avec soin.** Quand on change `hybrid2027.program`, `.weekly`, `.adjustment` ou `.backup`, on augmente `schemaVersion`, et l'app doit continuer d'accepter l'ancienne version.
 7. **Garder le style existant.** Interface en français, ton bienveillant, mêmes couleurs et composants, pensée d'abord pour le téléphone (portrait).
 8. **Tester avant de publier.** Ouvrir l'app en local, vérifier les écrans touchés, faire une sauvegarde et une restauration, et vérifier le mode hors ligne si `sw.js` ou les fichiers ont changé.
@@ -72,6 +76,7 @@ Ensuite, fusionner dans `main` (pull request sur GitHub, ou `git merge` en local
 
 ## Points à surveiller / à faire
 
-- **Chemin des icônes :** `index.html`, `manifest.webmanifest` et `sw.js` cherchent les icônes dans un dossier `icons/`, mais elles sont à la racine du dépôt. Résultat possible : icônes manquantes et cache hors ligne qui ne s'installe pas. À corriger en déplaçant les icônes dans `icons/`.
-- **Code source :** retrouver ou reconstruire le code source React pour que les améliorations ne se fassent plus dans du code minifié.
+- **Node.js n'est pas installé sur le laptop.** Il faut l'installer pour pouvoir rebuild et lancer les tests.
+- **Version stable 1.1.5 :** la RC4 est en ligne. Une fois validée sur l'iPhone, passer `package.json` à `1.1.5`, rebuild, publier, puis créer l'étiquette `v1.1.5`.
+- **Tester sur le téléphone avant `main` :** il faudrait un hébergement de prévisualisation sur une **autre adresse** que `alexeturgeon11.github.io` (Cloudflare Pages, par exemple), pour que les tests n'utilisent pas la même base de données que la vraie app.
 - **GitHub Pages et dépôt privé :** avec un compte gratuit, GitHub Pages ne fonctionne pas sur un dépôt privé. Vérifier que le site reste accessible.
