@@ -11,3 +11,23 @@ hybrid2027-bilan-*.json
 hybrid2027-bilan-*.md
 *.env
 .DS_Store
+# Renforcé le 2026-12-19 (PUBLICATION-GITHUB.md § 4) : données personnelles futures et secrets
+# - exports de l'app (journal, épicerie, CSV, photos de repas prévus en V1.2.x / V1.3.x)
+hybrid2027-*.csv
+hybrid2027-journal-*
+hybrid2027-epicerie-*
+*.heic
+*.HEIC
+photos/
+# - dossiers personnels hors dépôt, à garder en local seulement
+prive/
+personnel/
+# - archives de livraison à la racine (les fixtures de tests/ restent suivies)
+/*.zip
+# - secrets
+.env.*
+*.pem
+*.key
+*.p12
+# - réglages locaux de Claude Code
+.claude/settings.local.json
