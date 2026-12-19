@@ -213,16 +213,17 @@ const nE = (await eps()).length, nO = (await obs()).length;
 let oldOk = 'non testée';
 if (OLD_BACKUP && existsSync(OLD_BACKUP)) {
   await pg.locator('input[type=file]').first().setInputFiles(OLD_BACKUP); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(600);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(600);
   const ob = JSON.parse(readFileSync(OLD_BACKUP, 'utf8'));
   await tab('Wellness'); await sub('Carte corporelle'); await pg.waitForTimeout(200);
   oldOk = (await idb('logs')).length === ob.data.logs.length && (await eps()).length === 0 && (await pg.locator('.screen [data-region]').count()) > 30 ? 'ok' : 'échec';
   await tab('Aujourd’hui'); await btn('Réglages et données').click();
   await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(600);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(600);
 }
 await pg.reload(); await pg.waitForSelector('.tabbar');
-ok(15, 'Anciennes sauvegardes compatibles ; sauvegarde 1.1.2 complète', bk.data.symptomEpisodes.length === nE && bk.data.symptomObservations.length === nO && (await eps()).length === nE && (await obs()).length === nO && oldOk !== 'échec', `(sauvegarde v1.0 : ${oldOk} ; ${nE} épisodes / ${nO} observations restaurés)`);
+const aE = (await eps()).length, aO = (await obs()).length;
+ok(15, 'Anciennes sauvegardes compatibles ; sauvegarde 1.1.2 complète', bk.data.symptomEpisodes.length === nE && bk.data.symptomObservations.length === nO && aE === nE && aO === nO && oldOk !== 'échec', `(sauvegarde v1.0 : ${oldOk} ; avant ${nE} épisodes / ${nO} observations ; fichier ${bk.data.symptomEpisodes.length} / ${bk.data.symptomObservations.length} ; après restauration ${aE} / ${aO})`);
 
 /* ---------- 18. Aucune intégration externe ---------- */
 await tab('Wellness'); await sub('Carte corporelle'); await btn('Dos', true).click(); await pg.waitForTimeout(200); await shot('8-etats-dos');

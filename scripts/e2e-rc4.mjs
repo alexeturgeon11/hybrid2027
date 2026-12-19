@@ -301,11 +301,11 @@ await h.tab('Aujourd’hui'); await h.btn('Réglages et données').click(); awai
 const dl = pg.waitForEvent('download'); await h.btn('Sauvegarde complète').click(); const d = await dl; const bp = join(shots, 'rc4-sauvegarde-test.json'); await d.saveAs(bp);
 const bj = JSON.parse(readFileSync(bp, 'utf8')); const inBackup = (bj.data?.logs || bj.logs || []).filter((l) => l.kind === 'extra');
 await pg.locator('input[type=file]').first().setInputFiles(join(process.cwd(), 'tests/fixtures/sauvegarde-v1.0-demo.json')); await pg.waitForSelector('text=Restaurer (remplace');
-await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn, [role=dialog] .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(800);
+ await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn, [role=dialog] .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(800);
 const gone = (await h.idb('logs')).filter((l) => l.kind === 'extra').length;
 if (!(await pg.locator('input[type=file]').count())) { for (let i = 0; i < 3 && !(await pg.locator('.tabbar').count()); i++) await h.back(); await h.tab('Aujourd’hui'); await h.btn('Réglages et données').click(); await pg.waitForTimeout(200); }
 await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn, [role=dialog] .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(800);
+ await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn, [role=dialog] .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(800);
 const back = (await h.idb('logs')).filter((l) => l.kind === 'extra');
 rmSync(bp, { force: true });
 ok('E14', 'Sauvegarde et restauration', inBackup.length === 4 && gone === 0 && back.length === 4 && JSON.stringify(back.map((l) => l.id).sort()) === JSON.stringify(inBackup.map((l) => l.id).sort()),

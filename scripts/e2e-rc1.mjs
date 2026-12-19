@@ -159,7 +159,7 @@ broken.data.symptomObservations.push({ id: 'obs-orphan', episodeId: 'ep-absent',
 broken.data.logs.push({ status: 'completed' });
 const inv4 = await tryFile('rc1-doublons.json', JSON.stringify(broken));
 const warn = await pg.locator('[data-restore-warnings]').innerText().catch(() => '');
-await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn, [role=dialog] .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(800);
+ await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn, [role=dialog] .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(800);
 const recs = await idb('recovery'); const dupDate = broken.data.recovery[0].date;
 const restoredOk = recs.filter((r) => r.date === dupDate).length === 1 && recs.find((r) => r.date === dupDate).hrv === 99 && (await idb('rehabCompletions')).some((c) => c.id === 'rxc-orphan');
 await tab('Wellness'); await wtab('Tendances'); await pg.locator('[aria-label=Tendances] [role=tab]', { hasText: 'Réhab' }).click(); await pg.waitForTimeout(300);

@@ -208,7 +208,7 @@ const bk = JSON.parse(readFileSync(bp, 'utf8'));
 let oldOk = 'non testée';
 if (OLD_BACKUP && existsSync(OLD_BACKUP)) {
   await pg.locator('input[type=file]').first().setInputFiles(OLD_BACKUP); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.waitForTimeout(500);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(500);
   const ob = JSON.parse(readFileSync(OLD_BACKUP, 'utf8'));
   const logsN = (await idb('logs')).length; const rl = await recLogs();
   oldOk = logsN === ob.data.logs.length && rl.length === 0 ? 'ok' : 'échec';
@@ -216,7 +216,7 @@ if (OLD_BACKUP && existsSync(OLD_BACKUP)) {
   // Puis restauration de la sauvegarde 1.1.1
   await tab('Aujourd’hui'); await btn('Réglages et données').click();
   await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.waitForTimeout(500);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(500);
 }
 const rl2 = await recLogs();
 ok('B', 'Sauvegarde/restauration incluant Wellness ; anciennes sauvegardes v1.0 compatibles', bk.data.recoveryLogs.length === snap2.logs && bk.data.recoveryDefs.length === 1 && bk.data.settings.recoveryPrefs && rl2.length === snap2.logs && oldOk !== 'échec', `(sauvegarde v1.0 : ${oldOk})`);

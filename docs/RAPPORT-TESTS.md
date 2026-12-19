@@ -9,8 +9,9 @@ Les sections 1 à 6 ci-dessous décrivent la RC4 et ne sont pas réécrites.
 | Environnement | Exécuté ? | Résultat |
 |---|---|---|
 | **Chromium** (Playwright, émulation iPhone), `npm test` | Oui | **15/15 étapes, toutes les vérifications réussies**, y compris les tests 5 et 12 de `e2e-v111` (sauna), qui échouaient de façon intermittente dans la RC4, et la nouvelle étape « régression sauna » (7/7) |
-| **WebKit** (Playwright 1.66, WebKit 27.2, émulation iPhone), `npm run test:webkit` | Oui, pour la première fois | **11/15 étapes, 197/199 vérifications** (détail plus bas). Régression sauna : 7/7 sous WebKit. |
-| **Vrai iPhone** (Safari / PWA installée) | **Non** | À faire par l'utilisatrice : `VALIDATION-MANUELLE.md` § A0. WebKit ne remplace pas cette validation (DEV-06). |
+| **WebKit** (Playwright 1.66, WebKit 27.2, émulation iPhone), `npm run test:webkit` | Oui, pour la première fois | **15/15 étapes, 204/204 vérifications** (exécution finale du 2026-12-19, 16 h 09). Premier passage : 8/15 ; les écarts venaient tous des scripts de test (analyse plus bas). |
+| **CI GitHub Actions** (Ubuntu, Chromium) | Oui | Exécution `50537440234` sur le commit `7453b46` : **succès** (typecheck + `npm test`) |
+| **Vrai iPhone** (Safari / PWA installée) | **Non** | À faire par l’utilisatrice : `VALIDATION-MANUELLE.md` § A0 et A′. WebKit ne remplace pas cette validation (DEV-06). |
 
 ### Correctif « sauna »
 
@@ -23,17 +24,22 @@ Les sections 1 à 6 ci-dessous décrivent la RC4 et ne sont pas réécrites.
 - Après « Charger la démo », les scripts attendent le message « Démo chargée » au lieu d'un délai fixe de 0,8 à 1,5 s. WebKit est plus lent : la démo n'était pas finie quand les tests comptaient, d'où les faux échecs T5, T15 et R10.
 - `e2e.mjs` : la permission presse-papiers n'est demandée que sous Chromium, car WebKit ne la connaît pas. Défilement par `scrollBy` (la molette n'existe pas en WebKit mobile).
 
-### Échecs WebKit restants (non masqués)
+- Restauration : les scripts attendent le message « Données restaurées » (et, avant une deuxième restauration, que le message précédent ait disparu) au lieu d'un délai fixe de 0,5 à 0,8 s.
+- `e2e.mjs` critère 12 : sous WebKit, le texte du rapport est vérifié sur le Markdown **téléchargé** (même contrôle de contenu), parce que Playwright ne peut pas relire le presse-papiers de WebKit. La copie réelle sur iPhone reste à vérifier à la main (`VALIDATION-MANUELLE.md` A′ 6).
+- `e2e-v112.mjs` critère 15 : le message affiche maintenant chaque compte (avant, fichier, après), pour faciliter le diagnostic.
 
-| Étape | Symptôme | Diagnostic |
-|---|---|---|
-| V1.0, critère 12 | Rapport Markdown copié : 0 caractère | Le test relit le presse-papiers, et WebKit sous Playwright refuse cette lecture. **Limite de l'outil de test.** Le JSON du bilan est correct. |
-| V1.0, fin du script | Délai dépassé en attendant `.d7` | À analyser (probablement de la synchronisation, comme la démo). |
-| V1.1.2, critère 15 | « Sauvegarde v1.0 : échec » | **Restauration vérifiée à part sous WebKit** (8 séances, 30 check-ins, carte corporelle affichée, aucune erreur). La sauvegarde 1.1.2 complète, elle, est restaurée correctement dans le même test. Problème de synchronisation du test. |
-| V1.1.3 | Délai dépassé en attendant le sélecteur « Réhabilitation » (ancienne version 1.1.2 avant migration) | À analyser |
-| V1.1.4 | Délai dépassé en attendant l'onglet « Tendances » | À analyser |
+### Analyse des écarts WebKit (tous résolus, aucun défaut de l'application)
 
-Aucun de ces échecs ne montre, à ce stade, un défaut de l'application sous WebKit. Ils restent comptés comme échecs tant qu'ils ne sont pas résolus.
+| Étape (1ᵉʳ passage) | Symptôme | Cause établie | Correction (test seulement) |
+|---|---|---|---|
+| RC2 T5, T15 ; RC1 R10 | Pas de pastille de restriction ; démo « incomplète » | Le chargement de la démo dure plusieurs secondes sous WebKit. Une sonde séparée montre une démo complète (restriction, soins, réhabilitation), sans erreur. | Attendre « Démo chargée » |
+| V1.0 (début) | `Unknown permission: clipboard-write` | Permission propre à Chromium | Permission demandée seulement sous Chromium |
+| V1.1 | `Mouse wheel is not supported in mobile WebKit` | API de test absente en WebKit mobile | `scrollBy` |
+| V1.0 critère 12 | Rapport copié : 0 caractère | Lecture du presse-papiers impossible pour Playwright sous WebKit | Vérification sur le Markdown téléchargé |
+| V1.0 fin ; V1.1.3 ; V1.1.4 | Délai dépassé juste après une restauration | **Restauration complète mesurée à 2 705 ms sous WebKit, contre 283 ms sous Chromium.** Le test rechargeait la page après 0,5 s, ce qui interrompait l'écriture. En attendant la fin, les données sont complètes dans les deux moteurs. | Attendre « Données restaurées » |
+| V1.1.2 critère 15 | Après la 2ᵉ restauration : 0 épisode | Le message de la 1ʳᵉ restauration était encore affiché, et le test a cru la 2ᵉ terminée | Attendre que le message précédent disparaisse |
+
+**Observation pour l'iPhone (pas un défaut) :** sur Safari, la restauration et le chargement de la démo prennent quelques secondes. L'app affiche « Données restaurées » ou « Démo chargée » quand c'est fini. La procédure iPhone le rappelle. Un indicateur « Restauration en cours… » pourrait être proposé plus tard (proposition, non validée).
 
 ## 1. Résumé
 

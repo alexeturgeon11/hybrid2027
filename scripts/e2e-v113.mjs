@@ -301,12 +301,12 @@ const bk = JSON.parse(readFileSync(bp, 'utf8')); const counts = Object.fromEntri
 let oldOk = 'non testée';
 if (OLD_BACKUP && existsSync(OLD_BACKUP)) {
   await pg.locator('input[type=file]').first().setInputFiles(OLD_BACKUP); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(600);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(600);
   await tab('Wellness'); await sub('Soins & Réhab'); await care('Réhabilitation');
   oldOk = (await idb('careVisits')).length === 0 && (await idb('logs')).length === JSON.parse(readFileSync(OLD_BACKUP, 'utf8')).data.logs.length && (await pg.locator('text=Aucune prescription.').count()) === 1 ? 'ok' : 'échec';
   await tab('Aujourd’hui'); await btn('Réglages et données').click();
   await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(600);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(600);
 }
 await pg.reload(); await pg.waitForSelector('.tabbar');
 const restored = Object.fromEntries(await Promise.all(Object.keys(counts).map(async (k) => [k, (await idb(k)).length])));
