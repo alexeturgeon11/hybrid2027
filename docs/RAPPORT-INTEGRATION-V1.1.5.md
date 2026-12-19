@@ -11,7 +11,7 @@
 |---|---|---|
 | Fusion 1 | `48491fd` | `documentation/consolidation-2026-12` (`6fe9100`) : feuille de route, décisions DEV, NUT et NAV, analyse d'impacts, `CLAUDE.md`, procédure de publication, `.gitignore` |
 | Fusion 2 | `f42bc1f` | `correctif/v1.1.5-sauna` (`37013c3`) : correctif « sauna » (RC5), tests WebKit, CI, rapports |
-| Version stable | ce commit | `1.1.5`, rebuild, documentation de publication (voir § 5) |
+| Version stable | `61ab9f4` | `1.1.5`, rebuild, documentation de publication (voir § 5) |
 
 - **Conflits de fusion : aucun.** Les deux branches modifient des fichiers différents. Fusions faites avec `--no-ff`, pour garder la trace de chaque branche.
 - **Code de l'application changé par rapport à la production :** `src/logic/wellness.ts` et `src/screens/Wellness.tsx` (correctif sauna), plus le numéro de version. Rien d'autre.
@@ -29,7 +29,7 @@
 | Chromium, `npm test` | **Branche combinée, version 1.1.5** | **15/15 étapes, 204/204 vérifications** (18 h 30) |
 | WebKit, `npm run test:webkit` | **Branche combinée, version 1.1.5** | **15/15 étapes, 204/204 vérifications** (18 h 39) |
 | `npm run typecheck` | Branche combinée | OK |
-| CI GitHub Actions | Branche combinée | Voir § 6 (ajouté après l'exécution) |
+| CI GitHub Actions | **Branche combinée, version 1.1.5** (`61ab9f4`, exécution `50554954444`) | **Succès** |
 | Vrai iPhone | Aperçu RC5 | **Validé par l'utilisatrice le 2026-12-19, aucune anomalie** (A0 et A′) |
 
 Les 15 étapes de non-régression : compilation ; types ; contrats JSON ; algorithme Readiness ; export du bilan ; V1.0 (16 critères) ; V1.1 (migration depuis 1.0.0) ; V1.1.1 à V1.1.4 (migrations successives) ; Aujourd'hui sur 3 tailles d'iPhone ; RC1 (production 1.1.0, GitHub Pages, hors ligne, mise à jour) ; RC4 (entraînements supplémentaires) ; régression « sauna ».
