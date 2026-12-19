@@ -2,7 +2,7 @@
  * Test de bout en bout des 16 critères d'acceptation (Playwright, viewport iPhone).
  * Prérequis : `node scripts/build.mjs`, puis `node scripts/e2e.mjs`.
  */
-import { chromium } from 'playwright';
+import { browser as engine, engineName } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
@@ -23,8 +23,8 @@ const server = createServer((req, res) => {
 const results = [];
 const ok = (n, label, cond, extra = '') => { results.push({ n, label, pass: !!cond, extra }); console.log(`${cond ? '✅' : '❌'} ${n}. ${label} ${extra}`); };
 
-const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], locale: 'fr-CA', timezoneId: 'America/Toronto' });
+const browser = await engine.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, permissions: engineName === 'chromium' ? ['clipboard-read', 'clipboard-write'] : [], /* WebKit ne connaît pas ces permissions */ locale: 'fr-CA', timezoneId: 'America/Toronto' });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -108,7 +108,7 @@ ok(8, 'Retrouver mes données après fermeture', persisted >= 1, `(${persisted} 
 
 // Charger la démo en plus pour alimenter progression / bilan
 await page.getByRole('button', { name: 'Réglages et données' }).click();
-await click('Charger la démo');
+await click('Charger la démo'); await page.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(600);
 
 // 9. Progression
@@ -129,7 +129,7 @@ const qCards = page.locator('.card:has(.toggle-chips)');
 await qCards.first().locator('.toggle-chip').first().click();
 await page.waitForTimeout(200);
 ok(11, 'Répondre à quatre questions adaptatives maximum', nq >= 1 && nq <= 4, `(${nq} questions)`);
-await page.mouse.wheel(0, 3000);
+await page.evaluate(() => window.scrollBy(0, 3000)); // défilement (mouse.wheel n'existe pas en WebKit mobile)
 await shot('11-questions');
 
 // 12. Export
@@ -138,14 +138,16 @@ if (new Date().getDay() !== 0 && await page.getByRole('button', { name: 'Semaine
 await click('EXPORTER MON BILAN');
 await page.waitForSelector('text=Données incluses');
 await click('Copier le rapport');
-const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+let clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => ''); let clipVia = 'presse-papiers';
+// WebKit (Playwright) ne permet pas de relire le presse-papiers : même vérification sur le Markdown téléchargé.
+if (!clip && engineName === 'webkit') { const dm = page.waitForEvent('download'); await page.getByRole('button', { name: 'Markdown', exact: true }).click(); const f = await dm; const mp = join(shots, 'bilan-dl.md'); await f.saveAs(mp); clip = readFileSync(mp, 'utf8'); clipVia = 'téléchargement .md (WebKit)'; }
 const dl = page.waitForEvent('download');
 await page.getByRole('button', { name: 'JSON' }).click();
 const d = await dl; const jpath = join(shots, 'bilan.json'); await d.saveAs(jpath);
 const rep = JSON.parse(readFileSync(jpath, 'utf8'));
 writeFileSync(join(shots, 'bilan.md'), clip);
 await shot('12-export');
-ok(12, 'Exporter mon rapport pour ChatGPT', clip.includes('Analyse les résultats de cette semaine') && rep.format === 'hybrid2027.weeklyReport', `(MD ${clip.length} car., JSON ${rep.format})`);
+ok(12, 'Exporter mon rapport pour ChatGPT', clip.includes('Analyse les résultats de cette semaine') && rep.format === 'hybrid2027.weeklyReport', `(MD ${clip.length} car. via ${clipVia}, JSON ${rep.format})`);
 
 // 13-14. Import ajustement + vérification
 await page.locator('.topbar-sticky .icon-btn').first().click();
@@ -192,7 +194,7 @@ await page.getByRole('button', { name: 'Réglages et données' }).click();
 await page.locator('input[type=file]').first().setInputFiles(bpath);
 await page.waitForSelector('text=Restaurer (remplace');
 await click('Restaurer (remplace');
-await confirmSheet('Restaurer');
+await confirmSheet('Restaurer'); await page.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */
 await page.waitForTimeout(500);
 await page.reload();
 await page.waitForSelector('.d7');

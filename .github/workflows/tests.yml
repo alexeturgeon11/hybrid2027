@@ -1,0 +1,39 @@
+# Contrôles automatisés avant publication (décision DEV-06).
+# Lance typecheck + suite complète (Chromium) sur les branches de travail et les pull requests.
+# N'intervient PAS dans la publication : GitHub Pages publie toujours la racine de `main` (« Deploy from a branch »).
+# Coût : gratuit pour un dépôt public ; ~2 000 min/mois incluses pour un dépôt privé (une exécution ≈ 5–8 min).
+name: Tests
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm test
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests-chromium
+          path: test-results/rapport-tests*.md
+          retention-days: 14

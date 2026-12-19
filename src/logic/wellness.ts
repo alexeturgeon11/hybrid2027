@@ -74,11 +74,27 @@ export async function addOccurrence(activityId: string, date: string): Promise<R
   await put('recoveryLogs', log);
   return log;
 }
-export async function updateOccurrence(log: RecoveryActivityLog, patch: Partial<RecoveryActivityLog>) {
-  const next: any = { ...log, ...patch, updatedAt: new Date().toISOString() };
-  Object.keys(next).forEach((k) => (next[k] === undefined || next[k] === '' || (Array.isArray(next[k]) && !next[k].length)) && delete next[k]);
-  if (log.isDemo) delete next.isDemo;
-  await put('recoveryLogs', next);
+/**
+ * Mise à jour d'une occurrence (1.1.5-rc.5 : correctif « sauna »).
+ * Les enregistrements d'une même occurrence passent en file, un à la fois, et chacun part de la version
+ * la plus récente en mémoire. Avant, deux champs saisis à moins de 450 ms d'écart (durée puis température)
+ * partaient de la même fiche et le second effaçait le premier.
+ * Une occurrence supprimée entre-temps n'est pas recréée.
+ */
+const occQueues = new Map<string, Promise<void>>();
+export function updateOccurrence(log: RecoveryActivityLog, patch: Partial<RecoveryActivityLog>): Promise<void> {
+  const prev = occQueues.get(log.id) || Promise.resolve();
+  const job = prev.catch(() => undefined).then(async () => {
+    const cur = getState().recoveryLogs.find((x) => x.id === log.id);
+    if (!cur) return;
+    const next: any = { ...cur, ...patch, updatedAt: new Date().toISOString() };
+    Object.keys(next).forEach((k) => (next[k] === undefined || next[k] === '' || (Array.isArray(next[k]) && !next[k].length)) && delete next[k]);
+    if (cur.isDemo) delete next.isDemo;
+    await put('recoveryLogs', next);
+  });
+  occQueues.set(log.id, job);
+  void job.catch(() => undefined).then(() => { if (occQueues.get(log.id) === job) occQueues.delete(log.id); });
+  return job;
 }
 /** Suppression ; une consultation liée perd seulement son lien (elle reste « réalisée »). */
 export async function deleteOccurrence(id: string) {

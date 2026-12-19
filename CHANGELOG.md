@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.1.5-rc.5 — V1.1 Training & Wellness, version candidate 5 (correctif « sauna »)
+Correction d'un seul défaut, sur une branche indépendante de la Nutrition (décision DEV-02). Aucun changement de format, de base de données ni d'écran.
+- **Défaut corrigé** (présent depuis la 1.1.1, donc aussi dans la RC4 en ligne) : dans la feuille de détails d'une activité de récupération (« ⋯ » sur une pastille, par exemple Sauna), la durée était perdue si l'on saisissait la température moins d'une demi-seconde après. Les deux enregistrements automatiques partaient de la même fiche, et le second effaçait le premier. Le bilan affichait alors une durée vide.
+  - Les enregistrements d'une même occurrence passent maintenant en file, un à la fois, à partir de la version la plus récente (`updateOccurrence`, `src/logic/wellness.ts`).
+  - Effet secondaire corrigé : une occurrence supprimée pendant une saisie en cours n'est plus recréée.
+  - L'enregistrement en un toucher sur la pastille ne change pas.
+- **Tests** : nouveau `scripts/e2e-v115-sauna.mjs` (7 tests). Il reproduit le défaut sur la RC4 (4 échecs) et passe sur la RC5. Les tests 5 et 12 de `e2e-v111` passent de nouveau.
+- **WebKit** : `npm run test:webkit` lance les mêmes parcours sous WebKit (Playwright), avec un rapport séparé. Le moteur se choisit avec `scripts/_engine.mjs` (`PW_ENGINE`). WebKit ne remplace pas la validation sur un vrai iPhone. Résultat : **15/15 étapes, 204/204 vérifications**, comme sous Chromium. Les écarts du premier passage venaient tous des scripts de test : délais fixes trop courts pour Safari, qui met environ 2,7 s pour une restauration contre 0,3 s, et API propres à Chromium. Ils sont analysés dans `docs/RAPPORT-TESTS.md` § 0. Les scripts attendent maintenant les messages « Démo chargée » et « Données restaurées ».
+- **Intégration continue** : `.github/workflows/tests.yml` lance le typecheck et `npm test` (Chromium) sur les branches de travail et les pull requests, jamais sur `main`. Ce workflow ne publie rien. Première exécution (commit `7453b46`) : succès.
+
 ## 1.1.5-rc.4 — V1.1 Training & Wellness, version candidate cumulative RC4 (entraînements supplémentaires)
 Correction fonctionnelle intégrée à la RC3. Tout le reste est conservé : Readiness 1.1, Aujourd'hui « plan de match », décisions D01 à D04. Pas de module Nutrition.
 - **Défaut corrigé** (constaté dans la version publiée 1.1.0) : impossible d'ajouter un entraînement indépendant.

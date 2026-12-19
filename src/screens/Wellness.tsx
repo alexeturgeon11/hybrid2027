@@ -431,7 +431,7 @@ export function OccurrenceSheetHost() {
 }
 
 function OccEditor({ log, def, index }: { log: RecoveryActivityLog; def: RecoveryActivityDef; index: number }) {
-  const save = (patch: Partial<RecoveryActivityLog>) => { const cur = (useDataSnapshot().find((x) => x.id === log.id)) || log; void updateOccurrence(cur, patch); };
+  const save = (patch: Partial<RecoveryActivityLog>) => { void updateOccurrence(log, patch); };
   const last = lastParams(def.id, log.id);
   const p = def.params;
   return (
