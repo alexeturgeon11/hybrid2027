@@ -194,6 +194,7 @@ a { color: var(--sage-d); }
 .recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .recipe-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 112px; padding: 12px; background: var(--card); border-radius: var(--r-s); box-shadow: var(--shadow); text-align: left; width: 100%; }
 .recipe-tile:active { background: var(--sage-xl); }
+.recipe-tile.selected { box-shadow: inset 0 0 0 2px var(--sage), var(--shadow); }
 .recipe-tile:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
 .recipe-name { font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
 .recipe-kinds + .recipe-name { padding-right: 26px; }

@@ -244,14 +244,25 @@ function MenuView({ initialPlanId }: { initialPlanId?: string }) {
       <div className="section" data-plan-list>
         <div className="section-title"><h3>Tous les menus</h3></div>
         {groups.filter((g) => g.list.length).map((g) => (
-          <div key={g.k} className="card tight mt8" data-plan-group={g.k}>
+          <div key={g.k} className="mt8" data-plan-group={g.k}>
             <div className="xs muted bold mb8">{g.l}</div>
-            {g.list.map((p) => (
-              <button key={p.id} className="list-item" data-plan-item={p.id} onClick={() => setPid(p.id)} aria-current={p.id === plan.id ? 'true' : undefined}>
-                <span className="grow"><b>{p.name}</b>{p.id === plan.id && <span className="xs muted"> · affiché</span>}<div className="xs muted">{formatShort(p.startDate)} → {formatShort(p.endDate)} · v{p.importSeq}{p.supersededBy ? ' · remplacé' : ''}{p.isDemo ? ' · fictif' : ''}</div></span>
-                <Icon name="chev" />
-              </button>
-            ))}
+            <div className="recipe-grid">
+              {g.list.map((p) => {
+                const shown = p.id === plan.id;
+                return (
+                  <button key={p.id} className={`recipe-tile${shown ? ' selected' : ''}`} data-plan-item={p.id} aria-current={shown ? 'true' : undefined}
+                    onClick={() => { setPid(p.id); document.querySelector('[data-menu-plan]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+                    <span className="recipe-kinds" title={shown ? 'Menu affiché' : 'Menu'} aria-label={shown ? 'Menu affiché' : 'Menu'}><Icon name={shown ? 'check' : 'calendar'} /></span>
+                    <b className="recipe-name">{p.name}</b>
+                    <span className="recipe-meta xs muted">
+                      <span>{formatShort(p.startDate)} → {formatShort(p.endDate)}</span>
+                      <span>{p.content.recipes.length} recette{p.content.recipes.length > 1 ? 's' : ''}</span>
+                      <span>v{p.importSeq}{p.supersededBy ? ' · remplacé' : ''}{p.isDemo ? ' · fictif' : ''}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ))}
         <button className="btn sm danger mt12" onClick={async () => {

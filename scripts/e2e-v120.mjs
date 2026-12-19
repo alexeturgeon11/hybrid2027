@@ -238,6 +238,8 @@ const futBanner = await pg.locator('[data-menu-plan]').innerText();
 await pg.screenshot({ path: join(shots, 'v120-menu-futur.png'), fullPage: true });
 const upcomingGroup = await pg.locator('[data-plan-group=upcoming]').innerText();
 const pastGroup = await pg.locator('[data-plan-group=past]').innerText();
+await pg.locator('[data-plan-list]').scrollIntoViewIfNeeded();
+await pg.locator('[data-plan-list]').screenshot({ path: join(shots, 'v120-menus-pastilles.png') });
 await pg.locator('[data-plan-group=past] [data-plan-item="menu-passe#1"]').click(); await pg.waitForTimeout(200);
 const pastShown = await pg.locator('[data-menu-plan="menu-passe#1"] [data-plan-phase]').first().getAttribute('data-plan-phase');
 const pastMeals = await pg.locator('[data-menu-plan="menu-passe#1"] [data-meal]').count();
