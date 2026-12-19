@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hybrid2027.local/schemas/adjustment.schema.json",
+  "title": "HYBRID 2027 — Ajustement du coach IA (import)",
+  "description": "Réponse attendue du coach IA. Les semaines fournies remplacent les semaines de même numéro (ou sont ajoutées). Les séances déjà réalisées ou commencées ne sont jamais modifiées. Un programme complet (format hybrid2027.program) est également accepté à la place.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "programId", "changes"],
+  "anyOf": [{ "required": ["weeks"] }, { "required": ["programUpdates"] }],
+  "properties": {
+    "format": { "const": "hybrid2027.adjustment" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+$" },
+    "programId": { "type": "string", "description": "Identifiant du programme (program.id du bilan exporté)" },
+    "basedOnVersion": { "type": "integer", "minimum": 1, "description": "Version du programme sur laquelle l'ajustement a été préparé (program.version du bilan)" },
+    "summary": { "type": "string", "description": "Résumé en une ou deux phrases" },
+    "changes": {
+      "type": "array",
+      "description": "Raisons des modifications, affichées à l'utilisatrice avant validation",
+      "items": {
+        "type": "object",
+        "required": ["change"],
+        "properties": {
+          "target": { "type": "string", "description": "id de séance / exercice concerné" },
+          "change": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "weeks": {
+      "type": "array",
+      "items": { "$ref": "program.schema.json#/$defs/week" }
+    },
+    "programUpdates": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "goals": { "type": "array", "items": { "type": "string" } },
+        "generalInstructions": { "type": "string" },
+        "progressionCriteria": { "type": "array", "items": { "type": "string" } },
+        "deloadWeeks": { "type": "array", "items": { "type": "integer" } }
+      }
+    }
+  }
+}

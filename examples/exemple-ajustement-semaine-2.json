@@ -1,0 +1,62 @@
+{
+  "format": "hybrid2027.adjustment",
+  "schemaVersion": "1.0",
+  "programId": "hybrid2027-exemple-1s",
+  "basedOnVersion": 1,
+  "summary": "Semaine 1 bien tolérée (RPE réel = prévu) : progression du squat, course allongée, strict press remplacé à cause d'une gêne à l'épaule.",
+  "changes": [
+    { "target": "w2-tue-squat", "change": "Back squat 4 × 5 à 62,5 kg", "reason": "Toutes les séries réussies à RPE 8" },
+    { "target": "w2-tue-landmine", "change": "Strict press remplacé par Landmine press 4 × 8 à 15 kg", "reason": "Gêne 2/10 à l'épaule droite" },
+    { "target": "w2-mon-run", "change": "Run Zone 2 : 35 min au lieu de 32", "reason": "FC restée en zone 2" }
+  ],
+  "weeks": [
+    {
+      "id": "w2",
+      "number": 2,
+      "label": "Semaine 2",
+      "phaseId": "ph1",
+      "sessions": [
+        {
+          "id": "w2-mon", "day": 1, "name": "Endurance & Stability", "type": "Endurance & Stability",
+          "objective": "Base aérobie et stabilité du tronc", "estimatedDurationMin": 60, "targetRPE": 6,
+          "warmup": ["5 min de marche rapide"],
+          "blocks": [
+            { "id": "w2-mon-b1", "name": "Course Zone 2", "format": "zone2", "exercises": [
+              { "id": "w2-mon-run", "name": "Run Zone 2", "category": "run", "sets": 1, "distanceM": 5400, "durationSec": 2100, "pace": "6:15-6:45/km", "targetHR": "Z2 (135-150)" }
+            ] },
+            { "id": "w2-mon-b2", "name": "Circuit tronc", "format": "rounds", "rounds": 3, "exercises": [
+              { "id": "w2-mon-deadbug", "name": "Dead bug", "category": "core", "sets": 3, "reps": 12 },
+              { "id": "w2-mon-sideplank", "name": "Side plank", "category": "core", "sets": 3, "durationSec": 35 }
+            ] }
+          ]
+        },
+        {
+          "id": "w2-tue", "day": 2, "name": "Strength & Power", "type": "Strength & Power",
+          "objective": "Force générale et puissance", "estimatedDurationMin": 70, "targetRPE": 8,
+          "blocks": [
+            { "id": "w2-tue-b1", "name": "Puissance", "format": "olympic", "exercises": [
+              { "id": "w2-tue-clean", "name": "Power clean", "category": "olympic", "sets": 5, "reps": 3, "load": 42.5, "restSec": 90, "targetRPE": 7 }
+            ] },
+            { "id": "w2-tue-b2", "name": "Force", "format": "strength", "exercises": [
+              { "id": "w2-tue-squat", "name": "Back squat", "category": "strength", "sets": 4, "reps": 5, "load": 62.5, "restSec": 150, "targetRPE": 8, "tempo": "30X1" },
+              { "id": "w2-tue-landmine", "name": "Landmine press", "category": "strength", "sets": 4, "reps": 8, "load": 15, "restSec": 60, "notes": "Par bras", "alternative": "DB floor press" }
+            ] }
+          ]
+        },
+        {
+          "id": "w2-thu", "day": 4, "name": "Hybrid CrossFit", "type": "Hybrid CrossFit",
+          "objective": "Conditioning et maintien HYROX", "estimatedDurationMin": 60, "targetRPE": 8,
+          "blocks": [
+            { "id": "w2-thu-b1", "name": "For Time", "format": "for_time", "timeCapMin": 14, "instructions": "21-15-9", "exercises": [
+              { "id": "w2-thu-wb", "name": "Wall balls", "category": "hyrox", "sets": [ { "id": "w2-thu-wb-s1", "reps": 21, "load": 6 }, { "id": "w2-thu-wb-s2", "reps": 15, "load": 6 }, { "id": "w2-thu-wb-s3", "reps": 9, "load": 6 } ] },
+              { "id": "w2-thu-c2b", "name": "Chest-to-bar pull-ups", "category": "gymnastics", "sets": 3, "reps": "21-15-9", "alternative": "Pull-ups" }
+            ] },
+            { "id": "w2-thu-b2", "name": "Sled", "format": "hyrox", "exercises": [
+              { "id": "w2-thu-sled", "name": "Sled push", "category": "hyrox", "sets": 4, "distanceM": 20, "load": 85, "restSec": 90 }
+            ] }
+          ]
+        }
+      ]
+    }
+  ]
+}

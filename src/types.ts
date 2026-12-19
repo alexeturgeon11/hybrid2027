@@ -1,0 +1,634 @@
+/**
+ * HYBRID 2027 — Modèle de données (schéma interne v1)
+ *
+ * Hiérarchie : Programme → Phase → Semaine → Séance → Bloc → Exercice → Série
+ * Toutes les entités planifiées portent un identifiant unique et stable (id).
+ * Les résultats (SessionLog) stockent une COPIE de la séance planifiée au moment
+ * où elle a été commencée : une nouvelle version du programme ne peut donc jamais
+ * modifier l'historique.
+ */
+
+export const APP_SCHEMA_VERSION = '1.0';
+
+export type ISODate = string; // YYYY-MM-DD
+export type ISODateTime = string; // ISO 8601
+
+export type BlockFormat =
+  | 'strength' | 'olympic' | 'gymnastics' | 'emom' | 'amrap' | 'for_time'
+  | 'rounds' | 'intervals' | 'zone2' | 'tempo' | 'continuous_run' | 'hyrox'
+  | 'mobility' | 'recovery' | 'warmup' | 'cooldown' | 'other';
+
+export const BLOCK_FORMAT_LABELS: Record<BlockFormat, string> = {
+  strength: 'Strength', olympic: 'Olympic lifting', gymnastics: 'Gymnastics',
+  emom: 'EMOM', amrap: 'AMRAP', for_time: 'For Time', rounds: 'Rounds',
+  intervals: 'Intervalles', zone2: 'Zone 2', tempo: 'Tempo',
+  continuous_run: 'Course continue', hyrox: 'HYROX', mobility: 'Mobilité',
+  recovery: 'Récupération', warmup: 'Échauffement', cooldown: 'Retour au calme', other: 'Autre',
+};
+
+export type ExerciseCategory =
+  | 'strength' | 'olympic' | 'gymnastics' | 'run' | 'erg' | 'hyrox'
+  | 'conditioning' | 'core' | 'mobility' | 'accessory' | 'other';
+
+export interface PlannedSet {
+  id: string;
+  reps?: number | string;    // "8-10", "max", 5
+  load?: number;             // kg
+  loadText?: string;         // "70% 1RM", "RPE 8", "BW"
+  distanceM?: number;
+  durationSec?: number;
+  pace?: string;             // "5:30/km"
+  targetHR?: string;         // "Z2", "140-150"
+  targetRPE?: number;
+  restSec?: number;
+}
+
+export interface Exercise {
+  id: string;
+  name: string;
+  category?: ExerciseCategory;
+  sets: PlannedSet[];
+  tempo?: string;
+  notes?: string;
+  alternative?: string;
+  /** Valeurs par défaut communes (affichage) */
+  restSec?: number;
+  targetRPE?: number;
+}
+
+export interface Block {
+  id: string;
+  name: string;
+  format: BlockFormat;
+  durationMin?: number;     // AMRAP / EMOM durée totale
+  rounds?: number;
+  intervalSec?: number;     // EMOM : 60 ; intervalles : travail
+  restIntervalSec?: number; // intervalles : repos
+  timeCapMin?: number;      // For Time
+  instructions?: string;
+  exercises: Exercise[];
+}
+
+export interface Session {
+  id: string;
+  day?: number;             // 1 = lundi … 7 = dimanche
+  date?: ISODate;           // calculée si absente
+  name: string;
+  type?: string;            // "Endurance & Stability", ...
+  objective?: string;
+  estimatedDurationMin?: number;
+  targetRPE?: number;
+  warmup?: string[];
+  blocks: Block[];
+  cooldown?: string[];
+  technicalNotes?: string;
+}
+
+export interface Week {
+  id: string;
+  number: number;
+  label?: string;
+  isDeload?: boolean;
+  notes?: string;
+  sessions: Session[];
+}
+
+export interface Phase {
+  id: string;
+  name: string;
+  goal?: string;
+  weeks: Week[];
+}
+
+/** Contenu d'une version de programme (ce qui est importé / ajusté). */
+export interface ProgramContent {
+  id: string;
+  name: string;
+  goals: string[];
+  startDate: ISODate;
+  endDate?: ISODate;
+  generalInstructions?: string;
+  progressionCriteria?: string[];
+  deloadWeeks?: number[];
+  phases: Phase[];
+}
+
+export type VersionSource = 'import' | 'coach_adjustment' | 'manual' | 'demo' | 'restore';
+
+export interface ProgramVersion {
+  id: string;               // `${programId}@v${n}`
+  programId: string;
+  version: number;
+  createdAt: ISODateTime;
+  source: VersionSource;
+  reason?: string;
+  changeLog?: ChangeReason[];
+  content: ProgramContent;
+}
+
+export interface ProgramRecord {
+  id: string;
+  name: string;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  activeVersion: number;
+  isDemo?: boolean;
+}
+
+export interface ChangeReason {
+  target?: string;  // id de séance / exercice ou description
+  change: string;
+  reason?: string;
+}
+
+/* ----------------------------- Résultats ----------------------------- */
+
+export type Scale5 = 1 | 2 | 3 | 4 | 5;
+
+export interface PainReport {
+  location: string;
+  intensity: number; // 0-10
+  comment?: string;
+  convertedEpisodeId?: string; // v1.1.2 : douleur ancienne convertie (à la demande) en épisode Body Map
+}
+
+export interface PreCheckin {
+  physicalEnergy?: number;
+  mentalEnergy?: number;
+  sleepQuality?: number;
+  muscleRecovery?: number;
+  motivation?: number;
+  pain: boolean;
+  painReport?: PainReport;
+  at: ISODateTime;
+  skipped?: boolean;
+}
+
+export interface SetResult {
+  setId: string;
+  done: boolean;
+  reps?: number;
+  load?: number;
+  distanceM?: number;
+  durationSec?: number;
+  rpe?: number;
+  doneAt?: ISODateTime;
+  added?: boolean; // série ajoutée pendant la séance
+}
+
+export interface ExerciseResult {
+  exerciseId: string;
+  plannedName: string;
+  actualName: string;     // différent si remplacé
+  replaced?: boolean;
+  replaceReason?: string;
+  skipped?: boolean;      // exercice passé volontairement (v1.1)
+  sets: SetResult[];
+  rpe?: number;
+  avgHR?: number;
+  note?: string;
+}
+
+export interface BlockResult {
+  blockId: string;
+  score?: string; // ex. AMRAP "5 rounds + 12", For Time "12:34"
+  note?: string;
+}
+
+export interface PostWorkout {
+  rpe?: number;           // 1-10
+  energyAfter?: number;   // 1-5
+  pain?: number;          // 0-10
+  painLocation?: string;  // v1.1
+  enjoyment?: number;     // plaisir 1-5 (v1.1)
+  muscleFeel?: string[];
+  durationMin?: number;   // saisie manuelle uniquement ; absente = donnée manquante
+  avgHR?: number;
+  maxHR?: number;
+  comment?: string;
+}
+
+export type SessionStatus = 'upcoming' | 'in_progress' | 'completed' | 'modified' | 'skipped';
+
+export const STATUS_LABELS: Record<SessionStatus, string> = {
+  upcoming: 'À venir', in_progress: 'En cours', completed: 'Complété', modified: 'Modifié', skipped: 'Sauté',
+};
+
+export interface TimerState {
+  startedAt?: number;     // epoch ms, chronomètre en cours
+  accumulatedMs: number;  // temps cumulé lors des pauses
+}
+
+export interface SessionLog {
+  id: string;                 // log id
+  sessionId: string;          // id stable de la séance planifiée
+  programId: string;
+  programVersion: number;
+  weekNumber: number;
+  plannedDate?: ISODate;
+  date: ISODate;              // date de réalisation
+  status: SessionStatus;
+  plannedSnapshot: Session;   // copie figée de la séance planifiée
+  checkin?: PreCheckin;
+  exercises: ExerciseResult[];
+  blocks: BlockResult[];
+  post?: PostWorkout;
+  /** Hérité de la v1.0 (chronomètre de séance, retiré en v1.1). Conservé pour la compatibilité, jamais utilisé comme durée. */
+  stopwatch?: TimerState;
+  startedAt: ISODateTime;
+  updatedAt: ISODateTime;
+  finishedAt?: ISODateTime;
+  skipReason?: string;
+  isDemo?: boolean;
+  /**
+   * 1.1.5 (RC4) — Entraînement supplémentaire (indépendant du programme). Absent = séance programmée (comportement historique).
+   * Pour un supplémentaire : sessionId unique « extra-… », programId = '' , programVersion = 0, weekNumber = 0, plannedDate absent.
+   */
+  kind?: 'extra';
+  activityType?: ActivityType;
+  /** Mode de création : saisie rapide, carnet détaillé ou duplication. */
+  entryMode?: 'quick' | 'detailed' | 'duplicate';
+  /** Source d'une duplication (informatif ; l'original n'est jamais modifié). */
+  duplicatedFrom?: { sessionId?: string; logId?: string; programId?: string; name: string };
+  /** Contexte d'analyse : programme actif à la date de réalisation (jamais utilisé pour l'adhérence). */
+  context?: { programId: string; programVersion: number; weekNumber: number };
+}
+
+/** 1.1.5 (RC4) — Types d'activité des entraînements supplémentaires (réutilisent les catégories d'exercices). */
+export type ActivityType = 'crossfit' | 'hyrox' | 'run' | 'strength' | 'olympic' | 'gymnastics' | 'bike' | 'row' | 'ski' | 'swim' | 'walk' | 'other';
+export const ACTIVITY_TYPES: { id: ActivityType; label: string; category: ExerciseCategory }[] = [
+  { id: 'crossfit', label: 'CrossFit', category: 'conditioning' },
+  { id: 'hyrox', label: 'HYROX', category: 'hyrox' },
+  { id: 'run', label: 'Course', category: 'run' },
+  { id: 'strength', label: 'Musculation', category: 'strength' },
+  { id: 'olympic', label: 'Haltérophilie', category: 'olympic' },
+  { id: 'gymnastics', label: 'Gymnastique', category: 'gymnastics' },
+  { id: 'bike', label: 'Vélo', category: 'erg' },
+  { id: 'row', label: 'Rameur', category: 'erg' },
+  { id: 'ski', label: 'SkiErg', category: 'erg' },
+  { id: 'swim', label: 'Natation', category: 'conditioning' },
+  { id: 'walk', label: 'Marche sportive', category: 'conditioning' },
+  { id: 'other', label: 'Autre', category: 'other' },
+];
+
+/* ----------------------------- Récupération ----------------------------- */
+
+/**
+ * Journée Wellness (= DailyWellnessEntry). Une seule entrée par date locale ; tous les champs sont facultatifs.
+ * v1.1.1 : champs ajoutés (facultatifs) — aucune migration nécessaire. Sens des échelles inchangé.
+ */
+export interface RecoveryEntry {
+  date: ISODate;              // clé
+  // Matin
+  sleepHours?: number;        // heures décimales (7.5 = 7 h 30)
+  sleepQuality?: number;      // 1-5 (5 = excellent)
+  wakeEnergy?: number;        // 1-5 (5 = pleine forme)
+  fatigueMorning?: number;    // v1.1.1 — 1-5 (5 = très fatiguée)
+  muscleFatigue?: number;     // v1.1.1 — 1-5 (5 = très fatiguée)
+  wakePain?: number;          // v1.1.1 — 0-10
+  motivation?: number;        // 1-5
+  hrv?: number;               // ms
+  restingHR?: number;         // bpm
+  // Soir
+  physicalEnergy?: number;    // 1-5 « Énergie générale » (libellé v1.0 : énergie physique)
+  stress?: number;            // 1-5 (5 = très stressée)
+  mentalLoad?: number;        // 1-5 (5 = très lourde)
+  mood?: number;              // v1.1.1 — 1-5 (5 = excellente)
+  muscleTension?: number;     // 1-5 (5 = très tendue)
+  fatigueEvening?: number;    // v1.1.1 — 1-5 (5 = très fatiguée)
+  note?: string;              // commentaire du soir
+  // Autres (v1.0, conservés)
+  mentalEnergy?: number;
+  muscleRecovery?: number;    // 1-5 (5 = très bien récupérée)
+  appetite?: number;          // 1-5
+  pains?: PainReport[];
+  unusualSymptoms?: boolean;
+  unusualNote?: string;
+  // Cycle (sensible — exclu des exports par défaut)
+  cycleDay?: number;          // saisi manuellement ; sinon estimé à partir du dernier début des menstruations
+  periodStart?: boolean;      // v1.1.1 — début des menstruations ce jour-là
+  flow?: 'none' | 'spotting' | 'light' | 'medium' | 'heavy'; // v1.1.1
+  cyclePhase?: CyclePhase;    // v1.1.1 — phase choisie par l'utilisatrice (sinon estimation affichée, non enregistrée)
+  pmsSymptoms?: string[];     // irritabilité, crampes, ballonnements, maux de tête…
+  cycleOtherSymptoms?: string; // v1.1.1
+  isDemo?: boolean;
+  updatedAt: ISODateTime;
+}
+
+export type CyclePhase = 'menstrual' | 'follicular' | 'ovulatory' | 'luteal';
+export const CYCLE_PHASE_LABELS: Record<CyclePhase, string> = { menstrual: 'Menstruelle', follicular: 'Folliculaire', ovulatory: 'Ovulatoire', luteal: 'Lutéale' };
+export const FLOW_LABELS: Record<NonNullable<RecoveryEntry['flow']>, string> = { none: 'Aucun', spotting: 'Spotting', light: 'Léger', medium: 'Moyen', heavy: 'Abondant' };
+
+/* ----------------------------- Activités de récupération (v1.1.1) ----------------------------- */
+
+export type RecoveryCategory = 'thermo' | 'compression' | 'electro' | 'release' | 'active' | 'nervous' | 'rest' | 'professional' | 'custom';
+export const RECOVERY_CATEGORY_LABELS: Record<RecoveryCategory, string> = {
+  thermo: 'Thermothérapie', compression: 'Compression', electro: 'Électrostimulation', release: 'Relâchement musculaire',
+  active: 'Récupération active', nervous: 'Système nerveux', rest: 'Repos', professional: 'Soins professionnels', custom: 'Personnalisé',
+};
+export type RecoveryParam = 'duration' | 'temperature' | 'intensity' | 'program' | 'region' | 'note';
+
+/** Définition d'activité (= RecoveryActivityDefinition). Les intégrées sont dans le code ; les personnalisées en base. */
+export interface RecoveryActivityDef {
+  id: string;                 // stable : « sauna », « custom-… »
+  name: string;
+  category: RecoveryCategory;
+  icon: string;
+  params: RecoveryParam[];
+  builtin?: boolean;
+  archived?: boolean;         // masquée du catalogue, toujours visible dans l'historique
+  createdAt?: ISODateTime;
+  updatedAt?: ISODateTime;
+}
+
+/** Occurrence réalisée (= RecoveryActivityLog). */
+export interface RecoveryActivityLog {
+  id: string;                 // unique et stable
+  activityId: string;         // référence à la définition
+  date: ISODate;              // date locale de réalisation
+  durationMin?: number;
+  temperatureC?: number;
+  intensity?: string;
+  program?: string;
+  bodyRegions?: string[];     // v1.1.1 : texte libre (conservé tel quel)
+  regionIds?: string[];       // v1.1.2 : identifiants du référentiel Body Map
+  note?: string;
+  appointmentId?: string;     // v1.1.3 : identifiant de la consultation liée (CareVisit.id)
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  isDemo?: boolean;
+}
+
+/** Préférences (= RecoveryPreferences), enregistrées dans les réglages. */
+export interface RecoveryPreferences {
+  favorites: string[];        // ordre d'affichage
+  archivedBuiltins: string[]; // activités intégrées masquées
+}
+
+/* ----------------------------- Composition / références ----------------------------- */
+
+export interface BodyCompEntry {
+  id: string;
+  date: ISODate;
+  weightKg?: number;
+  muscleMassKg?: number;
+  leanMassKg?: number;
+  bodyFatPct?: number;
+  bodyWaterPct?: number;
+  skeletalMusclePct?: number;
+  source: 'manual' | 'csv';
+  isDemo?: boolean;
+}
+
+export type ReferenceType = 'vo2max' | 'competition' | 'test' | 'physio' | 'health';
+export const REFERENCE_LABELS: Record<ReferenceType, string> = {
+  vo2max: 'VO2 max', competition: 'Résultat de compétition', test: 'Test de performance',
+  physio: 'Note de physiothérapie', health: 'Référence de santé',
+};
+
+export interface ReferenceEntry {
+  id: string;
+  type: ReferenceType;
+  date: ISODate;
+  title: string;
+  value?: string;
+  note?: string;
+  sensitive: boolean; // exclu des exports par défaut
+  isDemo?: boolean;
+}
+
+/* ----------------------------- Bilans ----------------------------- */
+
+export interface ReviewQuestion {
+  id: string;
+  rule: string;       // règle déclenchée (transparence)
+  why: string;        // explication lisible
+  text: string;
+  options?: string[];
+}
+
+export interface WeeklyReviewRecord {
+  id: string;                  // `${programId}:w${n}`
+  programId: string;
+  weekNumber: number;
+  generatedAt: ISODateTime;
+  questions: ReviewQuestion[];
+  answers: Record<string, string>;
+  constraintsNextWeek?: string;
+  modificationsNote?: string;
+  exportedAt?: ISODateTime;
+  isDemo?: boolean;
+}
+
+/* ----------------------------- Réglages ----------------------------- */
+
+export interface RecoveryRules {
+  redPain: number;           // douleur ≥ → rouge
+  yellowPain: number;        // douleur ≥ → jaune
+  painTrendSessions: number; // nb d'enregistrements en hausse consécutive → rouge
+  rpeGap: number;            // RPE réel - prévu ≥ → jaune
+  lowEnergy: number;         // moyenne ≤ → jaune
+  lowSleep: number;          // moyenne ≤ → jaune
+  highStress: number;        // moyenne ≥ → jaune
+  lowMuscleRecovery: number; // moyenne ≤ → jaune
+  hrvDropPct: number;        // baisse vs moyenne 30 j ≥ → jaune
+  rhrRise: number;           // hausse bpm vs moyenne 30 j ≥ → jaune
+}
+
+export const DEFAULT_RULES: RecoveryRules = {
+  redPain: 7, yellowPain: 3, painTrendSessions: 3, rpeGap: 1.5, lowEnergy: 2.5,
+  lowSleep: 2.5, highStress: 4, lowMuscleRecovery: 2, hrvDropPct: 15, rhrRise: 5,
+};
+
+export interface Settings {
+  activeProgramId?: string;
+  rules: RecoveryRules;
+  lastBackupAt?: ISODateTime;
+  onboarded?: boolean;
+  recoveryPrefs?: RecoveryPreferences; // v1.1.1
+  ui?: { symptomsCollapsed?: boolean }; // v1.1.3
+}
+
+/* ----------------------------- Body Map (v1.1.2) ----------------------------- */
+
+export type SymptomType = 'pain' | 'tension' | 'stiffness' | 'muscle_fatigue' | 'soreness' | 'other';
+export const SYMPTOM_TYPE_LABELS: Record<SymptomType, string> = { pain: 'Douleur', tension: 'Tension', stiffness: 'Raideur', muscle_fatigue: 'Fatigue musculaire', soreness: 'Courbatures', other: 'Autre' };
+export type SymptomMoment = 'wake' | 'rest' | 'during_training' | 'after_training' | 'other';
+export const SYMPTOM_MOMENT_LABELS: Record<SymptomMoment, string> = { wake: 'Au réveil', rest: 'Au repos', during_training: 'Pendant l’entraînement', after_training: 'Après l’entraînement', other: 'Autre' };
+export type SymptomTrigger = 'training' | 'running' | 'specific_exercise' | 'daily_activity' | 'unknown' | 'other';
+export const SYMPTOM_TRIGGER_LABELS: Record<SymptomTrigger, string> = { training: 'Entraînement', running: 'Course', specific_exercise: 'Exercice spécifique', daily_activity: 'Activité quotidienne', unknown: 'Inconnu', other: 'Autre' };
+export type EpisodeStatus = 'active' | 'resolved' | 'archived';
+export const EPISODE_STATUS_LABELS: Record<EpisodeStatus, string> = { active: 'Actif', resolved: 'Résolu', archived: 'Archivé' };
+
+/** Épisode de symptôme (= SymptomEpisode) : une région, un type, une période. */
+export interface SymptomEpisode {
+  id: string;
+  regionId: string;              // référentiel BODY_REGIONS (stable)
+  type: SymptomType;
+  status: EpisodeStatus;
+  startDate: ISODate;
+  resolvedDate?: ISODate;
+  trigger?: SymptomTrigger;      // déclencheur possible, déclaré par l'utilisatrice
+  triggerDetail?: string;        // ex. nom de l'exercice
+  note?: string;
+  legacyRef?: { date: ISODate; location: string }; // conversion d'une douleur ancienne
+  appointmentIds?: string[];     // réservé (non utilisé : les liens sont portés par CareVisit / prescriptions / restrictions)
+  restrictionIds?: string[];     // réservé (idem)
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  isDemo?: boolean;
+}
+
+/** Observation datée (= SymptomObservation). Intensité absente = non renseignée (≠ 0). */
+export interface SymptomObservation {
+  id: string;
+  episodeId: string;
+  date: ISODate;
+  intensity?: number;            // 0-10
+  moment?: SymptomMoment;
+  comment?: string;
+  sessionLogId?: string;         // lien facultatif vers une séance réalisée
+  recoveryLogId?: string;        // lien facultatif vers une activité de récupération
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  isDemo?: boolean;
+}
+
+/* ----------------------------- Soins & Réhabilitation (v1.1.3) ----------------------------- */
+
+export type ProType = 'physio' | 'chiro' | 'massotherapy' | 'osteo' | 'medicine' | 'kinesiology' | 'other';
+export const PRO_TYPE_LABELS: Record<ProType, string> = { physio: 'Physiothérapie', chiro: 'Chiropratique', massotherapy: 'Massothérapie', osteo: 'Ostéopathie', medicine: 'Médecine', kinesiology: 'Kinésiologie', other: 'Autre' };
+
+/** Consultation (= ProfessionalCareVisit). Seuls `date` et `proType` sont nécessaires. */
+export interface CareVisit {
+  id: string;
+  date: ISODate;
+  proType: ProType;
+  proTypeLabel?: string;       // libellé pour « Autre »
+  status: 'done' | 'planned';  // réalisée / à venir (une consultation à venir n'est jamais comptée comme activité)
+  proName?: string;
+  reason?: string;
+  regionIds?: string[];
+  episodeIds?: string[];       // liens vers des épisodes existants (jamais créés, résolus ni modifiés par la consultation)
+  observations?: string;
+  treatments?: string;
+  recommendations?: string;
+  notes?: string;
+  nextVisitDate?: ISODate;
+  recoveryLogId?: string;      // activité de récupération liée (RecoveryActivityLog.appointmentId = id)
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  isDemo?: boolean;            // RC1 : donnée de démonstration (supprimable sans toucher aux données personnelles)
+}
+
+export type RehabFrequency =
+  | { kind: 'daily' }
+  | { kind: 'multi_daily'; times: number }
+  | { kind: 'weekdays'; days: number[] }          // 1 = lundi … 7 = dimanche
+  | { kind: 'per_week'; times: number; days: number[] } // journées proposées, modifiables
+  | { kind: 'training_days' }
+  | { kind: 'rest_days' }
+  | { kind: 'as_needed' };
+
+/** Paramètres prescrits (versionnés). */
+export interface RehabParams {
+  name: string;
+  instructions?: string;
+  frequency: RehabFrequency;
+  sets?: number;
+  reps?: number | string;
+  durationSec?: number;
+  load?: string;              // charge ou résistance (« élastique rouge », « 5 kg »)
+  restSec?: number;
+  tempo?: string;
+  comment?: string;
+}
+
+/** Prescription (= RehabPrescription) : la source de vérité est ici, jamais dans le programme sportif. */
+export interface RehabPrescription extends RehabParams {
+  id: string;
+  visitId?: string;
+  proName?: string;
+  regionIds?: string[];
+  episodeIds?: string[];
+  startDate: ISODate;
+  endDate?: ISODate;
+  status: 'active' | 'paused' | 'ended' | 'archived';
+  /** RC1 : historique des changements de statut (date d'effet). Absent sur les données antérieures : le statut courant s'applique alors à toutes les dates (comportement v1.1.3). */
+  statusHistory?: { date: ISODate; status: 'active' | 'paused' | 'ended' | 'archived' }[];
+  version: number;            // version courante
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  isDemo?: boolean;            // RC1 : donnée de démonstration (supprimable sans toucher aux données personnelles)
+}
+
+/** Version (= RehabPrescriptionVersion) : paramètres applicables à partir de `effectiveFrom`. */
+export interface RehabVersion {
+  id: string;                 // `${prescriptionId}@v${n}`
+  prescriptionId: string;
+  version: number;
+  effectiveFrom: ISODate;
+  params: RehabParams;
+  visitId?: string;           // consultation à l'origine de la modification
+  reason?: string;
+  createdAt: ISODateTime;
+  isDemo?: boolean;            // RC1 : donnée de démonstration (supprimable sans toucher aux données personnelles)
+}
+
+/** Réalisation (= RehabCompletion). L'absence d'enregistrement n'est jamais un « non réalisé ». */
+export interface RehabCompletion {
+  id: string;
+  prescriptionId: string;
+  versionId: string;
+  date: ISODate;
+  slot: number;               // 1…n (plusieurs fois par jour)
+  status: 'done' | 'partial' | 'not_done';
+  prescribed: Omit<RehabParams, 'comment' | 'instructions' | 'frequency'>; // paramètres prescrits figés au moment de la réalisation
+  setsDone?: number;
+  repsDone?: number | string;
+  durationSec?: number;
+  load?: string;
+  comment?: string;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  isDemo?: boolean;            // RC1 : donnée de démonstration (supprimable sans toucher aux données personnelles)
+}
+
+export type RestrictionActivityType = 'run' | 'jump' | 'erg' | 'hyrox' | 'olympic' | 'gymnastics' | 'strength' | 'conditioning' | 'core' | 'mobility';
+export const RESTRICTION_ACTIVITY_LABELS: Record<RestrictionActivityType, string> = { run: 'Course', jump: 'Sauts / impacts', erg: 'Ergomètres', hyrox: 'HYROX', olympic: 'Haltérophilie', gymnastics: 'Gymnastique', strength: 'Force', conditioning: 'Conditioning', core: 'Tronc', mobility: 'Mobilité' };
+
+/** Restriction (= TrainingRestriction). Sans date de fin : active jusqu'à sa levée manuelle. */
+export interface TrainingRestriction {
+  id: string;
+  description: string;
+  visitId?: string;
+  proName?: string;
+  regionIds?: string[];
+  episodeIds?: string[];
+  startDate: ISODate;
+  endDate?: ISODate;
+  exerciseKeywords?: string[];   // noms d'exercices concernés (correspondance explicite)
+  activityTypes?: RestrictionActivityType[];
+  adaptations?: string;
+  status: 'active' | 'lifted' | 'archived';
+  liftedDate?: ISODate;
+  history?: { date: ISODate; change: string }[];
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+  isDemo?: boolean;            // RC1 : donnée de démonstration (supprimable sans toucher aux données personnelles)
+}
+
+/* ----------------------------- Readiness (v1.1.4) ----------------------------- */
+
+/** Score Readiness conservé pour une date, avec la version de l'algorithme qui l'a produit (jamais réécrit par une autre version). */
+export interface ReadinessSnapshot {
+  date: ISODate;                  // clé
+  algorithmVersion: string;       // ex. « readiness-1.0 »
+  score: number | null;           // null = non calculable
+  category: 'good' | 'moderate' | 'recover' | 'low' | 'na';
+  coverage: number;               // 0-100 : somme des poids des dimensions disponibles
+  confidence: 'high' | 'medium' | 'low' | 'none';
+  components: { id: string; weight: number; subScore: number | null; inputs: { key: string; value: number; date: ISODate; nature: 'observed' | 'computed' | 'estimated' }[] }[];
+  computedAt: ISODateTime;
+  firstComputedAt?: ISODateTime;
+}

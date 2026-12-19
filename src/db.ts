@@ -1,0 +1,245 @@
+/**
+ * Persistance locale (IndexedDB) + cache mémoire réactif.
+ *
+ * Toutes les données sont chargées en mémoire au démarrage (volume faible :
+ * quelques Mo au maximum), puis chaque écriture est appliquée au cache ET
+ * à IndexedDB dans une transaction. Si IndexedDB est indisponible (navigation
+ * privée, iframe restreinte), l'application bascule en mode mémoire et
+ * l'indique clairement à l'utilisatrice.
+ */
+import type {
+  BodyCompEntry, ProgramRecord, ProgramVersion, RecoveryEntry, ReferenceEntry,
+  SessionLog, Settings, WeeklyReviewRecord, RecoveryActivityDef, RecoveryActivityLog, SymptomEpisode, SymptomObservation, CareVisit, RehabPrescription, RehabVersion, RehabCompletion, TrainingRestriction, ReadinessSnapshot,
+} from './types';
+import { DEFAULT_RULES } from './types';
+
+export const DB_NAME = 'hybrid2027';
+/** v2 (app 1.1.1) : ajout des stores recoveryDefs et recoveryLogs. La mise à niveau crée uniquement les stores manquants (non destructive). */
+export const DB_VERSION = 5; // v5 (app 1.1.4) : readiness ; v3 (app 1.1.2) : symptomEpisodes, symptomObservations ; v4 (app 1.1.3) : careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions
+
+export const STORES = {
+  programs: 'id',
+  versions: 'id',
+  logs: 'id',
+  recovery: 'date',
+  bodycomp: 'id',
+  references: 'id',
+  reviews: 'id',
+  recoveryDefs: 'id',
+  recoveryLogs: 'id',
+  symptomEpisodes: 'id',
+  symptomObservations: 'id',
+  careVisits: 'id',
+  rehabPrescriptions: 'id',
+  rehabVersions: 'id',
+  rehabCompletions: 'id',
+  restrictions: 'id',
+  readiness: 'date',
+  kv: 'key',
+} as const;
+
+export type StoreName = keyof typeof STORES;
+
+export interface DataState {
+  programs: ProgramRecord[];
+  versions: ProgramVersion[];
+  logs: SessionLog[];
+  recovery: RecoveryEntry[];
+  bodycomp: BodyCompEntry[];
+  references: ReferenceEntry[];
+  reviews: WeeklyReviewRecord[];
+  recoveryDefs: RecoveryActivityDef[];
+  recoveryLogs: RecoveryActivityLog[];
+  symptomEpisodes: SymptomEpisode[];
+  symptomObservations: SymptomObservation[];
+  careVisits: CareVisit[];
+  rehabPrescriptions: RehabPrescription[];
+  rehabVersions: RehabVersion[];
+  rehabCompletions: RehabCompletion[];
+  restrictions: TrainingRestriction[];
+  readiness: ReadinessSnapshot[];
+  settings: Settings;
+}
+
+type Row = Record<string, any>;
+
+let db: IDBDatabase | null = null;
+export let storageMode: 'indexeddb' | 'memory' = 'memory';
+export let storageError: string | undefined;
+
+const state: DataState = {
+  programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [],
+  settings: { rules: { ...DEFAULT_RULES } },
+};
+
+const listeners = new Set<() => void>();
+let revision = 0;
+
+export function subscribe(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+export function getRevision() { return revision; }
+export function getState(): DataState { return state; }
+
+function emit() {
+  revision++;
+  listeners.forEach((l) => l());
+}
+
+function openDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') { reject(new Error('IndexedDB non disponible')); return; }
+    let req: IDBOpenDBRequest;
+    try { req = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      for (const [name, keyPath] of Object.entries(STORES)) {
+        if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, { keyPath });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Ouverture IndexedDB impossible'));
+    req.onblocked = () => reject(new Error('IndexedDB bloquée par un autre onglet'));
+  });
+}
+
+function readAll(store: StoreName): Promise<Row[]> {
+  return new Promise((resolve, reject) => {
+    if (!db) { resolve([]); return; }
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result as Row[]);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function initDB(): Promise<void> {
+  try {
+    db = await openDB();
+    storageMode = 'indexeddb';
+    const [programs, versions, logs, recovery, bodycomp, references, reviews, recoveryDefs, recoveryLogs, symptomEpisodes, symptomObservations, careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions, readiness, kv] = await Promise.all(
+      (Object.keys(STORES) as StoreName[]).map(readAll),
+    );
+    state.programs = programs as ProgramRecord[];
+    state.versions = versions as ProgramVersion[];
+    state.logs = logs as SessionLog[];
+    state.recovery = recovery as RecoveryEntry[];
+    state.bodycomp = bodycomp as BodyCompEntry[];
+    state.references = references as ReferenceEntry[];
+    state.reviews = reviews as WeeklyReviewRecord[];
+    state.recoveryDefs = recoveryDefs as RecoveryActivityDef[];
+    state.recoveryLogs = recoveryLogs as RecoveryActivityLog[];
+    state.symptomEpisodes = symptomEpisodes as SymptomEpisode[];
+    state.symptomObservations = symptomObservations as SymptomObservation[];
+    state.careVisits = careVisits as CareVisit[];
+    state.rehabPrescriptions = rehabPrescriptions as RehabPrescription[];
+    state.rehabVersions = rehabVersions as RehabVersion[];
+    state.rehabCompletions = rehabCompletions as RehabCompletion[];
+    state.restrictions = restrictions as TrainingRestriction[];
+    state.readiness = readiness as ReadinessSnapshot[];
+    const s = kv.find((r) => r.key === 'settings');
+    if (s) state.settings = { ...state.settings, ...s.value, rules: { ...DEFAULT_RULES, ...(s.value?.rules || {}) } };
+  } catch (e: any) {
+    db = null;
+    storageMode = 'memory';
+    storageError = e?.message || String(e);
+  }
+  emit();
+}
+
+/* ------------------------------ Écritures ------------------------------ */
+
+type ArrayStore = Exclude<StoreName, 'kv'>;
+const keyOf = (store: StoreName) => STORES[store];
+
+function txWrite(ops: { store: StoreName; put?: Row[]; del?: string[]; clear?: boolean }[]): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (!db) { resolve(); return; }
+    const names = Array.from(new Set(ops.map((o) => o.store)));
+    const tx = db.transaction(names, 'readwrite');
+    for (const op of ops) {
+      const os = tx.objectStore(op.store);
+      if (op.clear) os.clear();
+      op.del?.forEach((k) => os.delete(k));
+      op.put?.forEach((r) => os.put(r));
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Transaction annulée'));
+  });
+}
+
+function applyToState(store: ArrayStore, put: Row[] = [], del: string[] = [], clear = false) {
+  const k = keyOf(store);
+  let arr = (state as any)[store] as Row[];
+  if (clear) arr = [];
+  if (del.length) arr = arr.filter((r) => !del.includes(r[k]));
+  for (const r of put) {
+    const i = arr.findIndex((x) => x[k] === r[k]);
+    const copy = structuredCloneSafe(r);
+    if (i >= 0) arr[i] = copy; else arr.push(copy);
+  }
+  (state as any)[store] = arr.slice();
+}
+
+function structuredCloneSafe<T>(v: T): T {
+  try { return structuredClone(v); } catch { return JSON.parse(JSON.stringify(v)); }
+}
+
+export interface WriteOp { store: ArrayStore; put?: Row[]; del?: string[]; clear?: boolean }
+
+/** Écriture atomique multi-stores. */
+export async function write(ops: WriteOp[]): Promise<void> {
+  await txWrite(ops.map((o) => ({ ...o, put: o.put?.map(structuredCloneSafe) })));
+  for (const o of ops) applyToState(o.store, o.put, o.del, o.clear);
+  emit();
+}
+
+export const put = (store: ArrayStore, ...rows: Row[]) => write([{ store, put: rows }]);
+export const del = (store: ArrayStore, ...keys: string[]) => write([{ store, del: keys }]);
+
+export async function saveSettings(patch: Partial<Settings>): Promise<void> {
+  state.settings = { ...state.settings, ...patch };
+  await txWrite([{ store: 'kv', put: [{ key: 'settings', value: structuredCloneSafe(state.settings) }] }]);
+  emit();
+}
+
+/** Remplace l'intégralité des données (restauration / suppression). */
+export async function replaceAll(next: Omit<DataState, 'settings'> & { settings?: Settings }): Promise<void> {
+  const ops: { store: StoreName; put?: Row[]; clear?: boolean }[] = [];
+  for (const s of Object.keys(STORES) as StoreName[]) {
+    if (s === 'kv') continue;
+    ops.push({ store: s, clear: true, put: ((next as any)[s] || []).map(structuredCloneSafe) });
+  }
+  const settings: Settings = { rules: { ...DEFAULT_RULES }, ...(next.settings || {}) };
+  ops.push({ store: 'kv', clear: true, put: [{ key: 'settings', value: settings }] });
+  await txWrite(ops);
+  for (const s of Object.keys(STORES) as StoreName[]) {
+    if (s === 'kv') continue;
+    (state as any)[s] = ((next as any)[s] || []).map(structuredCloneSafe);
+  }
+  state.settings = settings;
+  emit();
+}
+
+/* ------------------------------ Stockage ------------------------------ */
+
+export async function requestPersistence(): Promise<boolean | undefined> {
+  try {
+    if (navigator.storage?.persist) return await navigator.storage.persist();
+  } catch { /* ignore */ }
+  return undefined;
+}
+
+export async function storageInfo(): Promise<{ persisted?: boolean; usage?: number; quota?: number }> {
+  const out: { persisted?: boolean; usage?: number; quota?: number } = {};
+  try {
+    if (navigator.storage?.persisted) out.persisted = await navigator.storage.persisted();
+    if (navigator.storage?.estimate) {
+      const e = await navigator.storage.estimate();
+      out.usage = e.usage; out.quota = e.quota;
+    }
+  } catch { /* ignore */ }
+  return out;
+}

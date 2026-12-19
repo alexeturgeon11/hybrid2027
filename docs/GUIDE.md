@@ -1,0 +1,128 @@
+# HYBRID 2027 — Guide d’utilisation (V1.1 Training & Wellness)
+
+## Le cycle de la semaine
+
+1. **Dimanche** : onglet **Coaching** → lisez le bilan, répondez aux questions (4 au maximum), notez vos contraintes → **EXPORTER MON BILAN POUR MON COACH IA** → **Copier le rapport** → collez-le dans ChatGPT.
+2. ChatGPT répond avec un bloc JSON → copiez-le → **IMPORTER MA PROGRAMMATION AJUSTÉE** → collez → **Analyser** → vérifiez le comparatif → **Accepter**.
+3. **Lundi, mardi, jeudi** : **Aujourd’hui** → **Commencer l’entraînement**.
+4. Dimanche : faites aussi la **sauvegarde** (⚙︎ → Sauvegarde complète).
+
+## Premier lancement
+- **Importer mon programme** : collez le JSON du coach ou choisissez un fichier. L’app valide le format, affiche un aperçu (semaines, dates, séances), signale les champs manquants, permet de corriger la date de début, puis demande confirmation.
+- **Charger la démo** : un programme fictif de 4 semaines avec des résultats inventés, signalé partout par un bandeau jaune. Bouton **Supprimer** dans le bandeau ou dans les réglages.
+- Pour faire générer votre premier programme par le coach IA, utilisez le texte de consigne fourni dans `FORMATS.md`.
+
+## L’écran Aujourd’hui : votre plan de match
+Les actions du jour d’abord, l’analyse ensuite. Dans l’ordre :
+1. **À faire aujourd’hui** :
+   - séance prévue (durée, RPE cible, statut), **Commencer** et **Détail** ;
+   - une pastille jaune signale une restriction active ; elle ouvre le détail de la séance ;
+   - plusieurs séances le même jour : une ligne et un bouton par séance ;
+   - sans séance : « Jour de repos », la prochaine séance et sa date prévue, avec l’action secondaire **Commencer plus tôt** (la date prévue est conservée, la date réelle est enregistrée ; le reste du programme ne bouge pas).
+2. **Aperçu de la semaine** :
+   - les 7 jours, le jour actuel encadré, les jours de repos grisés, le statut de chaque séance (✓ réalisée, ✕ sautée, ! non réalisée, cercle vide = à venir) et le nombre de séances réalisées sur prévues ;
+   - touchez un jour pour sa programmation ; s’il compte plusieurs séances, vous choisissez laquelle ;
+   - avant le début du programme : sa semaine 1, marquée « à venir » avec la date de début ; après la fin : la dernière semaine, marquée « terminée (historique) ».
+3. **Check-ins Matin et Soir** : statut (non renseigné, partiel, complété). Un toucher ouvre directement le bon formulaire, enregistré automatiquement.
+4. **Restrictions actives** (seulement s’il y en a) : toujours affichées, quel que soit le Readiness.
+5. **Réhabilitation** du jour : case à cocher, occurrences multiples, ✎ pour les détails, progression « x/y aujourd’hui ».
+6. **Symptômes à suivre** : intensité du jour en un toucher, Nouveau, Résolu. Section repliable.
+7. **Activités favorites** : un toucher enregistre l’activité.
+8. **Readiness** compact (score ou « Non calculable », confiance) ; « Détail › » ouvre Wellness › Tendances › Readiness.
+9. **Signaux de vigilance** (douleurs importantes, symptômes inhabituels…), s’il y en a.
+
+## Pendant une séance (v1.1 : carnet, sans chronomètre)
+- **Check-in** (≈ 30 s) : 5 échelles de 1 à 5 et douleur oui/non (localisation, intensité, commentaire). Tout est facultatif ; **Passer** l’ignore. La séance s’affiche ensuite directement.
+- **Aucun chronomètre** : rien ne démarre, rien n’est mesuré. Les durées et temps de repos prescrits restent affichés à titre indicatif.
+- **Séries** : préremplies (prescription du coach, sinon votre dernière séance comparable, rappelée par « Dernière fois… »). Modifiez si besoin, touchez ✓ ; touchez à nouveau pour décocher.
+- **Exercice terminé** coche toutes les séries de l’exercice d’un geste (**Tout décocher** pour annuler). **Passer** met un exercice de côté (**Reprendre cet exercice** pour revenir dessus).
+- **Navigation libre** : la rangée de noms en haut permet de sauter à n’importe quel exercice, dans l’ordre que vous voulez.
+- **✎ sur un exercice** : remplacer (alternative en un geste), ajouter/retirer une série, RPE de l’exercice, FC moyenne (course, ergo), commentaire.
+- **Score du bloc** (facultatif) : rounds AMRAP, temps For Time, etc. Un **minuteur facultatif** reste disponible pour les blocs EMOM, AMRAP, For Time et intervalles, si vous en avez envie.
+- **Quitter** : la flèche ← sauvegarde tout. La carte « Séance en cours » sur Aujourd’hui permet de reprendre plus tard.
+- **Terminer l’entraînement** (bouton toujours visible en bas) : si des séries ne sont pas cochées, une confirmation propose **Revenir à la séance** ou **Terminer tel quel**.
+- **Bilan de la séance** : date de réalisation, RPE global, énergie après, plaisir (1-5), douleur et localisation, sensations, durée réelle (à saisir vous-même, facultative), FC moyenne et maximale, commentaire, statut (Complété / Modifié, suggéré). **Enregistrer et terminer** ramène à l’accueil.
+- **Saisir après coup** : sur une séance passée non réalisée, le bouton enregistre une séance déjà faite ; la date de réalisation proposée est la date prévue.
+- **Corriger** : Résumé d’une séance → **Rouvrir et corriger**. Le statut est conservé ; terminez à nouveau pour modifier le bilan.
+
+## Ajouter un entraînement supplémentaire (RC4)
+Pour une séance en plus du programme (vélo le soir, course libre, séance de force bonus), n'utilisez pas « Modifier » : il remplace la séance prescrite.
+- **Où** :
+  - **+ Ajouter** en haut de la carte « À faire aujourd'hui », même un jour de repos ou sans programme ;
+  - **Ajouter un entraînement** dans une semaine du Programme ;
+  - **Ajouter un entraînement** ou **Dupliquer en supplémentaire** dans le détail d'une séance ;
+  - Progression › Séances.
+- **Date** : aujourd'hui par défaut, ou une date passée pour une saisie après coup. Les restrictions actives sont rappelées.
+- **Saisie rapide** : nom, type (CrossFit, HYROX, Course, Musculation, Haltérophilie, Gymnastique, Vélo, Rameur, SkiErg, Natation, Marche sportive, Autre), durée réelle, RPE réel, commentaire. Laissez vide ce que vous ne savez pas : rien n'est estimé.
+- **Séance détaillée** : créez vos blocs, exercices et séries, puis **Ouvrir le carnet**. C'est le même carnet que pour une séance du programme : check-in facultatif, séries, bilan, sans chronomètre. Pendant la séance, **Ajouter ou modifier des exercices** reste possible.
+- **Dupliquer** : choisissez une séance du programme ou de votre historique. La copie est indépendante : aucun résultat n'est repris et l'original n'est jamais modifié.
+- **Ensuite** :
+  - le résumé de l'entraînement permet de modifier nom, date, type, durée et RPE, ou le contenu ;
+  - **Supprimer** demande une confirmation.
+- **Où le retrouver** :
+  - étiquette discrète « Supplémentaire » ;
+  - pastille « + n suppl. » sur Aujourd'hui et marque « + » dans l'aperçu de la semaine ;
+  - semaine correspondante dans Programme, et Progression › Séances ;
+  - Coaching : « 3/3 séances programmées réalisées · +2 séances supplémentaires · 5 entraînements réalisés au total ».
+- **Ce qui est compté** :
+  - un supplémentaire compte dans la charge (durée × RPE), la Readiness, les volumes, la progression et les tendances ;
+  - il ne compte **pas** dans l'adhérence au programme.
+
+## Statuts des séances
+À venir · En cours · Complété · Modifié (séries manquantes, ajoutées ou exercice remplacé) · Sauté (via « Sauter » sur le détail de la séance, avec une raison facultative). Une séance passée sans aucun enregistrement apparaît comme « Non réalisé ». Le statut ne dépend jamais d’une durée.
+
+## Wellness : quatre espaces
+Les échelles gardent le même sens partout :
+- énergie, humeur, qualité du sommeil, motivation : 5 = excellent ;
+- fatigue, stress, charge mentale, tensions : 5 = élevé ;
+- douleurs : de 0 à 10.
+
+Une valeur touchée est enregistrée immédiatement ; touchez-la à nouveau pour l’effacer. Rien n’est obligatoire.
+
+### Aujourd’hui
+- **Date** : ‹ › pour changer de jour.
+- **Check-in** : Matin, Soir, Cycle ou Autres.
+- **Symptômes à suivre** et **favoris**.
+- **Cycle** (sensible, exclu des exports par défaut) : indiquez le début des menstruations. Le jour du cycle et la phase sont **estimés** par calcul calendaire (signalés comme estimation) et restent modifiables. Si le dernier début saisi est trop ancien, aucune phase n’est estimée.
+
+### Récupération
+- **Activités** :
+  - touchez une pastille pour enregistrer une occurrence ; un nouveau toucher en ajoute une deuxième ; « Annuler » dans le message corrige ;
+  - ≡ ou appui long : détails facultatifs (durée, température, intensité, programme, régions, note) ;
+  - **Créer** une activité personnalisée ; **Gérer** : favoris, ordre, archivage.
+- **Journal** : semaine par semaine, check-ins et activités ; filtres ; **Modifier** une journée ; corbeille avec annulation.
+
+### Corps & Soins
+- **Carte corporelle** :
+  - touchez des régions (Face, puis Dos ; Haut ⤢ / Bas ⤢ pour agrandir), puis **Enregistrer** : plusieurs régions en une seule action ;
+  - **Épisodes** : actifs, résolus, archivés ; observations successives, récidive, conversion des douleurs anciennes ;
+  - face : votre droite est à gauche de l’écran.
+- **Soins & Réhab** :
+  - **Consultations** : date et professionnel suffisent, le reste est facultatif. Une pastille Physiothérapie peut être complétée en consultation, sans doublon. Un rendez-vous futur n’est pas compté.
+  - **Réhabilitation** : 7 fréquences, statuts Active, En pause, Terminée ou Archivée. Une modification crée une version applicable à partir d’une date ; une pause ou une fin ne réécrit pas l’historique.
+  - **Restrictions** : créer, prolonger, lever, archiver. Avertissement seulement sur une correspondance explicite ; le programme n’est jamais modifié.
+
+### Tendances
+- **Aperçu** : observations de la semaine, chacune avec « Voir les données ».
+- **Readiness** :
+  - score avec confiance et couverture des données ; facteurs favorables, points de vigilance, données manquantes, détail de chaque dimension, références personnelles, historique ;
+  - un score à confiance faible est marqué « peu fiable » ;
+  - c’est une aide à la décision, **pas une autorisation médicale** (méthode : `READINESS.md`).
+- **Indicateurs** : 7, 28 ou 90 jours, ou une période choisie. Référence personnelle en pointillé, comparaison avec la période précédente. « Autres indicateurs » regroupe les mesures secondaires.
+- **Récupération**, **Symptômes** (carte de fréquence : touchez une région) et **Réhab** (prévu, réalisé, partiel, non réalisé, sans saisie ; les fréquences hebdomadaires sont suivies à la semaine).
+
+## Progression
+**Sport & Wellness** : 9 analyses croisées descriptives (charge et HRV, sommeil et énergie, course et symptômes, cycle et séances…). Une association n’est affichée qu’avec assez de données comparables, et n’indique jamais une cause.
+
+**Séances** (RC4) : toutes les séances réalisées, programmées ou supplémentaires (filtre), et statistiques par type d'activité sur 28 jours (nombre, durée réelle renseignée).
+
+Force (1RM estimé par la formule d’Epley et charge maximale par séance, historique avec RPE), Course (km par semaine, allure, **allure à FC comparable** selon une plage de FC réglable), HYROX (8 stations), Composition corporelle (moyennes mensuelles, saisie manuelle ou **CSV RENPHO**), Références (VO2 max, compétitions, tests, physio, santé ; marquage « sensible »).
+
+## Programme
+Phases → semaines → séances. Touchez une séance pour son détail, ✎ pour la modifier (date, consignes, blocs, exercices, séries). **Modifier remplace la séance prescrite** : pour ajouter une séance, utilisez « Ajouter un entraînement ». Une séance datée hors de sa semaine porte la mention « Datée hors de la semaine n ». Chaque semaine liste aussi les entraînements supplémentaires réalisés à ses dates. Toute modification crée une version ; **Historique des versions** permet de consulter, télécharger ou restaurer une version. Les séances déjà réalisées ne sont plus modifiables.
+
+## Export : ce qui part, et où
+L’écran d’export liste les sections incluses (cochables). Le cycle menstruel et les données médicales sensibles sont **toujours décochés par défaut**. Rien n’est envoyé par l’app : vous copiez, téléchargez (Markdown / JSON) ou partagez via la feuille de partage de l’iPhone.
+
+## Sauvegarde
+⚙︎ → **Sauvegarde complète (JSON)** : toutes les données (entraînement, Wellness, symptômes, soins, réhabilitation, restrictions, scores Readiness, réglages). Voir `SAUVEGARDE-RESTAURATION.md`. **Restaurer** remplace les données de l’appareil après aperçu, contrôle d’intégrité et confirmation. Faites une sauvegarde avant toute restauration.

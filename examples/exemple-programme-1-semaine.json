@@ -1,0 +1,184 @@
+{
+  "format": "hybrid2027.program",
+  "schemaVersion": "1.0",
+  "program": {
+    "id": "hybrid2027-exemple-1s",
+    "name": "Exemple — Hybrid 1 semaine",
+    "startDate": "2027-01-04",
+    "goals": ["Force générale", "Endurance aérobie", "Maintien HYROX", "Stabilité du tronc"],
+    "generalInstructions": "3 séances par semaine. Priorité à la qualité technique. Si douleur > 3/10 : réduire la charge ou utiliser l'alternative.",
+    "progressionCriteria": [
+      "+2,5 kg si toutes les séries sont réussies à RPE ≤ cible",
+      "Maintenir si RPE réel = cible",
+      "-5 % si RPE réel > cible + 1 ou douleur"
+    ],
+    "deloadWeeks": [],
+    "phases": [
+      {
+        "id": "ph1",
+        "name": "Fondations",
+        "goal": "Installer la technique et la base aérobie",
+        "weeks": [
+          {
+            "id": "w1",
+            "number": 1,
+            "label": "Semaine 1",
+            "isDeload": false,
+            "notes": "Semaine de reprise : rester 1 à 2 répétitions en réserve.",
+            "sessions": [
+              {
+                "id": "w1-mon",
+                "day": 1,
+                "name": "Endurance & Stability",
+                "type": "Endurance & Stability",
+                "objective": "Base aérobie et stabilité du tronc",
+                "estimatedDurationMin": 60,
+                "targetRPE": 6,
+                "warmup": ["5 min de marche rapide", "Leg swings et ankle rocks, 2 min"],
+                "blocks": [
+                  {
+                    "id": "w1-mon-b1",
+                    "name": "Course Zone 2",
+                    "format": "zone2",
+                    "instructions": "Allure conversationnelle.",
+                    "exercises": [
+                      { "id": "w1-mon-run", "name": "Run Zone 2", "category": "run", "sets": 1, "distanceM": 5000, "durationSec": 1950, "pace": "6:15-6:45/km", "targetHR": "Z2 (135-150)" }
+                    ]
+                  },
+                  {
+                    "id": "w1-mon-b2",
+                    "name": "Circuit tronc",
+                    "format": "rounds",
+                    "rounds": 3,
+                    "instructions": "30 s de transition entre les exercices.",
+                    "exercises": [
+                      { "id": "w1-mon-deadbug", "name": "Dead bug", "category": "core", "sets": 3, "reps": 10, "tempo": "lent", "notes": "Bas du dos plaqué au sol" },
+                      { "id": "w1-mon-sideplank", "name": "Side plank", "category": "core", "sets": 3, "durationSec": 30, "notes": "Chaque côté" },
+                      { "id": "w1-mon-pallof", "name": "Pallof press", "category": "core", "sets": 3, "reps": 12, "loadText": "Élastique moyen", "alternative": "Bird dog" }
+                    ]
+                  },
+                  {
+                    "id": "w1-mon-b3",
+                    "name": "Mobilité",
+                    "format": "mobility",
+                    "exercises": [
+                      { "id": "w1-mon-mob", "name": "Mobilité hanches & thoracique", "category": "mobility", "sets": 1, "durationSec": 480 }
+                    ]
+                  }
+                ],
+                "cooldown": ["Respiration 4-6, 2 min"],
+                "technicalNotes": "La FC prime sur l'allure : ralentir si la FC dépasse 150."
+              },
+              {
+                "id": "w1-tue",
+                "day": 2,
+                "name": "Strength & Power",
+                "type": "Strength & Power",
+                "objective": "Force générale, haut du corps et puissance",
+                "estimatedDurationMin": 70,
+                "targetRPE": 8,
+                "warmup": ["Rameur 5 min progressif", "Barbell complex à vide, 2 tours"],
+                "blocks": [
+                  {
+                    "id": "w1-tue-b1",
+                    "name": "Puissance",
+                    "format": "olympic",
+                    "exercises": [
+                      { "id": "w1-tue-clean", "name": "Power clean", "category": "olympic", "sets": 5, "reps": 3, "load": 40, "restSec": 90, "targetRPE": 7 }
+                    ]
+                  },
+                  {
+                    "id": "w1-tue-b2",
+                    "name": "Force bas du corps",
+                    "format": "strength",
+                    "exercises": [
+                      {
+                        "id": "w1-tue-squat",
+                        "name": "Back squat",
+                        "category": "strength",
+                        "tempo": "30X1",
+                        "restSec": 150,
+                        "sets": [
+                          { "id": "w1-tue-squat-s1", "reps": 5, "load": 55, "targetRPE": 6 },
+                          { "id": "w1-tue-squat-s2", "reps": 5, "load": 60, "targetRPE": 7 },
+                          { "id": "w1-tue-squat-s3", "reps": 5, "load": 60, "targetRPE": 8 },
+                          { "id": "w1-tue-squat-s4", "reps": 5, "load": 60, "targetRPE": 8 }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "w1-tue-b3",
+                    "name": "Haut du corps (superset)",
+                    "format": "strength",
+                    "instructions": "Alterner A1 et A2.",
+                    "exercises": [
+                      { "id": "w1-tue-press", "name": "Strict press", "category": "strength", "sets": 4, "reps": 6, "load": 30, "restSec": 60, "targetRPE": 8 },
+                      { "id": "w1-tue-pullup", "name": "Pull-ups", "category": "gymnastics", "sets": 4, "reps": "5-6", "restSec": 90, "alternative": "Pull-ups avec élastique" }
+                    ]
+                  }
+                ],
+                "cooldown": ["Étirements dorsaux et ischios, 5 min"]
+              },
+              {
+                "id": "w1-thu",
+                "day": 4,
+                "name": "Hybrid CrossFit",
+                "type": "Hybrid CrossFit",
+                "objective": "Gymnastique, conditioning et maintien HYROX",
+                "estimatedDurationMin": 65,
+                "targetRPE": 8,
+                "warmup": ["SkiErg 4 min facile"],
+                "blocks": [
+                  {
+                    "id": "w1-thu-b1",
+                    "name": "Gymnastique",
+                    "format": "emom",
+                    "durationMin": 10,
+                    "intervalSec": 60,
+                    "instructions": "Minutes impaires : T2B ; minutes paires : hollow hold.",
+                    "exercises": [
+                      { "id": "w1-thu-t2b", "name": "Toes-to-bar", "category": "gymnastics", "sets": 5, "reps": 6, "alternative": "Hanging knee raises" },
+                      { "id": "w1-thu-hollow", "name": "Hollow hold", "category": "core", "sets": 5, "durationSec": 30 }
+                    ]
+                  },
+                  {
+                    "id": "w1-thu-b2",
+                    "name": "Metcon",
+                    "format": "amrap",
+                    "durationMin": 16,
+                    "exercises": [
+                      { "id": "w1-thu-wb", "name": "Wall balls", "category": "hyrox", "sets": 1, "reps": 15, "load": 6 },
+                      { "id": "w1-thu-row", "name": "Row", "category": "erg", "sets": 1, "distanceM": 250 },
+                      { "id": "w1-thu-bbj", "name": "Burpee broad jumps", "category": "hyrox", "sets": 1, "reps": 8 }
+                    ]
+                  },
+                  {
+                    "id": "w1-thu-b3",
+                    "name": "Intervalles SkiErg",
+                    "format": "intervals",
+                    "rounds": 6,
+                    "intervalSec": 40,
+                    "restIntervalSec": 20,
+                    "exercises": [
+                      { "id": "w1-thu-ski", "name": "SkiErg", "category": "erg", "sets": 6, "durationSec": 40, "targetRPE": 8 }
+                    ]
+                  },
+                  {
+                    "id": "w1-thu-b4",
+                    "name": "Sled",
+                    "format": "hyrox",
+                    "exercises": [
+                      { "id": "w1-thu-sled", "name": "Sled push", "category": "hyrox", "sets": 4, "distanceM": 20, "load": 80, "restSec": 90 }
+                    ]
+                  }
+                ],
+                "cooldown": ["Marche 3 min", "Étirements quadriceps et mollets"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
