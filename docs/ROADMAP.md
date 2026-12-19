@@ -20,7 +20,7 @@
 | V1.2.9 | Consolidation Nutrition | Non commencé |
 | V1.3.x | Connectivité : Apple Health, Renpho, évolution des échanges de données (incluant éventuellement le CSV) | Non commencé |
 
-**Le CSV est explicitement reporté** à la V1.3.x. Aucun import ni export CSV n'est prévu avant.
+**Le CSV est explicitement reporté** à la V1.3.x : aucun nouvel import ni export CSV n'est prévu avant (par exemple pour la Nutrition). L'import CSV de composition corporelle déjà en production (en-têtes RENPHO, écran Progression) reste tel quel.
 
 ## Règles de séquencement
 
