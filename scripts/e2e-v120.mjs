@@ -93,6 +93,12 @@ const tue = await pg.locator('[data-menu-day="2027-01-05"]').innerText();
 ok('N6', 'Repas dans les bonnes journées', allRight && /Omelette/.test(tue) && /Saumon/.test(tue) && !/Chili/.test(tue), '(chaque repas importé est rattaché à sa date ; mardi 5 janv. : omelette, restants de poulet, saumon…)');
 
 /* ============ N7. Recettes accessibles ============ */
+// Pastilles de recettes : grille de 2, sans flèche, icône Repas/Collation déduite des repas qui les utilisent.
+const tile = pg.locator('[data-recipe="r-poulet-citron"]');
+await tile.scrollIntoViewIfNeeded();
+const tileInfo = await tile.evaluate((el) => ({ kinds: el.querySelector('[data-recipe-kinds]')?.getAttribute('data-recipe-kinds') || '', svgs: el.querySelectorAll('svg').length, w: el.getBoundingClientRect().width, gw: el.parentElement.getBoundingClientRect().width, text: el.innerText }));
+await pg.locator('[data-recipes]').screenshot({ path: join(shots, 'v120-recettes-pastilles.png') });
+ok('N7a', 'Pastilles de recettes', tileInfo.kinds.split(' ').includes('meal') && tileInfo.svgs === tileInfo.kinds.split(' ').length && tileInfo.w < tileInfo.gw * 0.6 && /min/.test(tileInfo.text) && /portion/.test(tileInfo.text) && /kcal/.test(tileInfo.text), `(icônes : ${tileInfo.kinds} ; largeur ${Math.round(tileInfo.w)} px sur ${Math.round(tileInfo.gw)})`);
 await pg.locator('[data-recipe="r-poulet-citron"]').click(); await pg.waitForSelector('[data-recipe-screen]');
 const rtxt = await pg.locator('[data-recipe-screen]').innerText();
 await pg.screenshot({ path: join(shots, 'v120-recette.png'), fullPage: true });

@@ -216,14 +216,29 @@ function MenuView({ initialPlanId }: { initialPlanId?: string }) {
 
       <div className="section" data-recipes>
         <div className="section-title"><h3>Recettes du menu ({plan.content.recipes.length})</h3></div>
-        <div className="card tight">
-          {plan.content.recipes.length ? plan.content.recipes.map((r) => (
-            <button key={r.id} className="list-item" data-recipe={r.id} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, recipeId: r.id })}>
-              <span className="grow"><b>{r.name}</b><div className="xs muted">{fmtServings(r.servings)} portion{r.servings > 1 ? 's' : ''}{[r.prepMin, r.cookMin].some((x) => typeof x === 'number') ? ` · ${(r.prepMin || 0) + (r.cookMin || 0)} min` : ''} · {fmtValue(r.perServing.kcal, 'kcal')} par portion</div></span>
-              <Icon name="chev" />
-            </button>
-          )) : <p className="small muted">Ce menu ne contient pas de recette.</p>}
-        </div>
+        {plan.content.recipes.length ? (
+          <div className="recipe-grid">
+            {plan.content.recipes.map((r) => {
+              const kinds = recipeKinds(meals.filter((m) => m.recipeId === r.id).map((m) => m.category));
+              const time = [r.prepMin, r.cookMin].some((x) => typeof x === 'number') ? `${(r.prepMin || 0) + (r.cookMin || 0)} min` : null;
+              return (
+                <button key={r.id} className="recipe-tile" data-recipe={r.id} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, recipeId: r.id })}>
+                  {kinds.length > 0 && (
+                    <span className="recipe-kinds" data-recipe-kinds={kinds.join(' ')}>
+                      {kinds.map((k) => <span key={k} title={k === 'meal' ? 'Repas' : 'Collation'} aria-label={k === 'meal' ? 'Repas' : 'Collation'}><Icon name={k === 'meal' ? 'meal' : 'apple'} /></span>)}
+                    </span>
+                  )}
+                  <b className="recipe-name">{r.name}</b>
+                  <span className="recipe-meta xs muted">
+                    {time && <span>{time}</span>}
+                    <span>{fmtServings(r.servings)} portion{r.servings > 1 ? 's' : ''}</span>
+                    <span>{fmtValue(r.perServing.kcal, 'kcal')} / portion</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : <div className="card tight"><p className="small muted">Ce menu ne contient pas de recette.</p></div>}
       </div>
 
       <div className="section" data-plan-list>
@@ -403,6 +418,15 @@ function AddMealSheet({ planRecordId, date, onClose }: { planRecordId: string; d
 }
 
 /* ------------------------------ Recette ------------------------------ */
+
+/** Repas ou collation, déduit des repas prévus qui utilisent la recette (une recette n'a pas de type en soi). */
+const SNACK_CATEGORIES: MealCategory[] = ['snack_am', 'snack_pm', 'snack_evening', 'pre_workout', 'during_workout'];
+function recipeKinds(cats: MealCategory[]): ('meal' | 'snack')[] {
+  const out: ('meal' | 'snack')[] = [];
+  if (cats.some((c) => !SNACK_CATEGORIES.includes(c))) out.push('meal');
+  if (cats.some((c) => SNACK_CATEGORIES.includes(c))) out.push('snack');
+  return out;
+}
 
 export function RecipeScreen({ planRecordId, recipeId }: { planRecordId: string; recipeId: string }) {
   const data = useData();
