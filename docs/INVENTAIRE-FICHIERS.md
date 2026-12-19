@@ -1,5 +1,7 @@
 # Inventaire des fichiers du dépôt — V1.1 Training & Wellness `1.1.5` (RC4)
 
+> **Document historique** : instantané de la RC4, préparé pour l’ancien envoi par le navigateur. Depuis le 2026-12-18, les commits passent par git (`PUBLICATION-GITHUB.md`). Les fichiers obsolètes listés ci-dessous ont déjà été retirés du dépôt. Pour la liste à jour : `git ls-files`.
+
 Total : **113 fichiers**. Les archives de livraison (`*.zip`) ne font **pas** partie du dépôt. Les dossiers `node_modules/`, `dist/`, `dist-standalone/` et `test-results/` non plus : ils sont exclus par `.gitignore`.
 
 | Envoi (`PUBLICATION-GITHUB.md`) | Contenu | Fichiers |

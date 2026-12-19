@@ -21,7 +21,8 @@ Progressive Web App **locale** : React + TypeScript, stockage IndexedDB dans le 
 
 ## Installation et mise à jour
 
-- **Publier ou mettre à jour** (GitHub Pages, depuis le navigateur) : `docs/PUBLICATION-GITHUB.md`.
+- **Publier ou mettre à jour** (GitHub Pages, par git, après autorisation) : `docs/PUBLICATION-GITHUB.md`.
+- **Feuille de route et décisions validées** : `docs/ROADMAP.md`, `docs/DECISIONS-FONCTIONNELLES.md` (point d’entrée du projet : `CLAUDE.md`).
 - **Sauvegarder avant toute mise à jour, restaurer après** : `docs/SAUVEGARDE-RESTAURATION.md`.
 - **Valider la version candidate sur iPhone** : `docs/VALIDATION-MANUELLE.md`.
 
