@@ -40,17 +40,17 @@ Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatric
 
 ## 2 bis. Navigation (orientation validée le 2026-12-19, implémentation en attente)
 
-Validées par l'utilisatrice et ChatGPT comme **orientation**. **Rien n'est implémenté** : le développement attend la validation de l'analyse d'impacts (§ 2 ter) par ChatGPT et l'utilisatrice.
+Orientation validée par l'utilisatrice et ChatGPT le 2026-12-19. **Analyse d'impacts (§ 2 ter) approuvée le même jour**, sur le plan fonctionnel par ChatGPT (au commit `bcffb88`) et pour les décisions P-NAV-A à P-NAV-E par l'utilisatrice. **Implémentation prévue en V1.2.1**, après la stabilisation Training & Wellness (V1.1.5 stable) et la validation de la V1.2.0. **Rien n'est développé avant.**
 
 | N° | Décision | Incrément prévu |
 |---|---|---|
 | NAV-01 | Les 5 onglets principaux deviennent **Aujourd'hui · Programme · Nutrition · Wellness · Coaching**. Progression n'est plus un onglet principal, et ses fonctionnalités sont redistribuées. | V1.2.1 |
 | NAV-02 | **Aujourd'hui** : actions quotidiennes, entraînement prévu, check-ins, Readiness, Nutrition quotidienne, rappels et restrictions. | V1.2.1 |
-| NAV-03 | **Programme** : planification, historique des séances (programmées et supplémentaires), performances sportives (Force, Course, HYROX), références sportives, tests et compétitions. Organisation cible proposée : trois sous-sections, **Planification · Historique · Performances**. | V1.2.1 |
-| NAV-04 | **Nutrition** : journal alimentaire, menus, recettes, épicerie, et toutes les fonctionnalités de la feuille de route Nutrition. La **composition corporelle** y entre à partir de la V1.2.7, en réutilisant l'existant (écran, calculs, import CSV). | V1.2.1, puis V1.2.7 |
+| NAV-03 | **Programme** : planification, historique des séances (programmées et supplémentaires), performances sportives (Force, Course, HYROX), références sportives, tests et compétitions. Organisation retenue : trois sous-sections, **Planification · Historique · Performances**. | V1.2.1 |
+| NAV-04 | **Nutrition** : journal alimentaire, menus, recettes, épicerie, et toutes les fonctionnalités de la feuille de route Nutrition. La **composition corporelle** y est **déplacée dès la V1.2.1**, telle quelle (écran, calculs, import CSV), selon P-NAV-A. La V1.2.7 reste consacrée à son **enrichissement**. | V1.2.1 (déplacement), V1.2.7 (enrichissement) |
 | NAV-05 | **Wellness** : fonctionnalités actuelles, analyses croisées Sport & Wellness dans **Tendances**, et références de santé et de physiothérapie, selon ce que le modèle existant permet. | V1.2.1 |
 | NAV-06 | **Coaching** : bilans hebdomadaires, analyses globales, objectifs et ajustements, échanges avec le coach IA. | V1.2.1 |
-| NAV-07 | **Séquencement et garde-fous.** V1.1.5 : aucun changement de navigation. V1.2.0 : suite de la validation. V1.2.1 : nouvelle navigation et journal, sous réserve de l'analyse d'impacts. V1.2.7 : composition corporelle dans Nutrition. V1.2.8 : analyses croisées Sport, Wellness et Nutrition. **Aucune fonctionnalité ne devient inaccessible.** On ne supprime aucune donnée historique et on ne redéveloppe aucun moteur de calcul. L'import CSV existant est conservé. Pas de migration de données pour la seule navigation, sauf nécessité démontrée. Les bilans, l'analyse et les règles de confidentialité sont préservés. Le périmètre des autres incréments Nutrition ne change pas. | — |
+| NAV-07 | **Séquencement et garde-fous.** V1.1.5 : aucun changement de navigation. V1.2.0 : suite de la validation. V1.2.1 : nouvelle navigation, journal et déplacement de la composition corporelle dans Nutrition (analyse d'impacts approuvée). V1.2.7 : enrichissement de la composition corporelle. V1.2.8 : analyses croisées Sport, Wellness et Nutrition. **Aucune fonctionnalité ne devient inaccessible.** On ne supprime aucune donnée historique et on ne redéveloppe aucun moteur de calcul. L'import CSV existant est conservé. Pas de migration de données pour la seule navigation, sauf nécessité démontrée. Les bilans, l'analyse et les règles de confidentialité sont préservés. Le périmètre des autres incréments Nutrition ne change pas. | — |
 
 NAV-01 remplacera, à la V1.2.1, la décision technique D-N1 de la V1.2.0 (« pas de 6ᵉ onglet, Nutrition ouverte depuis Aujourd'hui et Coaching »). Les deux gardent cinq onglets.
 
@@ -63,7 +63,7 @@ NAV-01 remplacera, à la V1.2.1, la décision technique D-N1 de la V1.2.0 (« pa
 | Force | `Strength` | Programme › Performances | Déplacer l'appel du composant, sans toucher au calcul |
 | Course | `Running` | Programme › Performances | Idem |
 | HYROX | `Hyrox` | Programme › Performances | Idem |
-| Composition | `Body` + `BodyCompSheet` + import CSV (`parseBodyCompCSV`) | Nutrition (V1.2.7) ; **avant, voir P-NAV-A** | Idem |
+| Composition | `Body` + `BodyCompSheet` + import CSV (`parseBodyCompCSV`) | Nutrition **dès la V1.2.1** (P-NAV-A validée) | Idem |
 | Références | `References` (store `references`, types `vo2max`, `competition`, `test`, `physio`, `health`) | Sport (vo2max, compétition, test) → Programme › Performances ; santé (physio, health) → Wellness | Deux vues filtrées sur **le même store**. Aucune migration. |
 | Sport & Wellness | `CrossTab` (déjà dans `Insights.tsx`, moteur `logic/insights.ts`) | Wellness › Tendances | Le rebranchement `registerCrossOpener` pointe aujourd'hui vers l'onglet Progression |
 | Séances | `SessionsHistory` (`Extra.tsx`) | Programme › Historique | Déplacer l'appel du composant |
@@ -89,21 +89,25 @@ NAV-01 remplacera, à la V1.2.1, la décision technique D-N1 de la V1.2.0 (« pa
 ### Risques
 
 1. **Surcharge de Programme.** Avec 3 sous-sections, et des onglets internes dans Performances (Force · Course · HYROX · Références), on aurait deux niveaux d'onglets. Atténuation : Planification reste l'écran actuel, inchangé et ouvert par défaut.
-2. **Composition corporelle entre la V1.2.1 et la V1.2.7** : elle ne doit pas devenir inaccessible (P-NAV-A).
-3. **Habitudes** : l'utilisatrice cherchera Progression. Atténuation : un message ou un raccourci la première fois (P-NAV-E).
+2. **Composition corporelle** : elle reste accessible sans interruption, puisqu'elle passe directement de Progression à Nutrition en V1.2.1 (P-NAV-A validée).
+3. **Habitudes** : l'utilisatrice cherchera Progression. Aucun message de transition ne sera ajouté (P-NAV-E validée).
 4. **Tests** : beaucoup de scripts naviguent par le libellé « Progression ». On les adapte sans réduire la couverture.
 
-### Stratégie de transition minimale proposée (V1.2.1)
+### Stratégie de transition minimale (V1.2.1, approuvée)
 
 On déplace les composants existants sous les nouveaux onglets. On ne les réécrit pas, on ne touche à aucun calcul, à aucun store ni à aucun format. On supprime ensuite `ProgressScreen`, qui ne sert plus que de conteneur.
 
-### Décisions supplémentaires à valider (propositions)
+### Décisions complémentaires (validées par l'utilisatrice le 2026-12-19)
 
-- **P-NAV-A.** Composition corporelle de la V1.2.1 à la V1.2.7 : (a) **Programme › Performances › Composition**, temporairement (recommandé : zéro développement, accès conservé) ; (b) Wellness ; (c) Nutrition dès la V1.2.1, telle quelle. L'option (c) avancerait la V1.2.7.
-- **P-NAV-B.** Références : séparer par type, sport dans Programme et santé dans Wellness, en gardant un seul store. Les VO2 max vont côté sport.
-- **P-NAV-C.** Programme › Performances : sous-onglets Force · Course · HYROX · Références.
-- **P-NAV-D.** Programme s'ouvre sur Planification (l'écran actuel).
-- **P-NAV-E.** Un rappel unique « Progression a déménagé » après la mise à jour. Il ne serait pas enregistré dans les données exportées.
+| N° | Décision | Statut |
+|---|---|---|
+| P-NAV-A | La composition corporelle est déplacée **dans Nutrition dès la V1.2.1**, en réutilisant intégralement l'existant, import CSV compris. Aucun enrichissement fonctionnel avant la V1.2.7, qui reste consacrée à cet enrichissement. | Validée |
+| P-NAV-B | Les références sont séparées par espace : sport (VO2 max, compétitions, tests) dans Programme › Performances, santé (physiothérapie, santé) dans Wellness. Le store `references` reste commun, et les règles de confidentialité existantes (drapeau `sensitive`, exclusion des exports par défaut) ne changent pas. | Validée |
+| P-NAV-C | Programme › Performances : pastilles **Force · Course · HYROX · Références**. | Validée |
+| P-NAV-D | Programme s'ouvre par défaut sur **Planification** (l'écran actuel). | Validée |
+| P-NAV-E | **Aucun message de transition**, et aucun mécanisme de notification associé. | Validée |
+
+Tous les garde-fous de NAV-07 et de cette analyse restent en vigueur.
 
 ## 3. Décisions V1.2.0 en attente de validation
 
