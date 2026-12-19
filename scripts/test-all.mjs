@@ -2,8 +2,8 @@
  * Exécute l'ensemble des tests automatisés et produit un rapport.
  *   npm test              (compile puis teste)
  *   node scripts/test-all.mjs --no-build
- * Prérequis : dépendances installées (npm install), navigateurs Playwright (npx playwright install chromium), commande « unzip ».
- * Les anciennes versions publiées (fixtures) sont dans tests/fixtures/builds.zip (extraites dans un dossier temporaire).
+ * Prérequis : dépendances installées (npm install), navigateurs Playwright (npx playwright install chromium), commande « unzip » (ou « tar » de Windows 10+).
+ * Les anciennes versions publiées (fixtures) sont dans tests/fixtures/builds.zip et build-1.1.5-rc.4.zip (extraites dans un dossier temporaire).
  */
 import { execSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -12,7 +12,13 @@ import { tmpdir } from 'node:os';
 
 const root = process.cwd();
 const fx = mkdtempSync(join(tmpdir(), 'h27-fx-'));
-execSync(`unzip -q "${join(root, 'tests/fixtures/builds.zip')}" -d "${fx}"`);
+/** Extraction d'une archive zip : « unzip » si présent, sinon « tar » (bsdtar intégré à Windows 10+ lit les zip). */
+const extract = (zip) => {
+  try { execSync(`unzip -q -o "${zip}" -d "${fx}"`, { stdio: 'ignore' }); }
+  catch { execSync(`"${process.platform === 'win32' ? join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar'}" -xf "${zip}" -C "${fx}"`, { stdio: 'ignore' }); }
+};
+extract(join(root, 'tests/fixtures/builds.zip'));
+extract(join(root, 'tests/fixtures/build-1.1.5-rc.4.zip')); // V1.2.0 : RC4 telle que publiée (base v5), pour la migration v5 → v6
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -31,6 +37,8 @@ steps.push(
   { id: 'rc2', label: 'RC2/RC3 — Aujourd’hui « plan de match » (3 tailles d’iPhone, repos, commencer plus tôt, programme à venir ou terminé, séances multiples, sans programme)', cmd: 'node scripts/e2e-rc2.mjs' },
   { id: 'rc1', label: 'RC1 — consolidation (production 1.1.0, GitHub Pages, hors ligne, mise à jour, intégrité)', cmd: `node scripts/e2e-rc1.mjs "${B('1.1.0')}"` },
   { id: 'rc4', label: 'RC4 — entraînements supplémentaires (18 tests d’acceptation + défaut reproduit et migration directe depuis la production 1.1.0)', cmd: `node scripts/e2e-rc4.mjs "${B('1.1.0')}"` },
+  { id: 'nutrition-logic', label: 'V1.2.0 — Nutrition : logique (valeurs inconnues, portions, import atomique, chevauchements)', cmd: 'npx tsx scripts/test-nutrition.ts' },
+  { id: 'v1.2.0', label: 'V1.2.0 — Nutrition Foundation & Meal Planning (24 tests d’acceptation, migration depuis la RC4)', cmd: `node scripts/e2e-v120.mjs "${B('1.1.5-rc.4')}"` },
 );
 const out = [];
 for (const s of steps) {

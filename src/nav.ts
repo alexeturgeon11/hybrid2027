@@ -16,7 +16,11 @@ export type Route =
   | { name: 'extraAdd'; date?: string }
   | { name: 'extraQuick'; date?: string; logId?: string }
   | { name: 'extraEdit'; date?: string; logId?: string; fromSessionId?: string; fromLogId?: string }
-  | { name: 'extraDuplicate'; date?: string };
+  | { name: 'extraDuplicate'; date?: string }
+  // V1.2.0 — Nutrition (espace ouvert depuis Aujourd'hui et Coaching ; la barre du bas garde ses 5 onglets)
+  | { name: 'nutrition'; view?: 'day' | 'menu'; date?: string; planId?: string }
+  | { name: 'nutritionRecipe'; planRecordId: string; recipeId: string }
+  | { name: 'importNutrition' };
 
 interface NavState { tab: Tab; stack: Route[] }
 let nav: NavState = { tab: 'today', stack: [] };

@@ -632,3 +632,187 @@ export interface ReadinessSnapshot {
   computedAt: ISODateTime;
   firstComputedAt?: ISODateTime;
 }
+
+/* ----------------------------- Nutrition (v1.2.0) ----------------------------- */
+/*
+ * Planification d'abord : un menu hebdomadaire (hybrid2027.nutritionPlan) est importé tel quel
+ * (contenu original immuable) et projeté en « repas prévus » modifiables (copies de travail).
+ * Un repas prévu n'est JAMAIS une consommation : le journal réel arrive en V1.2.1.
+ * Convention des valeurs : null (ou absent) = inconnu ; 0 = réellement nul. Jamais de micronutriments.
+ */
+
+/** Provenance d'une valeur nutritionnelle. */
+export type NutritionSource = 'ai_estimate' | 'product_label' | 'manual' | 'recipe_calculated' | 'external' | 'unknown';
+export const NUTRITION_SOURCE_LABELS: Record<NutritionSource, string> = {
+  ai_estimate: 'Estimation du coach IA', product_label: 'Valeur déclarée du produit', manual: 'Saisie manuelle',
+  recipe_calculated: 'Calculée à partir de la recette', external: 'Source externe', unknown: 'Provenance inconnue',
+};
+
+/** Valeurs nutritionnelles (une portion, une quantité, une recette entière ou un repas). */
+export interface NutritionValues {
+  kcal: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  fiberG?: number | null;      // facultatif
+  source: NutritionSource;
+}
+
+/** Catégories de repas (flexibles : aucun nombre fixe, plusieurs repas par catégorie possibles). */
+export type MealCategory = 'breakfast' | 'snack_am' | 'lunch' | 'snack_pm' | 'dinner' | 'snack_evening' | 'pre_workout' | 'during_workout' | 'post_workout' | 'other';
+export const MEAL_CATEGORIES: MealCategory[] = ['breakfast', 'snack_am', 'lunch', 'snack_pm', 'dinner', 'snack_evening', 'pre_workout', 'during_workout', 'post_workout', 'other'];
+export const MEAL_CATEGORY_LABELS: Record<MealCategory, string> = {
+  breakfast: 'Déjeuner', snack_am: 'Collation AM', lunch: 'Dîner', snack_pm: 'Collation PM', dinner: 'Souper',
+  snack_evening: 'Collation soirée', pre_workout: 'Avant entraînement', during_workout: 'Pendant entraînement', post_workout: 'Après entraînement', other: 'Autre',
+};
+
+/** Profil de journée (associé aux objectifs importés ; jamais déduit automatiquement). */
+export type DayProfile = 'rest' | 'endurance' | 'strength' | 'crossfit' | 'hyrox' | 'competition' | 'custom';
+export const DAY_PROFILES: DayProfile[] = ['rest', 'endurance', 'strength', 'crossfit', 'hyrox', 'competition', 'custom'];
+export const DAY_PROFILE_LABELS: Record<DayProfile, string> = { rest: 'Repos', endurance: 'Endurance', strength: 'Force', crossfit: 'CrossFit', hyrox: 'HYROX', competition: 'Compétition', custom: 'Personnalisé' };
+
+/** Objectif nutritionnel importé (aucune valeur calculée par l'application). */
+export interface NutritionTarget {
+  kcal: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  fiberG?: number | null;
+  note?: string;
+}
+export interface NutritionTargets {
+  source: 'coach' | 'manual';
+  daily?: NutritionTarget;
+  weekly?: NutritionTarget;
+  byProfile?: Partial<Record<DayProfile, NutritionTarget>>;
+}
+
+export interface Ingredient { id?: string; name: string; quantity?: number | null; unit?: string; note?: string }
+
+/** Recette du menu. perServing = valeurs d'UNE portion préparée ; total = recette entière (si fourni). */
+export interface Recipe {
+  id: string;
+  name: string;
+  description?: string;
+  servings: number;                     // portions préparées
+  totalQuantity?: { amount: number; unit: string };
+  prepMin?: number;
+  cookMin?: number;
+  ingredients: Ingredient[];
+  instructions: string[];
+  perServing: NutritionValues;
+  total?: NutritionValues;
+  storage?: string;                     // conservation / restants
+  tags?: string[];
+}
+
+/** Aliment ou produit hors recette, avec sa quantité et ses valeurs pour cette quantité. */
+export interface FoodItemPortion { name: string; quantity?: number | null; unit?: string; values: NutritionValues }
+
+/** Membre du foyer (portions familiales). « isUser » = l'utilisatrice. */
+export interface HouseholdMember { id: string; label: string; isUser?: boolean }
+
+/** Portions familiales d'un repas : servies, par membre, mises de côté pour des restants. */
+export interface MealHousehold {
+  servingsServed?: number;                       // portions servies au repas (toutes personnes)
+  portions?: { memberId: string; servings: number }[]; // portions des autres membres (jamais supposées identiques)
+  leftoverServings?: number;                     // portions réservées pour des restants
+  leftoverFor?: string[];                        // identifiants des repas qui consommeront ces restants
+}
+
+/** Repas prévu tel qu'importé (contenu original). */
+export interface PlanMeal {
+  id: string;
+  category: MealCategory;
+  time?: string;                 // HH:MM, facultatif
+  name: string;
+  description?: string;
+  recipeId?: string;
+  personalServings?: number;     // portion personnelle prévue (fractions acceptées)
+  items?: FoodItemPortion[];
+  values?: NutritionValues;      // valeurs du repas complet pour la portion personnelle (prioritaires)
+  household?: MealHousehold;
+  leftoverFrom?: string;         // repas d'origine des restants
+  notes?: string;
+}
+export interface PlanDay {
+  date: ISODate;
+  profile?: DayProfile;
+  profileLabel?: string;
+  training?: string;             // contexte sportif facultatif (texte)
+  notes?: string;
+  meals: PlanMeal[];
+}
+/** Contenu normalisé d'un plan importé (immuable une fois enregistré). */
+export interface NutritionPlanContent {
+  id: string;                    // identifiant stable fourni par le coach
+  name: string;
+  version?: number | string;
+  createdAt?: ISODateTime;
+  startDate: ISODate;
+  endDate: ISODate;
+  goals: string[];
+  notes?: string;
+  sportContext?: { programId?: string; summary?: string };
+  household?: { members: HouseholdMember[] };
+  targets?: NutritionTargets;
+  recipes: Recipe[];
+  days: PlanDay[];
+}
+
+/** Store nutritionPlans : un import = un enregistrement (historique conservé, jamais écrasé). */
+export interface NutritionPlanRecord {
+  id: string;                    // interne : `${planId}#${importSeq}`
+  planId: string;
+  importSeq: number;             // 1, 2, 3… pour un même planId
+  name: string;
+  startDate: ISODate;
+  endDate: ISODate;
+  schemaVersion: string;
+  hash: string;                  // empreinte du contenu (détection d'un réimport identique)
+  importedAt: ISODateTime;
+  fileName?: string;
+  content: NutritionPlanContent;
+  /** Jours cédés à un autre menu (stratégie de chevauchement choisie à l'import). Réversible : supprimer le menu prioritaire rend ces jours. */
+  yields?: { to: string; dates: ISODate[]; at: ISODateTime }[];
+  /** Plan entièrement remplacé par une version plus récente (conservé dans l'historique). */
+  supersededBy?: string;
+  history?: { at: ISODateTime; change: string }[];
+  isDemo?: boolean;
+  updatedAt: ISODateTime;
+}
+
+/** États prévus d'un repas (seul « planned » est utilisé en V1.2.0 ; les autres arrivent avec le journal V1.2.1). */
+export type MealLogStatus = 'planned' | 'eaten_as_planned' | 'eaten_modified' | 'replaced' | 'not_eaten' | 'not_logged' | 'pending_analysis';
+
+/** Store nutritionMeals : copie de travail d'un repas prévu (déplaçable, portion modifiable…). */
+export interface PlannedMealRecord {
+  id: string;                    // `${planRecordId}:${sourceMealId}` ou identifiant généré (repas ajouté)
+  planRecordId: string;
+  sourceMealId?: string;         // identifiant du repas dans le plan importé
+  origin: 'import' | 'added';
+  plannedDate: ISODate;          // date d'origine (import) ou d'ajout
+  date: ISODate;                 // date actuelle (après déplacement)
+  category: MealCategory;
+  time?: string;
+  order: number;
+  name: string;
+  description?: string;
+  recipeId?: string;
+  personalServings?: number;     // portion personnelle prévue actuelle
+  originalServings?: number;     // portion personnelle à l'import
+  /** Copie figée des valeurs par portion de la recette au moment de l'import (une recette modifiée ensuite ne change pas ce repas). */
+  recipePerServing?: NutritionValues;
+  items?: FoodItemPortion[];
+  mealValues?: NutritionValues;  // valeurs du repas complet pour originalServings
+  household?: MealHousehold;
+  leftoverFrom?: string;
+  notes?: string;
+  removed?: boolean;             // retiré du menu (conservé pour l'historique, rétablissable)
+  status: MealLogStatus;         // toujours « planned » en V1.2.0
+  revision: number;              // incrémenté à chaque modification (futures analyses IA : détection de version)
+  changes: { at: ISODateTime; kind: 'move' | 'swap' | 'portion' | 'add' | 'remove' | 'restore' | 'postpone'; detail: string }[];
+  isDemo?: boolean;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}

@@ -1,0 +1,149 @@
+# Nutrition — architecture (V1.2.0 « Nutrition Foundation & Meal Planning »)
+
+> Version de référence : 1.1.5-rc.4 (étiquette git `pre-v1.2.0`, point de restauration). Version livrée : **1.2.0-rc.1**, branche `amelioration/nutrition-v1.2.0`.
+> Principe : **planifier plutôt que comptabiliser**. Le coach IA prépare un menu ; l'app le présente, le rend modifiable et, plus tard (V1.2.1), permettra de confirmer ce qui a été mangé. Aucun calcul à faire pour l'utilisatrice.
+
+## 1. Audit préalable (résumé)
+
+| Point examiné | Constat | Conséquence pour la Nutrition |
+|---|---|---|
+| Persistance | IndexedDB `hybrid2027` v5, 17 stores + `kv`, cache mémoire réactif, écritures atomiques multi-stores (`write([...])`). La mise à niveau crée seulement les stores manquants. | Base **v6** : 2 stores ajoutés, aucune transformation. Import en une transaction. |
+| Conventions | Dates locales `AAAA-MM-JJ`, horodatages ISO, identifiants stables, `null`/absent = inconnu, `0` = zéro réel, `isDemo` pour les données fictives. | Reprises telles quelles. |
+| Import/export | Coach → app : `hybrid2027.program`, `hybrid2027.adjustment` ; app → coach : `hybrid2027.weeklyReport` (nom réel, pas `hybrid2027.weekly`) ; `hybrid2027.backup` (schéma 1.0). Importeur tolérant (bloc ```json, guillemets typographiques). | Nouveau contrat `hybrid2027.nutritionPlan` 1.0 ; le bilan reste **1.6 inchangé** ; sauvegarde **1.1** (sections ajoutées, 1.0 toujours acceptée). |
+| Navigation | 5 onglets en bas ; écrans empilés (`go`/`back`) ; feuilles modales. Les tests RC1–RC4 vérifient l'ordre de l'écran Aujourd'hui et la place des check-ins sur 3 tailles d'iPhone. | Pas de 6ᵉ onglet (voir § 3). |
+| Composants | `Sheet`, `Seg`, `Banner`, `TopBar`, `FilePick`, `confirmDialog`, `toast`, puces `.chip`, palette crème/sauge. | Réutilisés ; seuls ajouts CSS : `.macros`, `.meal-row`, `.chip.planned`. |
+| Tests | 197 vérifications (Chromium), fixtures des versions publiées. `unzip` requis (absent sous Windows). | Repli sur `tar` de Windows ; fixture RC4 ajoutée pour la migration v5 → v6. |
+| Risques | Perte de données à la migration ; écrasement silencieux d'un menu ; données inconnues comptées comme 0 ; surcharge de l'écran Aujourd'hui ; contrats IA modifiés en douce. | Chacun couvert par un test d'acceptation (N1–N24) et par `scripts/test-nutrition.ts`. |
+
+## 2. Architecture fonctionnelle livrée
+
+| Espace | Ce qui est opérationnel en V1.2.0 | Prévu plus tard (non affiché) |
+|---|---|---|
+| **Aujourd'hui** | Bouton « Nutrition » (bol) dans l'en-tête ; une ligne compacte « Nutrition · n repas prévus · prochain repas », **sous** les check-ins, seulement si un menu couvre la journée. | Pastille « J'ai faim » (1.2.5), hydratation et suppléments (1.2.6), repas en attente d'analyse (1.2.2). |
+| **Nutrition › Journée** | Date sélectionnée, menu actif, profil de journée et contexte sportif, apports **prévus** (kcal, P, G, L, fibres si connues), objectif importé (repère neutre), prochain repas (si une heure est donnée), liste des repas prévus, ajout d'un repas. | Confirmation « mangé / modifié / remplacé / non mangé » (1.2.1). |
+| **Nutrition › Menu de la semaine** | 7 journées, repas et totaux prévus, recettes du menu, repas retirés, tous les menus (en cours / à venir / historique), suppression explicite d'un menu. | Épicerie, restants complets, repas familiaux (1.2.4). |
+| **Feuille d'un repas** | Valeurs pour ma portion et provenance, portions personnelles et familiales, restants, recette ; actions : portion, déplacer, interchanger, reporter au lendemain, retirer / rétablir ; historique des modifications. | — |
+| **Recette** | Portions préparées, temps, valeurs par portion et totales, ingrédients, étapes, conservation, repas qui l'utilisent. | Banque personnelle (1.2.3). |
+| **Coaching** | « IMPORTER MON MENU DE LA SEMAINE » (avec ou sans programme) : fichier ou collage → vérification → aperçu (période, journées, repas, recettes, données manquantes, chevauchements) → confirmation ou annulation. | Export `foodAnalysisRequest`, import `nutritionAdjustment` / `foodAnalysisResult` (1.2.2). |
+| **Progression** | Inchangée. | Tendances nutrition, composition corporelle, analyses croisées (1.2.7–1.2.8). |
+
+## 3. Navigation retenue (décision D-N1, à valider)
+
+**Solution : la barre du bas garde ses 5 onglets** (Aujourd'hui, Programme, Progression, Wellness, Coaching). La Nutrition est un **espace** ouvert depuis :
+1. le bouton bol de l'en-tête d'Aujourd'hui (toujours visible, cible de 42 px) ;
+2. la ligne Nutrition d'Aujourd'hui (placée **après** séance du jour → aperçu de la semaine → check-ins) ;
+3. Coaching (import et « Mes menus »).
+
+La barre du bas reste visible dans l'espace Nutrition. Justification :
+- six onglets sur un iPhone SE (375 px) font des cibles de 62 px de large avec des libellés tronqués ;
+- les 3 priorités de l'écran Aujourd'hui ne bougent pas (tests N20/N21 et RC2 T4) ;
+- en V1.2.0 la Nutrition est consultée quelques fois par jour, sans saisie ;
+- aucun test de régression ni habitude de l'utilisatrice n'est cassé.
+
+**À réévaluer en V1.2.1** (journal quotidien, usage plus fréquent). Option envisagée : regrouper Programme et Progression sous un onglet « Entraînement », avec deux sous-vues, pour libérer une place à « Nutrition ».
+
+## 4. Modèle conceptuel et persistance
+
+```
+NutritionPlanRecord (store nutritionPlans, v6)          ← un import = un enregistrement, jamais écrasé
+ ├─ content : NutritionPlanContent (immuable)            ← le JSON importé, normalisé
+ │    ├─ targets : NutritionTargets (daily, weekly, byProfile)        = NutritionTarget
+ │    ├─ household.members[] : HouseholdMember
+ │    ├─ recipes[] : Recipe ─ ingredients[] : Ingredient ; perServing / total : NutritionValues
+ │    └─ days[] : PlanDay (profile : DayProfile) ─ meals[] : PlanMeal ─ items[] : FoodItemPortion ; household : MealHousehold
+ ├─ yields[] : jours cédés à un autre menu (chevauchement)  ← réversible
+ └─ supersededBy : version plus récente du même plan.id
+
+PlannedMealRecord (store nutritionMeals, v6)            ← copie de travail d'un PlanMeal (ou repas ajouté)
+ ├─ planRecordId → NutritionPlanRecord ; sourceMealId → PlanMeal.id
+ ├─ date (actuelle) / plannedDate (d'origine) ; category ; time ; order
+ ├─ recipePerServing : copie FIGÉE des valeurs de la recette à l'import
+ ├─ personalServings / originalServings ; items ; mealValues ; household ; leftoverFrom
+ ├─ status : MealLogStatus (toujours « planned » en V1.2.0)
+ └─ revision + changes[] (move, swap, portion, add, remove, restore, postpone)
+```
+
+Correspondance avec les entités du cahier des charges :
+
+| Entité | Réalisation V1.2.0 | Statut |
+|---|---|---|
+| NutritionPlan | `NutritionPlanRecord` + `NutritionPlanContent` | livré |
+| NutritionDay | `PlanDay` (dans le contenu) | livré |
+| PlannedMeal | `PlanMeal` (importé) + `PlannedMealRecord` (copie de travail) | livré |
+| Recipe, Ingredient | `Recipe`, `Ingredient` (dans le contenu du plan) | livré |
+| FoodItem | `FoodItemPortion` (aliment + quantité + valeurs) | livré (forme minimale) |
+| NutritionValues | `NutritionValues` (+ `source` = DataSource) | livré |
+| Portion | `personalServings`, `MealHousehold` (servies, par membre, restants) | livré |
+| NutritionTarget | `NutritionTarget` / `NutritionTargets` | livré (import seulement) |
+| DataSource | `NutritionSource` : ai_estimate, product_label, manual, recipe_calculated, external, unknown | livré |
+| FoodLogEntry | futur store `foodLog` : `{ id, date, plannedMealId?, status: MealLogStatus, values, source, revision, createdAt }` | **1.2.1** |
+| MealAnalysis | futur store `mealAnalyses` : `{ id, foodLogId, requestId, mealRevision, result, importedAt }` | **1.2.2** |
+| MealAttachment | futur store `attachments` : Blob dans IndexedDB, référencé par id (jamais en Base64 dans les bilans) | **1.2.2** |
+| GroceryItem, LeftoverBatch | dérivés des recettes et de `MealHousehold.leftover*` | **1.2.4** |
+| HydrationEntry, SupplementRoutine, SupplementIntake | stores dédiés | **1.2.6** |
+| BodyMeasurement | extension de `bodycomp` (ou store `measurements`) avec le format de mesure normalisé (§ 7) | **1.2.7** |
+
+Aucun store futur n'est créé : chaque incrément ajoutera les siens (création seulement, comme depuis la v2).
+
+### Règles de calcul (`src/logic/nutrition.ts`)
+- **Inconnu ≠ zéro** : chaque total garde le nombre de valeurs connues et inconnues ; un total partiel s'affiche « 520 kcal + ? », un total sans valeur « non renseigné ».
+- **Portion personnelle seulement** : valeurs du repas = `mealValues × (portion actuelle / portion d'origine)` ; sinon `recipePerServing × portion` + aliments. La recette entière n'est jamais comptée.
+- **Valeurs figées** : une nouvelle version du menu, ou une recette modifiée, ne recalcule jamais un repas déjà planifié.
+- **Objectifs** : importés, affichés comme repères neutres, jamais calculés ni ajustés automatiquement (poids, Readiness, séance annulée).
+- **Présentation non punitive** : aucun rouge, aucune « calorie restante », aucun écart présenté comme un échec.
+
+## 5. Versionnement et historique
+
+| Situation | Comportement |
+|---|---|
+| Réimport identique (même `plan.id`, même empreinte de contenu normalisé) | « Déjà importé à l'identique », aucune écriture. |
+| Même `plan.id`, contenu différent | Nouvelle version (`importSeq` + 1). L'ancienne reçoit `supersededBy` et reste consultable, avec ses modifications. |
+| Autre menu sur des jours communs | Conflit présenté ; choix explicite : « le nouveau s'applique » (l'ancien cède ces jours) ou « garder l'ancien » (le nouveau cède ces jours). Les jours cédés sont notés dans `yields` et rendus si le menu prioritaire est supprimé. |
+| Modification d'un repas prévu | Copie de travail seulement ; le contenu importé reste intact ; `revision` + 1 et entrée dans `changes`. |
+| Repas documenté (V1.2.1+) | `isLocked()` : plus aucune modification rétroactive. |
+
+`revision` et l'identifiant stable du repas (`PlannedMealRecord.id`) préparent la V1.2.2 : une analyse renvoyée par l'IA devra citer `mealId` et `mealRevision`. Une analyse portant sur une révision antérieure sera signalée, jamais appliquée en silence.
+
+## 6. Contrats futurs (définis, non implémentés)
+
+| Contrat | Sens | Relations prévues |
+|---|---|---|
+| `hybrid2027.nutritionPlan` **1.0** | coach → app | Livré (`schemas/nutrition-plan.schema.json`). |
+| `hybrid2027.nutritionAdjustment` | coach → app | `planId` + `basedOnImportSeq` ; remplace des journées ou des repas par `id` (comme `adjustment` pour l'entraînement). Ne touche jamais un repas documenté. |
+| `hybrid2027.foodAnalysisRequest` | app → coach | `requestId`, liste de `{ mealId, mealRevision, date, category, description, photos: [{ attachmentId, fileName }] }` ; photos jointes à part, jamais en Base64 obligatoire. |
+| `hybrid2027.foodAnalysisResult` | coach → app | `requestId`, `[{ mealId, mealRevision, values, confidence, items[] }]` ; refusé ou signalé si `mealRevision` ne correspond plus. |
+| `hybrid2027.weeklyReport` | app → coach | **Inchangé (1.6)**. Une section `nutrition` facultative (bilan 1.7) viendra avec le journal (1.2.1), en distinguant prévu, documenté et inconnu. |
+| `hybrid2027.backup` | sauvegarde | **1.1** : sections `nutritionPlans`, `nutritionMeals`. 1.0 toujours acceptée. |
+
+## 7. Intégrations futures (V1.3.x) — connecteurs
+
+Architecture prévue : des **adaptateurs** qui transforment un fichier ou une source en mesures normalisées, puis un **importeur commun** (dédoublonnage, aperçu, confirmation), comme pour le CSV RENPHO actuel.
+
+Mesure normalisée :
+
+```
+{ id, externalId?, source: 'apple_health' | 'renpho' | 'csv' | 'manual' | …, type: 'weight' | 'body_fat_pct' | 'hrv' | 'resting_hr' | 'steps' | 'active_kcal' | …,
+  value, unit, measuredAt, importedAt, precision?: number, estimated: boolean,
+  dedupKey: hash(source, type, measuredAt arrondi, value) , meta? }
+```
+
+Contraintes documentées :
+- **Apple Health** : une application web n'y a **pas** accès (ni HealthKit, ni Apple Watch). Options : export XML de l'app Santé (volumineux, import manuel), un raccourci iOS qui exporte des mesures choisies en JSON ou CSV, ou une app native compagnon (hors local-first strict).
+- **Renpho** : pas d'API publique officielle connue. L'option fiable reste l'export CSV, déjà géré, ou le passage par Apple Health.
+- **Permissions** : l'utilisatrice choisit les types importés. Rien n'est automatique ni en arrière-plan, et rien ne part vers un service.
+- **Doublons** : `dedupKey` + fenêtre de tolérance. En cas de doute, la mesure existante prime ; le conflit est présenté, jamais fusionné en silence.
+
+## 8. Décisions techniques
+
+| N° | Décision | Justification |
+|---|---|---|
+| D-N1 | Pas de 6ᵉ onglet ; espace Nutrition ouvert depuis Aujourd'hui et Coaching | § 3. |
+| D-N2 | 2 stores seulement (`nutritionPlans`, `nutritionMeals`) ; recettes et objectifs dans le contenu du plan | Pas de store inutile ; les recettes sont figées avec le menu qui les apporte. La banque (1.2.3) aura son store. |
+| D-N3 | Contenu importé immuable + copies de travail | Historique fidèle (§ 15 du cahier des charges), retour possible au menu d'origine. |
+| D-N4 | Empreinte du contenu **normalisé** pour reconnaître un doublon | Un même menu réindenté ou avec des clés dans un autre ordre n'est pas un nouveau menu. |
+| D-N5 | Chevauchement : choix explicite, réversible (`yields`) | Rien n'est écrasé ; supprimer un menu rend les jours. |
+| D-N6 | Catégories Québec : Déjeuner = breakfast, Dîner = lunch, Souper = dinner | Vocabulaire de l'utilisatrice ; codes anglais stables dans le JSON. Alias français acceptés. |
+| D-N7 | « Prochain repas » seulement si une heure est indiquée | Pas de supposition sur l'horaire. |
+| D-N8 | Sauvegarde 1.1 (mineure) | Une RC4 sait relire une sauvegarde 1.1, mais ignorerait les sections Nutrition : il faut restaurer avec la 1.2.0 ou plus récente. |
+| D-N9 | Version `1.2.0-rc.1` plutôt que `1.2.0` | Validation sur iPhone et WebKit encore à faire ; la stable 1.1.5 n'est pas publiée non plus. |
+| D-N10 | Menu de démonstration = l'exemple publié, recalé sur la semaine en cours, chargé depuis l'espace Nutrition seulement | Un seul jeu fictif à maintenir ; la démo Entraînement existante n'est pas modifiée ; suppression avec « Supprimer les données de démonstration ». |

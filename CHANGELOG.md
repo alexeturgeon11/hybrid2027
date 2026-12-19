@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 1.2.0-rc.1 — V1.2.0 Nutrition Foundation & Meal Planning (version candidate 1)
+Premier module Nutrition, centré sur la **planification** : aucun journal de consommation (V1.2.1), aucune analyse de photo (V1.2.3). Training et Wellness inchangés.
+- **Import du menu de la semaine** (`hybrid2027.nutritionPlan` 1.0) : Coaching › « Importer mon menu de la semaine ». Fichier ou texte collé, vérification, aperçu (journées, repas, collations, recettes, repas familiaux, restants, données manquantes), confirmation explicite, écriture atomique. Doublon détecté, nouvelle version d'un même menu conservée dans l'historique, chevauchement résolu sans rien écraser. Menu futur importable d'avance.
+- **Nutrition › Journée** : apports prévus (énergie, protéines, glucides, lipides, fibres), objectif du jour s'il est fourni par le coach, profil de journée, prochain repas, liste des repas et collations. Accès par l'icône bol d'Aujourd'hui et une ligne discrète « Nutrition prévue ».
+- **Nutrition › Menu de la semaine** : 7 jours, totaux par jour, recettes, historique des menus (en cours, à venir, passés), suppression explicite d'un menu.
+- **Recettes** : portions préparées, quantités, temps, ingrédients, étapes, valeurs par portion, conservation.
+- **Portions** : portion personnelle (fractions ¼ ½ ¾ ⅓ ⅔ 1½…), portions des autres membres du foyer, restants ; seule la portion personnelle compte dans les apports.
+- **Modifier un repas prévu** : changer la portion, déplacer à une autre date du menu, reporter au lendemain, interchanger deux repas, ajouter, retirer et rétablir. Historique des modifications ; le contenu importé reste intact.
+- **Inconnu ≠ 0** : une valeur absente reste « non renseignée » et un total partiel s'affiche « + ? ».
+- Affichage neutre, sans couleur de réussite ou d'échec, sans calcul de besoins.
+- Données : base IndexedDB **v6** (stores `nutritionPlans`, `nutritionMeals`), migration additive depuis v5 ; sauvegarde **1.1** (les sauvegardes 1.0 se restaurent). Menu de démonstration fictif supprimé avec les autres données fictives.
+- Nouveaux fichiers : `schemas/nutrition-plan.schema.json`, `examples/exemple-menu-7-jours.json`, `docs/NUTRITION-ARCHITECTURE.md`, `docs/VALIDATION-MANUELLE-V1.2.0.md`, `docs/RAPPORT-V1.2.0.md`.
+- Tests : `scripts/test-nutrition.ts` (logique), `scripts/e2e-v120.mjs` (24 tests d'acceptation, dont la migration depuis la RC4 publiée), ajoutés à `npm test`.
+
 ## 1.1.5-rc.4 — V1.1 Training & Wellness, version candidate cumulative RC4 (entraînements supplémentaires)
 Correction fonctionnelle intégrée à la RC3. Tout le reste est conservé : Readiness 1.1, Aujourd'hui « plan de match », décisions D01 à D04. Pas de module Nutrition.
 - **Défaut corrigé** (constaté dans la version publiée 1.1.0) : impossible d'ajouter un entraînement indépendant.

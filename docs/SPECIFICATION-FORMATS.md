@@ -1,6 +1,6 @@
 # HYBRID 2027 — Spécification des formats JSON (référence pour le coach IA)
 
-Version de référence : **V1.1 Training & Wellness 1.1.5** (version candidate RC4, application `1.1.5-rc.4`). Programme 1.0 et ajustement 1.0 inchangés ; bilan **1.6** (ajout rétrocompatible pour les entraînements supplémentaires, § 12). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`.
+Version de référence : **V1.2.0 Nutrition Foundation & Meal Planning** (version candidate, application `1.2.0-rc.1`). Programme 1.0, ajustement 1.0 et bilan **1.6** inchangés. Nouveau : menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.1** (sections Nutrition ajoutées). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
 Chaque exemple est validé à la fois par son schéma et par l'application (`npm test`, étape « Contrats JSON »).
 
 ## Contrats stables (RC1)
@@ -10,7 +10,8 @@ Chaque exemple est validé à la fois par son schéma et par l'application (`npm
 | `hybrid2027.program` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `program.schema.json` |
 | `hybrid2027.adjustment` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `adjustment.schema.json` |
 | `hybrid2027.weeklyReport` | Application → coach | **1.6** | 1.5 figé à la RC1 ; **1.6 proposé à la RC4** : ajouts facultatifs pour les entraînements supplémentaires, un bilan 1.5 reste valide (§ 12) | `weekly-report.schema.json` (1.6) · `historique/weekly-report-1.5.schema.json` (1.5 figé) |
-| `hybrid2027.backup` | Sauvegarde complète | données 1.0 | interne ; les sauvegardes de toutes les versions depuis la V1.0 se restaurent | — |
+| `hybrid2027.nutritionPlan` | Coach → application | **1.0** | **nouveau (V1.2.0)** : menu hebdomadaire planifié (§ 13) | `nutrition-plan.schema.json` |
+| `hybrid2027.backup` | Sauvegarde complète | **1.1** | interne ; 1.1 ajoute `nutritionPlans` et `nutritionMeals` ; les sauvegardes de toutes les versions depuis la V1.0 (schéma 1.0) se restaurent | — |
 
 **Politique de version du bilan.** Un ajout facultatif et rétrocompatible incrémente la version mineure (1.6…). Un changement incompatible (champ retiré, sens d'un champ modifié) passerait à 2.0. Il serait documenté ici et proposé avant d'être appliqué, avec une période où l'ancienne version reste exportable. La RC1 n'apporte aucun changement incompatible. La RC4 passe à **1.6** par ajout seulement : le bilan 1.5 ne pouvait pas représenter un entraînement réalisé sans séance prescrite (§ 12).
 
@@ -30,6 +31,7 @@ Fichiers de référence :
 - `exemple-bilan-v1.6-supplementaires.json` / `.md` : bilan 1.6 réellement exporté par l'application avec trois entraînements supplémentaires (options par défaut, données fictives)
 - `historique/exemple-bilan-complet-v1.5.json` / `.md` : bilan 1.5 **complet** (toutes les options cochées, données fictives) ; il reste valide avec le schéma 1.6
 - `exemple-bilan-semaine-1.json` / `.md` : bilan minimal exporté après l'import des deux fichiers ci-dessus
+- `exemple-menu-7-jours.json` : menu fictif de 7 jours (`hybrid2027.nutritionPlan` 1.0), recettes multiportions, repas familiaux, restants, avant/après entraînement
 - `historique/` : exemples des versions 1.2 à 1.5 publiés pendant le développement, et le schéma 1.5 figé
 
 > **Pour le coach : respecte le schéma JSON** (`program.schema.json`). Il est volontairement un peu plus strict que l'application (identifiants, noms et jour obligatoires) afin de garantir des versions futures fiables. L'application, elle, tolère davantage (voir § 6).
@@ -436,3 +438,37 @@ Quand la semaine contient des supplémentaires, `coachInstruction` se termine pa
 - Un outil qui ne connaît que 1.5 peut ignorer `additionalSessions`, `summary.additional`, `summary.totals` et `comparison[].additional`.
 - Les contrats programme 1.0 et ajustement 1.0 sont inchangés.
 
+
+
+## 13. Menu hebdomadaire (`hybrid2027.nutritionPlan` 1.0) — `nutrition-plan.schema.json`
+
+Importé dans **Coaching › Importer mon menu de la semaine**. Exemple complet : `examples/exemple-menu-7-jours.json` (données fictives). Architecture : `docs/NUTRITION-ARCHITECTURE.md`.
+
+### 13.1 Structure
+```
+{ format: "hybrid2027.nutritionPlan", schemaVersion: "1.0", createdAt?,
+  plan: { id, name, version?, startDate, endDate, goals[], notes?, valuesSource?, sportContext?{programId, summary},
+          household?{ members[{id, label, isUser?}] },
+          targets?{ source: coach|manual, daily?, weekly?, byProfile?{ rest|endurance|strength|crossfit|hyrox|competition|custom: target } },
+          recipes[{ id, name, description?, servings, totalQuantity?{amount, unit}, prepMin?, cookMin?, ingredients[{name, quantity?, unit?, note?}], instructions[], perServing, total?, storage?, tags? }],
+          days[{ date, profile?, profileLabel?, training?, notes?, meals[{ id, category, time?, name, description?, recipeId?, personalServings?, items?[{name, quantity?, unit?, values}], values?, household?{servingsServed?, portions?[{memberId, servings}], leftoverServings?, leftoverFor?[]}, leftoverFrom?, notes? }] }] } }
+```
+Valeurs (`values`, `perServing`, `total`) : `{ kcal, proteinG, carbsG, fatG, fiberG?, source }`, avec `source` ∈ `ai_estimate`, `product_label`, `manual`, `recipe_calculated`, `external`, `unknown`. Pas de micronutriments.
+
+### 13.2 Règles
+- **Dates locales** `AAAA-MM-JJ` ; période de 31 jours au plus ; chaque journée dans la période, une seule fois. Un menu peut être importé avant sa date de début.
+- **Identifiants stables** : `plan.id`, `recipes[].id` et `meals[].id` (uniques dans le menu). Un `plan.id` déjà connu avec un autre contenu crée une nouvelle version ; l'ancienne reste dans l'historique.
+- **Inconnu = `null`**, jamais 0 ; `0` = valeur réellement nulle. Ne jamais inventer une valeur.
+- **Valeurs personnelles** : `values` d'un repas = repas complet pour la portion personnelle (prioritaire) ; sinon `recipe.perServing × personalServings` + `items`. La recette entière n'est jamais comptée dans les apports.
+- **Portions** : `personalServings` (défaut 1, fractions acceptées) ; `household.portions` pour les autres membres (jamais supposées identiques) ; `leftoverServings` / `leftoverFor` / `leftoverFrom` relient les restants.
+- **Catégories** : `breakfast` Déjeuner, `snack_am` Collation AM, `lunch` Dîner, `snack_pm` Collation PM, `dinner` Souper, `snack_evening` Collation soirée, `pre_workout`, `during_workout`, `post_workout`, `other`. Aucun nombre fixe ; plusieurs repas par catégorie possibles ; heure facultative.
+- **Objectifs** : fournis par le coach (ou manuels), affichés comme repères ; l'application ne calcule jamais de besoins.
+
+### 13.3 Tolérances de l'application
+Bloc ```json collé, guillemets typographiques ; catégories et profils en français (« souper », « collation AM », « repos », « force »…) ; provenance « ChatGPT » → `ai_estimate` ; nombres en texte (`"420 kcal"`) ; heure « 7h30 » ; `id` de repas absent → généré (signalé). Refus : format d'un autre contrat, `schemaVersion` 2.x, `plan.id` absent, dates invalides, période > 31 jours, journée hors période ou en double, identifiants en double, recette référencée absente, valeur négative ou non numérique.
+
+### 13.4 Import
+Vérification → aperçu (période, journées, repas et collations, recettes, repas familiaux et restants, données manquantes, chevauchements) → confirmation explicite. **Atomique** (une transaction) ; un fichier invalide ne crée rien ; un réimport identique ne crée aucun doublon. Chevauchement avec un autre menu : « le nouveau s'applique » ou « garder l'ancien » sur les jours communs ; rien n'est écrasé et les jours cédés sont rendus si le menu prioritaire est supprimé. Tous les repas importés sont **prévus** : aucune consommation n'est créée.
+
+### 13.5 Contrats Nutrition futurs (non implémentés)
+`hybrid2027.nutritionAdjustment` (coach → app, V1.2.2), `hybrid2027.foodAnalysisRequest` (app → coach) et `hybrid2027.foodAnalysisResult` (coach → app). Ils citeront `mealId` + `mealRevision` pour qu'une analyse ne s'applique jamais à un repas modifié depuis. Les photos seront référencées par identifiant, jamais en Base64 obligatoire. Le bilan `hybrid2027.weeklyReport` reste en 1.6 ; une section `nutrition` facultative (1.7) viendra avec le journal (V1.2.1). Détails : `NUTRITION-ARCHITECTURE.md` § 6.

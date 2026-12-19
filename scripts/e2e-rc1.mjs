@@ -61,7 +61,7 @@ if (root === PROD) {
   root = NEW; await pg.reload(); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(800);
   const after = await counts(); const meta = await dbMeta();
   const rec2b = JSON.stringify((await idb('recovery')).find((r) => r.date === day(-2)));
-  r1 = JSON.stringify(before) === JSON.stringify(after) && meta.v === 5 && rec2 === rec2b ? 'ok' : `échec ${JSON.stringify({ before, after, v: meta.v })}`;
+  r1 = JSON.stringify(before) === JSON.stringify(after) && meta.v >= 5 && rec2 === rec2b ? 'ok' : `échec ${JSON.stringify({ before, after, v: meta.v })}`;
   ok('R1', 'Migration depuis la version publiée sur GitHub Pages', r1 === 'ok', `(production ${prodVersion} · IndexedDB v${beforeMeta.v} → v${meta.v} · ${Object.values(after).reduce((a, b) => a + b, 0)} enregistrements identiques)`);
 } else { ok('R1', 'Migration depuis la version publiée', false, r1); }
 

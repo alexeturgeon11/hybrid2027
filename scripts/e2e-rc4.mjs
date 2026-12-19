@@ -91,7 +91,7 @@ if (PROD && existsSync(PROD)) {
   await fieldInput(pg, 'Nom').fill('Course libre après migration'); await pg.getByRole('radio', { name: 'Course' }).click();
   await h.btn('Enregistrer').click(); await pg.waitForTimeout(400);
   const ex = (await h.idb('logs')).filter((l) => l.kind === 'extra');
-  ok('M1', 'Migration directe 1.1.0 → RC4 sans version intermédiaire, données intactes', same && m0.v === 1 && m1.v === 5 && flag >= 1 && /Séance ajoutée/.test(todayTxt) && ex.length === 1,
+  ok('M1', 'Migration directe 1.1.0 → RC4 sans version intermédiaire, données intactes', same && m0.v === 1 && m1.v >= 5 && flag >= 1 && /Séance ajoutée/.test(todayTxt) && ex.length === 1,
     `(IndexedDB v${m0.v} → v${m1.v} ; programmes, versions, réalisations, suivis et bilans identiques ; séance déplacée signalée « Datée hors de la semaine 4 » ; ajout d’un supplémentaire possible immédiatement)`);
   await ctx.close(); rmSync(prof, { recursive: true, force: true });
 } else {

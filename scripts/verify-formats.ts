@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import Ajv from 'ajv';
 import { validateProgram } from '../src/logic/importProgram';
 import { parseAdjustment } from '../src/logic/adjust';
+import { parseNutritionPlan } from '../src/logic/importNutrition';
 const sc = (f: string) => ({ ...JSON.parse(readFileSync('schemas/' + f, 'utf8')), $schema: 'http://json-schema.org/draft-07/schema#' });
 const ajv = new Ajv({ allErrors: true, unknownFormats: 'ignore', logger: false });
-for (const f of ['program.schema.json', 'adjustment.schema.json', 'weekly-report.schema.json']) ajv.addSchema(sc(f), f);
+for (const f of ['program.schema.json', 'adjustment.schema.json', 'weekly-report.schema.json', 'nutrition-plan.schema.json']) ajv.addSchema(sc(f), f);
 const j = (f: string) => JSON.parse(readFileSync('examples/' + f, 'utf8'));
 const sc15 = { ...sc('historique/weekly-report-1.5.schema.json'), $id: 'weekly-report-1.5' };
 ajv.addSchema(sc15, 'weekly-report-1.5');
@@ -21,9 +22,13 @@ chk('exemple-bilan-v1.6-supplementaires.json', 'weekly-report.schema.json');
 // Rétrocompatibilité : les bilans 1.5 restent valides avec le schéma 1.6 ; le schéma 1.5 figé valide toujours ses exemples
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report.schema.json');
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report-1.5');
+// V1.2.0 : menu hebdomadaire (hybrid2027.nutritionPlan 1.0)
+chk('exemple-menu-7-jours.json', 'nutrition-plan.schema.json');
 const v = validateProgram(j('exemple-programme-1-semaine.json'));
 console.log(`${v.ok ? '✅' : '❌'} app     programme : ${v.errors.length} erreur(s), ${v.warnings.length} avertissement(s)`, v.errors, v.warnings);
 const a = parseAdjustment(j('exemple-ajustement-semaine-2.json'), v.content!, 1);
 console.log(`${a.ok ? '✅' : '❌'} app     ajustement : ${a.errors.length} erreur(s)`, a.errors, a.warnings);
-if (!v.ok || !a.ok) bad = true;
+const n = parseNutritionPlan(j('exemple-menu-7-jours.json'));
+console.log(`${n.ok ? '✅' : '❌'} app     menu : ${n.errors.length} erreur(s), ${n.warnings.length} remarque(s), ${n.stats?.days} journées, ${n.stats?.meals} repas, ${n.stats?.recipes} recettes`, n.errors, n.warnings);
+if (!v.ok || !a.ok || !n.ok) bad = true;
 process.exit(bad ? 1 : 0);

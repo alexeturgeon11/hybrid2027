@@ -60,7 +60,7 @@ const versionsBefore = JSON.stringify(await idb('versions'));
 root = NEW; await pg.reload(); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(600);
 const meta = await pg.evaluate(() => new Promise((res) => { const r = indexedDB.open('hybrid2027'); r.onsuccess = () => { res({ v: r.result.version, s: Array.from(r.result.objectStoreNames) }); r.result.close(); }; }));
 const after = Object.fromEntries(await Promise.all(Object.keys(before).map(async (s) => [s, (await idb(s)).length])));
-ok('M1', 'Migration non destructive 1.1.3 → 1.1.4 (IndexedDB v4 → v5)', meta.v === 5 && meta.s.includes('readiness') && JSON.stringify(before) === JSON.stringify(after), `(base v${meta.v}, ${Object.values(after).reduce((a, b) => a + b, 0)} enregistrements conservés)`);
+ok('M1', 'Migration non destructive 1.1.3 → 1.1.4 (IndexedDB v4 → v5)', meta.v >= 5 && meta.s.includes('readiness') && JSON.stringify(before) === JSON.stringify(after), `(base v${meta.v}, ${Object.values(after).reduce((a, b) => a + b, 0)} enregistrements conservés)`);
 
 /* ---------- 17. Aucune saisie obligatoire : sans check-in, rien ne bloque ---------- */
 await tab('Aujourd’hui');

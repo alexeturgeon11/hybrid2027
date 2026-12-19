@@ -12,6 +12,7 @@ import { ProgressScreen } from './screens/Progress';
 import { CoachingScreen, ensureReview } from './screens/Coaching';
 import { ExportScreen, ImportAdjustScreen } from './screens/Exchange';
 import { SettingsScreen } from './screens/Settings';
+import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen } from './screens/Nutrition';
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, weekStart } from './logic/program';
 import { previousWeeks, weekMetrics } from './logic/review';
 import { addDays, todayISO } from './logic/dates';
@@ -85,6 +86,9 @@ function Routed() {
       case 'extraQuick': return <ExtraQuickScreen key={top.logId || 'new'} date={top.date} logId={top.logId} />;
       case 'extraEdit': return <ExtraEditScreen key={(top.logId || '') + (top.fromSessionId || '') + (top.fromLogId || '')} date={top.date} logId={top.logId} fromSessionId={top.fromSessionId} fromLogId={top.fromLogId} />;
       case 'extraDuplicate': return <ExtraDuplicateScreen date={top.date} />;
+      case 'nutrition': return <NutritionScreen key={(top.view || '') + (top.date || '') + (top.planId || '')} view={top.view} date={top.date} planId={top.planId} />;
+      case 'nutritionRecipe': return <RecipeScreen planRecordId={top.planRecordId} recipeId={top.recipeId} />;
+      case 'importNutrition': return <ImportNutritionScreen />;
     }
   }
   switch (nav.tab) {
@@ -100,7 +104,7 @@ export function App() {
   const nav = useNav();
   useAutoWeeklyReview();
   const top = nav.stack[nav.stack.length - 1];
-  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate'].includes(top.name);
+  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe'].includes(top.name);
   const [, force] = useState(0);
   useEffect(() => { const h = () => force((x) => x + 1); window.addEventListener('focus', h); return () => window.removeEventListener('focus', h); }, []);
   return (
@@ -120,6 +124,7 @@ export function App() {
       <OccurrenceSheetHost />
       <EpisodeSheetHost />
       <CareSheetHost />
+      <MealSheetHost />
       <ToastHost />
       <ConfirmHost />
     </div>

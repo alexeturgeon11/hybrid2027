@@ -14,6 +14,18 @@ import { STATUS_LABELS } from '../types';
 import { Onboarding } from './Today';
 import { ExtraRowItem } from './Extra';
 
+/** V1.2.0 — Import du menu hebdomadaire (hybrid2027.nutritionPlan) : disponible avec ou sans programme d'entraînement. */
+function NutritionCoachingCard() {
+  const data = useData();
+  return (
+    <div className="section" data-coaching-nutrition>
+      <div className="section-title"><h3>Nutrition</h3>{data.nutritionPlans.length > 0 && <button className="small bold" style={{ color: 'var(--sage-d)' }} onClick={() => go({ name: 'nutrition', view: 'menu' })}>Mes menus ›</button>}</div>
+      <button className="btn block" style={{ minHeight: 56 }} onClick={() => go({ name: 'importNutrition' })}><Icon name="bowl" /> IMPORTER MON MENU DE LA SEMAINE</button>
+      <p className="xs muted mt8">Menu préparé par votre coach IA (format hybrid2027.nutritionPlan). Il est vérifié et présenté avant tout enregistrement.</p>
+    </div>
+  );
+}
+
 export const fmt = (v: Num | undefined, unit = '', d = 1) => (v === null || v === undefined ? <span className="muted small">non renseigné</span> : <>{Number.isInteger(v) ? v : v.toFixed(d)}{unit && <small>{unit}</small>}</>);
 
 /** Semaine proposée par défaut : la semaine courante le dimanche, sinon la précédente si elle existe. */
@@ -61,7 +73,7 @@ export function CoachingScreen() {
   const ver = activeContent();
   const [week, setWeek] = useState<number>(() => defaultReviewWeek(ver));
   const header = <div className="topbar"><div><div className="eyebrow">Bilan hebdomadaire</div><h1>Coaching</h1></div></div>;
-  if (!prog || !ver) return <div className="screen">{header}<Onboarding /></div>;
+  if (!prog || !ver) return <div className="screen">{header}<Onboarding /><NutritionCoachingCard /></div>;
   const c = ver.content;
   const weeks = allWeeks(c);
   const n = weeks.some((w) => w.number === week) ? week : weeks[0].number;
@@ -183,6 +195,7 @@ export function CoachingScreen() {
         <button className="btn primary block" style={{ minHeight: 60 }} onClick={() => { void put('reviews', getState().reviews.find((r) => r.id === review.id) || review); go({ name: 'export', weekNumber: n }); }}><Icon name="share" /> EXPORTER MON BILAN POUR MON COACH IA</button>
         <button className="btn sage block" style={{ minHeight: 60 }} onClick={() => go({ name: 'importAdjust' })}><Icon name="upload" /> IMPORTER MA PROGRAMMATION AJUSTÉE</button>
       </div>
+      <NutritionCoachingCard />
     </div>
   );
 }

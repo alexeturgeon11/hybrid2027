@@ -1,4 +1,4 @@
-# Migrations — de la V1.0 à la RC4
+# Migrations — de la V1.0 à la V1.2.0
 
 ## Principe
 
@@ -15,7 +15,10 @@
 | 1.1.5-rc.1 | v5 | champ facultatif `RehabPrescription.statusHistory` ; `isDemo` facultatif sur les nouveaux types | aucune |
 | 1.1.5-rc.2 | v5 | aucun (ergonomie de l'écran Aujourd'hui uniquement) | aucune |
 | 1.1.5-rc.3 | v5 | aucun ; algorithme `readiness-1.1` (les scores `readiness-1.0` déjà conservés ne sont pas réécrits) | aucune |
-| **1.1.5-rc.4** | v5 | champs facultatifs de `SessionLog` pour les entraînements supplémentaires : `kind`, `activityType`, `entryMode`, `duplicatedFrom`, `context` | aucune ; aucune association automatique d'une réalisation à une séance prescrite |
+| 1.1.5-rc.4 | v5 | champs facultatifs de `SessionLog` pour les entraînements supplémentaires : `kind`, `activityType`, `entryMode`, `duplicatedFrom`, `context` | aucune ; aucune association automatique d'une réalisation à une séance prescrite |
+| **1.2.0-rc.1** | **v6** | `nutritionPlans` (menus importés, contenu immuable) et `nutritionMeals` (repas prévus modifiables) ; sauvegarde 1.1 | aucune ; aucune donnée Training ou Wellness n'est lue ni réécrite |
+
+**Retour arrière depuis la 1.2.0.** Point de restauration du code : étiquette git `pre-v1.2.0`. La base v6 ne s'ouvre pas avec la RC4 (mode mémoire, rien d'écrit) : faire d'abord une sauvegarde depuis la 1.2.0, puis restaurer dans la RC4 si nécessaire (les menus ne seront pas repris).
 
 Une version plus ancienne de l'application ne peut pas ouvrir une base d'une version plus récente : le navigateur refuse, et l'application passe en mode mémoire sans rien écrire. Pour revenir en arrière, il faut restaurer une sauvegarde (voir `SAUVEGARDE-RESTAURATION.md`).
 
@@ -27,7 +30,7 @@ Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) p
 
 ## Sauvegardes
 
-- Format `hybrid2027.backup`, schéma de données 1.0. Il est commun à toutes les versions.
+- Format `hybrid2027.backup`. Schéma 1.0 jusqu'à la RC4 ; **1.1** depuis la V1.2.0 (sections facultatives `nutritionPlans` et `nutritionMeals`). Une sauvegarde 1.0 se restaure dans la 1.2.0 (Nutrition vide). Une RC4 accepte une sauvegarde 1.1 mais en ignore les sections Nutrition : restaurer avec la 1.2.0 ou plus récente.
 - Une sauvegarde de n'importe quelle version depuis la V1.0 se restaure. Les stores absents deviennent des listes vides.
 - RC1 : avant de restaurer, l'application contrôle l'intégrité.
   - Enregistrement sans identifiant : écarté.
@@ -44,6 +47,8 @@ Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) p
 | 1.1.1 (v2) | courante | `e2e-v112.mjs` |
 | 1.1.2 (v3) | courante | `e2e-v113.mjs` |
 | 1.1.3 (v4) | courante | `e2e-v114.mjs` |
+| 1.1.5-rc.4 (v5) | 1.2.0 (v6) | `e2e-v120.mjs` N24 (fichier RC4 publié, `tests/fixtures/build-1.1.5-rc.4.zip`) |
+| sauvegardes 1.0 et 1.1 | 1.2.0 | `e2e-v120.mjs` N19 |
 | sauvegarde 1.0 | courante | `e2e-v111` à `e2e-v114` (restauration de `tests/fixtures/sauvegarde-v1.0-demo.json`) |
 
 Les anciennes versions sont conservées dans `tests/fixtures/builds.zip`, compressées pour ne pas être servies par GitHub Pages.

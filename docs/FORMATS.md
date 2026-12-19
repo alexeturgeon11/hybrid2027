@@ -7,7 +7,8 @@
 | `hybrid2027.program` | Coach → app (programme initial ou complet) | `schemas/program.schema.json` | `examples/program-12-semaines.json` |
 | `hybrid2027.weeklyReport` | App → coach (bilan) | `schemas/weekly-report.schema.json` | `examples/weekly-report-exemple.json` (+ `.md`) |
 | `hybrid2027.adjustment` | Coach → app (ajustement) | `schemas/adjustment.schema.json` | `examples/adjustment-semaine-2.json` |
-| `hybrid2027.backup` | Sauvegarde complète | interne (structure des stores) | produit par ⚙︎ → Sauvegarde |
+| `hybrid2027.nutritionPlan` | Coach → app (menu de la semaine, V1.2.0) | `schemas/nutrition-plan.schema.json` | `examples/exemple-menu-7-jours.json` |
+| `hybrid2027.backup` | Sauvegarde complète (schéma 1.1 depuis la V1.2.0) | interne (structure des stores) | produit par ⚙︎ → Sauvegarde |
 
 Les schémas suivent JSON Schema 2020-12. Les exemples sont validés par `npm test` (étape « Contrats JSON »). Exemples de bilan : `examples/exemple-bilan-v1.6-supplementaires.json` (1.6, avec entraînements supplémentaires) et `examples/historique/exemple-bilan-complet-v1.5.json` (1.5 complet).
 
@@ -101,3 +102,25 @@ Identifiants uniques et stables, par exemple w3-tue-squat. Unités : kg, mètres
 ```
 
 Si la réponse est trop longue pour un seul message, demandez au coach de produire les semaines par phase, importez la première phase comme programme, puis ajoutez les suivantes avec des ajustements (`weeks` + `phaseId`).
+
+---
+
+## Consigne pour faire générer le menu de la semaine (V1.2.0)
+
+Copiez ce texte dans ChatGPT, en complétant les crochets. Référence complète : `SPECIFICATION-FORMATS.md` § 13.
+
+```
+Tu es mon coach en nutrition sportive. Prépare mon menu du lundi [2027-01-04] au dimanche [2027-01-10].
+Priorités : énergie au quotidien, santé, récupération. Pas de restriction calorique ni d'objectif de perte de poids : une alimentation suffisante et flexible, adaptée à ma charge d'entraînement.
+Mes séances de la semaine : [lundi 18 h Endurance & Stability, mardi 17 h 30 Strength & Power, jeudi 6 h 30 Hybrid CrossFit, samedi course longue].
+Foyer : [moi + partenaire + enfant]. Préférences : [repas simples, ≤ 30 min, méditerranéen, riches en protéines et légumes]. À éviter : [...].
+Prévois des recettes de plusieurs portions et des restants pour les dîners.
+
+Réponds UNIQUEMENT avec un bloc de code JSON au format « hybrid2027.nutritionPlan » version 1.0 :
+- enveloppe : { "format": "hybrid2027.nutritionPlan", "schemaVersion": "1.0", "createdAt": "…", "plan": { … } }
+- plan : id (stable, ex. menu-2027-s01), name, version, startDate, endDate, goals[], notes, valuesSource ("ai_estimate"), household { members [{ id, label, isUser }] }, targets { source: "coach", daily, byProfile { rest, endurance, strength, crossfit, hyrox } }, recipes[], days[]
+- recette : id, name, servings (portions préparées), prepMin, cookMin, ingredients [{ name, quantity, unit }], instructions[], perServing { kcal, proteinG, carbsG, fatG, fiberG, source }, storage
+- journée : date, profile (rest|endurance|strength|crossfit|hyrox|competition|custom), training, meals[]
+- repas : id unique, category (breakfast = déjeuner, snack_am, lunch = dîner, snack_pm, dinner = souper, snack_evening, pre_workout, during_workout, post_workout, other), time "HH:MM", name, recipeId + personalServings (MA portion, fractions permises) OU items [{ name, quantity, unit, values }] OU values ; household { servingsServed, portions [{ memberId, servings }], leftoverServings, leftoverFor [ids] } ; leftoverFrom (id du repas d'origine)
+Les valeurs d'un repas concernent MA portion seulement, jamais la recette entière. Une valeur inconnue = null, jamais 0. N'invente aucune valeur.
+```

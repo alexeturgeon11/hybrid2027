@@ -17,6 +17,7 @@ import { activeRestrictions, rehabForDate, restrictionWarnings } from '../logic/
 import { extrasInRange, extrasOn, isRealizedLog } from '../logic/extra';
 import { AddWorkoutButton, ExtraRowItem } from './Extra';
 import type { SessionLog } from '../types';
+import { TodayNutritionLine } from './Nutrition';
 
 /** Réhabilitation du jour + restrictions actives (affichées même sans séance prévue). */
 export function RehabSection({ date, restrictions = true }: { date: string; restrictions?: boolean }) {
@@ -305,7 +306,10 @@ export function TodayScreen() {
   const header = (
     <div className="topbar compact">
       <div><div className="eyebrow">{formatLong(today)}</div><h1>Aujourd’hui</h1></div>
-      <button className="icon-btn" onClick={() => go({ name: 'settings' })} aria-label="Réglages et données"><Icon name="gear" /></button>
+      <div className="row" style={{ gap: 8 }}>
+        <button className="icon-btn" onClick={() => go({ name: 'nutrition' })} aria-label="Nutrition" data-open-nutrition><Icon name="bowl" /></button>
+        <button className="icon-btn" onClick={() => go({ name: 'settings' })} aria-label="Réglages et données"><Icon name="gear" /></button>
+      </div>
     </div>
   );
   const banners = (
@@ -328,7 +332,7 @@ export function TodayScreen() {
     </>
   );
 
-  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} />{secondary}<DayChooser /></div>;
+  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} /><TodayNutritionLine today={today} />{secondary}<DayChooser /></div>;
 
   const c = ver.content;
   const n = currentWeekNumber(c, today);
@@ -355,6 +359,7 @@ export function TodayScreen() {
         </button>
       )}
       <CheckinCards today={today} />
+      <TodayNutritionLine today={today} />
       {secondary}
       <DayChooser />
     </div>

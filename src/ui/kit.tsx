@@ -65,6 +65,8 @@ const P: Record<string, string> = {
   up: 'M6 15l6-6 6 6',
   archive: 'M3 5h18v4H3zM5 9v10h14V9M10 13h4',
   down: 'M6 9l6 6 6-6',
+  // Nutrition v1.2.0
+  bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7.5c0-1.4 1-1.8 1-3.2M12 7.5c0-1.4 1-1.8 1-3.2M16 7.5c0-1.4 1-1.8 1-3.2',
 };
 
 export function Icon({ name, size }: { name: keyof typeof P | string; size?: number }) {

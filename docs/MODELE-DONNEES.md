@@ -1,6 +1,6 @@
 # Modèle de données — V1.1 Training & Wellness (RC1)
 
-Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 5). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
+Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 6 depuis la V1.2.0). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
 
 Conventions :
 - dates locales `AAAA-MM-JJ` ; horodatages ISO 8601 ;
@@ -29,6 +29,8 @@ Conventions :
 | `rehabCompletions` (`id`) | `RehabCompletion` | 1.1.3 | Réalisation : statut, paramètres prescrits figés (`prescribed`), valeurs réelles |
 | `restrictions` (`id`) | `TrainingRestriction` | 1.1.3 | Restriction : types d'activité, mots-clés, adaptations, historique des changements |
 | `readiness` (`date`) | `ReadinessSnapshot` | 1.1.4 | Score Readiness conservé avec la version de son algorithme |
+| `nutritionPlans` (`id` = `<plan.id>#<n>`) | `NutritionPlanRecord` | 1.2.0 | Menu importé : contenu original immuable (journées, repas, recettes, objectifs, foyer), empreinte, version, jours cédés (`yields`), remplacement (`supersededBy`) |
+| `nutritionMeals` (`id` = `<planRecord>:<meal.id>`) | `PlannedMealRecord` | 1.2.0 | Repas **prévu** (copie de travail) : date, catégorie, portion personnelle, valeurs figées, portions familiales, restants, historique des modifications ; statut toujours `planned` |
 | `kv` (`key`) | — | 1.0 | `settings` : réglages, règles des signaux de vigilance, favoris, préférences d'affichage |
 
 ## Relations
@@ -91,3 +93,21 @@ Règles :
 - les calculs par date (Readiness, tendances, analyses croisées, progression) l'incluent ;
 - l'adhérence l'exclut.
 
+
+## Nutrition (V1.2.0, `1.2.0-rc.1`)
+
+Deux stores ajoutés (base v6), aucune transformation des données existantes. Détails, entités futures et décisions : `NUTRITION-ARCHITECTURE.md`.
+
+```
+NutritionPlanRecord 1─n PlannedMealRecord (planRecordId) ; PlannedMealRecord.sourceMealId → content.days[].meals[].id
+PlannedMealRecord.recipeId → content.recipes[].id (valeurs par portion COPIÉES dans recipePerServing à l'import)
+NutritionPlanRecord.yields[].to → NutritionPlanRecord (menu prioritaire sur ces jours) ; supersededBy → version plus récente
+```
+
+Règles :
+- un repas prévu n'est jamais une consommation (le journal réel arrive en V1.2.1) ;
+- `null` = inconnu, jamais additionné comme 0 ;
+- les apports personnels portent sur la portion personnelle, jamais sur la recette entière ;
+- le contenu importé n'est jamais modifié ; chaque modification d'un repas prévu incrémente `revision` et s'ajoute à `changes` ;
+- supprimer un menu (action explicite) supprime ses repas prévus et rend les jours que d'autres menus lui avaient cédés ;
+- `isDemo` : le menu de démonstration se supprime avec les autres données fictives.
