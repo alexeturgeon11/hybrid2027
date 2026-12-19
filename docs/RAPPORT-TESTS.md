@@ -1,4 +1,39 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`)
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5
+
+## 0. RC5 (`1.1.5-rc.5`) : correctif « sauna » et WebKit (2026-12-19)
+
+Les sections 1 à 6 ci-dessous décrivent la RC4 et ne sont pas réécrites.
+
+### Où chaque test a été exécuté
+
+| Environnement | Exécuté ? | Résultat |
+|---|---|---|
+| **Chromium** (Playwright, émulation iPhone), `npm test` | Oui | **15/15 étapes, toutes les vérifications réussies**, y compris les tests 5 et 12 de `e2e-v111` (sauna), qui échouaient de façon intermittente dans la RC4, et la nouvelle étape « régression sauna » (7/7) |
+| **WebKit** (Playwright 1.66, WebKit 27.2, émulation iPhone), `npm run test:webkit` | Oui, pour la première fois | **11/15 étapes, 197/199 vérifications** (détail plus bas). Régression sauna : 7/7 sous WebKit. |
+| **Vrai iPhone** (Safari / PWA installée) | **Non** | À faire par l'utilisatrice : `VALIDATION-MANUELLE.md` § A0. WebKit ne remplace pas cette validation (DEV-06). |
+
+### Correctif « sauna »
+
+- `scripts/e2e-v115-sauna.mjs` : 7 tests. Pastille en un toucher ; durée et température coup sur coup ; correction rapide ; fermeture immédiate de la feuille ; relecture après rechargement ; suppression pendant une saisie ; aucune erreur ni requête externe.
+- **Défaut reproduit sur la RC4** (`HYBRID_DIST=<build RC4>`) : 4 échecs sur 7 (durée perdue, résurrection d'une occurrence supprimée). Sur la RC5 : 7/7 sous Chromium et sous WebKit.
+
+### Adaptations des scripts de test pour WebKit (couverture inchangée)
+
+- `scripts/_engine.mjs` choisit le moteur (`PW_ENGINE`). Aucune vérification n'a été retirée ni assouplie.
+- Après « Charger la démo », les scripts attendent le message « Démo chargée » au lieu d'un délai fixe de 0,8 à 1,5 s. WebKit est plus lent : la démo n'était pas finie quand les tests comptaient, d'où les faux échecs T5, T15 et R10.
+- `e2e.mjs` : la permission presse-papiers n'est demandée que sous Chromium, car WebKit ne la connaît pas. Défilement par `scrollBy` (la molette n'existe pas en WebKit mobile).
+
+### Échecs WebKit restants (non masqués)
+
+| Étape | Symptôme | Diagnostic |
+|---|---|---|
+| V1.0, critère 12 | Rapport Markdown copié : 0 caractère | Le test relit le presse-papiers, et WebKit sous Playwright refuse cette lecture. **Limite de l'outil de test.** Le JSON du bilan est correct. |
+| V1.0, fin du script | Délai dépassé en attendant `.d7` | À analyser (probablement de la synchronisation, comme la démo). |
+| V1.1.2, critère 15 | « Sauvegarde v1.0 : échec » | **Restauration vérifiée à part sous WebKit** (8 séances, 30 check-ins, carte corporelle affichée, aucune erreur). La sauvegarde 1.1.2 complète, elle, est restaurée correctement dans le même test. Problème de synchronisation du test. |
+| V1.1.3 | Délai dépassé en attendant le sélecteur « Réhabilitation » (ancienne version 1.1.2 avant migration) | À analyser |
+| V1.1.4 | Délai dépassé en attendant l'onglet « Tendances » | À analyser |
+
+Aucun de ces échecs ne montre, à ce stade, un défaut de l'application sous WebKit. Ils restent comptés comme échecs tant qu'ils ne sont pas résolus.
 
 ## 1. Résumé
 

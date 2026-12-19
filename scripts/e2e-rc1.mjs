@@ -6,7 +6,7 @@
  * écran Aujourd'hui, 4 espaces Wellness et anciennes routes, analyses croisées dans Progression, intégrité des sauvegardes,
  * isolement de la démo, pause de prescription, cycle, barre fixe, confidentialité, terminologie.
  */
-import { chromium } from 'playwright';
+import { browser } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync, cpSync, readdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -30,7 +30,7 @@ const URL0 = `http://localhost:5310${BASE}`;
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
 const profile = join(tmpdir(), `h27-rc1-${Date.now()}`);
 const opts = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' };
-let ctx = await chromium.launchPersistentContext(profile, opts);
+let ctx = await browser.launchPersistentContext(profile, opts);
 await ctx.addInitScript(() => { window.__FORCE_SW__ = true; });
 let pg = ctx.pages()[0] || await ctx.newPage();
 const errs = []; const external = [];
@@ -54,7 +54,7 @@ await pg.goto(URL0); await pg.waitForSelector('text=Bienvenue');
 const prodVersion = root === PROD && existsSync(join(PROD, 'sw.js')) ? (readFileSync(join(PROD, 'sw.js'), 'utf8').match(/Build ([^ ]+)/) || [])[1] : null;
 let r1 = 'non testée (dossier de production absent)';
 if (root === PROD) {
-  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(1200);
+  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(1200);
   await idbPut('recovery', [{ date: day(-2), hrv: 61, restingHR: 54, sleepHours: 7.25, sleepQuality: 4, updatedAt: now }]);
   const before = await counts(); const beforeMeta = await dbMeta();
   const rec2 = JSON.stringify((await idb('recovery')).find((r) => r.date === day(-2)));
@@ -89,7 +89,7 @@ root = NEW; await pg.reload(); await pg.waitForSelector('.tabbar');
 /* ---------- R4. Fermeture et réouverture ---------- */
 const beforeClose = await counts();
 await ctx.close();
-ctx = await chromium.launchPersistentContext(profile, opts); await ctx.addInitScript(() => { window.__FORCE_SW__ = true; });
+ctx = await browser.launchPersistentContext(profile, opts); await ctx.addInitScript(() => { window.__FORCE_SW__ = true; });
 pg = ctx.pages()[0] || await ctx.newPage(); wire(pg);
 await pg.goto(URL0); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(500);
 ok('R4', 'Fermeture et réouverture de l’application', JSON.stringify(await counts()) === JSON.stringify(beforeClose), '(navigateur fermé puis relancé sur le même profil)');
@@ -97,7 +97,7 @@ ok('R4', 'Fermeture et réouverture de l’application', JSON.stringify(await co
 /* ---------- Données v1.1.x récentes pour les parcours ---------- */
 await btn('Réglages et données').click();
 if (await pg.getByRole('button', { name: 'Supprimer les données de démonstration' }).count()) { await btn('Supprimer les données de démonstration').click(); await pg.locator('.sheet .btn, [role=dialog] .btn').filter({ hasText: 'Supprimer' }).last().click(); await pg.waitForTimeout(500); }
-await btn('Charger la démo').click(); await pg.waitForTimeout(1500);
+await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(1500);
 
 /* ---------- R5. Écran Aujourd'hui : centre de contrôle ---------- */
 await tab('Aujourd’hui'); await pg.waitForTimeout(400);
@@ -175,7 +175,7 @@ await idbPut('rehabVersions', [{ id: 'rx-perso@v1', prescriptionId: 'rx-perso', 
 await idbPut('rehabCompletions', [{ id: 'rxc-p1', prescriptionId: 'rx-perso', versionId: 'rx-perso@v1', date: day(-2), slot: 1, status: 'done', prescribed: { sets: 3 }, createdAt: now, updatedAt: now }]);
 await pg.reload(); await pg.waitForSelector('.tabbar');
 const personalBefore = { rec: JSON.stringify((await idb('recovery')).filter((r) => !r.isDemo)), rx: (await idb('rehabPrescriptions')).filter((p) => !p.isDemo).length };
-await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(1500);
+await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(1500);
 const kept = (await idb('recovery')).find((r) => r.date === day(-3));
 const stores = ['programs', 'logs', 'recovery', 'recoveryLogs', 'symptomEpisodes', 'careVisits', 'rehabPrescriptions', 'rehabCompletions', 'restrictions'];
 const demoCounts = Object.fromEntries(await Promise.all(stores.map(async (s) => [s, (await idb(s)).filter((x) => x.isDemo).length])));
@@ -223,7 +223,7 @@ if (PROD && existsSync(PROD)) {
   await tab('Aujourd’hui'); const before = await counts(); const v0 = (await dbMeta()).v;
   root = PROD; await pg.reload(); await pg.waitForTimeout(1500);
   const memBanner = /Stockage persistant indisponible/.test(await pg.locator('body').innerText());
-  await btn('Réglages et données').click().catch(() => {}); await pg.getByRole('button', { name: /Charger la démo/ }).first().click().catch(() => {}); await pg.waitForTimeout(800);
+  await btn('Réglages et données').click().catch(() => {}); await pg.getByRole('button', { name: /Charger la démo/ }).first().click().catch(() => {}); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(800);
   root = NEW; await pg.reload(); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(500);
   ok('R15', 'Retour à une ancienne version : base récente non modifiée', memBanner && JSON.stringify(before) === JSON.stringify(await counts()) && (await dbMeta()).v === v0, '(la version 1.1.0 démarre en mode mémoire avec un avertissement ; aucune écriture ; retour à la RC1 sans perte)');
 }

@@ -2,7 +2,7 @@
  * Test de bout en bout des 16 critères d'acceptation (Playwright, viewport iPhone).
  * Prérequis : `node scripts/build.mjs`, puis `node scripts/e2e.mjs`.
  */
-import { chromium } from 'playwright';
+import { browser as engine, engineName } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
@@ -23,8 +23,8 @@ const server = createServer((req, res) => {
 const results = [];
 const ok = (n, label, cond, extra = '') => { results.push({ n, label, pass: !!cond, extra }); console.log(`${cond ? '✅' : '❌'} ${n}. ${label} ${extra}`); };
 
-const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], locale: 'fr-CA', timezoneId: 'America/Toronto' });
+const browser = await engine.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, permissions: engineName === 'chromium' ? ['clipboard-read', 'clipboard-write'] : [], /* WebKit ne connaît pas ces permissions */ locale: 'fr-CA', timezoneId: 'America/Toronto' });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -108,7 +108,7 @@ ok(8, 'Retrouver mes données après fermeture', persisted >= 1, `(${persisted} 
 
 // Charger la démo en plus pour alimenter progression / bilan
 await page.getByRole('button', { name: 'Réglages et données' }).click();
-await click('Charger la démo');
+await click('Charger la démo'); await page.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(600);
 
 // 9. Progression
@@ -129,7 +129,7 @@ const qCards = page.locator('.card:has(.toggle-chips)');
 await qCards.first().locator('.toggle-chip').first().click();
 await page.waitForTimeout(200);
 ok(11, 'Répondre à quatre questions adaptatives maximum', nq >= 1 && nq <= 4, `(${nq} questions)`);
-await page.mouse.wheel(0, 3000);
+await page.evaluate(() => window.scrollBy(0, 3000)); // défilement (mouse.wheel n'existe pas en WebKit mobile)
 await shot('11-questions');
 
 // 12. Export

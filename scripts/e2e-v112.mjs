@@ -2,7 +2,7 @@
  * Tests v1.1.2 — Body Map (18 critères) + mise à niveau depuis la v1.1.1 + anciennes sauvegardes.
  *   node scripts/build.mjs && node scripts/e2e-v112.mjs <dist-v1.1.1> <sauvegarde-v1.0.json>
  */
-import { chromium } from 'playwright';
+import { browser } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -13,7 +13,7 @@ const shots = join(process.cwd(), 'test-results'); mkdirSync(shots, { recursive:
 const srv = createServer((q, r) => { let p = (q.url || '/').split('?')[0]; if (p.endsWith('/')) p += 'index.html'; const f = join(root, p); if (!existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': extname(f) === '.html' ? 'text/html; charset=utf-8' : 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(readFileSync(f)); }).listen(5303);
 
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
-const b = await chromium.launch();
+const b = await browser.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' });
 const pg = await ctx.newPage(); const errs = []; const external = [];
 pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
@@ -39,7 +39,7 @@ await pg.goto('http://localhost:5303/'); await pg.waitForSelector('text=Bienvenu
 /* ---------- Données créées avec la version 1.1.1 (douleurs en texte libre) ---------- */
 let before = null;
 if (OLD) {
-  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(800);
+  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(800);
   await tab('Wellness'); await sub('Aujourd’hui');
   await pg.locator('.card .seg button').filter({ hasText: /^Autres/ }).click(); await pg.waitForTimeout(200);
   await btn('Ajouter').click(); await pg.waitForTimeout(200);
@@ -59,7 +59,7 @@ if (OLD) {
   ok('M1', 'Migration non destructive 1.1.1 → 1.1.2 (IndexedDB v2 → v3)', meta.v >= 3 && meta.s.includes('symptomEpisodes') && meta.s.includes('symptomObservations') && Object.keys(before).every((k) => after[k] === before[k]) && rec?.pains?.[0]?.location === 'Genou' && foam?.bodyRegions?.[0] === 'mollets' && (await eps()).length === 0,
     `(base v${meta.v} ; douleur « Genou » et région texte « mollets » intactes ; aucun épisode inventé)`);
 } else {
-  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(800);
+  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(800);
 }
 
 /* ---------- Redondance fatigue / récupération musculaire ---------- */

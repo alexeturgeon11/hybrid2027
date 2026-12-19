@@ -4,6 +4,15 @@ Il n'y a **qu'une seule validation**. La RC4 contient tout le travail depuis la 
 
 Durée : 25 à 30 minutes. Le but est de vérifier sur **votre** iPhone, dans **Safari**, ce que les tests automatisés ne peuvent pas vérifier. Ces tests tournent sur Chromium avec des tailles d'iPhone et des zones de sécurité simulées, pas sur WebKit ni sur un vrai iPhone.
 
+## A0. RC5 (`1.1.5-rc.5`) : correctif « sauna », 2 minutes
+
+La RC5 = la RC4 + un seul correctif. Si la partie A a déjà été faite sur la RC4, ces points suffisent.
+
+1. □ Wellness › Récupération › Activités : touchez la pastille **Sauna**. Elle s'enregistre en un toucher, et le compteur affiche ×1.
+2. □ Touchez **⋯** sur Sauna. Tapez vite une **durée** (20), puis une **température** (80), et touchez **Terminé**.
+3. □ Rouvrez **⋯** : les deux valeurs sont là. Dans la RC4, la durée disparaissait.
+4. □ Supprimez l'occurrence (corbeille) : elle disparaît et ne revient pas.
+
 ## A. Dans l'aperçu (sans toucher à la version en ligne)
 
 1. Ouvrez l'aperçu de la RC4 (lien de l'artefact) sur l'iPhone. Il utilise des données séparées de votre application.

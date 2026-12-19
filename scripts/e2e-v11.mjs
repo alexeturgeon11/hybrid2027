@@ -3,7 +3,7 @@
  *   node scripts/build.mjs && node scripts/e2e-v11.mjs [chemin/vers/ancien-dist]
  * Le même serveur (même origine, donc même IndexedDB) sert d'abord l'ancienne version puis la nouvelle.
  */
-import { chromium } from 'playwright';
+import { browser } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -15,7 +15,7 @@ const shots = join(process.cwd(), 'test-results'); mkdirSync(shots, { recursive:
 const srv = createServer((q, r) => { let p = (q.url || '/').split('?')[0]; if (p.endsWith('/')) p += 'index.html'; const f = join(root, p); if (!existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': extname(f) === '.html' ? 'text/html; charset=utf-8' : 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(readFileSync(f)); }).listen(5301);
 
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
-const b = await chromium.launch();
+const b = await browser.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' });
 const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 const shot = (n) => pg.screenshot({ path: join(shots, `v11-${n}.png`) });
@@ -36,14 +36,14 @@ if (OLD) {
   await pg.waitForSelector('.wk-clock'); // ancienne version : chronomètre présent
   await pg.locator('.set-row .check').first().click(); await pg.waitForTimeout(500);
   await pg.locator('.wk-header .icon-btn').first().click(); await pg.waitForTimeout(400);
-  await pg.getByRole('button', { name: 'Réglages et données' }).click(); await btn('Charger la démo').click(); await pg.waitForTimeout(800);
+  await pg.getByRole('button', { name: 'Réglages et données' }).click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(800);
   before = await counts();
   oldInProgress = (await idb('logs')).find((l) => l.status === 'in_progress');
   console.log('Données v1.0 :', JSON.stringify(before), '| séance en cours v1.0 :', !!oldInProgress);
   // Mise à jour : la même adresse sert maintenant la nouvelle version
   root = NEW; await pg.reload(); await pg.waitForTimeout(600);
 } else {
-  await pg.getByRole('button', { name: 'Réglages et données' }).click(); await btn('Charger la démo').click(); await pg.waitForTimeout(800);
+  await pg.getByRole('button', { name: 'Réglages et données' }).click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(800);
 }
 const version = await pg.evaluate(() => document.body.innerHTML.length > 0);
 
@@ -201,7 +201,7 @@ const r4 = JSON.parse(readFileSync(jp4, 'utf8'));
 const ex4 = await expect(r4);
 const noDur = ex4.ended.find((l) => l.id === saved.id);
 ok('9b', 'Durée manquante traitée comme manquante (ni 0, ni prescrite)', !!noDur && r4.summary.totalDurationMin === ex4.total && r4.summary.durationKnownSessions === ex4.known && ex4.known < ex4.finished, `(S${r4.week.number} : durée ${r4.summary.totalDurationMin} = somme des seules durées saisies, ${r4.summary.durationKnownSessions}/${r4.summary.finishedSessions} renseignées)`);
-await pg.locator('.topbar-sticky .icon-btn').first().click(); await pg.waitForTimeout(200); await pg.mouse.wheel(0, 900); await shot('5-coaching');
+await pg.locator('.topbar-sticky .icon-btn').first().click(); await pg.waitForTimeout(200); await pg.evaluate(() => window.scrollBy(0, 900)); await shot('5-coaching');
 
 console.log(`\n${res.filter((r) => r.pass).length}/${res.length} vérifications réussies`);
 console.log('Erreurs console :', errs.length ? errs : 'aucune');

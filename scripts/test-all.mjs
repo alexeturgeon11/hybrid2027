@@ -2,7 +2,7 @@
  * Exécute l'ensemble des tests automatisés et produit un rapport.
  *   npm test              (compile puis teste)
  *   node scripts/test-all.mjs --no-build
- * Prérequis : dépendances installées (npm install), navigateurs Playwright (npx playwright install chromium), commande « unzip ».
+ * Prérequis : dépendances installées (npm install), navigateurs Playwright (npx playwright install chromium), commande « unzip » (ou « tar » de Windows 10+). WebKit : npx playwright install webkit, puis npm run test:webkit.
  * Les anciennes versions publiées (fixtures) sont dans tests/fixtures/builds.zip (extraites dans un dossier temporaire).
  */
 import { execSync, spawnSync } from 'node:child_process';
@@ -10,9 +10,19 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
+// --engine webkit : mêmes parcours sous WebKit (npm run test:webkit). Rapport séparé : rapport-tests-webkit.md.
+const ei = process.argv.indexOf('--engine');
+if (ei > 0 && process.argv[ei + 1]) process.env.PW_ENGINE = process.argv[ei + 1];
+const ENGINE = (process.env.PW_ENGINE || 'chromium').toLowerCase() === 'webkit' ? 'webkit' : 'chromium';
+const SUFFIX = ENGINE === 'webkit' ? '-webkit' : '';
 const root = process.cwd();
 const fx = mkdtempSync(join(tmpdir(), 'h27-fx-'));
-execSync(`unzip -q "${join(root, 'tests/fixtures/builds.zip')}" -d "${fx}"`);
+/** Extraction d'une archive zip : « unzip » si présent, sinon « tar » (bsdtar intégré à Windows 10+ lit les zip). */
+const extract = (zip) => {
+  try { execSync(`unzip -q -o "${zip}" -d "${fx}"`, { stdio: 'ignore' }); }
+  catch { execSync(`"${process.platform === 'win32' ? join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar'}" -xf "${zip}" -C "${fx}"`, { stdio: 'ignore' }); }
+};
+extract(join(root, 'tests/fixtures/builds.zip'));
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -31,6 +41,7 @@ steps.push(
   { id: 'rc2', label: 'RC2/RC3 — Aujourd’hui « plan de match » (3 tailles d’iPhone, repos, commencer plus tôt, programme à venir ou terminé, séances multiples, sans programme)', cmd: 'node scripts/e2e-rc2.mjs' },
   { id: 'rc1', label: 'RC1 — consolidation (production 1.1.0, GitHub Pages, hors ligne, mise à jour, intégrité)', cmd: `node scripts/e2e-rc1.mjs "${B('1.1.0')}"` },
   { id: 'rc4', label: 'RC4 — entraînements supplémentaires (18 tests d’acceptation + défaut reproduit et migration directe depuis la production 1.1.0)', cmd: `node scripts/e2e-rc4.mjs "${B('1.1.0')}"` },
+  { id: 'sauna', label: '1.1.5-rc.5 — régression « sauna » (détails saisis rapidement, fermeture immédiate, suppression pendant une saisie)', cmd: 'node scripts/e2e-v115-sauna.mjs' },
 );
 const out = [];
 for (const s of steps) {
@@ -45,9 +56,9 @@ for (const s of steps) {
 rmSync(fx, { recursive: true, force: true });
 mkdirSync(join(root, 'test-results'), { recursive: true });
 const total = out.reduce((a, s) => a + s.checks.length, 0), ok = out.reduce((a, s) => a + s.checks.filter((c) => c.pass).length, 0);
-const md = [`# Résultats des tests automatisés`, '', `Exécution : ${new Date().toLocaleString('fr-CA')} · ${out.filter((s) => s.pass).length}/${out.length} étapes réussies · ${ok}/${total} vérifications`, '',
+const md = [`# Résultats des tests automatisés (${ENGINE})`, '', `Exécution : ${new Date().toLocaleString('fr-CA')} · ${out.filter((s) => s.pass).length}/${out.length} étapes réussies · ${ok}/${total} vérifications`, '',
   ...out.flatMap((s) => [`## ${s.pass ? '✅' : '❌'} ${s.label}`, '', `\`${s.cmd.replace(fx, '<fixtures>').replace(root + '/', '')}\` · ${s.seconds} s`, '', ...s.checks.map((c) => `- ${c.pass ? '✅' : '❌'} ${c.line}`), s.tail ? '\n```\n' + s.tail + '\n```' : '', ''])].join('\n');
-writeFileSync(join(root, 'test-results/rapport-tests.md'), md);
-writeFileSync(join(root, 'test-results/rapport-tests.json'), JSON.stringify(out.map(({ tail, ...s }) => s), null, 2));
-console.log(`\n${out.filter((s) => s.pass).length}/${out.length} étapes · ${ok}/${total} vérifications → test-results/rapport-tests.md`);
+writeFileSync(join(root, `test-results/rapport-tests${SUFFIX}.md`), md);
+writeFileSync(join(root, `test-results/rapport-tests${SUFFIX}.json`), JSON.stringify(out.map(({ tail, ...s }) => s), null, 2));
+console.log(`\n${out.filter((s) => s.pass).length}/${out.length} étapes · ${ok}/${total} vérifications → test-results/rapport-tests${SUFFIX}.md`);
 process.exit(out.every((s) => s.pass) ? 0 : 1);

@@ -5,7 +5,7 @@
  * + M1 (migration directe 1.1.0 → RC4 avec une séance déplacée par le contournement) .
  * Horloge fixée au vendredi 18 décembre 2026, 10 h (Toronto) : jour de repos dans la démo (séances lundi, mardi, jeudi).
  */
-import { chromium } from 'playwright';
+import { browser as engine } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -29,10 +29,10 @@ const NOW = '2026-12-18T15:00:00Z'; const TODAY = '2026-12-18';
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
 const errs = []; const external = [];
 const opts = (w = 390, h = 844) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' });
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const wire = (p) => { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); p.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://localhost:5315') && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); }); };
 async function persistent(profile, w, h) {
-  const ctx = await chromium.launchPersistentContext(profile, opts(w, h));
+  const ctx = await engine.launchPersistentContext(profile, opts(w, h));
   await ctx.clock.setFixedTime(new Date(NOW));
   const pg = ctx.pages()[0] || await ctx.newPage(); wire(pg);
   return { ctx, pg };
@@ -43,7 +43,7 @@ const H = (pg) => ({
   idb: (store) => pg.evaluate((s) => new Promise((res) => { const r = indexedDB.open('hybrid2027'); r.onsuccess = () => { const db = r.result; if (!db.objectStoreNames.contains(s)) { db.close(); res([]); return; } const q = db.transaction(s).objectStore(s).getAll(); q.onsuccess = () => { res(q.result); db.close(); }; }; }), store),
   meta: () => pg.evaluate(() => new Promise((res) => { const r = indexedDB.open('hybrid2027'); r.onsuccess = () => { res({ v: r.result.version }); r.result.close(); }; })),
   back: async () => { await pg.getByRole('button', { name: 'Retour' }).first().click(); await pg.waitForTimeout(250); },
-  demo: async () => { await pg.getByRole('button', { name: 'Réglages et données' }).click(); await pg.getByRole('button', { name: 'Charger la démo' }).click(); await pg.waitForTimeout(1500); await pg.locator('.tabbar').getByRole('button', { name: 'Aujourd’hui' }).click(); await pg.waitForTimeout(300); },
+  demo: async () => { await pg.getByRole('button', { name: 'Réglages et données' }).click(); await pg.getByRole('button', { name: 'Charger la démo' }).click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(1500); await pg.locator('.tabbar').getByRole('button', { name: 'Aujourd’hui' }).click(); await pg.waitForTimeout(300); },
 });
 const scaleSet = async (pg, label, v) => { await pg.locator('.field', { hasText: label }).first().locator('.scale button', { hasText: new RegExp(`^${v}$`) }).click(); };
 const fieldInput = (pg, label) => pg.locator('.field', { has: pg.locator('label', { hasText: label }) }).first().locator('input, textarea').first();
