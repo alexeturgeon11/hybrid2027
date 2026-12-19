@@ -1,0 +1,420 @@
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`)
+
+## 1. Résumé
+
+| | Résultat |
+|---|---|
+| Commande | `npm test` (`scripts/test-all.mjs`) : compilation, types, contrats JSON, tests de l’algorithme Readiness 1.1, export, 9 suites de bout en bout |
+| Étapes | **14/14 réussies** (compilation comprise) |
+| Vérifications automatisées | **197/197** (dont 21 pour la RC4 : 18 tests d’acceptation, D1, M1, E0) |
+| Erreurs dans la console | aucune |
+| Requêtes externes | 0, comptées dans chaque suite |
+| Environnement | Chromium (Playwright 1.63), émulation iPhone (375 × 667, 390 × 844, 430 × 932), écran ×2, tactile, `fr-CA`, fuseau America/Toronto ; zones de sécurité iOS simulées dans les suites RC2 et RC4 |
+| Date | 18 décembre 2026 (exécution finale, sur la version RC4 livrée ; un vendredi, jour de repos dans la démo) |
+
+Toutes les suites des versions précédentes sont conservées et exécutées : la consolidation ne réduit pas la couverture. Quand la navigation a changé, les anciens noms d'onglets sont traduits vers le nouveau chemin et les assertions restent inchangées. Les suites restent séparées, parce que chacune part d'une ancienne version différente pour tester sa migration. Un exécuteur unique les enchaîne et produit le rapport.
+
+## 2. Où chaque test a été exécuté
+
+| Environnement | Statut |
+|---|---|
+| **Chrome / Chromium** (émulation iPhone) | ✅ **exécuté** : 197/197 vérifications (dont 19 tests de l’algorithme Readiness, exécutés sous Node.js sans navigateur) |
+| **WebKit** (moteur de Safari, Playwright) | ❌ **non exécuté** : non disponible dans l'environnement de développement (aucun téléchargement possible). Commande prévue : installer `npx playwright install webkit`, puis relancer les suites avec WebKit |
+| **Vrai iPhone avec Safari** | ❌ **non exécuté** : à faire par l'utilisatrice (`VALIDATION-MANUELLE.md`). **Aucune validation Safari réelle n'est déclarée.** |
+
+## 2 bis. Automatisé ou manuel
+
+- **Automatisé et exécuté** : tout ce qui figure en annexe, avec le résultat réel.
+- **Non automatisable ici, à valider manuellement** (`VALIDATION-MANUELLE.md`) : Safari et WebKit sur un vrai iPhone, ajout à l'écran d'accueil et icône, conservation des données par iOS, publication réelle sur GitHub Pages (HTTPS, délai de déploiement), feuille de partage iOS, ergonomie au doigt et lisibilité en plein soleil. **Ces points n'ont pas été exécutés** : ils ne sont pas déclarés testés.
+- **Limites des tests automatisés** :
+  - Chromium remplace Safari (WebKit n'est pas disponible dans cet environnement) ;
+  - le service worker est testé en HTTP local par un drapeau réservé aux tests (`__FORCE_SW__`) ; en production, il ne s'active qu'en HTTPS ;
+  - la migration depuis la production utilise le fichier exact publié (build `1.1.0-mxmd7sup`), mais pas les données réelles de l'utilisatrice.
+
+## 3. Matrice de traçabilité par domaine
+
+| Domaine | Tests (suite › n°) |
+|---|---|
+| Entraînement | V1.0 › 2, 3 ; V1.1 › 1, 2, 2b, 5 ; RC1 › R5 |
+| Importation de programmes | V1.0 › 1 ; Formats › programme (schéma + application) ; Export UI |
+| Importation d'ajustements | V1.0 › 13, 14, 15 ; Formats › ajustement |
+| Carnet d'entraînement | V1.0 › 4, 5, 6, 7 ; V1.1 › 3, 4, 6, 7, 7b, 8, 8b |
+| Progression | V1.0 › 9 ; V1.1.3 › 18 (statistiques sportives non faussées) ; RC1 › R8 ; RC4 › E10 |
+| Check-ins | V1.1.1 › 1, 9, 11, M2 ; V1.1.2 › R ; RC1 › R6, R7 |
+| Cycle | V1.1.4 › 14b (export uniquement si coché) ; RC1 › R12 |
+| Activités de récupération | V1.1.1 › 2, 3, 4, 4b, 5, 8, 12 ; V1.1.4 › 6 ; RC1 › R6 |
+| Favoris | V1.1.1 › 6, 7 ; RC1 › R5, R6 |
+| Body Map | V1.1.2 › 1 à 6, 5b, 13 ; V1.1.3 › BM |
+| Symptômes | V1.1.2 › 7 à 12 ; V1.1.4 › 7, 8 ; RC1 › R6 |
+| Consultations | V1.1.3 › 1 à 6 |
+| Réhabilitation | V1.1.3 › 7 à 13, 18 ; V1.1.4 › 9, 10 ; RC1 › R6, R11 |
+| Restrictions | V1.1.3 › 14 à 17 ; V1.1.4 › 13 ; RC1 › R5 |
+| Readiness | V1.1.4 › 1 à 4, V, 13, 17 ; RC4 › E11 ; **Readiness 1.1** › 0, H3, H7, H14, H21, H28, UP, UP28, DOWN, MISS1, MISS2, FEW, NONE, ZERO, D0, COV, HIST, EXP, PRIV ; RC2 › T10 |
+| Tendances | V1.1.4 › 5 à 12 ; RC1 › R7, R8 |
+| Exports JSON | V1.0 › 10, 11, 12 ; V1.1 › 9, 9b ; V1.1.1 › 12 ; V1.1.2 › 14 ; V1.1.3 › 19, 20 ; V1.1.4 › 14, 14b ; RC4 › E13 ; Formats (10 validations, dont bilan 1.6 et rétrocompatibilité 1.5) |
+| Confidentialité | V1.1.1 › 15 ; V1.1.2 › 14, 18 ; V1.1.3 › 20, 24 ; V1.1.4 › 14b, 18 ; RC1 › R14 |
+| Sauvegarde et restauration | V1.0 › 16 ; V1.1.1 › B ; V1.1.2 › 15 ; V1.1.3 › 21 ; V1.1.4 › 15 ; RC1 › R9 ; RC4 › E14 |
+| Migrations | V1.1 › 10, 10b ; V1.1.1 › M1 ; V1.1.2 › M1 ; V1.1.3 › M1 ; V1.1.4 › M1 ; RC1 › R1, R15 ; RC4 › M1 (directe 1.1.0 → RC4, avec séance redatée par l’ancien contournement) |
+| Navigation | V1.1 › 7b ; V1.1.4 › 20 ; RC1 › R7, R13 ; RC2 › T5, T7, T8, T10 |
+| Écran Aujourd’hui (RC2/RC3) | RC2 › T1, **T1b** (jour de repos, 3 tailles), T2 à T17 (dont T15 « Commencer plus tôt », T16 programme à venir, T17 programme terminé) ; avant : T1 à T13 (premier écran, ordre, séance, semaine, check-ins, réhabilitation, Readiness, plusieurs séances, jour de repos, sans programme) ; RC1 › R5, R6 |
+| Installation (GitHub Pages, hors ligne, mise à jour) | RC1 › R2, R3, R4 (+ validation manuelle sur iPhone) |
+| Utilisation mobile | toutes les suites (écran iPhone émulé) ; V1.1.4 › 20 ; RC1 › R13 ; RC2 › T1, T2, T3 (3 tailles, zones de sécurité, zones tactiles, débordements) (+ validation manuelle) |
+| Démonstration | RC1 › R10 |
+| Intégrité (doublons, références, fichiers invalides) | RC1 › R9 |
+| **Entraînements supplémentaires (RC4)** | RC4 › D1, M1, E1 à E18, E0 (détail § 3 ter) |
+
+## 3 bis. Décisions finales (RC3)
+
+| Décision | Tests |
+|---|---|
+| D01 — Readiness 1.1 : historiques de 3, 7, 14, 21 et 28 jours ; charge régulière, en hausse, en baisse ; séances sans durée ou RPE ; historique insuffisant ; référence nulle ; jours antérieurs à D0 ; couverture et redistribution ; conservation des scores historiques ; version exportée ; autorisations | `scripts/test-readiness.ts` : H3, H7, H14, H21, H28, UP, UP28, DOWN, MISS1, MISS2, FEW, NONE, ZERO, D0, COV, HIST, EXP, PRIV ; V1.1.4 › V, 14, 14b |
+| D02 — Jour de repos, « Commencer plus tôt », dates prévue et réelle, programme non déplacé, restriction visible | RC2 › T12, T15 |
+| D03 — Programme à venir (semaine 1, date de début) ou terminé (historique) | RC2 › T16, T17 ; V1.0 › 2, 3 |
+| D04 — Ordre et premier écran conservés | RC2 › T1, T4 |
+
+## 3 ter. Tests d’acceptation RC4 — entraînements supplémentaires
+
+Suite `scripts/e2e-rc4.mjs`, servie sous `/hybrid2027/` comme GitHub Pages. Horloge fixée au vendredi 18 décembre 2026, jour de repos dans la démo.
+
+| N° | Test demandé | Résultat | Ce qui est vérifié |
+|---|---|---|---|
+| D1 | (diagnostic) | ✅ | Le défaut est reproduit sur la production 1.1.0 : séance redatée restée dans la semaine 4, absente de la semaine en cours, séance prescrite remplacée. |
+| M1 | Migration directe | ✅ | 1.1.0 → RC4, IndexedDB v1 → v5 : programmes, versions, réalisations, suivis et bilans identiques. La séance redatée est signalée. Un supplémentaire peut être ajouté immédiatement. |
+| E1 | Séance rapide un jour de repos | ✅ | Le jour reste « Jour de repos ». Une pastille et une marque « + » apparaissent. Les données enregistrées : `kind: extra`, `programId` vide, durée 45, RPE 6. |
+| E2 | Séance détaillée un jour d’entraînement | ✅ | Ajout depuis la séance du jeudi : carnet, check-in, 2 séries validées, bilan. La séance programmée du jour n’est pas modifiée. |
+| E3 | Deux supplémentaires le même jour | ✅ | 2 supplémentaires listés. Sans durée ni RPE, les champs sont absents (jamais 0). |
+| E4 | Saisie rétroactive | ✅ | Le 9 décembre est rattaché à la semaine 2 pour l’analyse. Une date future est refusée. |
+| E5 | Sans programme actif | ✅ | Saisie rapide affichée dans Aujourd’hui ; modes détaillé et duplication accessibles ; aucun programme créé. |
+| E6 | Duplication sans modifier l’original | ✅ | 20 identifiants nouveaux, aucun résultat copié. Les versions du programme sont identiques octet pour octet. |
+| E7 | Modifier un supplémentaire terminé | ✅ | Même identifiant, durée modifiée, RPE conservé. Suppression après confirmation. |
+| E8 | Fermer et rouvrir sans perte | ✅ | Le navigateur est fermé complètement. La copie commencée est reprise depuis « Séance en cours » et terminée. |
+| E9 | Historique et bonne semaine | ✅ | Progression › Séances liste tout. Programme : semaines 2 et 3 correctes, semaine 4 vide. |
+| E10 | Statistiques et progression | ✅ | Statistiques par type ; back squat dans Force et dans la progression du bilan. |
+| E11 | Readiness | ✅ | Charge aiguë +210 (30 min × RPE 7) ; données croisées du 17 et du 18 décembre exactes. |
+| E12 | Adhérence | ✅ | Compteurs programmés et adhérence identiques avant et après ; +3 supplémentaires. |
+| E13 | Export JSON conforme | ✅ | Bilan 1.6 valide ; l’exemple 1.5 reste valide avec le schéma 1.6 ; section Markdown dédiée. |
+| E14 | Sauvegarde et restauration | ✅ | 4 supplémentaires sauvegardés. Une ancienne sauvegarde 1.0 est restaurée, puis la nouvelle : les 4 sont identiques. |
+| E15 | Restrictions actives | ✅ | Visibles au choix du mode, dans la saisie rapide et dans le carnet en cours. |
+| E16 | Aucun double comptage | ✅ | Réalisations uniques = programmées + supplémentaires. Durée totale = somme des enregistrements. |
+| E17 | Ergonomie mobile | ✅ | iPhone SE et Pro Max avec zones de sécurité simulées : semaine et check-ins dans le premier écran, zones tactiles ≥ 34 px, aucun débordement. |
+| E18 | Toutes les régressions | ✅ | La suite complète passe (14/14 étapes, 197/197). Dans la suite RC4 : ordre d’Aujourd’hui, « Commencer plus tôt » et compteur conservés. |
+| E0 | (transversal) | ✅ | Aucune requête externe, aucune erreur dans la console. |
+
+**Stabilité.** Le 18 décembre, trois anciennes suites échouaient aussi avec la RC3 : `e2e-v11` 9b, `e2e-v113` 13 et `e2e-rc2` T1/T5. Elles dépendaient du jour d’exécution et ont été rendues indépendantes de la date, sans retirer ni assouplir aucune vérification. L’exécution du jour de repos a aussi révélé un vrai défaut de la RC3 : sur iPhone SE, les check-ins dépassaient de 13 px un jour de repos. Il est corrigé, et le test T1b le couvre désormais (`RAPPORT-MODIFICATIONS-RC4.md` § 5 bis).
+
+## 4. Critères d'acceptation des versions précédentes
+
+| Version | Critères | Couverture |
+|---|---|---|
+| V1.0 (16) | 1 à 16 | suite V1.0, un test par critère |
+| V1.1 (10) | 1 à 10 | suite V1.1, plus 2b, 7b, 8b, 9b, 10b |
+| V1.1.1 (15) | 1 à 12, 14, 15 ; 13 (« fonctions précédentes opérationnelles ») | suite V1.1.1 ; critère 13 = exécution des suites V1.0 et V1.1 |
+| V1.1.2 (18) | 1 à 15, 18 ; 16 et 17 (« Wellness et entraînement toujours opérationnels ») | suite V1.1.2 ; 16 et 17 = suites V1.0, V1.1, V1.1.1 |
+| V1.1.3 (24) | 1 à 21, 24 ; 22 et 23 (« Wellness, Body Map et entraînement opérationnels ») | suite V1.1.3 ; 22 et 23 = suites précédentes |
+| V1.1.4 (20) | 1 à 15, 17 à 20 ; 16 (« versions précédentes opérationnelles ») | suite V1.1.4 ; 16 = suites précédentes |
+| RC2 (§8 du mandat) | navigation depuis Aujourd’hui, entraînement, check-ins, restrictions, réhabilitation, favoris, symptômes, Readiness détaillé, jours sans entraînement, plusieurs séances, installation sans programme, 3 tailles d’écran | RC2 › T1 à T14 ; RC1 › R6 (favoris, symptômes) ; sauvegardes et exports : suites précédentes |
+| Consolidation RC1 | §11 parcours, §12 réhabilitation, §13 cycle, §15 démonstration, §16 persistance, §18 confidentialité, §20 GitHub | suite RC1 (R1 à R15) ; documentation |
+
+## 5. Parcours d'intégration (§11 du mandat)
+
+| Parcours | Couverture automatisée |
+|---|---|
+| Consultation → régions → symptômes → prescription → réhabilitation dans Programme → réalisation → bilan | V1.1.3 › 1 à 7, 9, 11, 19 (chaîne complète dans une même suite) |
+| Pastille → occurrence → historique → tendances → bilan | V1.1.1 › 2, 9, 12 ; V1.1.4 › 6 ; RC1 › R6 |
+| Body Map → épisode → observations → check-in → historique → tendances → bilan | V1.1.2 › 1 à 11, 14 ; V1.1.4 › 7, 8 |
+| Restriction : saisie → active → avertissement dans Programme → modification ou levée → historique | V1.1.3 › 14 à 17 |
+| Import du programme → séance → réalisation → progression → analyse Wellness → bilan | V1.0 › 1 à 12 ; V1.1.4 › 11, 14 ; RC1 › R8 |
+| Absence de double comptage | V1.1.1 › 7 ; V1.1.3 › 3, 4 ; RC1 › R6 (même enregistrement partout) |
+
+## 6. Limitations connues des tests
+
+- Pas de test sur un appareil iOS réel, ni dans WebKit.
+- Les dates du jour influencent la démonstration : les suites gèrent les cas du dimanche et du milieu de semaine. Un passage d'heure ou de minuit pendant une exécution n'est pas couvert.
+- La suite V1.1.3 dure environ 3 minutes (interface parcourue en entier).
+- Les zones de sécurité iOS sont simulées par les variables CSS de l’application (Chromium n’a pas d’encoche) ; le rendu réel de l’encoche et de la barre d’accueil reste à vérifier sur iPhone.
+- Le jour de repos est testé en fixant l’horloge du navigateur (mercredi 16 décembre 2026).
+- La fiabilité de la vérification hors ligne (R2) a été renforcée après une erreur intermittente du test lui-même. Ce n'était pas un défaut de l'application : le test lisait l'écran sans attendre. La suite RC1 a ensuite été exécutée 4 fois de suite sans échec.
+
+## Annexe — sortie brute de `npm test`
+
+Exécution : 2026-12-18 15 h 56 min 15 s · 14/14 étapes réussies · 197/197 vérifications
+
+### ✅ Compilation
+
+`node scripts/build.mjs` · 0 s
+
+
+
+### ✅ Vérification des types (TypeScript)
+
+`npx tsc --noEmit -p .` · 3 s
+
+
+
+### ✅ Contrats JSON : schémas + validation par l’application
+
+`npx tsx scripts/verify-formats.ts` · 1 s
+
+- ✅ schéma  exemple-programme-1-semaine.json → program.schema.json
+- ✅ schéma  exemple-ajustement-semaine-2.json → adjustment.schema.json
+- ✅ schéma  program-12-semaines.json → program.schema.json
+- ✅ schéma  adjustment-semaine-2.json → adjustment.schema.json
+- ✅ schéma  weekly-report-exemple.json → weekly-report.schema.json
+- ✅ schéma  exemple-bilan-v1.6-supplementaires.json → weekly-report.schema.json
+- ✅ schéma  historique/exemple-bilan-complet-v1.5.json → weekly-report.schema.json
+- ✅ schéma  historique/exemple-bilan-complet-v1.5.json → weekly-report-1.5
+- ✅ app     programme : 0 erreur(s), 0 avertissement(s) [] []
+- ✅ app     ajustement : 0 erreur(s) [] [ 'Semaine 2 ajoutée au programme (phase « Fondations »).' ]
+
+
+### ✅ Readiness 1.1 — tests de l’algorithme (historique, charge, couverture, versions, export)
+
+`npx tsx scripts/test-readiness.ts` · 1 s
+
+- ✅ 0. Version de l’algorithme (readiness-1.1 ; charge 10 % ; total 100 %)
+- ✅ H3. Historique de 3 jours, charge régulière (3 j observés ; exclue : historique de charge insuffisant (3/14 jours depuis la première séance))
+- ✅ H7. Historique de 7 jours, charge régulière (7 j observés ; exclue : historique de charge insuffisant (7/14 jours depuis la première séance))
+- ✅ H14. Historique de 14 jours, charge régulière (14 j observés ; rapport 1.00 → 100/100, référence partielle)
+- ✅ H21. Historique de 21 jours, charge régulière (21 j observés ; rapport 1.00 → 100/100, référence partielle)
+- ✅ H28. Historique de 28 jours, charge régulière (28 j observés ; rapport 1.00 → 100/100)
+- ✅ UP. Hausse réelle de charge détectée (rapport 1.50 → 50/100 ; la version 1.0 aurait donné 2,0 → 0)
+- ✅ UP28. Hausse à 28 jours : identique à la version 1.0 (rapport 1,60 → 40/100)
+- ✅ DOWN. Diminution de charge non pénalisée (rapport 0.57 → 100/100)
+- ✅ MISS1. Trop de séances sans durée ou RPE : dimension exclue (8/12 calculables < 75 %)
+- ✅ MISS2. Quelques séances sans durée : exclues des sommes, dimension disponible (10/12 ≥ 75 % ; charges inconnues jamais comptées comme 0)
+- ✅ FEW. Moins de 4 séances avec charge : dimension exclue (moins de 4 séances avec durée et RPE (3/3))
+- ✅ NONE. Aucune séance : dimension exclue
+- ✅ ZERO. Référence de charge nulle : dimension exclue (pas de division par zéro) (référence de charge nulle)
+- ✅ D0. Jours antérieurs à la première séance exclus (D0 = 2026-12-04)
+- ✅ COV. Couverture avant redistribution et poids redistribués (7 j : charge exclue, couverture 65 %, score 100 ; 14 j : couverture 75 %, charge 50/100 → score 93 = (100×65 + 50×10) ÷ 75)
+- ✅ HIST. Scores historiques conservés avec leur version (score 1.0 du 2026-12-15 intact ; nouveaux jours en 1.1)
+- ✅ EXP. Bilan : version d’algorithme exportée par jour (jour courant : readiness-1.1 ; 2026-12-15 : readiness-1.0)
+- ✅ PRIV. Bilan : autorisations respectées (sans check-ins : pas de Readiness ; sans carte corporelle : recalcul 1.1 sans elle)
+
+
+### ✅ Export du bilan depuis l’interface
+
+`node scripts/verify-ui.mjs` · 7 s
+
+
+
+### ✅ V1.0 — 16 critères (entraînement, import, carnet, progression, export, sauvegarde)
+
+`node scripts/e2e.mjs` · 18 s
+
+- ✅ 1. Importer un programme de 12 semaines (aperçu : 12 / 36 / 228)
+- ✅ 2. Visualiser mes trois séances de la semaine (3 cartes)
+- ✅ 3. Commencer un entraînement
+- ✅ 4. Effectuer mon check-in
+- ✅ 5. Cocher mes séries et enregistrer mes charges (2 séries cochées)
+- ✅ 6. Quitter et reprendre une séance (séries 2, valeur 5200)
+- ✅ 7. Enregistrer mon RPE et mon énergie après
+- ✅ 8. Retrouver mes données après fermeture (1 séance(s) enregistrée(s))
+- ✅ 9. Consulter ma progression
+- ✅ 10. Générer mon bilan hebdomadaire
+- ✅ 11. Répondre à quatre questions adaptatives maximum (3 questions)
+- ✅ 12. Exporter mon rapport pour ChatGPT (MD 18130 car., JSON hybrid2027.weeklyReport)
+- ✅ 13. Importer une programmation ajustée
+- ✅ 14. Vérifier les modifications avant de les accepter
+- ✅ 15. Conserver mon historique (2 versions)
+- ✅ 16. Sauvegarder et restaurer l’ensemble de mes données (9 → 9 séances)
+
+
+### ✅ V1.1 — carnet sans chronomètre (migration depuis 1.0.0)
+
+`node scripts/e2e-v11.mjs "<fixtures>/builds/1.0.0"` · 51 s
+
+- ✅ 10. Retrouver toutes mes données historiques après la mise à jour ({"programs":2,"versions":2,"logs":9,"recovery":30,"bodycomp":12,"references":1,"reviews":1})
+- ✅ 10b. Reprendre une séance commencée en v1.0, sans chronomètre
+- ✅ 1. Ouvrir un entraînement sans démarrer de chronomètre
+- ✅ 2. Cocher directement mes séries et mes exercices (2/2 séries cochées d’un geste, aucun minuteur de repos déclenché)
+- ✅ 2b. Passer un exercice et naviguer librement
+- ✅ 3. Modifier mes résultats à tout moment
+- ✅ 4. Fermer l’application et reprendre ma séance (3 séries cochées conservées)
+- ✅ 5. Terminer une séance partiellement réalisée (confirmation non bloquante)
+- ✅ 6. Accéder directement au questionnaire post-entraînement (durée vide par défaut)
+- ✅ 7. Enregistrer ma séance sans renseigner de durée (statut modified, durée undefined, plaisir 5)
+- ✅ 7b. Retour à la page principale après enregistrement
+- ✅ 8. Enregistrer rétroactivement un entraînement déjà effectué (date de réalisation modifiée : prévue 2026-12-22, réalisée 2026-12-16)
+- ✅ 8b. Rouvrir une séance terminée et corriger ses données (statut conservé : completed)
+- ✅ 9. Générer un bilan hebdomadaire fidèle aux données saisies (S2 : durée 135 min sur 2/2 séances, volume 4637 kg)
+- ✅ 9b. Durée manquante traitée comme manquante (ni 0, ni prescrite) (S4 : durée 52 = somme des seules durées saisies, 1/2 renseignées)
+
+
+### ✅ V1.1.1 — Wellness (migration depuis 1.1.0)
+
+`node scripts/e2e-v111.mjs "<fixtures>/builds/1.1.0" "tests/fixtures/sauvegarde-v1.0-demo.json"` · 30 s
+
+- ✅ M1. Migration non destructive 1.1 → 1.1.1 (IndexedDB v1 → v2) (base v5, {"programs":1,"versions":1,"logs":8,"recovery":28,"bodycomp":12,"references":1,"reviews":1})
+- ✅ M2. Check-in saisi en 1.1 relu dans Wellness (même enregistrement, sans doublon) (énergie « Énergie générale 4/5 », sommeil 7 h 30)
+- ✅ 1. Check-in du matin ou du soir en moins de 60 secondes (matin 11 gestes, soir 8 gestes, tout en pastilles ; enregistré sans bouton « valider »)
+- ✅ 2. Enregistrer une séance de sauna en un seul clic (aucune fenêtre, aucun formulaire ; occurrence sans détail)
+- ✅ 3. Plusieurs activités dans une même journée
+- ✅ 4. Plusieurs occurrences d’une même activité (compteur « ×2 »)
+- ✅ 4b. Annuler rapidement un enregistrement accidentel
+- ✅ 5. Ajouter des détails facultatifs après l’enregistrement (derniers paramètres proposés, appliqués seulement sur demande)
+- ✅ 6. Sélectionner et réorganiser mes favoris (après ajout + « monter » : sauna, foam-roller, mobility, cold-bath, compression-boots ; après retrait : sauna, foam-roller, cold-bath, compression-boots)
+- ✅ 7. Favoris directement accessibles depuis Aujourd’hui (sans double enregistrement)
+- ✅ 8. Créer une activité personnalisée (renommer, catégorie, archiver sans perdre l’historique)
+- ✅ 9. Consulter et modifier les journées précédentes (hier : stress 5/5, sieste enregistrée, suppression puis annulation)
+- ✅ 10. Données persistantes après fermeture et réouverture (7 occurrences, 1 activité perso)
+- ✅ 11. Données manquantes jamais interprétées comme des zéros (humeur effacée → absente ; foam roller sans durée → null ; humeur moyenne null)
+- ✅ 12. Activités de récupération incluses dans le bilan lorsque sélectionnées (sauna ×2, 40 min ; option décochée → absente)
+- ✅ B. Sauvegarde/restauration incluant Wellness ; anciennes sauvegardes v1.0 compatibles (sauvegarde v1.0 : ok)
+- ✅ 14. Aucun champ d’effet ressenti
+- ✅ 15. Aucune intégration externe (aucune requête hors de l’app) (0 requête(s) externe(s))
+
+
+### ✅ V1.1.2 — Body Map (migration depuis 1.1.1)
+
+`node scripts/e2e-v112.mjs "<fixtures>/builds/1.1.1" "tests/fixtures/sauvegarde-v1.0-demo.json"` · 27 s
+
+- ✅ M1. Migration non destructive 1.1.1 → 1.1.2 (IndexedDB v2 → v3) (base v5 ; douleur « Genou » et région texte « mollets » intactes ; aucun épisode inventé)
+- ✅ R. Check-in : un seul indicateur musculaire (Fatigue musculaire), historique conservé
+- ✅ 1. Sélectionner plusieurs régions simultanément (Quadriceps droit, Genou gauche, Lombaires, Mollet gauche, Mollet droit, Trapèze droit)
+- ✅ 2. Sélectionner des régions de face et de dos dans une même saisie
+- ✅ 3. Distinguer la gauche et la droite
+- ✅ 4. Enregistrer plusieurs régions avec les mêmes caractéristiques (4 régions : douleur 3/10, après l’entraînement, déclencheur course)
+- ✅ 5. Modifier individuellement leurs caractéristiques (lombaires : raideur 5/10 ; mollet gauche : nouvel épisode → 1 épisode)
+- ✅ 6. Enregistrer une région sans formulaire long (recherche + 2 touches) (intensité absente = non renseignée, pas 0)
+- ✅ 5b. Modifier une région après l’enregistrement
+- ✅ 7. Suivre un symptôme pendant plusieurs jours (12-16 → 3/10, 12-17 → 4/10, 12-18 → 1/10)
+- ✅ 8. Mettre à jour son intensité depuis le check-in quotidien (rappel de la dernière intensité, une observation par jour, corrigeable)
+- ✅ 9. Les observations précédentes sont conservées (aucune observation créée automatiquement pour les symptômes non mis à jour)
+- ✅ 10. Marquer un épisode comme résolu
+- ✅ 11. Consulter les épisodes résolus (et créer une récidive sans fusion)
+- ✅ 12. Les anciennes douleurs demeurent accessibles (« Genou » sans côté : aucune correspondance imposée ; conversion choisie → épisode, saisie d’origine conservée)
+- ✅ 13. Les activités de récupération référencent les régions corporelles (3 régions choisies sur la silhouette ; ancien texte conservé)
+- ✅ 14. Données incluses ou exclues du bilan selon les autorisations (inclus : 9 épisodes ; sans commentaires : commentaires nuls ; exclu : aucune trace)
+- ✅ 15. Anciennes sauvegardes compatibles ; sauvegarde 1.1.2 complète (sauvegarde v1.0 : ok ; 9 épisodes / 11 observations restaurés)
+- ✅ 18. Aucune intégration externe (0 requête(s))
+
+
+### ✅ V1.1.3 — Soins & réhabilitation (migration depuis 1.1.2)
+
+`node scripts/e2e-v113.mjs "<fixtures>/builds/1.1.2" "tests/fixtures/sauvegarde-v1.0-demo.json"` · 200 s
+
+- ✅ M1. Migration non destructive 1.1.2 → 1.1.3 (IndexedDB v3 → v4) (base v5, {"logs":8,"rec":9,"eps":1})
+- ✅ 2. Compléter une activité professionnelle déjà enregistrée (même activité, liée par identifiants stables)
+- ✅ 1. Créer une consultation professionnelle rapidement (3 touches, 2.2 s automatisées)
+- ✅ 3. Une consultation réalisée n’est comptabilisée qu’une seule fois (ré-enregistrée : toujours une seule activité « Ostéopathie »)
+- ✅ 4. Une consultation future n’est pas comptabilisée comme réalisée
+- ✅ 5. Associer plusieurs régions corporelles à une consultation (calf-l, calf-r, knee-l — face et dos)
+- ✅ 6. Associer plusieurs symptômes existants (2 épisodes liés ; aucun épisode créé, résolu ni modifié)
+- ✅ 7. Créer des prescriptions de réhabilitation (depuis une consultation et depuis Réhabilitation ; version 1 enregistrée)
+- ✅ 8. Définir différentes fréquences de réalisation (7 types disponibles ; 3×/sem. → lun, mer, ven proposés et modifiables)
+- ✅ 9. Les exercices apparaissent automatiquement dans la programmation (jour d’entraînement 2026-12-17 : 3 exercices ; « Au besoin » jamais dû)
+- ✅ 10. Les exercices apparaissent aussi les jours de repos (jour de repos 2026-12-16 : 4 exercices, dont l’isométrie « jours de repos »)
+- ✅ 11. Confirmer la réalisation en un clic (paramètres prescrits figés dans la réalisation)
+- ✅ 12. Une modification de prescription adapte les exercices futurs (v2 « 3 × 12 » dès aujourd’hui)
+- ✅ 13. Les réalisations historiques restent intactes (réalisation du 2026-12-16 : prescrit 3 × 8, version 1)
+- ✅ 14. Créer, prolonger et lever une restriction (course limitée prolongée de 25 jours ; restriction wall balls levée)
+- ✅ 15. Les restrictions actives sont visibles dans Entraînement (Aujourd’hui, détail de séance, vue hebdomadaire ; la restriction levée n’apparaît plus)
+- ✅ 16. Avertissement sur les exercices concernés (correspondance explicite) (« Endurance & Stability » 2026-12-21 : avertissement sur la course uniquement)
+- ✅ 17. La programmation sportive n’est pas modifiée automatiquement (programmes et versions identiques, aucune prescription copiée)
+- ✅ 18. Les données de réhabilitation ne faussent pas les statistiques sportives (volume, 1RM et listes d’exercices calculés uniquement sur les séances)
+- ✅ 19. Les nouvelles données sont exportables dans le bilan hebdomadaire (bilan 1.4 : 2 consultations, 6 prescriptions, 2 réalisations, 2 restrictions)
+- ✅ 20. Les autorisations d’exportation sont respectées (sans « sensibles » : aucun texte de consultation ; sans consultations : aucun identifiant de consultation ; sans carte : aucun épisode ; sans réhab/restrictions : aucune référence croisée)
+- ✅ BM. Body Map : section repliable, mise à jour groupée, zoom des petites régions (2 symptômes mis à jour d’un geste ; face interne du tibia : 10 px → 19 px de large, 68 → 135 px de haut)
+- ✅ 21. Les anciennes sauvegardes demeurent compatibles (sauvegarde v1.0 : ok ; 1.1.3 restaurée : {"careVisits":3,"rehabPrescriptions":6,"rehabVersions":7,"rehabCompletions":2,"restrictions":2})
+- ✅ 24. Aucune intégration externe (0 requête(s))
+
+
+### ✅ V1.1.4 — Readiness & tendances (migration depuis 1.1.3)
+
+`node scripts/e2e-v114.mjs "<fixtures>/builds/1.1.3" "tests/fixtures/sauvegarde-v1.0-demo.json"` · 30 s
+
+- ✅ M1. Migration non destructive 1.1.3 → 1.1.4 (IndexedDB v4 → v5) (base v5, 59 enregistrements conservés)
+- ✅ 1. Readiness explicable consultable (score 52/100, 7 dimensions pondérées, méthode documentée, carte compacte sur Aujourd’hui)
+- ✅ 3. Facteurs qui influencent le score compréhensibles (favorables, vigilance, manquantes ; chaque entrée observée ou calculée est affichée)
+- ✅ 2. Le score distingue données manquantes et valeurs nulles (douleur 0/10 → 100/100 et couverture 90 % ; douleur absente → dimension exclue, couverture 75 % ; 2026-12-14 sans saisie → non calculable)
+- ✅ 13. Restrictions visibles indépendamment du Readiness (affichées même quand le score est non calculable ; mention séparée sur Aujourd’hui)
+- ✅ 4. Références physiologiques personnelles consultables (HRV : 57.6 ms sur 16 mesures des 28 jours précédents, jour évalué exclu ; FC repos et sommeil aussi)
+- ✅ V. Scores historiques conservés avec leur version d’algorithme (40 scores conservés ; le score « readiness-0.9 » du 2026-11-28 n’est pas réécrit)
+- ✅ 5. Tendances sur 7, 28 et 90 jours (15 indicateurs, référence personnelle tracée, sans interpolation ; bascule 28→90 j en 39 ms)
+- ✅ 6. Activités de récupération par période (7 j : 6 ; 90 j : 8 ; filtre Thermothérapie : 3 ; durées renseignées distinguées)
+- ✅ 7. Historique des symptômes visualisable (carte historique colorée par fréquence ; mollet gauche : 2 épisodes, durée et intensités initiale/dernière)
+- ✅ 8. Régions fréquemment signalées identifiables (mollet gauche marqué « récurrente » : 2 épisodes distincts)
+- ✅ 9. Réalisations de réhabilitation consultables (quotidien : prévu 11, réalisé 1, non réalisé 1 ; « au besoin » séparé ; « 3 fois/semaine » suivi à la semaine ; versions listées)
+- ✅ 10. Réalisations partielles et non renseignées distinguées (partiel 1 ≠ sans saisie 8 ≠ non réalisé 1)
+- ✅ 11. Comparaison temporelle sport / Wellness (9 analyses ; charge J / HRV J+1 : 9 jours appariés)
+- ✅ 12. Aucune causalité non démontrée présentée (association descriptive seulement à partir de 14 jours comparables ; mention explicite « pas de causalité »)
+- ✅ 19. Aucune modification automatique de programmation (programmes et versions identiques après calculs et synchronisation)
+- ✅ 17. Aucune nouvelle saisie quotidienne obligatoire (sans check-in : « Non calculable », rien n’est bloqué ; consulter les Insights n’écrit aucune donnée Wellness)
+- ✅ 20. Application utilisable sur iPhone (390 × 844) (aucun débordement horizontal sur les 7 vues ; onglets 36 px de haut ; 90 jours rendus en 39 ms)
+- ✅ 14. Le bilan contient les nouvelles informations autorisées (bilan 1.6 : 7 jours de Readiness avec version, références, résumés 7/28 j, 28 jours de données sources)
+- ✅ 14b. Exclusions respectées dans scores, résumés et données croisées (sans check-ins : ni Readiness ni valeurs Wellness OK ; sans carte : score recalculé sans elle OK ; sans résultats : pas de charge OK ; cycle seulement si coché OK)
+- ✅ 15. Les anciennes sauvegardes demeurent compatibles (sauvegarde v1.0 : ok ; sauvegarde 1.1.4 restaurée avec 40 scores versionnés)
+- ✅ 18. Aucune intégration externe (0 requête(s))
+
+
+### ✅ RC2/RC3 — Aujourd’hui « plan de match » (3 tailles d’iPhone, repos, commencer plus tôt, programme à venir ou terminé, séances multiples, sans programme)
+
+`node scripts/e2e-rc2.mjs` · 33 s
+
+- ✅ T1. Premier écran sans défilement : séance, bouton Commencer, semaine, check-ins (iPhone SE (375 × 667) : tout visible (bas des check-ins 589 px, barre 602 px) ; iPhone 13/14 (390 × 844) : tout visible (bas des check-ins 616 px, barre 745 px) ; iPhone Pro Max (430 × 932) : tout visible (bas des check-ins 628 px, barre 833 px) ; avec le bandeau « Démo fictive »)
+- ✅ T1b. Premier écran sans défilement un jour de repos : carte de repos, semaine, check-ins (iPhone SE (375 × 667) : tout visible ; iPhone 13/14 (390 × 844) : tout visible ; iPhone Pro Max (430 × 932) : tout visible ; avec le bandeau « Démo fictive »)
+- ✅ T2. Zones de sécurité iOS respectées (haut et barre du bas) (variables safe-area appliquées : haut décalé, barre du bas rehaussée de l’encoche)
+- ✅ T3. Zones tactiles ≥ 34 px de haut et ≥ 40 px de large, aucun débordement horizontal (3 tailles × 5 espaces)
+- ✅ T4. Ordre : séance → semaine → check-ins → restrictions → réhab → symptômes → favoris → Readiness → signaux (plan → week → checkins → restrictions → rehab → readiness → signals)
+- ✅ T5. Carte « À faire aujourd’hui » complète, restriction signalée et visible dans le détail (À faire aujourd’hui · À venir · Ajouter · Hybrid CrossFit)
+- ✅ T6. Commencer l’entraînement en un toucher depuis Aujourd’hui (check-in avant séance affiché ; carte « Séance en cours » pour reprendre)
+- ✅ T7. Aperçu de la semaine : 7 jours, jour actuel, repos, statuts, réalisées / prévues, accès à la séance (2/3 réalisées ; 14:completed 15:modified 16:repos 17:in_progress 18:repos 19:repos 20:repos)
+- ✅ T8. Check-ins Matin / Soir : non renseigné, partiel ou complété ; ouverture directe (partial:Matin Partiel · 3/9 | done:Soir Complété)
+- ✅ T9. Réhabilitation : résumé de progression du jour mis à jour en un toucher (· 0/1 aujourd’hui → · 1/1 aujourd’hui)
+- ✅ T10. Readiness compact en bas, signaux à part, détail complet dans Wellness (60 · Disponibilité modérée ; signaux séparés : oui)
+- ✅ T11. Journée comprenant plusieurs séances (carte : 2 séances ; jour 17 : 2 pastilles ; choix de la séance au toucher)
+- ✅ T12. Jour sans entraînement : carte compacte « Jour de repos » (À faire aujourd’hui · Ajouter · Jour de repos · Prochaine séance : Hybrid CrossFit, prévue le Jeu 17 déc. › · Commencer plus tôt · Date prévue conservée ; date réelle notée à part. · 1 restriction active ›)
+- ✅ T13. Installation sans programme : accueil, check-ins et Readiness disponibles (checkins → readiness)
+- ✅ T15. Jour de repos : information principale, « Commencer plus tôt » secondaire, dates distinctes (séance prévue le 2026-12-17, réalisée le 2026-12-16 ; programme inchangé ; restriction visible)
+- ✅ T16. Programme à venir : première semaine marquée « à venir » avec sa date de début (SEMAINE 1/12 · à venir, début le 21 déc. 0/3 réalisées ; À faire aujourd’hui · Programme à venir)
+- ✅ T17. Programme terminé : dernière semaine identifiée comme historique (SEMAINE 4/4 · terminée (historique) 0/3 réalisées)
+- ✅ T14. Aucune requête externe (0)
+
+
+### ✅ RC1 — consolidation (production 1.1.0, GitHub Pages, hors ligne, mise à jour, intégrité)
+
+`node scripts/e2e-rc1.mjs "<fixtures>/builds/1.1.0"` · 32 s
+
+- ✅ R1. Migration depuis la version publiée sur GitHub Pages (production 1.1.0-mxmd7sup · IndexedDB v1 → v5 · 51 enregistrements identiques)
+- ✅ R2. Fonctionnement sous le chemin GitHub Pages /hybrid2027/ et hors ligne (service worker actif, portée http://localhost:5310/hybrid2027/ ; icônes et manifeste présents ; rechargement hors ligne : OK)
+- ✅ R3. Mise à jour : nouvelle version chargée, données conservées (HYBRID 2027 · v1.1.5-rc.4+next · schéma de données 1.0)
+- ✅ R4. Fermeture et réouverture de l’application (navigateur fermé puis relancé sur le même profil)
+- ✅ R5. Aujourd’hui : plan de match dans l’ordre demandé (plan → week → checkins → restrictions → rehab → readiness → signals)
+- ✅ R6. Une action faite depuis Aujourd’hui est reflétée dans le module concerné (activité en un toucher 423 ms ; réhabilitation confirmée en un toucher ; symptôme mis à jour ; mêmes enregistrements dans Wellness)
+- ✅ R7. Wellness : 4 espaces, accès conservé à toutes les fonctions (Aujourd’hui · Récupération · Corps & Soins · Tendances ; Tendances : 6 vues en grille ; lien « Tout › » de la réhabilitation → Corps & Soins › Soins & Réhab ; check-in du matin ouvert directement)
+- ✅ R8. Analyses croisées accessibles dans Progression (9 analyses existantes, aucune nouvelle ; un seul emplacement)
+- ✅ R9. Fichiers invalides, doublons et références manquantes gérés (JSON illisible, autre format, section invalide refusés ; doublon → version la plus récente ; références manquantes signalées et conservées ; application stable)
+- ✅ R10. Démo complète, isolée et supprimable sans toucher aux données personnelles (démo : programs 1, logs 8, recovery 71, recoveryLogs 9, symptomEpisodes 1, careVisits 2, rehabPrescriptions 3, rehabCompletions 6, restrictions 1 ; check-in personnel du 2026-12-15 jamais écrasé ; tout le fictif supprimé, le personnel intact)
+- ✅ R11. Pause d’une prescription : occurrences passées conservées, futures suspendues (prévu 11 → 10 : seul le jour de la pause et la suite sont retirés ; historique des statuts daté)
+- ✅ R12. Cycle : pas de phase inventée quand les données sont insuffisantes (dernier début il y a 50 jours : ni jour ni phase estimés)
+- ✅ R13. La barre fixe ne masque ni contenu ni bouton (dernier élément visible au-dessus de la barre sur les 5 espaces)
+- ✅ R14. Aucune requête externe ; terminologie harmonisée (0 requête externe ; URL externes présentes dans le code : aucune hors espaces de noms)
+- ✅ R15. Retour à une ancienne version : base récente non modifiée (la version 1.1.0 démarre en mode mémoire avec un avertissement ; aucune écriture ; retour à la RC1 sans perte)
+
+
+### ✅ RC4 — entraînements supplémentaires (18 tests d’acceptation + défaut reproduit et migration directe depuis la production 1.1.0)
+
+`node scripts/e2e-rc4.mjs "<fixtures>/builds/1.1.0"` · 43 s
+
+- ✅ D1. Défaut reproduit sur la production 1.1.0 (cause documentée) (séance « Strength & Power » de la semaine 4 redatée du 2026-12-18 : elle reste rattachée à la semaine 4, n’apparaît pas dans la semaine 3 en cours de l’écran Programme, et remplace la séance prescrite dans la version 2 — la version 1 la conserve)
+- ✅ M1. Migration directe 1.1.0 → RC4 sans version intermédiaire, données intactes (IndexedDB v1 → v5 ; programmes, versions, réalisations, suivis et bilans identiques ; séance déplacée signalée « Datée hors de la semaine 4 » ; ajout d’un supplémentaire possible immédiatement)
+- ✅ E1. Séance rapide un jour de repos (carte « Jour de repos » conservée + pastille « 1 suppl. » (« Vélo du soir » pour les lecteurs d’écran ; nom affiché sans restriction active) ; jour 2026-12-18 marqué « + » dans l’aperçu ; résumé étiqueté « Supplémentaire »)
+- ✅ E3. Deux séances supplémentaires le même jour (2 supplémentaires le 2026-12-18 ; « Mobilité » sans durée ni RPE : champs absents, jamais 0 ; choix des deux séances depuis la pastille compacte)
+- ✅ E2. Séance détaillée un jour d’entraînement (ajout depuis la séance du jeudi 17 « Hybrid CrossFit » : carnet réutilisé — check-in, 2 séries de back squat à 80 kg validées, bilan RPE 7 / 30 min ; séance programmée du jour inchangée)
+- ✅ E4. Saisie rétroactive (entraînement du 9 déc. saisi le 18 ; rattaché pour analyse à la semaine 2 du programme actif sans la modifier ; date future refusée : max = 2026-12-18)
+- ✅ E6. Duplication sans modifier l’original (copie de « Endurance & Stability » (semaine 4) : 20 identifiants tous nouveaux, aucune série réalisée, aucun bilan copié ; versions du programme strictement identiques ; aucune réalisation créée pour l’original)
+- ✅ E7. Modifier une séance supplémentaire terminée (et la supprimer avec confirmation) (même identifiant, durée 45 → 50 min, RPE conservé ; suppression de « Mobilité » après confirmation)
+- ✅ E8. Fermer et rouvrir l’application sans perte (4 supplémentaires après fermeture complète du navigateur ; copie commencée reprise depuis « Séance en cours » puis terminée)
+- ✅ E9. Retrouvée dans l’historique et dans la bonne semaine (Progression › Séances : 11 séances dont 4 « Supplémentaire » ; Programme : semaine 2 → 1 (9 déc.), semaine 3 → 3 (17 et 18 déc.), semaine 4 → 0)
+- ✅ E10. Statistiques et progression (28 j par type : programmed, run, strength, bike ; Vélo 50 min ; Back squat présent dans Force et dans la progression du bilan : 1RM estimé 93.3 kg)
+- ✅ E11. Intégration dans la Readiness (charge du 17 : 0 → 210 (+30 min × RPE 7) ; du 18 : 0 → 475 (+50×6 +35×5) ; Readiness : charge aiguë (J-7 → J-1) 1075 → 1285, soit +210 ; les séances du jour n’entrent pas dans la charge aiguë du jour)
+- ✅ E12. Adhérence au programme non modifiée par les supplémentaires (prévues 3, réalisées 2, adhérence 67 % avant et après ; +3 supplémentaires ; « 2/3 séance(s) programmée(s) réalisée(s) · +3 séance(s) supplémentaire(s) · 5 entraînement(s) réalisé(s) au tot… »)
+- ✅ E13. Export JSON valide contre le schéma (1.6, rétrocompatible 1.5) (bilan 1.6 : 3 additionalSessions, summary.additional + summary.totals ; l’exemple 1.5 reste valide avec le schéma 1.6 ; Markdown avec section dédiée)
+- ✅ E14. Sauvegarde et restauration (4 supplémentaires dans la sauvegarde ; restauration d’une ancienne sauvegarde 1.0 (sans supplémentaires) puis de la nouvelle : 4 retrouvés à l’identique)
+- ✅ E15. Restrictions actives visibles pendant la création et l’exécution (restriction de course de la démo affichée au choix du mode, dans la saisie rapide et dans le carnet en cours)
+- ✅ E16. Aucun double comptage (semaine 3 : 5 réalisations uniques = 2 programmées + 3 supplémentaires ; durée totale 239 min = somme des enregistrements ; 2 séances le 2026-12-18 dans les données croisées)
+- ✅ E17. Ergonomie mobile (iPhone SE, zones de sécurité simulées : semaine visible, check-ins visibles ; zones tactiles ≥ 34 px ; aucun débordement ; Pro Max : premier écran complet)
+- ✅ E18. Écran Aujourd’hui RC2/RC3 préservé avec des supplémentaires (ordre : plan → week → checkins → restrictions → rehab → readiness → signals ; « Commencer plus tôt » conservé ; compteur « 2/3 réalisées · +3 suppl. »)
+- ✅ E5. Sans programme actif (aucun programme : « Natation 30 min » enregistrée et affichée dans Aujourd’hui ; séance détaillée et duplication accessibles ; aucun programme créé)
+- ✅ E0. Aucune requête externe, aucune erreur console (0 requête(s) externe(s), 0 erreur(s))

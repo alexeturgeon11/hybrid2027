@@ -1,0 +1,53 @@
+/**
+ * Exécute l'ensemble des tests automatisés et produit un rapport.
+ *   npm test              (compile puis teste)
+ *   node scripts/test-all.mjs --no-build
+ * Prérequis : dépendances installées (npm install), navigateurs Playwright (npx playwright install chromium), commande « unzip ».
+ * Les anciennes versions publiées (fixtures) sont dans tests/fixtures/builds.zip (extraites dans un dossier temporaire).
+ */
+import { execSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const root = process.cwd();
+const fx = mkdtempSync(join(tmpdir(), 'h27-fx-'));
+execSync(`unzip -q "${join(root, 'tests/fixtures/builds.zip')}" -d "${fx}"`);
+const B = (v) => join(fx, 'builds', v);
+const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
+const steps = [];
+if (!process.argv.includes('--no-build')) steps.push({ id: 'build', label: 'Compilation', cmd: 'node scripts/build.mjs' });
+steps.push(
+  { id: 'typecheck', label: 'Vérification des types (TypeScript)', cmd: 'npx tsc --noEmit -p .' },
+  { id: 'formats', label: 'Contrats JSON : schémas + validation par l’application', cmd: 'npx tsx scripts/verify-formats.ts' },
+  { id: 'readiness', label: 'Readiness 1.1 — tests de l’algorithme (historique, charge, couverture, versions, export)', cmd: 'npx tsx scripts/test-readiness.ts' },
+  { id: 'ui-export', label: 'Export du bilan depuis l’interface', cmd: 'node scripts/verify-ui.mjs' },
+  { id: 'v1.0', label: 'V1.0 — 16 critères (entraînement, import, carnet, progression, export, sauvegarde)', cmd: 'node scripts/e2e.mjs' },
+  { id: 'v1.1', label: 'V1.1 — carnet sans chronomètre (migration depuis 1.0.0)', cmd: `node scripts/e2e-v11.mjs "${B('1.0.0')}"` },
+  { id: 'v1.1.1', label: 'V1.1.1 — Wellness (migration depuis 1.1.0)', cmd: `node scripts/e2e-v111.mjs "${B('1.1.0')}" "${backup}"` },
+  { id: 'v1.1.2', label: 'V1.1.2 — Body Map (migration depuis 1.1.1)', cmd: `node scripts/e2e-v112.mjs "${B('1.1.1')}" "${backup}"` },
+  { id: 'v1.1.3', label: 'V1.1.3 — Soins & réhabilitation (migration depuis 1.1.2)', cmd: `node scripts/e2e-v113.mjs "${B('1.1.2')}" "${backup}"` },
+  { id: 'v1.1.4', label: 'V1.1.4 — Readiness & tendances (migration depuis 1.1.3)', cmd: `node scripts/e2e-v114.mjs "${B('1.1.3')}" "${backup}"` },
+  { id: 'rc2', label: 'RC2/RC3 — Aujourd’hui « plan de match » (3 tailles d’iPhone, repos, commencer plus tôt, programme à venir ou terminé, séances multiples, sans programme)', cmd: 'node scripts/e2e-rc2.mjs' },
+  { id: 'rc1', label: 'RC1 — consolidation (production 1.1.0, GitHub Pages, hors ligne, mise à jour, intégrité)', cmd: `node scripts/e2e-rc1.mjs "${B('1.1.0')}"` },
+  { id: 'rc4', label: 'RC4 — entraînements supplémentaires (18 tests d’acceptation + défaut reproduit et migration directe depuis la production 1.1.0)', cmd: `node scripts/e2e-rc4.mjs "${B('1.1.0')}"` },
+);
+const out = [];
+for (const s of steps) {
+  const t0 = Date.now();
+  const r = spawnSync(s.cmd, { shell: true, encoding: 'utf8', env: process.env, maxBuffer: 64 * 1024 * 1024 });
+  const txt = (r.stdout || '') + (r.stderr || '');
+  const checks = txt.split('\n').filter((l) => /^(✅|❌)/.test(l)).map((l) => ({ pass: l.startsWith('✅'), line: l.slice(2).trim() }));
+  const pass = r.status === 0 && !checks.some((c) => !c.pass);
+  out.push({ ...s, pass, status: r.status, seconds: Math.round((Date.now() - t0) / 1000), checks, tail: pass ? '' : txt.split('\n').slice(-15).join('\n') });
+  console.log(`${pass ? '✅' : '❌'} ${s.label} — ${checks.length ? `${checks.filter((c) => c.pass).length}/${checks.length} vérifications` : r.status === 0 ? 'OK' : 'échec'} (${Math.round((Date.now() - t0) / 1000)} s)`);
+}
+rmSync(fx, { recursive: true, force: true });
+mkdirSync(join(root, 'test-results'), { recursive: true });
+const total = out.reduce((a, s) => a + s.checks.length, 0), ok = out.reduce((a, s) => a + s.checks.filter((c) => c.pass).length, 0);
+const md = [`# Résultats des tests automatisés`, '', `Exécution : ${new Date().toLocaleString('fr-CA')} · ${out.filter((s) => s.pass).length}/${out.length} étapes réussies · ${ok}/${total} vérifications`, '',
+  ...out.flatMap((s) => [`## ${s.pass ? '✅' : '❌'} ${s.label}`, '', `\`${s.cmd.replace(fx, '<fixtures>').replace(root + '/', '')}\` · ${s.seconds} s`, '', ...s.checks.map((c) => `- ${c.pass ? '✅' : '❌'} ${c.line}`), s.tail ? '\n```\n' + s.tail + '\n```' : '', ''])].join('\n');
+writeFileSync(join(root, 'test-results/rapport-tests.md'), md);
+writeFileSync(join(root, 'test-results/rapport-tests.json'), JSON.stringify(out.map(({ tail, ...s }) => s), null, 2));
+console.log(`\n${out.filter((s) => s.pass).length}/${out.length} étapes · ${ok}/${total} vérifications → test-results/rapport-tests.md`);
+process.exit(out.every((s) => s.pass) ? 0 : 1);

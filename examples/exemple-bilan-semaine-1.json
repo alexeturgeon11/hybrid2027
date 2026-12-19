@@ -1,0 +1,2345 @@
+{
+  "format": "hybrid2027.weeklyReport",
+  "schemaVersion": "1.6",
+  "generatedAt": "2026-12-18T20:48:31.437Z",
+  "app": "HYBRID 2027",
+  "coachInstruction": "Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification.",
+  "included": {
+    "plan": true,
+    "results": true,
+    "recovery": true,
+    "comparison": true,
+    "progression": true,
+    "questions": true,
+    "comments": true,
+    "nextWeek": true,
+    "responseFormat": true,
+    "bodyComp": false,
+    "cycle": false,
+    "references": false,
+    "sensitiveReferences": false,
+    "dailyCheckins": true,
+    "recoveryActivities": true,
+    "bodyMap": true,
+    "careVisits": true,
+    "rehab": true,
+    "restrictions": true,
+    "readiness": true,
+    "crossData": true
+  },
+  "program": {
+    "id": "hybrid2027-exemple-1s",
+    "name": "Exemple — Hybrid 1 semaine",
+    "version": 2,
+    "goals": [
+      "Force générale",
+      "Endurance aérobie",
+      "Maintien HYROX",
+      "Stabilité du tronc"
+    ],
+    "startDate": "2027-01-04",
+    "endDate": "2027-01-10",
+    "totalWeeks": 2,
+    "generalInstructions": "3 séances par semaine. Priorité à la qualité technique. Si douleur > 3/10 : réduire la charge ou utiliser l'alternative.",
+    "progressionCriteria": [
+      "+2,5 kg si toutes les séries sont réussies à RPE ≤ cible",
+      "Maintenir si RPE réel = cible",
+      "-5 % si RPE réel > cible + 1 ou douleur"
+    ],
+    "deloadWeeks": []
+  },
+  "week": {
+    "number": 1,
+    "id": "w1",
+    "start": "2027-01-04",
+    "end": "2027-01-10",
+    "phase": "Fondations",
+    "isDeload": false
+  },
+  "summary": {
+    "planned": 3,
+    "completed": 0,
+    "modified": 1,
+    "skipped": 0,
+    "missed": 0,
+    "inProgress": 0,
+    "upcoming": 2,
+    "tonnageKg": 0,
+    "setsDone": 1,
+    "runKm": 5,
+    "ergKm": null,
+    "totalDurationMin": null,
+    "durationKnownSessions": 0,
+    "finishedSessions": 1,
+    "avgTargetRPE": 6,
+    "avgActualRPE": 6,
+    "rpeGap": 0,
+    "additional": {
+      "count": 0,
+      "inProgress": 0,
+      "durationMin": null,
+      "durationKnownSessions": 0,
+      "load": null,
+      "loadKnownSessions": 0,
+      "tonnageKg": null,
+      "setsDone": 0,
+      "runKm": null
+    },
+    "totals": {
+      "realizedProgrammed": 1,
+      "realizedAdditional": 0,
+      "realizedTotal": 1,
+      "adherencePct": 33,
+      "durationMin": null,
+      "durationKnownSessions": 0,
+      "finishedSessions": 1,
+      "load": null,
+      "loadKnownSessions": 0,
+      "tonnageKg": 0,
+      "setsDone": 1,
+      "runKm": 5,
+      "ergKm": null
+    }
+  },
+  "modifications": [],
+  "constraintsNextWeek": null,
+  "nullMeans": "null = donnée non renseignée ; 0 = valeur réellement nulle",
+  "plannedSessions": [
+    {
+      "id": "w1-mon",
+      "name": "Endurance & Stability",
+      "blocks": [
+        {
+          "id": "w1-mon-b1",
+          "name": "Course Zone 2",
+          "format": "zone2",
+          "exercises": [
+            {
+              "id": "w1-mon-run",
+              "name": "Run Zone 2",
+              "sets": [
+                {
+                  "id": "w1-mon-run-s1",
+                  "distanceM": 5000,
+                  "durationSec": 1950,
+                  "pace": "6:15-6:45/km",
+                  "targetHR": "Z2 (135-150)"
+                }
+              ],
+              "category": "run"
+            }
+          ],
+          "instructions": "Allure conversationnelle."
+        },
+        {
+          "id": "w1-mon-b2",
+          "name": "Circuit tronc",
+          "format": "rounds",
+          "exercises": [
+            {
+              "id": "w1-mon-deadbug",
+              "name": "Dead bug",
+              "sets": [
+                {
+                  "id": "w1-mon-deadbug-s1",
+                  "reps": 10
+                },
+                {
+                  "id": "w1-mon-deadbug-s2",
+                  "reps": 10
+                },
+                {
+                  "id": "w1-mon-deadbug-s3",
+                  "reps": 10
+                }
+              ],
+              "category": "core",
+              "tempo": "lent",
+              "notes": "Bas du dos plaqué au sol"
+            },
+            {
+              "id": "w1-mon-sideplank",
+              "name": "Side plank",
+              "sets": [
+                {
+                  "id": "w1-mon-sideplank-s1",
+                  "durationSec": 30
+                },
+                {
+                  "id": "w1-mon-sideplank-s2",
+                  "durationSec": 30
+                },
+                {
+                  "id": "w1-mon-sideplank-s3",
+                  "durationSec": 30
+                }
+              ],
+              "category": "core",
+              "notes": "Chaque côté"
+            },
+            {
+              "id": "w1-mon-pallof",
+              "name": "Pallof press",
+              "sets": [
+                {
+                  "id": "w1-mon-pallof-s1",
+                  "reps": 12,
+                  "loadText": "Élastique moyen"
+                },
+                {
+                  "id": "w1-mon-pallof-s2",
+                  "reps": 12,
+                  "loadText": "Élastique moyen"
+                },
+                {
+                  "id": "w1-mon-pallof-s3",
+                  "reps": 12,
+                  "loadText": "Élastique moyen"
+                }
+              ],
+              "category": "core",
+              "alternative": "Bird dog"
+            }
+          ],
+          "rounds": 3,
+          "instructions": "30 s de transition entre les exercices."
+        },
+        {
+          "id": "w1-mon-b3",
+          "name": "Mobilité",
+          "format": "mobility",
+          "exercises": [
+            {
+              "id": "w1-mon-mob",
+              "name": "Mobilité hanches & thoracique",
+              "sets": [
+                {
+                  "id": "w1-mon-mob-s1",
+                  "durationSec": 480
+                }
+              ],
+              "category": "mobility"
+            }
+          ]
+        }
+      ],
+      "day": 1,
+      "date": "2027-01-04",
+      "type": "Endurance & Stability",
+      "objective": "Base aérobie et stabilité du tronc",
+      "estimatedDurationMin": 60,
+      "targetRPE": 6,
+      "warmup": [
+        "5 min de marche rapide",
+        "Leg swings et ankle rocks, 2 min"
+      ],
+      "cooldown": [
+        "Respiration 4-6, 2 min"
+      ],
+      "technicalNotes": "La FC prime sur l'allure : ralentir si la FC dépasse 150."
+    },
+    {
+      "id": "w1-tue",
+      "name": "Strength & Power",
+      "blocks": [
+        {
+          "id": "w1-tue-b1",
+          "name": "Puissance",
+          "format": "olympic",
+          "exercises": [
+            {
+              "id": "w1-tue-clean",
+              "name": "Power clean",
+              "sets": [
+                {
+                  "id": "w1-tue-clean-s1",
+                  "reps": 3,
+                  "load": 40,
+                  "targetRPE": 7,
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-tue-clean-s2",
+                  "reps": 3,
+                  "load": 40,
+                  "targetRPE": 7,
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-tue-clean-s3",
+                  "reps": 3,
+                  "load": 40,
+                  "targetRPE": 7,
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-tue-clean-s4",
+                  "reps": 3,
+                  "load": 40,
+                  "targetRPE": 7,
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-tue-clean-s5",
+                  "reps": 3,
+                  "load": 40,
+                  "targetRPE": 7,
+                  "restSec": 90
+                }
+              ],
+              "category": "olympic",
+              "restSec": 90,
+              "targetRPE": 7
+            }
+          ]
+        },
+        {
+          "id": "w1-tue-b2",
+          "name": "Force bas du corps",
+          "format": "strength",
+          "exercises": [
+            {
+              "id": "w1-tue-squat",
+              "name": "Back squat",
+              "sets": [
+                {
+                  "id": "w1-tue-squat-s1",
+                  "reps": 5,
+                  "load": 55,
+                  "targetRPE": 6,
+                  "restSec": 150
+                },
+                {
+                  "id": "w1-tue-squat-s2",
+                  "reps": 5,
+                  "load": 60,
+                  "targetRPE": 7,
+                  "restSec": 150
+                },
+                {
+                  "id": "w1-tue-squat-s3",
+                  "reps": 5,
+                  "load": 60,
+                  "targetRPE": 8,
+                  "restSec": 150
+                },
+                {
+                  "id": "w1-tue-squat-s4",
+                  "reps": 5,
+                  "load": 60,
+                  "targetRPE": 8,
+                  "restSec": 150
+                }
+              ],
+              "category": "strength",
+              "tempo": "30X1",
+              "restSec": 150
+            }
+          ]
+        },
+        {
+          "id": "w1-tue-b3",
+          "name": "Haut du corps (superset)",
+          "format": "strength",
+          "exercises": [
+            {
+              "id": "w1-tue-press",
+              "name": "Strict press",
+              "sets": [
+                {
+                  "id": "w1-tue-press-s1",
+                  "reps": 6,
+                  "load": 30,
+                  "targetRPE": 8,
+                  "restSec": 60
+                },
+                {
+                  "id": "w1-tue-press-s2",
+                  "reps": 6,
+                  "load": 30,
+                  "targetRPE": 8,
+                  "restSec": 60
+                },
+                {
+                  "id": "w1-tue-press-s3",
+                  "reps": 6,
+                  "load": 30,
+                  "targetRPE": 8,
+                  "restSec": 60
+                },
+                {
+                  "id": "w1-tue-press-s4",
+                  "reps": 6,
+                  "load": 30,
+                  "targetRPE": 8,
+                  "restSec": 60
+                }
+              ],
+              "category": "strength",
+              "restSec": 60,
+              "targetRPE": 8
+            },
+            {
+              "id": "w1-tue-pullup",
+              "name": "Pull-ups",
+              "sets": [
+                {
+                  "id": "w1-tue-pullup-s1",
+                  "reps": "5-6",
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-tue-pullup-s2",
+                  "reps": "5-6",
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-tue-pullup-s3",
+                  "reps": "5-6",
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-tue-pullup-s4",
+                  "reps": "5-6",
+                  "restSec": 90
+                }
+              ],
+              "category": "gymnastics",
+              "alternative": "Pull-ups avec élastique",
+              "restSec": 90
+            }
+          ],
+          "instructions": "Alterner A1 et A2."
+        }
+      ],
+      "day": 2,
+      "date": "2027-01-05",
+      "type": "Strength & Power",
+      "objective": "Force générale, haut du corps et puissance",
+      "estimatedDurationMin": 70,
+      "targetRPE": 8,
+      "warmup": [
+        "Rameur 5 min progressif",
+        "Barbell complex à vide, 2 tours"
+      ],
+      "cooldown": [
+        "Étirements dorsaux et ischios, 5 min"
+      ]
+    },
+    {
+      "id": "w1-thu",
+      "name": "Hybrid CrossFit",
+      "blocks": [
+        {
+          "id": "w1-thu-b1",
+          "name": "Gymnastique",
+          "format": "emom",
+          "exercises": [
+            {
+              "id": "w1-thu-t2b",
+              "name": "Toes-to-bar",
+              "sets": [
+                {
+                  "id": "w1-thu-t2b-s1",
+                  "reps": 6
+                },
+                {
+                  "id": "w1-thu-t2b-s2",
+                  "reps": 6
+                },
+                {
+                  "id": "w1-thu-t2b-s3",
+                  "reps": 6
+                },
+                {
+                  "id": "w1-thu-t2b-s4",
+                  "reps": 6
+                },
+                {
+                  "id": "w1-thu-t2b-s5",
+                  "reps": 6
+                }
+              ],
+              "category": "gymnastics",
+              "alternative": "Hanging knee raises"
+            },
+            {
+              "id": "w1-thu-hollow",
+              "name": "Hollow hold",
+              "sets": [
+                {
+                  "id": "w1-thu-hollow-s1",
+                  "durationSec": 30
+                },
+                {
+                  "id": "w1-thu-hollow-s2",
+                  "durationSec": 30
+                },
+                {
+                  "id": "w1-thu-hollow-s3",
+                  "durationSec": 30
+                },
+                {
+                  "id": "w1-thu-hollow-s4",
+                  "durationSec": 30
+                },
+                {
+                  "id": "w1-thu-hollow-s5",
+                  "durationSec": 30
+                }
+              ],
+              "category": "core"
+            }
+          ],
+          "durationMin": 10,
+          "intervalSec": 60,
+          "instructions": "Minutes impaires : T2B ; minutes paires : hollow hold."
+        },
+        {
+          "id": "w1-thu-b2",
+          "name": "Metcon",
+          "format": "amrap",
+          "exercises": [
+            {
+              "id": "w1-thu-wb",
+              "name": "Wall balls",
+              "sets": [
+                {
+                  "id": "w1-thu-wb-s1",
+                  "reps": 15,
+                  "load": 6
+                }
+              ],
+              "category": "hyrox"
+            },
+            {
+              "id": "w1-thu-row",
+              "name": "Row",
+              "sets": [
+                {
+                  "id": "w1-thu-row-s1",
+                  "distanceM": 250
+                }
+              ],
+              "category": "erg"
+            },
+            {
+              "id": "w1-thu-bbj",
+              "name": "Burpee broad jumps",
+              "sets": [
+                {
+                  "id": "w1-thu-bbj-s1",
+                  "reps": 8
+                }
+              ],
+              "category": "hyrox"
+            }
+          ],
+          "durationMin": 16
+        },
+        {
+          "id": "w1-thu-b3",
+          "name": "Intervalles SkiErg",
+          "format": "intervals",
+          "exercises": [
+            {
+              "id": "w1-thu-ski",
+              "name": "SkiErg",
+              "sets": [
+                {
+                  "id": "w1-thu-ski-s1",
+                  "durationSec": 40,
+                  "targetRPE": 8
+                },
+                {
+                  "id": "w1-thu-ski-s2",
+                  "durationSec": 40,
+                  "targetRPE": 8
+                },
+                {
+                  "id": "w1-thu-ski-s3",
+                  "durationSec": 40,
+                  "targetRPE": 8
+                },
+                {
+                  "id": "w1-thu-ski-s4",
+                  "durationSec": 40,
+                  "targetRPE": 8
+                },
+                {
+                  "id": "w1-thu-ski-s5",
+                  "durationSec": 40,
+                  "targetRPE": 8
+                },
+                {
+                  "id": "w1-thu-ski-s6",
+                  "durationSec": 40,
+                  "targetRPE": 8
+                }
+              ],
+              "category": "erg",
+              "targetRPE": 8
+            }
+          ],
+          "rounds": 6,
+          "intervalSec": 40,
+          "restIntervalSec": 20
+        },
+        {
+          "id": "w1-thu-b4",
+          "name": "Sled",
+          "format": "hyrox",
+          "exercises": [
+            {
+              "id": "w1-thu-sled",
+              "name": "Sled push",
+              "sets": [
+                {
+                  "id": "w1-thu-sled-s1",
+                  "load": 80,
+                  "distanceM": 20,
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-thu-sled-s2",
+                  "load": 80,
+                  "distanceM": 20,
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-thu-sled-s3",
+                  "load": 80,
+                  "distanceM": 20,
+                  "restSec": 90
+                },
+                {
+                  "id": "w1-thu-sled-s4",
+                  "load": 80,
+                  "distanceM": 20,
+                  "restSec": 90
+                }
+              ],
+              "category": "hyrox",
+              "restSec": 90
+            }
+          ]
+        }
+      ],
+      "day": 4,
+      "date": "2027-01-07",
+      "type": "Hybrid CrossFit",
+      "objective": "Gymnastique, conditioning et maintien HYROX",
+      "estimatedDurationMin": 65,
+      "targetRPE": 8,
+      "warmup": [
+        "SkiErg 4 min facile"
+      ],
+      "cooldown": [
+        "Marche 3 min",
+        "Étirements quadriceps et mollets"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "sessionId": "w1-mon",
+      "name": "Endurance & Stability",
+      "plannedDate": "2027-01-04",
+      "status": "modified",
+      "date": "2026-12-18",
+      "programVersion": 1,
+      "skipReason": null,
+      "targetRPE": 6,
+      "checkin": {
+        "pain": false,
+        "at": "2026-12-18T20:48:26.447Z",
+        "skipped": true
+      },
+      "post": {
+        "rpe": 6
+      },
+      "exercises": [
+        {
+          "exerciseId": "w1-mon-run",
+          "plannedName": "Run Zone 2",
+          "actualName": "Run Zone 2",
+          "replaced": false,
+          "skipped": false,
+          "replaceReason": null,
+          "rpe": null,
+          "note": null,
+          "sets": [
+            {
+              "setId": "w1-mon-run-s1",
+              "done": true,
+              "distanceM": 5000,
+              "durationSec": 1950,
+              "doneAt": "2026-12-18T20:48:26.510Z"
+            }
+          ]
+        },
+        {
+          "exerciseId": "w1-mon-deadbug",
+          "plannedName": "Dead bug",
+          "actualName": "Dead bug",
+          "replaced": false,
+          "skipped": false,
+          "replaceReason": null,
+          "rpe": null,
+          "note": null,
+          "sets": [
+            {
+              "setId": "w1-mon-deadbug-s1",
+              "done": false,
+              "reps": 10
+            },
+            {
+              "setId": "w1-mon-deadbug-s2",
+              "done": false,
+              "reps": 10
+            },
+            {
+              "setId": "w1-mon-deadbug-s3",
+              "done": false,
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "exerciseId": "w1-mon-sideplank",
+          "plannedName": "Side plank",
+          "actualName": "Side plank",
+          "replaced": false,
+          "skipped": false,
+          "replaceReason": null,
+          "rpe": null,
+          "note": null,
+          "sets": [
+            {
+              "setId": "w1-mon-sideplank-s1",
+              "done": false,
+              "durationSec": 30
+            },
+            {
+              "setId": "w1-mon-sideplank-s2",
+              "done": false,
+              "durationSec": 30
+            },
+            {
+              "setId": "w1-mon-sideplank-s3",
+              "done": false,
+              "durationSec": 30
+            }
+          ]
+        },
+        {
+          "exerciseId": "w1-mon-pallof",
+          "plannedName": "Pallof press",
+          "actualName": "Pallof press",
+          "replaced": false,
+          "skipped": false,
+          "replaceReason": null,
+          "rpe": null,
+          "note": null,
+          "sets": [
+            {
+              "setId": "w1-mon-pallof-s1",
+              "done": false,
+              "reps": 12
+            },
+            {
+              "setId": "w1-mon-pallof-s2",
+              "done": false,
+              "reps": 12
+            },
+            {
+              "setId": "w1-mon-pallof-s3",
+              "done": false,
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "exerciseId": "w1-mon-mob",
+          "plannedName": "Mobilité hanches & thoracique",
+          "actualName": "Mobilité hanches & thoracique",
+          "replaced": false,
+          "skipped": false,
+          "replaceReason": null,
+          "rpe": null,
+          "note": null,
+          "sets": [
+            {
+              "setId": "w1-mon-mob-s1",
+              "done": false,
+              "durationSec": 480
+            }
+          ]
+        }
+      ],
+      "blockScores": []
+    },
+    {
+      "sessionId": "w1-tue",
+      "name": "Strength & Power",
+      "plannedDate": "2027-01-05",
+      "status": "upcoming",
+      "date": null,
+      "programVersion": null,
+      "skipReason": null,
+      "targetRPE": 8,
+      "checkin": null,
+      "post": null,
+      "exercises": [],
+      "blockScores": []
+    },
+    {
+      "sessionId": "w1-thu",
+      "name": "Hybrid CrossFit",
+      "plannedDate": "2027-01-07",
+      "status": "upcoming",
+      "date": null,
+      "programVersion": null,
+      "skipReason": null,
+      "targetRPE": 8,
+      "checkin": null,
+      "post": null,
+      "exercises": [],
+      "blockScores": []
+    }
+  ],
+  "additionalSessions": [],
+  "recovery": {
+    "indicator": {
+      "level": "green",
+      "reasons": [
+        "Aucun signal d'alerte sur 1 relevé(s) des 7 derniers jours."
+      ],
+      "disclaimer": "Règles indicatives configurables, non validées médicalement."
+    },
+    "averages": {
+      "energyBefore": null,
+      "energyAfter": null,
+      "enjoyment": null,
+      "mood": null,
+      "fatigueMorning": null,
+      "fatigueEvening": null,
+      "muscleFatigue": null,
+      "wakePain": null,
+      "sleepQuality": null,
+      "sleepHours": null,
+      "stress": null,
+      "mentalLoad": null,
+      "muscleRecovery": null,
+      "motivation": null,
+      "restingHR": null,
+      "hrv": null,
+      "baselineRestingHR": null,
+      "baselineHRV": null
+    },
+    "pains": [],
+    "unusualSymptoms": [],
+    "daysLogged": 0,
+    "checkins": 0,
+    "daily": []
+  },
+  "recoveryActivities": {
+    "period": {
+      "start": "2027-01-04",
+      "end": "2027-01-10"
+    },
+    "totalOccurrences": 0,
+    "byActivity": [],
+    "occurrences": []
+  },
+  "bodyMap": {
+    "regionsReference": "hybrid2027.bodyRegions.v1",
+    "disclaimer": "Suivi personnel déclaré par l’utilisatrice ; aucune interprétation médicale.",
+    "activeEpisodeIds": [],
+    "newEpisodeIds": [],
+    "resolvedEpisodeIds": [],
+    "episodes": []
+  },
+  "careVisits": {
+    "textFieldsIncluded": false,
+    "visits": [],
+    "upcoming": []
+  },
+  "rehab": {
+    "prescriptions": [],
+    "completions": [],
+    "note": "notRecorded = occurrences prévues sans saisie (≠ non réalisé). Ces exercices ne sont pas inclus dans le volume, le 1RM ni les statistiques HYROX."
+  },
+  "restrictions": {
+    "activeIds": [],
+    "newIds": [],
+    "modifiedIds": [],
+    "liftedIds": [],
+    "restrictions": [],
+    "disclaimer": "Restrictions consignées par l’utilisatrice. La programmation n’est jamais modifiée automatiquement ; l’absence d’avertissement n’est pas une confirmation médicale."
+  },
+  "readiness": {
+    "algorithmVersion": "readiness-1.1",
+    "method": {
+      "doc": "docs/READINESS.md",
+      "dimensions": [
+        {
+          "id": "autonomic",
+          "label": "HRV et FC au repos",
+          "weight": 25
+        },
+        {
+          "id": "sleep",
+          "label": "Sommeil",
+          "weight": 15
+        },
+        {
+          "id": "energy",
+          "label": "Énergie et fatigue générale",
+          "weight": 15
+        },
+        {
+          "id": "muscle",
+          "label": "Fatigue musculaire",
+          "weight": 10
+        },
+        {
+          "id": "pain",
+          "label": "Douleurs",
+          "weight": 15
+        },
+        {
+          "id": "psych",
+          "label": "Stress et charge mentale",
+          "weight": 10
+        },
+        {
+          "id": "load",
+          "label": "Charge d’entraînement récente",
+          "weight": 10
+        }
+      ],
+      "minCoverage": 40,
+      "minBaselineObservations": 7,
+      "categories": {
+        "good": "80-100",
+        "moderate": "60-79",
+        "recover": "40-59",
+        "low": "0-39",
+        "na": "non calculable"
+      }
+    },
+    "days": [],
+    "references": {
+      "hrv": {
+        "unit": "ms",
+        "date": "2026-12-18",
+        "baseline": null,
+        "baselineObservations": 0,
+        "baselineWindow": {
+          "from": "2026-11-20",
+          "to": "2026-12-17"
+        },
+        "trend7": null,
+        "trend7Observations": 0,
+        "valueOnDate": null,
+        "status": "none",
+        "nature": "computed"
+      },
+      "restingHR": {
+        "unit": "bpm",
+        "date": "2026-12-18",
+        "baseline": null,
+        "baselineObservations": 0,
+        "baselineWindow": {
+          "from": "2026-11-20",
+          "to": "2026-12-17"
+        },
+        "trend7": null,
+        "trend7Observations": 0,
+        "valueOnDate": null,
+        "status": "none",
+        "nature": "computed"
+      },
+      "sleepHours": {
+        "unit": "h",
+        "date": "2026-12-18",
+        "baseline": null,
+        "baselineObservations": 0,
+        "baselineWindow": {
+          "from": "2026-11-20",
+          "to": "2026-12-17"
+        },
+        "trend7": null,
+        "trend7Observations": 0,
+        "valueOnDate": null,
+        "status": "none",
+        "nature": "computed"
+      }
+    },
+    "excluded": [
+      "activités de récupération",
+      "phase du cycle",
+      "restrictions (affichées séparément, prioritaires)"
+    ],
+    "disclaimer": "Outil personnel d’aide à la décision ; pondérations = hypothèses de conception ; ni diagnostic, ni autorisation médicale."
+  },
+  "summaries": {
+    "asOf": "2026-12-18",
+    "last7": {
+      "from": "2026-12-12",
+      "to": "2026-12-18",
+      "metrics": {
+        "readiness": {
+          "mean": null,
+          "n": 0
+        },
+        "hrv": {
+          "mean": null,
+          "n": 0
+        },
+        "restingHR": {
+          "mean": null,
+          "n": 0
+        },
+        "sleepHours": {
+          "mean": null,
+          "n": 0
+        },
+        "sleepQuality": {
+          "mean": null,
+          "n": 0
+        },
+        "wakeEnergy": {
+          "mean": null,
+          "n": 0
+        },
+        "fatigueMorning": {
+          "mean": null,
+          "n": 0
+        },
+        "muscleFatigue": {
+          "mean": null,
+          "n": 0
+        },
+        "wakePain": {
+          "mean": null,
+          "n": 0
+        },
+        "stress": {
+          "mean": null,
+          "n": 0
+        },
+        "mentalLoad": {
+          "mean": null,
+          "n": 0
+        },
+        "mood": {
+          "mean": null,
+          "n": 0
+        },
+        "bodyMapPainMax": {
+          "mean": null,
+          "n": 0
+        },
+        "trainingLoad": {
+          "mean": null,
+          "n": 0,
+          "sum": 0
+        },
+        "runKm": {
+          "mean": 5,
+          "n": 1,
+          "sum": 5
+        },
+        "recoveryActivities": {
+          "mean": 0,
+          "n": 7,
+          "sum": 0
+        }
+      }
+    },
+    "last28": {
+      "from": "2026-11-21",
+      "to": "2026-12-18",
+      "metrics": {
+        "readiness": {
+          "mean": null,
+          "n": 0
+        },
+        "hrv": {
+          "mean": null,
+          "n": 0
+        },
+        "restingHR": {
+          "mean": null,
+          "n": 0
+        },
+        "sleepHours": {
+          "mean": null,
+          "n": 0
+        },
+        "sleepQuality": {
+          "mean": null,
+          "n": 0
+        },
+        "wakeEnergy": {
+          "mean": null,
+          "n": 0
+        },
+        "fatigueMorning": {
+          "mean": null,
+          "n": 0
+        },
+        "muscleFatigue": {
+          "mean": null,
+          "n": 0
+        },
+        "wakePain": {
+          "mean": null,
+          "n": 0
+        },
+        "stress": {
+          "mean": null,
+          "n": 0
+        },
+        "mentalLoad": {
+          "mean": null,
+          "n": 0
+        },
+        "mood": {
+          "mean": null,
+          "n": 0
+        },
+        "bodyMapPainMax": {
+          "mean": null,
+          "n": 0
+        },
+        "trainingLoad": {
+          "mean": null,
+          "n": 0,
+          "sum": 0
+        },
+        "runKm": {
+          "mean": 5,
+          "n": 1,
+          "sum": 5
+        },
+        "recoveryActivities": {
+          "mean": 0,
+          "n": 28,
+          "sum": 0
+        }
+      }
+    },
+    "nature": "computed",
+    "note": "mean = moyenne des jours renseignés ; n = nombre de jours renseignés ; sum pour les cumuls."
+  },
+  "crossAnalysis": {
+    "from": "2026-11-21",
+    "to": "2026-12-18",
+    "daily": [
+      {
+        "date": "2026-11-21",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-22",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-23",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-24",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-25",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-26",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-27",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-28",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-29",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-11-30",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-01",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-02",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-03",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-04",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-05",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-06",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-07",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-08",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-09",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-10",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-11",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-12",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-13",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-14",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-15",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-16",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-17",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-18",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 1,
+        "trainingLoad": null,
+        "runKm": 5,
+        "sessionRPE": [
+          6
+        ],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      }
+    ],
+    "dataNature": {
+      "observed": [
+        "hrv",
+        "restingHR",
+        "sleepHours",
+        "sleepQuality",
+        "wakeEnergy",
+        "fatigueMorning",
+        "muscleFatigue",
+        "wakePain",
+        "physicalEnergy",
+        "stress",
+        "mentalLoad",
+        "mood",
+        "fatigueEvening",
+        "bodyMapPainMax",
+        "symptomObservations",
+        "sessionsRealized",
+        "runKm",
+        "sessionRPE",
+        "recoveryActivities",
+        "rehabDone",
+        "rehabPartial",
+        "rehabNotDone"
+      ],
+      "computed": [
+        "trainingLoad (durée réelle × RPE ; null si une séance du jour n’a pas l’un des deux ; null avant la première séance)",
+        "readiness",
+        "readinessConfidence"
+      ],
+      "estimated": [
+        "cyclePhase lorsque cyclePhaseSource = « estimated » (calendrier)"
+      ]
+    },
+    "note": "Valeurs réalisées uniquement (jamais prévues). Champ absent = source non autorisée à l’export ; null = non renseigné ; 0 = valeur réellement nulle."
+  },
+  "progression": {
+    "lifts": [],
+    "run": {
+      "km": 5,
+      "paceSecPerKm": 390,
+      "prev4WeeksPaceSecPerKm": 390
+    }
+  },
+  "comparison": [
+    {
+      "weekNumber": 1,
+      "done": 1,
+      "planned": 3,
+      "additional": 0,
+      "tonnageKg": 0,
+      "runKm": 5,
+      "avgActualRPE": 6,
+      "energyBefore": null,
+      "sleepQuality": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "low_data",
+      "rule": "donnees_insuffisantes",
+      "why": "Aucun check-in ni suivi quotidien cette semaine.",
+      "text": "Peu de données Wellness cette semaine. Comment te sentais-tu globalement ?",
+      "answer": null
+    },
+    {
+      "id": "constraints",
+      "rule": "contraintes_semaine_suivante",
+      "why": "Question systématique si moins de 4 questions.",
+      "text": "As-tu des contraintes particulières la semaine prochaine ?",
+      "answer": null
+    }
+  ],
+  "comments": [],
+  "nextWeek": {
+    "id": "w2",
+    "number": 2,
+    "sessions": [
+      {
+        "id": "w2-mon",
+        "name": "Endurance & Stability",
+        "blocks": [
+          {
+            "id": "w2-mon-b1",
+            "name": "Course Zone 2",
+            "format": "zone2",
+            "exercises": [
+              {
+                "id": "w2-mon-run",
+                "name": "Run Zone 2",
+                "sets": [
+                  {
+                    "id": "w2-mon-run-s1",
+                    "distanceM": 5400,
+                    "durationSec": 2100,
+                    "pace": "6:15-6:45/km",
+                    "targetHR": "Z2 (135-150)"
+                  }
+                ],
+                "category": "run"
+              }
+            ]
+          },
+          {
+            "id": "w2-mon-b2",
+            "name": "Circuit tronc",
+            "format": "rounds",
+            "exercises": [
+              {
+                "id": "w2-mon-deadbug",
+                "name": "Dead bug",
+                "sets": [
+                  {
+                    "id": "w2-mon-deadbug-s1",
+                    "reps": 12
+                  },
+                  {
+                    "id": "w2-mon-deadbug-s2",
+                    "reps": 12
+                  },
+                  {
+                    "id": "w2-mon-deadbug-s3",
+                    "reps": 12
+                  }
+                ],
+                "category": "core"
+              },
+              {
+                "id": "w2-mon-sideplank",
+                "name": "Side plank",
+                "sets": [
+                  {
+                    "id": "w2-mon-sideplank-s1",
+                    "durationSec": 35
+                  },
+                  {
+                    "id": "w2-mon-sideplank-s2",
+                    "durationSec": 35
+                  },
+                  {
+                    "id": "w2-mon-sideplank-s3",
+                    "durationSec": 35
+                  }
+                ],
+                "category": "core"
+              }
+            ],
+            "rounds": 3
+          }
+        ],
+        "day": 1,
+        "date": "2027-01-11",
+        "type": "Endurance & Stability",
+        "objective": "Base aérobie et stabilité du tronc",
+        "estimatedDurationMin": 60,
+        "targetRPE": 6,
+        "warmup": [
+          "5 min de marche rapide"
+        ]
+      },
+      {
+        "id": "w2-tue",
+        "name": "Strength & Power",
+        "blocks": [
+          {
+            "id": "w2-tue-b1",
+            "name": "Puissance",
+            "format": "olympic",
+            "exercises": [
+              {
+                "id": "w2-tue-clean",
+                "name": "Power clean",
+                "sets": [
+                  {
+                    "id": "w2-tue-clean-s1",
+                    "reps": 3,
+                    "load": 42.5,
+                    "targetRPE": 7,
+                    "restSec": 90
+                  },
+                  {
+                    "id": "w2-tue-clean-s2",
+                    "reps": 3,
+                    "load": 42.5,
+                    "targetRPE": 7,
+                    "restSec": 90
+                  },
+                  {
+                    "id": "w2-tue-clean-s3",
+                    "reps": 3,
+                    "load": 42.5,
+                    "targetRPE": 7,
+                    "restSec": 90
+                  },
+                  {
+                    "id": "w2-tue-clean-s4",
+                    "reps": 3,
+                    "load": 42.5,
+                    "targetRPE": 7,
+                    "restSec": 90
+                  },
+                  {
+                    "id": "w2-tue-clean-s5",
+                    "reps": 3,
+                    "load": 42.5,
+                    "targetRPE": 7,
+                    "restSec": 90
+                  }
+                ],
+                "category": "olympic",
+                "restSec": 90,
+                "targetRPE": 7
+              }
+            ]
+          },
+          {
+            "id": "w2-tue-b2",
+            "name": "Force",
+            "format": "strength",
+            "exercises": [
+              {
+                "id": "w2-tue-squat",
+                "name": "Back squat",
+                "sets": [
+                  {
+                    "id": "w2-tue-squat-s1",
+                    "reps": 5,
+                    "load": 62.5,
+                    "targetRPE": 8,
+                    "restSec": 150
+                  },
+                  {
+                    "id": "w2-tue-squat-s2",
+                    "reps": 5,
+                    "load": 62.5,
+                    "targetRPE": 8,
+                    "restSec": 150
+                  },
+                  {
+                    "id": "w2-tue-squat-s3",
+                    "reps": 5,
+                    "load": 62.5,
+                    "targetRPE": 8,
+                    "restSec": 150
+                  },
+                  {
+                    "id": "w2-tue-squat-s4",
+                    "reps": 5,
+                    "load": 62.5,
+                    "targetRPE": 8,
+                    "restSec": 150
+                  }
+                ],
+                "category": "strength",
+                "tempo": "30X1",
+                "restSec": 150,
+                "targetRPE": 8
+              },
+              {
+                "id": "w2-tue-landmine",
+                "name": "Landmine press",
+                "sets": [
+                  {
+                    "id": "w2-tue-landmine-s1",
+                    "reps": 8,
+                    "load": 15,
+                    "restSec": 60
+                  },
+                  {
+                    "id": "w2-tue-landmine-s2",
+                    "reps": 8,
+                    "load": 15,
+                    "restSec": 60
+                  },
+                  {
+                    "id": "w2-tue-landmine-s3",
+                    "reps": 8,
+                    "load": 15,
+                    "restSec": 60
+                  },
+                  {
+                    "id": "w2-tue-landmine-s4",
+                    "reps": 8,
+                    "load": 15,
+                    "restSec": 60
+                  }
+                ],
+                "category": "strength",
+                "notes": "Par bras",
+                "alternative": "DB floor press",
+                "restSec": 60
+              }
+            ]
+          }
+        ],
+        "day": 2,
+        "date": "2027-01-12",
+        "type": "Strength & Power",
+        "objective": "Force générale et puissance",
+        "estimatedDurationMin": 70,
+        "targetRPE": 8
+      },
+      {
+        "id": "w2-thu",
+        "name": "Hybrid CrossFit",
+        "blocks": [
+          {
+            "id": "w2-thu-b1",
+            "name": "For Time",
+            "format": "for_time",
+            "exercises": [
+              {
+                "id": "w2-thu-wb",
+                "name": "Wall balls",
+                "sets": [
+                  {
+                    "id": "w2-thu-wb-s1",
+                    "reps": 21,
+                    "load": 6
+                  },
+                  {
+                    "id": "w2-thu-wb-s2",
+                    "reps": 15,
+                    "load": 6
+                  },
+                  {
+                    "id": "w2-thu-wb-s3",
+                    "reps": 9,
+                    "load": 6
+                  }
+                ],
+                "category": "hyrox"
+              },
+              {
+                "id": "w2-thu-c2b",
+                "name": "Chest-to-bar pull-ups",
+                "sets": [
+                  {
+                    "id": "w2-thu-c2b-s1",
+                    "reps": "21-15-9"
+                  },
+                  {
+                    "id": "w2-thu-c2b-s2",
+                    "reps": "21-15-9"
+                  },
+                  {
+                    "id": "w2-thu-c2b-s3",
+                    "reps": "21-15-9"
+                  }
+                ],
+                "category": "gymnastics",
+                "alternative": "Pull-ups"
+              }
+            ],
+            "timeCapMin": 14,
+            "instructions": "21-15-9"
+          },
+          {
+            "id": "w2-thu-b2",
+            "name": "Sled",
+            "format": "hyrox",
+            "exercises": [
+              {
+                "id": "w2-thu-sled",
+                "name": "Sled push",
+                "sets": [
+                  {
+                    "id": "w2-thu-sled-s1",
+                    "load": 85,
+                    "distanceM": 20,
+                    "restSec": 90
+                  },
+                  {
+                    "id": "w2-thu-sled-s2",
+                    "load": 85,
+                    "distanceM": 20,
+                    "restSec": 90
+                  },
+                  {
+                    "id": "w2-thu-sled-s3",
+                    "load": 85,
+                    "distanceM": 20,
+                    "restSec": 90
+                  },
+                  {
+                    "id": "w2-thu-sled-s4",
+                    "load": 85,
+                    "distanceM": 20,
+                    "restSec": 90
+                  }
+                ],
+                "category": "hyrox",
+                "restSec": 90
+              }
+            ]
+          }
+        ],
+        "day": 4,
+        "date": "2027-01-14",
+        "type": "Hybrid CrossFit",
+        "objective": "Conditioning et maintien HYROX",
+        "estimatedDurationMin": 60,
+        "targetRPE": 8
+      }
+    ],
+    "label": "Semaine 2",
+    "phaseId": "ph1"
+  },
+  "expectedResponse": {
+    "format": "hybrid2027.adjustment",
+    "schemaVersion": "1.0",
+    "programId": "hybrid2027-exemple-1s",
+    "basedOnVersion": 2,
+    "nextWeekNumber": 2,
+    "note": "Conserver les id existants. day: 1=lundi…7=dimanche. kg, mètres, secondes."
+  }
+}

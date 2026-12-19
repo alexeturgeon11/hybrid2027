@@ -1,0 +1,209 @@
+# Journal des versions
+
+## 1.1.5-rc.4 — V1.1 Training & Wellness, version candidate cumulative RC4 (entraînements supplémentaires)
+Correction fonctionnelle intégrée à la RC3. Tout le reste est conservé : Readiness 1.1, Aujourd'hui « plan de match », décisions D01 à D04. Pas de module Nutrition.
+- **Défaut corrigé** (constaté dans la version publiée 1.1.0) : impossible d'ajouter un entraînement indépendant.
+  - Le contournement par « Modifier » remplaçait la séance prescrite et la laissait rangée dans sa semaine d'origine. Elle était absente de la semaine en cours dans Programme et dans son bilan, sans perte de données.
+  - Détail : `docs/DIAGNOSTIC-ENTRAINEMENTS-SUPPLEMENTAIRES.md`.
+- **Entraînements supplémentaires**, ajoutés depuis :
+  - Aujourd'hui (« + Ajouter », y compris jour de repos et sans programme) ;
+  - une semaine du Programme, ou le détail d'une séance ;
+  - Progression › Séances.
+- **Trois modes** :
+  - saisie rapide : nom, date, type, durée réelle, RPE réel, commentaire ; les valeurs manquantes restent manquantes ;
+  - séance détaillée : carnet existant, check-ins, sans chronomètre imposé ;
+  - duplication : nouveaux identifiants, aucun résultat copié, original intact.
+- 12 types d'activité rattachés aux catégories existantes.
+- Gestion : plusieurs par jour, saisie rétroactive, modification, reprise, suppression avec confirmation ; restrictions actives visibles.
+- Affichage avec l'étiquette discrète « Supplémentaire » :
+  - Aujourd'hui (pastille compacte) et aperçu de la semaine (« x/y réalisées · +n suppl. ») ;
+  - Programme (semaine de la date réelle) et Coaching ;
+  - nouvel onglet **Progression › Séances** : historique complet et statistiques par type.
+- Statistiques :
+  - inclus dans la charge (durée × RPE), la Readiness, les volumes, la progression, les tendances et les analyses croisées ;
+  - **exclus de l'adhérence** (numérateur et dénominateur) ;
+  - aucun double comptage.
+- **Bilan 1.6** (ajouts rétrocompatibles, un bilan 1.5 reste valide) :
+  - `additionalSessions[]`, `summary.additional`, `summary.totals` (dont l'adhérence et la charge réelle totale), `comparison[].additional` ;
+  - schéma 1.5 figé dans `schemas/historique/`.
+- Éditeur de séance :
+  - rappel que « Modifier » remplace la séance prescrite ;
+  - confirmation si la date sort de la semaine ;
+  - le panneau d'un exercice ne se referme plus pendant la saisie de son nom.
+- Programme : mention « Datée hors de la semaine n ».
+- Aujourd'hui : le choix des séances d'un jour ne réapparaît plus au retour sur l'écran.
+- Jour de repos : note raccourcie à côté de « Commencer plus tôt ». Sur iPhone SE, les check-ins restent ainsi dans le premier écran (défaut présent depuis la RC3).
+- Données : champs facultatifs de `SessionLog` uniquement. Base IndexedDB v5 inchangée, aucune migration. Migration directe 1.1.0 → RC4 testée, y compris avec une séance redatée par l'ancien contournement.
+- Tests :
+  - nouvelle suite `e2e-rc4.mjs` (18 tests d'acceptation, reproduction du défaut, migration directe, absence de requêtes externes) ;
+  - `e2e-v11`, `e2e-v113` et `e2e-rc2` ne dépendent plus du jour de la semaine ;
+  - nouveau test `e2e-rc2` T1b : premier écran d'un jour de repos ;
+  - `e2e-v114` accepte le bilan 1.6 ;
+  - `verify-formats` valide 1.6 et la rétrocompatibilité 1.5.
+
+## 1.1.5-rc.3 — V1.1 Training & Wellness, version candidate finale (RC3)
+Décisions D01 à D04 appliquées. Gel fonctionnel : aucune nouvelle fonctionnalité. Modèle de données, migrations, contrats programme 1.0, ajustement 1.0 et bilan 1.5 inchangés.
+- **D01 — Readiness `readiness-1.1`** :
+  - la référence de charge est calculée sur les jours observés depuis la première séance réalisée (D0), avec au minimum 14 jours, 4 séances calculables et 75 % de séances calculables ;
+  - référence partielle de 14 à 27 jours, complète à 28 jours ;
+  - avant 14 jours, la dimension est exclue et son poids redistribué ;
+  - poids de la charge (10 %) et autres dimensions inchangés ;
+  - les scores `readiness-1.0` conservés ne sont jamais réécrits ;
+  - nouvelle suite `scripts/test-readiness.ts` (19 vérifications).
+- **D02 — Jour de repos** : « Jour de repos » reste l'information principale ; dessous, la prochaine séance, sa date prévue et l'action secondaire **Commencer plus tôt**. La date prévue est conservée, la date réelle enregistrée séparément, et la programmation n'est pas déplacée. La restriction reste visible.
+- **D03 — Programme à venir ou terminé** : l'aperçu affiche la semaine 1 avec « à venir, début le … », et la carte « Programme à venir ». Après la fin, la dernière semaine porte « terminée (historique) » et la carte « Programme terminé ».
+- **D04** : ordre et présentation de la RC2 conservés ; compteur « x/y réalisées ».
+- Publication : procédure par **branche temporaire et fusion unique** (`docs/PUBLICATION-GITHUB.md`), inventaire des fichiers par catégorie (`docs/INVENTAIRE-FICHIERS.md`), fichiers obsolètes du dépôt identifiés.
+- Tests : `e2e-rc2.mjs` porté à 17 vérifications (jour de repos, commencer plus tôt, programme à venir et terminé) ; exécuteur à 13 étapes.
+
+## 1.1.5-rc.2 — V1.1 Training & Wellness, version candidate RC2 (ergonomie de l'écran Aujourd'hui)
+Aucune nouvelle fonctionnalité, aucun changement de données ni de contrat JSON (bilan 1.5 conservé). Algorithme Readiness inchangé (`readiness-1.0`).
+- **Aujourd'hui** devient un plan de match orienté action.
+  - Ordre : séance à faire → aperçu de la semaine → check-ins → restrictions → réhabilitation → symptômes → favoris → Readiness → signaux de vigilance.
+  - **Premier écran sans défilement** (séance, Commencer, semaine, check-ins) sur iPhone SE, 13/14 et Pro Max, avec les zones de sécurité iOS.
+- **Carte de séance** compacte : nom, durée, RPE cible, statut, Commencer, Détail.
+  - Pastille de restriction compacte qui ouvre le détail de la séance (la restriction y reste affichée).
+  - Plusieurs séances le même jour : une ligne par séance.
+  - Sans séance : carte « Jour de repos » avec la prochaine séance.
+- **Aperçu de la semaine** sur 7 jours : jour actuel, repos, statuts, réalisées / prévues ; un toucher ouvre la séance, ou propose un choix quand il y a plusieurs séances.
+- **Check-ins** : deux cartes compactes, statut réel (non renseigné, partiel x/y, complété) et ouverture directe du formulaire.
+- **Restrictions** : section compacte, seulement si une restriction est active ; « Détails › » ouvre Corps & Soins.
+- **Réhabilitation** : résumé « x/y aujourd'hui ».
+- **Readiness** : ligne compacte en bas (score ou « Non calculable », interprétation, confiance, Détail). Les signaux de vigilance sont dans une section distincte, sans répétition.
+- Bandeau de démonstration réduit à une ligne.
+- Correction : décalage vertical de la deuxième carte dans les grilles de deux ou trois colonnes (`.card + .card`).
+- Tests : nouvelle suite `e2e-rc2.mjs` (14 vérifications : 3 tailles d'iPhone, zones tactiles, jour de repos, séances multiples, installation sans programme…). Les suites existantes ont été adaptées au nouvel aperçu de semaine, sans retrait d'assertion.
+- Proposition documentée et **non appliquée** : `readiness-1.1` (historique de moins de 28 jours), voir `docs/READINESS-CORRECTION-1.1.md`.
+
+## 1.1.5-rc.1 — V1.1 Training & Wellness, version candidate RC1 (consolidation)
+Aucune nouvelle fonctionnalité analytique, aucun module Nutrition. Toutes les fonctions de la V1.0 à la V1.1.4 sont conservées.
+
+**Expérience**
+- **Aujourd'hui** devient le centre de contrôle quotidien :
+  - restrictions actives en tête, puis séance prévue, Readiness, réhabilitation du jour, check-ins Matin / Soir (ouverture directe de la bonne partie), symptômes à suivre, favoris et aperçu de la semaine ;
+  - les sections vides sont masquées.
+- **Wellness** passe en 4 espaces sans défilement horizontal :
+  - Aujourd'hui ; Récupération (Activités · Journal) ; Corps & Soins (Carte corporelle · Soins & Réhab) ; Tendances (Aperçu, Readiness, Indicateurs, Récupération, Symptômes, Réhab, présentés en grille) ;
+  - les anciens liens internes (`care`, `history`, `insights`) sont redirigés.
+- **Progression › Sport & Wellness** : les 9 analyses croisées existantes, avec le même moteur de calcul. Elles n'apparaissent plus dans Wellness.
+- Readiness :
+  - un score à confiance faible est signalé « peu fiable » ;
+  - jusqu'à 2 signaux de vigilance (douleurs importantes) restent visibles, quel que soit le score ;
+  - les pondérations sont validées, l'algorithme est inchangé (`readiness-1.0`).
+- Terminologie : « Récupération » = activités volontaires ; la semaine de décharge devient « semaine allégée (deload) » ; « Signaux de vigilance » remplace « Indicateur de récupération » ; « Wellness de la semaine » dans Coaching.
+
+**Intégrité des données**
+- Prescriptions : historique daté des statuts (`statusHistory`). Une pause, une fin ou un archivage ne réécrit plus les occurrences passées.
+- Cycle : aucune phase ni aucun jour estimés quand le dernier début saisi dépasse la durée habituelle + 7 jours. Une phase calculée est toujours marquée « estimée ».
+- Restauration : contrôle d'intégrité.
+  - Enregistrements sans identifiant écartés.
+  - Doublons ramenés à la version la plus récente.
+  - Références manquantes signalées et conservées.
+  - Le résumé détaille tous les types de données.
+- Démonstration :
+  - complétée par des consultations, une réhabilitation, une restriction, le cycle et 100 jours de check-ins ;
+  - n'écrase jamais un check-in personnel ; une saisie personnelle sur un jour fictif remplace la journée fictive ;
+  - sa suppression couvre tous les types de données, en laissant intactes les données personnelles.
+- La distance de course suit une règle unique (`review.runStats`) pour le bilan et les analyses croisées.
+
+**Nettoyage technique**
+- Supprimés :
+  - `screens/Recovery.tsx` (ancien indicateur et vue de tendances en double) ;
+  - la route obsolète `dailyCheckin` ;
+  - le texte `LEVEL_TEXT`.
+- L'onglet Croisées n'est plus dans Wellness.
+- Les indicateurs secondaires de l'ancienne vue de tendances sont conservés dans Tendances › Indicateurs › « Autres indicateurs ».
+
+**Publication et tests**
+- `npm run deploy:root` (racine du dépôt = site), `.nojekyll`, icônes dans `icons/` (corrige l'absence d'icône et de mode hors ligne de la version en ligne).
+- `.gitignore` exclut les sauvegardes et les bilans personnels.
+- `npm test` exécute toutes les suites et produit un rapport.
+- Nouvelle suite `e2e-rc1.mjs` (15 vérifications) :
+  - migration depuis la version réellement publiée (1.1.0, base v1 → v5) ;
+  - chemin `/hybrid2027/`, hors ligne, mise à jour, fermeture et réouverture ;
+  - écran Aujourd'hui, navigation, sauvegardes invalides, démonstration isolée, pause de prescription, cycle, barre fixe, retour arrière.
+- Anciennes versions archivées dans `tests/fixtures/builds.zip`.
+- Bilan **1.5 figé comme contrat stable** ; exemple de bilan complet `examples/exemple-bilan-complet-v1.5.json`.
+- Nouvelle documentation : modèle de données, migrations, sauvegarde et restauration, publication GitHub, rapport de tests, rapport de consolidation, validation manuelle.
+
+## 1.1.4 — Wellness Intelligence : Readiness et Insights
+- **Readiness 0-100** (`readiness-1.0`) : évolution de l'indicateur de récupération, qui reste le seul indicateur affiché. Les règles vert/jaune/rouge deviennent des signaux de vigilance.
+  - 7 dimensions pondérées, chacune comptée une seule fois.
+  - Références personnelles sur les 28 jours précédents (jour exclu, minimum 7 mesures).
+  - Couverture des données et niveau de confiance ; score non calculable sous 40 % de couverture.
+  - Facteurs favorables, points de vigilance et données manquantes ; détail de chaque dimension.
+  - Restrictions affichées à part, prioritaires.
+  - Documentation : `docs/READINESS.md`.
+- Carte compacte sur Aujourd'hui et Wellness › Aujourd'hui ; Readiness affiché aussi dans la revue Coaching.
+- **Wellness › Insights** (7 vues) :
+  - Vue d'ensemble : observations descriptives, chacune avec ses données justificatives.
+  - Readiness : détail, références, historique sur 28 jours, méthode.
+  - Tendances sur 7, 28, 90 jours ou une période choisie, avec moyennes, nombre d'observations, référence et comparaison avec la période précédente.
+  - Récupération : occurrences, jours, durées renseignées, fréquence, catégories, évolution ; filtres.
+  - Symptômes : carte historique par fréquence ; épisodes actifs, nouveaux et résolus ; régions récurrentes ; intensités.
+  - Réhabilitation : prévu, réalisé, partiel, non réalisé, sans saisie, au besoin ; suivi hebdomadaire des fréquences flexibles ; versions.
+  - Analyses croisées (9) : superpositions temporelles et statistiques descriptives ; association de Spearman seulement à partir de 14 jours ou 8 semaines comparables ; aucune interprétation causale.
+- **Historique versionné** : store IndexedDB `readiness` (base version 5). Un score d'une autre version n'est jamais réécrit.
+- **Bilan 1.5** :
+  - Options « Readiness, références personnelles et résumés » et « Données quotidiennes pour analyses croisées ».
+  - Blocs `readiness`, `summaries`, `crossAnalysis` et `exclusionNotes`.
+  - Données sources sur 28 jours, marquées observées, calculées ou estimées.
+  - Exclusions appliquées aux scores, aux résumés et aux données croisées.
+- Démo : 100 jours de check-ins.
+- Aucune nouvelle saisie, aucune intégration externe, aucune modification de la programmation.
+
+## 1.1.3 — Soins professionnels et réhabilitation dynamique
+- Wellness › **Soins & Réhab** : trois vues — Consultations, Réhabilitation, Restrictions.
+- **Consultations** : physiothérapie, chiropratique, massothérapie, ostéopathie, médecine, kinésiologie, autre (libellé libre). Seuls la date et le type sont obligatoires ; le reste (nom, motif, régions, symptômes, observations, traitements, recommandations, exercices prescrits, restrictions, prochain rendez-vous, notes) est facultatif. Filtres : professionnel, région, période.
+- **Lien avec les activités de récupération** : une pastille « Physiothérapie » (ou autre soin) peut être complétée en consultation détaillée ; une consultation réalisée crée ou réutilise une seule activité liée (identifiants stables `recoveryLogId` ↔ `appointmentId`) ; une consultation future n'est jamais comptée.
+- Consultation ↔ Carte corporelle : plusieurs régions (sélecteur de silhouette réutilisé, face et dos) et plusieurs épisodes actifs ou historiques associés ; aucun épisode créé, résolu ou modifié automatiquement.
+- **Prescriptions de réhabilitation** indépendantes du programme : paramètres (séries, répétitions, durée, charge, repos, tempo, consignes, commentaire), dates, statuts Active / En pause / Terminée / Archivée, 7 fréquences (tous les jours, plusieurs fois par jour, jours précis, X fois par semaine avec jours proposés modifiables, jours d'entraînement, jours de repos, au besoin).
+- **Versions** : une modification crée une nouvelle version applicable à partir d'une date choisie ; les réalisations passées gardent les paramètres prescrits au moment de la réalisation.
+- **Réalisation** en un toucher (case), ou Réalisé / Partiel / Non réalisé avec séries, répétitions, durée, charge et commentaire facultatifs. L'absence de saisie n'est jamais « non réalisé ».
+- **Intégration dynamique** : section « Réhabilitation » dans Aujourd'hui (même sans séance ou sans programme), dans le détail des séances et dans la vue hebdomadaire du programme, visuellement distincte (bordure pointillée). Rien n'est copié dans le JSON du programme ; aucune donnée de réhabilitation dans le volume, le 1RM ou les statistiques HYROX.
+- **Restrictions d'entraînement** : description, origine, régions, symptômes, dates (sans fin = active jusqu'à levée), exercices et types d'activité concernés, adaptations ; actions activer, modifier, prolonger, lever, archiver, réactiver ; historique des changements. Affichées dans Aujourd'hui, le détail des séances, le carnet de séance et Soins & Réhab. Avertissement sur un exercice uniquement en cas de correspondance explicite ; le programme n'est jamais modifié.
+- **Carte corporelle** : section « Symptômes à suivre » repliable (préférence mémorisée), mise à jour groupée de plusieurs symptômes actifs, zoom Haut / Bas (régions environ 2 × plus grandes), libellés Droite / Gauche déplacés hors de la silhouette.
+- Activités : ajout de « Médecine », « Kinésiologie » et « Autre soin » au catalogue.
+- Bilan hebdomadaire **1.4** : options « Consultations professionnelles », « Réhabilitation », « Restrictions » ; blocs `careVisits`, `rehab`, `restrictions` ; `recoveryActivities.occurrences[].careVisitId`. Exclusions appliquées aussi aux références croisées.
+- Données : IndexedDB version 4 (stores `careVisits`, `rehabPrescriptions`, `rehabVersions`, `rehabCompletions`, `restrictions`). Aucune donnée existante transformée ; les anciennes sauvegardes se restaurent (nouveaux stores vides).
+
+## 1.1.2 — Body Map et suivi musculosquelettique
+- Wellness › **Carte corporelle** : silhouette SVG locale de face et de dos, 68 régions (gauche et droite anatomiques distinctes), sélection multiple conservée entre les vues, retrait par nouveau toucher, « Tout effacer », pastilles de sélection, recherche dans une liste.
+- Saisie groupée (type, intensité 0–10, moment, déclencheur possible, commentaire) et individualisée par région ; seule la région est obligatoire. Lien facultatif vers une séance ou une activité de récupération du jour.
+- **Épisodes et observations** : statuts actif / résolu / archivé ; récidive = nouvel épisode (jamais de fusion automatique) ; modification et suppression d'observations ; suppression d'un épisode en cascade.
+- Check-in › **Symptômes à suivre** : dernière intensité et sa date, mise à jour en un toucher (une observation par jour, corrigeable), « Résolu ». Rien n'est enregistré sans action.
+- Vue Épisodes : filtres par statut, type, région et période ; intensité initiale et dernière ; tendance simple.
+- États de la carte (sélection / symptôme actif / historique) avec légende, couleurs neutres.
+- Activités de récupération : régions choisies sur la silhouette (`regionIds`) ; l'ancien texte est conservé.
+- Douleurs anciennes : conservées et listées ; conversion en épisode à la demande, avec une région proposée seulement si le texte est explicite (région et côté).
+- Check-in : « Récupération musculaire » retirée du formulaire quotidien (redondante avec « Fatigue musculaire ») ; les valeurs passées restent visibles et exportées ; le check-in avant séance la conserve.
+- Indicateur de récupération : prend en compte les douleurs de la carte ; les raisons citent la source et la date (jamais la région).
+- Bilan hebdomadaire 1.3 : bloc `bodyMap`, option « Carte corporelle » ; exclusion sans fuite indirecte.
+- Données : IndexedDB version 3 (stores `symptomEpisodes` et `symptomObservations` ajoutés) ; champs facultatifs `regionIds` (activités) et `convertedEpisodeId` (douleurs anciennes). Aucune donnée existante transformée.
+
+## 1.1.1 — Wellness : check-ins quotidiens et activités de récupération
+- L'onglet « Récupération » devient « Wellness », avec trois vues : Aujourd'hui, Récupération, Historique (navigation extensible pour Body Map, Care & Rehab, Insights ; aucune section vide).
+- Check-in du matin (sommeil en heures et minutes, qualité, énergie au réveil, fatigue générale et musculaire, douleurs au réveil, motivation, HRV, FC au repos) et du soir (énergie générale, stress, charge mentale, humeur, tensions, fatigue générale, commentaire) : pastilles, sauvegarde automatique, saisie partielle, navigation par date.
+- Cycle enrichi : début des menstruations, jour du cycle (estimé ou saisi), phase estimée et modifiable (présentée comme une estimation calendaire), flux, symptômes, autres symptômes.
+- Catalogue de 22 activités de récupération en 8 catégories + activités personnalisées (créer, renommer, changer de catégorie, archiver sans perte d'historique ; les intégrées peuvent aussi être archivées).
+- Pastilles : un toucher = une occurrence, compteur, annulation rapide, détails facultatifs (appui long ou ≡), réutilisation des derniers paramètres sur demande.
+- Favoris ordonnables, affichés dans Wellness › Aujourd'hui et sur l'écran d'accueil (mêmes données, aucun doublon).
+- Historique hebdomadaire : check-ins, occurrences, compte par activité, durées renseignées, filtres, modification et suppression avec annulation ; les tendances 7/30/90 j y sont déplacées.
+- Bilan hebdomadaire 1.2 : options « Check-ins quotidiens » et « Activités de récupération » ; nouvelles moyennes (humeur, fatigues, douleurs au réveil) ; cycle seulement si autorisé ; notes de soins professionnels seulement avec les données médicales sensibles.
+- Indicateur de récupération : prend aussi en compte les douleurs au réveil.
+- Correctif : taille du chevron dans la carte Récupération de l'écran d'accueil.
+- Données : IndexedDB version 2 (ajout des stores recoveryDefs et recoveryLogs, aucun store existant modifié) ; champs facultatifs ajoutés à l'entrée quotidienne ; préférences dans les réglages. Sauvegardes antérieures restaurables.
+
+## 1.1.0 — carnet d’entraînement sans chronomètre
+- Retrait du chronomètre global de séance et du minuteur de repos automatique ; aucune mesure de temps n’est nécessaire ni déclenchée.
+- Cocher / décocher un exercice entier ; passer un exercice ; rangée de navigation entre exercices.
+- Bouton « Terminer l’entraînement » toujours visible, confirmation non bloquante si séance partielle, ouverture directe du bilan.
+- Bilan de séance : durée réelle saisie manuellement (vide = non renseignée), plaisir 1–5, localisation de la douleur, date de réalisation, bouton « Enregistrer et terminer ».
+- Saisie rétroactive (« Saisir après coup ») ; « Rouvrir et corriger » conserve le statut.
+- Statut « Non réalisé » pour les séances passées sans enregistrement.
+- Bilan hebdomadaire : durée totale calculée uniquement sur les durées saisies, nombre de séances avec durée (`durationKnownSessions` / `finishedSessions`), plaisir moyen.
+- Export `hybrid2027.weeklyReport` 1.1 : ajouts facultatifs uniquement (rétrocompatible 1.0). Formats `program` et `adjustment` inchangés (1.0).
+- Données : aucune migration requise. Le champ `stopwatch` des séances v1.0 est conservé mais ignoré.
+- Tests : `scripts/e2e-v11.mjs <ancien-dist>` (mise à niveau 1.0 → 1.1 sur la même base IndexedDB + 10 critères), `scripts/e2e.mjs` (16 critères initiaux).
+
+## 1.0.0 — version initiale

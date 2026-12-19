@@ -1,0 +1,49 @@
+# Migrations — de la V1.0 à la RC4
+
+## Principe
+
+À l'ouverture, la base IndexedDB `hybrid2027` passe à la version attendue par l'application. La mise à niveau **crée uniquement les stores manquants**. Elle ne supprime, ne renomme et ne transforme aucune donnée existante. Les nouveaux champs sont tous facultatifs : une donnée ancienne reste valide telle quelle.
+
+| Application | Base | Ajout | Transformation de données |
+|---|---|---|---|
+| 1.0.0 | v1 | `programs`, `versions`, `logs`, `recovery`, `bodycomp`, `references`, `reviews`, `kv` | — |
+| 1.1.0 | v1 | Aucun store ; carnet sans chronomètre (`stopwatch` conservé, non utilisé) | aucune |
+| 1.1.1 | v2 | `recoveryDefs`, `recoveryLogs` ; nouveaux champs facultatifs de `recovery` | aucune |
+| 1.1.2 | v3 | `symptomEpisodes`, `symptomObservations` ; `regionIds` sur les activités ; `convertedEpisodeId` sur les douleurs anciennes | aucune (conversion d'une douleur ancienne seulement à la demande) |
+| 1.1.3 | v4 | `careVisits`, `rehabPrescriptions`, `rehabVersions`, `rehabCompletions`, `restrictions` | aucune |
+| 1.1.4 | v5 | `readiness` (scores versionnés) | aucune ; les scores sont calculés à la première ouverture |
+| 1.1.5-rc.1 | v5 | champ facultatif `RehabPrescription.statusHistory` ; `isDemo` facultatif sur les nouveaux types | aucune |
+| 1.1.5-rc.2 | v5 | aucun (ergonomie de l'écran Aujourd'hui uniquement) | aucune |
+| 1.1.5-rc.3 | v5 | aucun ; algorithme `readiness-1.1` (les scores `readiness-1.0` déjà conservés ne sont pas réécrits) | aucune |
+| **1.1.5-rc.4** | v5 | champs facultatifs de `SessionLog` pour les entraînements supplémentaires : `kind`, `activityType`, `entryMode`, `duplicatedFrom`, `context` | aucune ; aucune association automatique d'une réalisation à une séance prescrite |
+
+Une version plus ancienne de l'application ne peut pas ouvrir une base d'une version plus récente : le navigateur refuse, et l'application passe en mode mémoire sans rien écrire. Pour revenir en arrière, il faut restaurer une sauvegarde (voir `SAUVEGARDE-RESTAURATION.md`).
+
+## Production actuelle
+
+Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) publie la **version 1.1.0** (build `1.1.0-mxmd7sup`, base v1). Les versions 1.1.1 à 1.1.4 n'ont pas été publiées. La mise à jour vers la RC4 (puis la 1.1.5) fait donc passer la base de **v1 à v5** en une seule fois, sans perte et sans installer de version intermédiaire. Ce chemin est testé avec le fichier exact publié :
+- test RC1 n° R1 : toutes les données identiques ;
+- test RC4 n° M1 : données comportant une séance redatée par l'ancien contournement, conservée et signalée ; ajout d'un entraînement supplémentaire possible tout de suite.
+
+## Sauvegardes
+
+- Format `hybrid2027.backup`, schéma de données 1.0. Il est commun à toutes les versions.
+- Une sauvegarde de n'importe quelle version depuis la V1.0 se restaure. Les stores absents deviennent des listes vides.
+- RC1 : avant de restaurer, l'application contrôle l'intégrité.
+  - Enregistrement sans identifiant : écarté.
+  - Identifiant en double : la version la plus récente est conservée.
+  - Référence manquante : signalée, mais l'enregistrement est conservé.
+  - La restauration se fait en une seule transaction et remplace toutes les données.
+
+## Tests de migration (automatisés)
+
+| Depuis | Vers | Test |
+|---|---|---|
+| 1.0.0 (v1) | courante | `e2e-v11.mjs` |
+| 1.1.0 (v1) | courante | `e2e-v111.mjs`, `e2e-rc1.mjs` R1 et `e2e-rc4.mjs` M1 (fichier de production réel, chemin `/hybrid2027/`) |
+| 1.1.1 (v2) | courante | `e2e-v112.mjs` |
+| 1.1.2 (v3) | courante | `e2e-v113.mjs` |
+| 1.1.3 (v4) | courante | `e2e-v114.mjs` |
+| sauvegarde 1.0 | courante | `e2e-v111` à `e2e-v114` (restauration de `tests/fixtures/sauvegarde-v1.0-demo.json`) |
+
+Les anciennes versions sont conservées dans `tests/fixtures/builds.zip`, compressées pour ne pas être servies par GitHub Pages.

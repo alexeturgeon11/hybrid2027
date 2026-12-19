@@ -1,0 +1,353 @@
+{
+  "format": "hybrid2027.adjustment",
+  "schemaVersion": "1.0",
+  "programId": "hybrid2027-hiver-12s",
+  "basedOnVersion": 1,
+  "summary": "Semaine 1 bien tolérée côté force (RPE réel = prévu) mais sommeil moyen et gêne légère à l’épaule droite : progression du squat maintenue, strict press remplacé, course allongée de 5 min.",
+  "changes": [
+    {
+      "target": "w2-tue-squat",
+      "change": "Back squat 4 × 5 à 65 kg (au lieu de 62,5 kg)",
+      "reason": "Toutes les séries réalisées à RPE 7 pour 8 prévu"
+    },
+    {
+      "target": "w2-tue-press",
+      "change": "Strict press remplacé par Landmine press 4 × 8 à 15 kg",
+      "reason": "Gêne 2/10 à l’épaule droite en fin d’amplitude"
+    },
+    {
+      "target": "w2-mon-run",
+      "change": "Run Zone 2 : 35 min au lieu de 30",
+      "reason": "FC restée en zone 2 tout du long"
+    },
+    {
+      "target": "w2-thu",
+      "change": "Ajout de Single-leg RDL en fin de séance",
+      "reason": "Renforcer la stabilité de hanche"
+    }
+  ],
+  "weeks": [
+    {
+      "id": "w2",
+      "number": 2,
+      "label": "Semaine 2",
+      "isDeload": false,
+      "sessions": [
+        {
+          "id": "w2-mon",
+          "day": 1,
+          "name": "Endurance & Stability",
+          "type": "Endurance & Stability",
+          "objective": "Développer la base aérobie et la stabilité du tronc",
+          "estimatedDurationMin": 60,
+          "targetRPE": 6,
+          "warmup": [
+            "5 min marche rapide ou course très facile",
+            "Leg swings, hip openers, ankle rocks — 2 min"
+          ],
+          "blocks": [
+            {
+              "id": "w2-mon-b1",
+              "name": "Course Zone 2",
+              "format": "zone2",
+              "instructions": "Allure conversationnelle, respiration nasale si possible.",
+              "exercises": [
+                {
+                  "id": "w2-mon-run",
+                  "name": "Run Zone 2",
+                  "category": "run",
+                  "sets": 1,
+                  "durationSec": 2100,
+                  "distanceM": 5600,
+                  "pace": "6:15-6:45/km",
+                  "targetHR": "Z2 (135-150)"
+                }
+              ]
+            },
+            {
+              "id": "w2-mon-b2",
+              "name": "Circuit tronc",
+              "format": "rounds",
+              "rounds": 3,
+              "instructions": "Contrôle, qualité de mouvement, 30 s de transition.",
+              "exercises": [
+                {
+                  "id": "w2-mon-deadbug",
+                  "name": "Dead bug",
+                  "category": "core",
+                  "sets": 3,
+                  "reps": 10,
+                  "tempo": "lent",
+                  "notes": "Bas du dos plaqué au sol"
+                },
+                {
+                  "id": "w2-mon-sideplank",
+                  "name": "Side plank",
+                  "category": "core",
+                  "sets": 3,
+                  "durationSec": 35,
+                  "notes": "Chaque côté"
+                },
+                {
+                  "id": "w2-mon-pallof",
+                  "name": "Pallof press",
+                  "category": "core",
+                  "sets": 3,
+                  "reps": 12,
+                  "loadText": "Élastique moyen"
+                },
+                {
+                  "id": "w2-mon-copenhagen",
+                  "name": "Copenhagen plank",
+                  "category": "core",
+                  "sets": 3,
+                  "durationSec": 20,
+                  "alternative": "Copenhagen genou fléchi"
+                }
+              ]
+            },
+            {
+              "id": "w2-mon-b3",
+              "name": "Mobilité",
+              "format": "mobility",
+              "exercises": [
+                {
+                  "id": "w2-mon-mob",
+                  "name": "Mobilité hanches & thoracique",
+                  "category": "mobility",
+                  "sets": 1,
+                  "durationSec": 480,
+                  "notes": "90/90, couch stretch, open books"
+                }
+              ]
+            }
+          ],
+          "cooldown": [
+            "Respiration 4-6 : 2 min"
+          ]
+        },
+        {
+          "id": "w2-tue",
+          "day": 2,
+          "name": "Strength & Power",
+          "type": "Strength & Power",
+          "objective": "Force générale, haut du corps et puissance",
+          "estimatedDurationMin": 70,
+          "targetRPE": 8,
+          "warmup": [
+            "Rameur 5 min progressif",
+            "Barbell complex à vide : 2 tours"
+          ],
+          "blocks": [
+            {
+              "id": "w2-tue-b1",
+              "name": "Puissance",
+              "format": "olympic",
+              "instructions": "Vitesse avant la charge.",
+              "exercises": [
+                {
+                  "id": "w2-tue-clean",
+                  "name": "Power clean",
+                  "category": "olympic",
+                  "sets": 5,
+                  "reps": 3,
+                  "load": 42.5,
+                  "restSec": 90,
+                  "targetRPE": 7
+                }
+              ]
+            },
+            {
+              "id": "w2-tue-b2",
+              "name": "Force bas du corps",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w2-tue-squat",
+                  "name": "Back squat",
+                  "category": "strength",
+                  "sets": 4,
+                  "reps": 5,
+                  "load": 65,
+                  "restSec": 150,
+                  "targetRPE": 8,
+                  "tempo": "30X1"
+                }
+              ]
+            },
+            {
+              "id": "w2-tue-b3",
+              "name": "Force haut du corps (superset)",
+              "format": "strength",
+              "instructions": "Alterner A1 et A2.",
+              "exercises": [
+                {
+                  "id": "w2-tue-landmine",
+                  "name": "Landmine press",
+                  "category": "strength",
+                  "sets": 4,
+                  "reps": 8,
+                  "load": 15,
+                  "restSec": 60,
+                  "targetRPE": 7,
+                  "notes": "Unilatéral, 4 × 8 par bras",
+                  "alternative": "DB floor press"
+                },
+                {
+                  "id": "w2-tue-pullup",
+                  "name": "Pull-ups",
+                  "category": "gymnastics",
+                  "sets": 4,
+                  "reps": 6,
+                  "restSec": 90,
+                  "alternative": "Pull-ups avec élastique",
+                  "notes": "Strict"
+                }
+              ]
+            },
+            {
+              "id": "w2-tue-b4",
+              "name": "Accessoires",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w2-tue-rdl",
+                  "name": "Romanian deadlift",
+                  "category": "strength",
+                  "sets": 3,
+                  "reps": 10,
+                  "load": 52.5,
+                  "restSec": 90,
+                  "targetRPE": 7
+                },
+                {
+                  "id": "w2-tue-dbrow",
+                  "name": "DB row",
+                  "category": "accessory",
+                  "sets": 3,
+                  "reps": 10,
+                  "load": 16,
+                  "restSec": 60
+                }
+              ]
+            }
+          ],
+          "cooldown": [
+            "Étirements dorsaux et ischios 5 min"
+          ]
+        },
+        {
+          "id": "w2-thu",
+          "day": 4,
+          "name": "Hybrid CrossFit",
+          "type": "Hybrid CrossFit",
+          "objective": "Gymnastique, conditioning et maintien HYROX",
+          "estimatedDurationMin": 65,
+          "targetRPE": 8,
+          "warmup": [
+            "SkiErg 4 min facile",
+            "Kip swings, scap pull-ups, air squats : 2 tours"
+          ],
+          "blocks": [
+            {
+              "id": "w2-thu-b1",
+              "name": "Gymnastique",
+              "format": "emom",
+              "durationMin": 10,
+              "intervalSec": 60,
+              "instructions": "EMOM : minutes impaires T2B, minutes paires hollow hold.",
+              "exercises": [
+                {
+                  "id": "w2-thu-t2b",
+                  "name": "Toes-to-bar",
+                  "category": "gymnastics",
+                  "sets": 5,
+                  "reps": 7,
+                  "alternative": "Hanging knee raises"
+                },
+                {
+                  "id": "w2-thu-hollow",
+                  "name": "Hollow hold",
+                  "category": "core",
+                  "sets": 5,
+                  "durationSec": 30
+                }
+              ]
+            },
+            {
+              "id": "w2-thu-b2",
+              "name": "Metcon hybride",
+              "format": "amrap",
+              "durationMin": 16,
+              "instructions": "Allure soutenable, transitions rapides.",
+              "exercises": [
+                {
+                  "id": "w2-thu-wb",
+                  "name": "Wall balls",
+                  "category": "hyrox",
+                  "sets": 1,
+                  "reps": 15,
+                  "load": 6
+                },
+                {
+                  "id": "w2-thu-row",
+                  "name": "Row",
+                  "category": "erg",
+                  "sets": 1,
+                  "distanceM": 250
+                },
+                {
+                  "id": "w2-thu-bbj",
+                  "name": "Burpee broad jumps",
+                  "category": "hyrox",
+                  "sets": 1,
+                  "reps": 8
+                },
+                {
+                  "id": "w2-thu-farmer",
+                  "name": "Farmer carry",
+                  "category": "hyrox",
+                  "sets": 1,
+                  "distanceM": 50,
+                  "load": 24,
+                  "loadText": "2 × 24 kg"
+                }
+              ]
+            },
+            {
+              "id": "w2-thu-b3",
+              "name": "Sled",
+              "format": "hyrox",
+              "instructions": "Poussée basse, pas courts.",
+              "exercises": [
+                {
+                  "id": "w2-thu-sled",
+                  "name": "Sled push",
+                  "category": "hyrox",
+                  "sets": 4,
+                  "distanceM": 20,
+                  "load": 85,
+                  "restSec": 90
+                },
+                {
+                  "id": "w2-thu-slrdl",
+                  "name": "Single-leg RDL",
+                  "category": "accessory",
+                  "sets": 3,
+                  "reps": 8,
+                  "load": 12,
+                  "restSec": 45,
+                  "notes": "Par jambe, kettlebell controlatérale"
+                }
+              ]
+            }
+          ],
+          "cooldown": [
+            "Marche 3 min",
+            "Étirements quadriceps et mollets"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hybrid2027.local/schemas/program.schema.json",
+  "title": "HYBRID 2027 — Programme (import)",
+  "description": "Format d'importation d'un programme : Programme → Phase → Semaine → Séance → Bloc → Exercice → Série. Tous les champs non requis sont facultatifs. Les identifiants (id) doivent être uniques et stables d'une version à l'autre.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "program"],
+  "properties": {
+    "format": { "const": "hybrid2027.program" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+$", "examples": ["1.0"] },
+    "program": { "$ref": "#/$defs/program" }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Identifiant unique et stable" },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "AAAA-MM-JJ" },
+    "program": {
+      "type": "object",
+      "required": ["id", "name", "startDate", "phases"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "goals": { "type": "array", "items": { "type": "string" } },
+        "startDate": { "$ref": "#/$defs/date", "description": "Lundi de la semaine 1 (recommandé)" },
+        "endDate": { "$ref": "#/$defs/date" },
+        "generalInstructions": { "type": "string" },
+        "progressionCriteria": { "type": "array", "items": { "type": "string" } },
+        "deloadWeeks": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": "Numéros des semaines de récupération" },
+        "phases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/phase" } }
+      }
+    },
+    "phase": {
+      "type": "object",
+      "required": ["id", "name", "weeks"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "goal": { "type": "string" },
+        "weeks": { "type": "array", "items": { "$ref": "#/$defs/week" } }
+      }
+    },
+    "week": {
+      "type": "object",
+      "required": ["id", "number", "sessions"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "number": { "type": "integer", "minimum": 1, "description": "Numéro de semaine dans le programme (1 = première)" },
+        "label": { "type": "string" },
+        "isDeload": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "phaseId": { "$ref": "#/$defs/id", "description": "Uniquement dans un ajustement, pour placer une nouvelle semaine" },
+        "sessions": { "type": "array", "items": { "$ref": "#/$defs/session" } }
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": ["id", "name", "blocks"],
+      "anyOf": [{ "required": ["day"] }, { "required": ["date"] }],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "day": { "type": "integer", "minimum": 1, "maximum": 7, "description": "1 = lundi … 7 = dimanche" },
+        "date": { "$ref": "#/$defs/date", "description": "Prioritaire sur day si fournie" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "examples": ["Endurance & Stability", "Strength & Power", "Hybrid CrossFit"] },
+        "objective": { "type": "string" },
+        "estimatedDurationMin": { "type": "number", "minimum": 0 },
+        "targetRPE": { "type": "number", "minimum": 1, "maximum": 10 },
+        "warmup": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } },
+        "cooldown": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+        "technicalNotes": { "type": "string" }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["id", "name", "format", "exercises"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "format": { "enum": ["strength", "olympic", "gymnastics", "emom", "amrap", "for_time", "rounds", "intervals", "zone2", "tempo", "continuous_run", "hyrox", "mobility", "recovery", "warmup", "cooldown", "other"] },
+        "durationMin": { "type": "number", "minimum": 0, "description": "AMRAP / EMOM : durée totale" },
+        "rounds": { "type": "integer", "minimum": 1 },
+        "intervalSec": { "type": "number", "minimum": 1, "description": "EMOM : durée d'un intervalle (60 par défaut) ; intervalles : durée d'effort" },
+        "restIntervalSec": { "type": "number", "minimum": 0, "description": "Intervalles : récupération" },
+        "timeCapMin": { "type": "number", "minimum": 0, "description": "For Time : time cap" },
+        "instructions": { "type": "string" },
+        "exercises": { "type": "array", "items": { "$ref": "#/$defs/exercise" } }
+      }
+    },
+    "setFields": {
+      "type": "object",
+      "properties": {
+        "reps": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "string" }], "examples": [5, "8-10", "max"] },
+        "load": { "type": "number", "minimum": 0, "description": "kg" },
+        "loadText": { "type": "string", "examples": ["70 % 1RM", "RPE 8", "Élastique moyen"] },
+        "distanceM": { "type": "number", "minimum": 0, "description": "mètres" },
+        "durationSec": { "type": "number", "minimum": 0, "description": "secondes" },
+        "pace": { "type": "string", "examples": ["5:45/km"] },
+        "targetHR": { "type": "string", "examples": ["Z2", "135-150"] },
+        "targetRPE": { "type": "number", "minimum": 1, "maximum": 10 },
+        "restSec": { "type": "number", "minimum": 0 }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "required": ["id", "name"],
+      "allOf": [{ "$ref": "#/$defs/setFields" }],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "description": "Nom (anglais accepté)" },
+        "category": { "enum": ["strength", "olympic", "gymnastics", "run", "erg", "hyrox", "conditioning", "core", "mobility", "accessory", "other"] },
+        "sets": {
+          "description": "Nombre de séries identiques (les champs reps/load/… de l'exercice s'appliquent à chacune) OU liste de séries détaillées",
+          "oneOf": [
+            { "type": "integer", "minimum": 1, "maximum": 50 },
+            { "type": "array", "minItems": 1, "items": { "allOf": [{ "$ref": "#/$defs/setFields" }], "properties": { "id": { "$ref": "#/$defs/id" } } } }
+          ]
+        },
+        "tempo": { "type": "string", "examples": ["30X1"] },
+        "notes": { "type": "string" },
+        "alternative": { "type": "string" }
+      }
+    }
+  }
+}
