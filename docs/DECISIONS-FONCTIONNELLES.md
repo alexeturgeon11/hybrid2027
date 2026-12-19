@@ -15,7 +15,7 @@ Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatric
 | DEV-03 | Conserver les aperçus Claude (artefacts) comme environnement de prévisualisation pour le moment. | Validée | Limites : pas de téléchargement (donc pas d'export de sauvegarde), pas de service worker, pas de vraie installation sur l'écran d'accueil. |
 | DEV-04 | Finaliser la V1.1.5 stable avant toute publication Nutrition en production. | Validée | Voir [`ROADMAP.md`](ROADMAP.md). |
 | DEV-05 | GitHub est la source de vérité unique du projet. | Validée | Les documents de référence vivent dans le dépôt. Plus de paquet ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne peut pas lire GitHub. |
-| DEV-06 | Prévoir des tests WebKit et des contrôles automatisés avant publication. | Validée | WebKit ne remplace pas la validation sur un vrai iPhone. État réel dans [`RAPPORT-TESTS.md`](RAPPORT-TESTS.md). |
+| DEV-06 | Prévoir des tests WebKit et des contrôles automatisés avant publication. | Validée | Mis en place en 1.1.5-rc.5 : `npm run test:webkit` et une CI GitHub Actions légère. WebKit ne remplace pas la validation sur un vrai iPhone. État réel dans [`RAPPORT-TESTS.md`](RAPPORT-TESTS.md) § 0. |
 
 ## 2. Nutrition (validées, à réaliser dans leur incrément)
 

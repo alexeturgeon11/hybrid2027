@@ -141,5 +141,6 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 - **Bug du sauna** (feuille de détails : la durée est perdue si on saisit vite la température) : correction en cours (DEV-02).
 - **V1.1.5 stable** : après la validation de la RC5 sur l'iPhone, passer à `1.1.5`, publier, étiqueter `v1.1.5`.
-- **WebKit** : pas encore installé pour Playwright (DEV-06).
+- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` existe sur la branche `correctif/v1.1.5-sauna` : 11/15 étapes, 197/199 vérifications, échecs restants dans `docs/RAPPORT-TESTS.md` § 0 de cette branche (DEV-06).
+- **Intégration continue** : `.github/workflows/tests.yml` (branche `correctif/v1.1.5-sauna`) lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
 - **Visibilité du dépôt** : décision à prendre (DEV-01).
