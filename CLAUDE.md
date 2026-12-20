@@ -146,6 +146,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
+- **Correctif `1.1.6-rc.1`** (branche `correctif/v1.1.6-persistance`, à partir de `main`) : persistance IndexedDB (BUG-NUT-001 : « The database connection is closing », enregistrements perdus après une fermeture de la connexion par iOS) et icône du dimanche. Développé et testé, **en attente de validation et d'autorisation de publication**.
 - **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
 - **Bloc Nutrition quotidienne** : attendre le mandat fonctionnel consolidé de ChatGPT avant tout développement.
 - **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.

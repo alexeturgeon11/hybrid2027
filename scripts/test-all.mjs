@@ -42,6 +42,7 @@ steps.push(
   { id: 'rc1', label: 'RC1 — consolidation (production 1.1.0, GitHub Pages, hors ligne, mise à jour, intégrité)', cmd: `node scripts/e2e-rc1.mjs "${B('1.1.0')}"` },
   { id: 'rc4', label: 'RC4 — entraînements supplémentaires (18 tests d’acceptation + défaut reproduit et migration directe depuis la production 1.1.0)', cmd: `node scripts/e2e-rc4.mjs "${B('1.1.0')}"` },
   { id: 'sauna', label: '1.1.5-rc.5 — régression « sauna » (détails saisis rapidement, fermeture immédiate, suppression pendant une saisie)', cmd: 'node scripts/e2e-v115-sauna.mjs' },
+  { id: 'persistance', label: '1.1.6-rc.1 — persistance IndexedDB (connexion fermée par le navigateur, échec et nouvelle tentative, arrière-plan, deux pages, rechargement)', cmd: 'node scripts/e2e-persistance.mjs' },
 );
 const out = [];
 for (const s of steps) {

@@ -1,7 +1,15 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { initDB, requestPersistence } from './db';
+import { toast } from './ui/kit';
 import './styles.css';
+
+// Filet de sécurité (BUG-NUT-001) : une écriture qui échoue sans être interceptée par l'écran
+// (enregistrement automatique d'un check-in, mesure…) est signalée au lieu de passer inaperçue.
+addEventListener('unhandledrejection', (ev: PromiseRejectionEvent) => {
+  const m = (ev.reason && (ev.reason.message || String(ev.reason))) || '';
+  if (m) toast(/Enregistrement impossible|IDB|IndexedDB|transaction|database/i.test(m) ? m : `Erreur : ${m}`);
+});
 
 async function boot() {
   await initDB();

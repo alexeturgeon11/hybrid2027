@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.1.6-rc.1 — correctif de persistance IndexedDB (BUG-NUT-001) et icône du dimanche
+Branche `correctif/v1.1.6-persistance`, créée à partir de `main` (1.1.5). **Non publiée** : publication seulement sur autorisation de l'utilisatrice.
+- **Défaut corrigé (bloquant)** : « Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing », puis plus aucun enregistrement jusqu'au rechargement. Trouvé lors de la validation iPhone de la branche Nutrition ; présent dans toutes les versions, y compris la production 1.1.5. Cause : la connexion IndexedDB, ouverte une fois au démarrage, n'était jamais rouverte après sa fermeture par le navigateur (iOS : arrière-plan, autre app ; autre page qui met la base à niveau). Correctif dans `src/db.ts` (identique à la branche Nutrition `1.2.3-rc.2`) : connexion surveillée (`close`, `versionchange`), vérifiée au retour au premier plan, rouverte à la demande ; transaction rejouée (2 fois au plus) si la connexion était fermée (sans risque : elle n'avait rien écrit) ; message clair et saisie conservée en cas d'échec définitif. `main.tsx` : les échecs d'enregistrement non interceptés (check-in automatique, mesure) sont affichés.
+- **Défaut corrigé** : le dimanche, l'icône de la carte « Bilan hebdomadaire prêt » d'Aujourd'hui s'affichait en très grand et recouvrait la barre d'onglets (taille manquante, `Today.tsx`). Même correctif que la branche Nutrition `1.2.2-rc.1`.
+- Aucun changement de format, de contrat, de migration ni de base (v5). Aucune donnée supprimée.
+- Tests : nouvelle étape `e2e-persistance.mjs` (10 vérifications : connexion fermée avant chaque enregistrement pour le programme, un entraînement, un check-in, une consultation, une mesure ; échec puis nouvelle tentative sans doublon ; arrière-plan et navigations répétées ; deux pages ouvertes ; relecture après rechargement). Elle échoue sur la build 1.1.5 publiée et passe sur la 1.1.6-rc.1. `e2e-v112` et `e2e-v113` cliquent directement sur les onglets, car les anciennes versions qu'ils migrent gardent le défaut du dimanche.
+
 ## 1.1.5 — V1.1 Training & Wellness, version stable (publiée le 2026-12-19, étiquette `v1.1.5`)
 Version stable = la RC5 (`1.1.5-rc.5`) **sans aucun changement fonctionnel**. Seuls le numéro de version (donc la constante `CACHE` du service worker) et la documentation changent.
 - Aperçu RC5 validé par l’utilisatrice sur son iPhone le 2026-12-19, sans anomalie. Après publication, l’application publiée a été validée sur l’iPhone (partie B) : tout fonctionne.
