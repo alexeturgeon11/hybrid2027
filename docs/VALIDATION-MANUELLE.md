@@ -123,4 +123,4 @@ Cette validation est la **seule** faite sur un vrai iPhone avec Safari. Tant que
 - Partie B ✓ : je crée l'étiquette `v1.1.5`, avec votre accord, et vous commencez l'utilisation réelle.
 - Défaut **bloquant** : ne saisissez plus rien et signalez-le. Vos données restent dans la sauvegarde de l'étape B1.
 - Défaut mineur : notez-le, il sera corrigé avant la version stable.
-- Point de décision : le bilan passe en **1.6**, un ajout rétrocompatible (`RAPPORT-MODIFICATIONS-RC4.md` § 4). Si vous préférez garder 1.5, dites-le avant la version stable.
+- Bilan hebdomadaire : **1.6 conservé** (décision DEV-08 du 2026-12-19).

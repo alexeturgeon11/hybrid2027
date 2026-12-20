@@ -62,8 +62,8 @@ Résumé de `PUBLICATION-GITHUB.md` § 5 bis :
 
 | Sujet | Qui | Quand |
 |---|---|---|
-| **Autorisation de publier la V1.1.5 dans `main`** | Utilisatrice | Après la revue de ChatGPT |
-| Bilan hebdomadaire en 1.6 (rétrocompatible, déjà dans la RC4) : le garder | Utilisatrice | Avant la publication (aucune objection reçue jusqu'ici) |
+| **Autorisation de publier la V1.1.5 dans `main`** | Utilisatrice | ✓ Donnée le 2026-12-19, après la revue de ChatGPT |
+| Bilan hebdomadaire en 1.6 : conservé (DEV-08) | Utilisatrice | ✓ Décidé le 2026-12-19 |
 | DEV-01 : visibilité du dépôt (options A à D) | Utilisatrice | Indépendant de la publication |
 | `examples/program-12-semaines.json` : programmation réelle ou fictive ? | Utilisatrice | Indépendant de la publication |
 | Intégration de la 1.1.5 dans la branche Nutrition, puis tests | Utilisatrice et ChatGPT | Après la publication |

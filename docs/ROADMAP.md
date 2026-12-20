@@ -29,6 +29,7 @@
 3. Une fonctionnalité n'est pas développée avant son incrément, même si elle est déjà décidée (voir les décisions NUT-01 à NUT-08).
 4. **Navigation** : orientation NAV-01 à NAV-07 et décisions P-NAV-A à P-NAV-E validées le 2026-12-19, analyse d’impacts approuvée. Implémentation en **V1.2.1**, pas avant (`DECISIONS-FONCTIONNELLES.md` § 2 bis et 2 ter).
 5. Chaque incrément suit le protocole décrit dans [`CLAUDE.md`](../CLAUDE.md) (section « Protocole à chaque incrément »).
+6. **Blocs fonctionnels** (DEV-07, 2026-12-19) : les incréments techniques et leurs tests automatiques restent séparés, mais les validations manuelles sont regroupées par bloc. Prochain bloc : **Nutrition quotidienne** (V1.2.0 + V1.2.1, nouvelle navigation comprise), après un mandat consolidé.
 
 ## États d'une version
 

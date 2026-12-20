@@ -16,6 +16,8 @@ Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatric
 | DEV-04 | Finaliser la V1.1.5 stable avant toute publication Nutrition en production. | Validée | Voir [`ROADMAP.md`](ROADMAP.md). |
 | DEV-05 | GitHub est la source de vérité unique du projet. | Validée | Les documents de référence vivent dans le dépôt. Plus de paquet ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne peut pas lire GitHub. |
 | DEV-06 | Prévoir des tests WebKit et des contrôles automatisés avant publication. | Validée | Mis en place en 1.1.5-rc.5 : `npm run test:webkit` et une CI GitHub Actions légère. WebKit ne remplace pas la validation sur un vrai iPhone. État réel dans [`RAPPORT-TESTS.md`](RAPPORT-TESTS.md) § 0. |
+| DEV-07 | **Développement par blocs fonctionnels.** On garde les incréments techniques et les tests automatiques à chaque étape, mais les validations manuelles sont regroupées par bloc. | Validée le 2026-12-19 (utilisatrice et ChatGPT) | Prochain bloc prioritaire : **Nutrition quotidienne** = V1.2.0 + V1.2.1, nouvelle navigation comprise. **Pas de développement avant le mandat consolidé**, attendu après la confirmation de la publication de la V1.1.5. |
+| DEV-08 | Le bilan hebdomadaire reste en **1.6** (rétrocompatible, relit la 1.5) dans la V1.1.5 stable. | Validée le 2026-12-19 | Point de décision de la RC4 (`RAPPORT-MODIFICATIONS-RC4.md` § 4) clos. |
 
 ## 2. Nutrition (validées, à réaliser dans leur incrément)
 
@@ -130,3 +132,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-19 | Bug du sauna : garder la pastille seule, ne pas corriger. | **Remplacée** par DEV-02 (même jour). |
 | 2026-12-19 | Aperçu RC5 (`1.1.5-rc.5`) validé par l'utilisatrice sur son iPhone (parties A0 et A′) : aucune anomalie. | Consigné |
 | 2026-12-19 | Publication coordonnée de la V1.1.5 stable : la consolidation documentaire et la RC5 sont regroupées dans une branche d'intégration `integration/v1.1.5`. Fusion dans `main` seulement après l'autorisation explicite de l'utilisatrice. | Validée (utilisatrice et ChatGPT) |
+| 2026-12-19 | Validation finale de l’intégration approuvée par ChatGPT ; sauvegarde complète faite par l’utilisatrice ; **publication de la V1.1.5 stable autorisée** (fusion de `integration/v1.1.5` dans `main`). | Validée |
