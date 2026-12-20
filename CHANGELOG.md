@@ -1,8 +1,8 @@
 # Journal des versions
 
-## 1.1.5 — V1.1 Training & Wellness, version stable
+## 1.1.5 — V1.1 Training & Wellness, version stable (publiée le 2026-12-19, étiquette `v1.1.5`)
 Version stable = la RC5 (`1.1.5-rc.5`) **sans aucun changement fonctionnel**. Seuls le numéro de version (donc la constante `CACHE` du service worker) et la documentation changent.
-- Aperçu RC5 validé par l'utilisatrice sur son iPhone le 2026-12-19, sans anomalie.
+- Aperçu RC5 validé par l’utilisatrice sur son iPhone le 2026-12-19, sans anomalie. Après publication, l’application publiée a été validée sur l’iPhone (partie B) : tout fonctionne.
 - Regroupe la consolidation documentaire (feuille de route, décisions DEV, NUT et NAV, procédure de publication) et le correctif « sauna ».
 - Contrats inchangés : programme 1.0, ajustement 1.0, bilan 1.6 (relit la 1.5), sauvegarde 1.0. Base IndexedDB inchangée (v5).
 - Tests sur la branche d'intégration : voir `docs/RAPPORT-INTEGRATION-V1.1.5.md`.

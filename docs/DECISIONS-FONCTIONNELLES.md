@@ -133,3 +133,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-19 | Aperçu RC5 (`1.1.5-rc.5`) validé par l'utilisatrice sur son iPhone (parties A0 et A′) : aucune anomalie. | Consigné |
 | 2026-12-19 | Publication coordonnée de la V1.1.5 stable : la consolidation documentaire et la RC5 sont regroupées dans une branche d'intégration `integration/v1.1.5`. Fusion dans `main` seulement après l'autorisation explicite de l'utilisatrice. | Validée (utilisatrice et ChatGPT) |
 | 2026-12-19 | Validation finale de l’intégration approuvée par ChatGPT ; sauvegarde complète faite par l’utilisatrice ; **publication de la V1.1.5 stable autorisée** (fusion de `integration/v1.1.5` dans `main`). | Validée |
+| 2026-12-19 | **V1.1.5 publiée** (`main` `a3efc9a`) et validée par l’utilisatrice dans l’application publiée sur son iPhone (partie B). Étiquette `v1.1.5` autorisée ; intégration de la 1.1.5 dans la branche Nutrition autorisée. | Validée |

@@ -90,6 +90,13 @@ Ces formats sont un **contrat** avec l'IA et avec les anciennes sauvegardes. Les
 
 Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne peut pas lire GitHub.
 
+### Développement par blocs fonctionnels (DEV-07, 2026-12-19)
+
+- Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
+- Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
+- Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
+- Prochain bloc : **Nutrition quotidienne** (V1.2.0 + V1.2.1, nouvelle navigation comprise). Ne pas commencer avant son mandat. Détail : `docs/ROADMAP.md`.
+
 ### Les quatre états d'une version
 
 **Développement terminé** (code commité) → **Validation technique** (tests passés, échecs documentés) → **Validation utilisatrice** (approuvée par l'utilisatrice) → **Publication** (fusionnée dans `main`, après autorisation). Un rapport dit toujours dans quel état se trouve la version. Voir `docs/ROADMAP.md`.
@@ -129,7 +136,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.5-rc.4**. Prête à publier : **1.1.5** (branche `integration/v1.1.5`, en attente d'autorisation). En cours : 1.2.0-rc.1 (branche Nutrition). Voir `package.json` de chaque branche.
+- Version en production : **1.1.5** (stable, étiquette `v1.1.5`, publiée le 2026-12-19). En cours : bloc Nutrition quotidienne (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5). Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
@@ -139,9 +146,8 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
-- **Bug du sauna** : corrigé dans la RC5 (DEV-02). Aperçu RC5 validé sur l'iPhone par l'utilisatrice le 2026-12-19, sans anomalie.
-- **V1.1.5 stable** : préparée sur la branche `integration/v1.1.5` (documentation + RC5, version `1.1.5`). Publication dans `main` seulement après l'autorisation explicite de l'utilisatrice, selon `docs/PUBLICATION-GITHUB.md` § 5 bis. Puis étiquette `v1.1.5`.
+- **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
+- **Bloc Nutrition quotidienne** : attendre le mandat fonctionnel consolidé de ChatGPT avant tout développement.
 - **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
 - **Intégration continue** : `.github/workflows/tests.yml` lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
-- **Après la V1.1.5 stable** : intégrer le correctif sauna, `_engine.mjs` et la CI dans la branche Nutrition, puis relancer ses tests.
 - **Visibilité du dépôt** : décision à prendre (DEV-01).

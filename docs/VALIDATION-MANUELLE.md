@@ -4,12 +4,12 @@
 
 Le but est de vérifier sur **votre** iPhone, dans **Safari** et dans l'app installée, ce que les tests automatisés ne peuvent pas vérifier. Ces tests tournent sous Chromium et WebKit (le moteur de Safari), avec des tailles d'iPhone simulées, mais **jamais sur un vrai iPhone**.
 
-> **Résultat consigné le 2026-12-19 :** l'utilisatrice a validé l'aperçu RC5 sur son iPhone (parties A0 et A′). **Aucune anomalie constatée.** Reste la partie B, après la publication autorisée.
+> **Résultats consignés le 2026-12-19 :** aperçu RC5 validé sur l’iPhone (parties A0 et A′), aucune anomalie. **V1.1.5 publiée, puis partie B validée par l’utilisatrice dans l’application publiée sur son iPhone : tout fonctionne.** Validation de la V1.1.5 terminée.
 
 **Dans quel ordre :**
 - **A0** + **A′** dans l'aperçu : environ 10 minutes. C'est la validation de la RC5. ✓ Faite le 2026-12-19.
 - **A** (facultatif) : 25 minutes, si la RC4 n'a pas déjà été parcourue en entier.
-- **B** après la publication autorisée : environ 10 minutes, dans la vraie application.
+- **B** après la publication autorisée : environ 10 minutes, dans la vraie application. ✓ Faite le 2026-12-19.
 
 ## A0. RC5 (`1.1.5-rc.5`) : correctif « sauna », 2 minutes
 

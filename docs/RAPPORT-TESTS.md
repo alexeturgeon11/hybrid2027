@@ -12,7 +12,7 @@ Les sections 1 à 6 ci-dessous décrivent la RC4 et ne sont pas réécrites.
 | **WebKit** (Playwright 1.66, WebKit 27.2, émulation iPhone), `npm run test:webkit` | Oui, pour la première fois | **15/15 étapes, 204/204 vérifications** (exécution finale du 2026-12-19, 16 h 09). Premier passage : 8/15 ; les écarts venaient tous des scripts de test (analyse plus bas). |
 | **CI GitHub Actions** (Ubuntu, Chromium) | Oui | Exécution `50537440234` sur le commit `7453b46` : **succès** (typecheck + `npm test`) |
 | **Branche d’intégration `integration/v1.1.5`** (version `1.1.5`) | Oui, 2026-12-19 | Chromium **15/15, 204/204** (18 h 30) ; WebKit **15/15, 204/204** (18 h 39) ; typecheck OK. CI exécution `50554954444` sur `61ab9f4` : **succès**. |
-| **Vrai iPhone** (Safari / PWA installée) | **Aperçu RC5 : oui** (2026-12-19) | A0 et A′ validées par l’utilisatrice, aucune anomalie. Reste la partie B après publication. WebKit ne remplace pas cette validation (DEV-06). |
+| **Vrai iPhone** (Safari / PWA installée) | **Oui** (2026-12-19) | Aperçu RC5 (A0, A′) puis application publiée 1.1.5 (B) validés par l’utilisatrice, aucune anomalie. WebKit ne remplace pas cette validation (DEV-06). |
 
 ### Correctif « sauna »
 

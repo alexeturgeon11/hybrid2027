@@ -3,7 +3,7 @@
 > Rapport du 2026-12-19, pour la dernière revue avec ChatGPT.
 > **Branche :** `integration/v1.1.5`, créée à partir de `main` (`6c3d512`, = `1.1.5-rc.4` en ligne).
 > **Version :** `1.1.5`. Constante du service worker : `hybrid2027-1.1.5-mxv1kgdy`.
-> **Statut :** développement terminé ✓ · validation technique ✓ · aperçu RC5 validé sur l'iPhone ✓ · **publication en attente de l'autorisation explicite de l'utilisatrice**. Rien n'est fusionné dans `main`, et la V1.2.1 n'est pas commencée.
+> **Statut (mis à jour le 2026-12-19) :** ✅ **publiée** dans `main` (commit `a3efc9a`, étiquette `v1.1.5`) et validée par l’utilisatrice sur son iPhone dans l’application publiée.
 
 ## 1. Contenu de la branche
 
