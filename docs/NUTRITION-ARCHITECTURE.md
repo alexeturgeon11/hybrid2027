@@ -140,6 +140,21 @@ FoodLibraryEntry (foodLibrary)
 - **Photos** (`src/logic/photos.ts`) : réduites par canvas (≤ 1280 px, JPEG 0,72), 6 par repas ; supprimées avec le repas ; partage natif ou téléchargement.
 - **Bibliothèque** (`src/logic/foodLibrary.ts`) : aucune conversion d'unités ; un total calculé (repas habituel, recette à ingrédients référencés) reste inconnu si un composant l'est. Utiliser une entrée copie un instantané : le passé ne change jamais. Import `hybrid2027.foodLibrary` : validation complète (unités, quantités, références dans le fichier ou la bibliothèque), aperçu (nouvelle, mise à jour, identique, plus ancienne, doublon probable, modifiée sur l'appareil), application atomique. Une recette de menu s'ajoute avec un identifiant stable dérivé (`menu:<planId>:<recipeId>`), sans doublon : prête pour la V1.2.4.
 
+## 4 quater. Échanges avec le coach IA : les quatre flux (audit du 2026-12-20, GAP-NUT-001)
+
+Constat de la validation iPhone : l'import des menus était trouvé, pas l'envoi des données alimentaires au coach. Cause principale : la carte d'accès aux analyses n'apparaissait que si des repas attendaient une estimation, et aucun repas n'avait pu être enregistré (BUG-NUT-001). Correctif `1.2.3-rc.2` : carte toujours visible (NI-21). Aucun flux n'est manquant ; aucun nouveau contrat.
+
+| Flux | Statut | Où dans l'app | Contrat | Données | Tests |
+|---|---|---|---|---|---|
+| 1. Import de la programmation nutritionnelle | Livré (V1.2.0) | Coaching › Nutrition › « IMPORTER MON MENU DE LA SEMAINE » ; Nutrition › icône d'import de l'en-tête ; Journal sans menu › « Importer un menu » | `hybrid2027.nutritionPlan` 1.0 | Objectifs, journées, repas, portions (moi, foyer, restants), recettes | `e2e-v120` (24 tests), `test-nutrition`, `verify-formats`, `e2e-persistance` P2 |
+| 2. Export des repas à analyser | Livré (V1.2.2) | Nutrition › Journal › carte « Analyses des repas avec mon coach IA » › cocher › « Préparer la demande » › Copier / Télécharger + « Partager les photos » ; aussi depuis la fiche d'un repas « À analyser » | `hybrid2027.foodAnalysisRequest` 1.0 | Repas sans valeurs ou à préciser : date, catégorie, nom, description, quantités, valeurs partielles, précisions, noms des photos (photos jointes à part) | `e2e-v122` (K1-K18) |
+| 3. Import des résultats d'analyse | Livré (V1.2.2) | Même écran, section « Importer la réponse du coach » (coller ou fichier) | `hybrid2027.foodAnalysisResult` 1.0 | Valeurs estimées, hypothèses, incertitude, questions ; aperçu, obsolètes, doublons | `e2e-v122`, `test-nutrition` |
+| 4. Nutrition dans le bilan hebdomadaire consolidé | Livré (V1.2.1, enrichi en V1.2.2) | Coaching › bilan de la semaine (provisoire en cours de semaine, définitif le dimanche) › export JSON ou Markdown, case « Nutrition (objectifs, repas prévus et consommés) » **cochée par défaut** | `hybrid2027.weeklyReport` 1.8, section `nutrition` (§ 14) | Par jour : objectifs, entraînement prévu, repas prévus et consommés (conforme, modifié, remplacé, pas mangé, ajouts, spontanés), valeurs inconnues conservées (jamais 0), couverture, analyses en attente ; dans le même bilan que les séances, la récupération et la Readiness | `e2e-v121`, `e2e-v122`, `verify-formats` |
+
+**Orientation proposée par ChatGPT** (export ponctuel depuis Nutrition ; nutrition intégrée au bilan consolidé de Coaching, sans rapport hebdomadaire indépendant ; prévu ≠ consommé ; inconnu conservé ; analyse croisée) : **déjà conforme** à l'implémentation et aux décisions (NUT, NI-01 à NI-20). L'analyse croisée est faite par le coach à partir du bilan unique ; l'app n'ajoute pas d'indicateurs croisés nutrition-entraînement (hors périmètre, à proposer avec une analyse d'impacts si souhaité).
+
+**Limites** : la section `nutrition` n'apparaît dans le bilan que si la semaine contient un menu ou un repas noté ; l'export des analyses ne contient que les repas sans valeurs ou « À préciser » (un repas déjà chiffré n'est pas renvoyé) ; l'aperçu Claude ne permet ni téléchargement ni partage de photos (utiliser Copier, ou l'app installée).
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |

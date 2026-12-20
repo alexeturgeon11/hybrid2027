@@ -8,6 +8,7 @@
 - Réutilisation dans le journal avec **instantané figé** : modifier ou archiver une entrée ne change jamais un repas passé. Un repas analysé ou une recette de menu peut être **enregistré dans la bibliothèque, sur proposition** (jamais automatiquement).
 - Noms de repas sur **deux lignes** (Journal, Menus, Analyses).
 - Bilan **1.8** (couverture des données, analyses), base **v9**, sauvegarde **1.4** (avec ou sans photos).
+- `1.2.3-rc.2` : enregistrements fiables même après une fermeture de la base par iOS (arrière-plan, photos) ; carte « Analyses des repas avec mon coach IA » toujours visible dans le Journal.
 - Détail : `NUTRITION-ARCHITECTURE.md`, `SPECIFICATION-FORMATS.md` § 15-16.
 
 ### Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, non publié)

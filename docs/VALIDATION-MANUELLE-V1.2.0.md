@@ -78,3 +78,12 @@ Même principe (DEV-07) : aperçu, puis iPhone. Durée : 20 à 30 minutes. Ce bl
 - [ ] Sauvegarde complète puis restauration : photos, bibliothèque, journal identiques. **Sauvegarde sans photos** : fichier plus léger, repas conservés, photos signalées comme absentes.
 - [ ] Fermer et rouvrir ; Mode Avion : tout fonctionne. Training et Wellness inchangés.
 - [ ] Le dimanche, la carte « Bilan hebdomadaire prêt » d'Aujourd'hui a une petite icône et ne recouvre plus les onglets.
+
+## 10. Correctif `1.2.3-rc.2` : enregistrements (BUG-NUT-001) et accès aux analyses (GAP-NUT-001)
+Dans l'aperçu, puis dans l'app installée. À chaque étape : un message de confirmation, **aucun** message « connection is closing ».
+- [ ] Nutrition : ajouter un repas par **Photo** (prendre la photo avec l'appareil), puis un repas par **Description** ; confirmer un repas prévu ; changer une portion ; créer un aliment et une recette dans la bibliothèque.
+- [ ] Quitter l'app 1 minute (autre app, écran verrouillé), revenir, puis enregistrer encore un repas : ça fonctionne sans recharger.
+- [ ] Wellness : check-in du matin ; Corps & Soins › Soins & Réhab › Consultation. Programme ou Aujourd'hui : ajouter un entraînement. Nutrition › Composition › Saisie d'une mesure.
+- [ ] **Fermer complètement l'app** (ou recharger l'aperçu), la rouvrir : tout ce qui a été confirmé est encore là.
+- [ ] Journal › carte **« Analyses des repas avec mon coach IA »** (visible même sans repas en attente) : les repas photo et description y sont ; Préparer la demande › Copier. Coaching › bilan de la semaine › la case « Nutrition » est cochée ; Copier le JSON.
+- [ ] Si un message « Enregistrement impossible » apparaît : la fenêtre reste ouverte avec ce qui a été saisi ; toucher de nouveau « Enregistrer ». Noter quand c'est arrivé.

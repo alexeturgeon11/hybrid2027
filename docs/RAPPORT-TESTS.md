@@ -1,4 +1,16 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.1`)
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.2`)
+
+## 00000. Correctif `1.2.3-rc.2` : persistance (BUG-NUT-001) et accès aux analyses (GAP-NUT-001), 2026-12-20
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **20/20 étapes précédentes, 366/366 vérifications** ; nouvelle étape `e2e-persistance` **19/19** |
+| **WebKit**, `npm run test:webkit` | **20/20 étapes précédentes, 366/366 vérifications** ; `e2e-persistance` **19/19** |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 10 |
+
+- **Reproduction** : en fermant réellement les connexions IndexedDB de la page (comme iOS), la build `1.2.3-rc.1` lève exactement « Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing » et ne garde rien après rechargement ; `e2e-persistance` échoue sur cette build dès P1, en WebKit.
+- `e2e-persistance.mjs` (19 vérifications) : P0 carte d'analyses visible sans repas en attente ; P1-P13 connexion fermée avant chaque enregistrement, pour les entraînements, l'import d'un menu, un repas planifié, la confirmation d'un repas, une portion, un repas spontané, une photo (connexion fermée pendant le choix), un aliment, une recette, une mesure corporelle, une saisie rapide d'entraînement, un check-in Wellness (enregistrement automatique) et une consultation ; P14 panne persistante : message clair, saisie conservée, nouvelle tentative sans doublon ; P15 retours d'arrière-plan et 12 changements d'onglet ; P16 deux pages ouvertes ; P17 tout est relu après rechargement (12 types de données) ; P18 aucune erreur inattendue.
+- Premier passage complet : l'étape de persistance a échoué pour une raison propre au test (après P0, l'écran Nutrition restait affiché et le bouton « Réglages et données » était introuvable). Corrigé dans le test ; étape relancée seule, 19/19 en Chromium et WebKit. Les 20 autres étapes n'ont pas été modifiées.
 
 ## 0000. Bloc « Nutrition intelligente », incrément V1.2.3 (`1.2.3-rc.1`, 2026-12-20)
 

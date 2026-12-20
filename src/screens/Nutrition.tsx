@@ -210,7 +210,7 @@ function JournalView({ date }: { date: ISODate }) {
       )}
 
       {!plan && !j.entries.length ? (
-        data.nutritionPlans.length ? (
+        data.nutritionPlans.length ? (<>
           <div className="card mt12" data-day-noplan>
             <p className="bold">Aucun menu prévu pour cette journée.</p>
             {upcoming && <button className="small mt8" style={{ color: 'var(--sage-d)', textAlign: 'left' }} onClick={() => setNS({ date: upcoming.startDate })}>Prochain menu : « {upcoming.name} », à partir du {formatDayShort(upcoming.startDate)} ›</button>}
@@ -219,10 +219,12 @@ function JournalView({ date }: { date: ISODate }) {
               {loggable && <button className="btn sm" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas</button>}
             </div>
           </div>
-        ) : (
+          <AnalysesLink />
+        </>) : (
           <div className="mt12">
             <NutritionEmpty />
             {loggable && <button className="btn block mt12" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas</button>}
+            <AnalysesLink />
           </div>
         )
       ) : (
@@ -259,17 +261,16 @@ function JournalView({ date }: { date: ISODate }) {
   );
 }
 
-/** Accès aux analyses : visible seulement quand des repas attendent une estimation. */
+/** Accès aux échanges avec le coach IA (demandes d'analyse, résultats) : toujours visible (GAP-NUT-001, NI-21). */
 function AnalysesLink() {
   useData();
   const q = analysisQueue();
   const n = q.toAnalyze.length + q.needsInfo.length; const w = q.awaiting.length;
-  if (!n && !w) return null;
   return (
     <button className="card tight mt12 analyses-link" style={{ width: '100%', textAlign: 'left' }} data-analyses-link={`${n}/${w}`} onClick={() => go({ name: 'nutritionAnalyses' })}>
       <div className="row" style={{ gap: 10 }}>
         <Icon name="share" size={20} />
-        <div className="grow small" style={{ minWidth: 0 }}><b>Analyses des repas</b><div className="xs muted">{[n ? `${n} à analyser ou à préciser` : '', w ? `${w} en attente de résultat` : ''].filter(Boolean).join(' · ')}</div></div>
+        <div className="grow small" style={{ minWidth: 0 }}><b>Analyses des repas avec mon coach IA</b><div className="xs muted">{n || w ? [n ? `${n} à analyser ou à préciser` : '', w ? `${w} en attente de résultat` : ''].filter(Boolean).join(' · ') : 'Envoyer des repas à analyser · importer un résultat'}</div></div>
         <Icon name="chev" size={16} />
       </div>
     </button>
