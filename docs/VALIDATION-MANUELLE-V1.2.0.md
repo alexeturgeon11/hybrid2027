@@ -40,3 +40,41 @@ Une seule validation pour le bloc (DEV-07) : d'abord sur l'**aperçu**, puis sur
 - [ ] Portrait, aucun débordement horizontal ; zoom texte iOS agrandi acceptable.
 
 Noter tout écart (capture d'écran + étape) avant d'approuver la publication.
+
+---
+
+# Validation manuelle — bloc « Nutrition intelligente » (V1.2.2 + V1.2.3, `1.2.3-rc.1`)
+
+Même principe (DEV-07) : aperçu, puis iPhone. Durée : 20 à 30 minutes. Ce bloc s'ajoute au précédent : on peut valider les deux à la suite.
+
+> **Avant tout, sur l'iPhone : sauvegarde complète.** Cette version migre la base en **v9** (photos de repas, bibliothèque). Une 1.2.1 ne peut plus l'ouvrir : revenir en arrière demande de restaurer la sauvegarde faite avant.
+
+## 6. Repas sans macros et photos (V1.2.2)
+- [ ] Journal › **Ajouter un repas hors menu** : un choix rapide s'ouvre (Ma bibliothèque · Repas récent · Description libre · Photo).
+- [ ] **Photo** : prendre une photo du repas (appareil photo) puis une photo d'étiquette ; enregistrer **sans aucune valeur**. Le repas s'affiche « À analyser », avec le nombre de photos ; le total du jour affiche « + ? » (jamais 0).
+- [ ] Ouvrir le repas : retirer une photo, ajouter des quantités approximatives, enregistrer.
+- [ ] Remplacer un repas du menu par « Sandwich du café » avec une photo, sans valeurs.
+
+## 7. Échange avec le coach IA (V1.2.2)
+- [ ] Journal › carte **Analyses des repas** : les repas en attente sont listés et cochés. **Préparer la demande**, puis **Copier** (ou Télécharger) et **Partager les photos** (feuille de partage iOS) : les photos portent le nom cité dans la demande ; le JSON ne contient aucune image.
+- [ ] Les repas passent « En attente de résultat ».
+- [ ] Coller la réponse du coach (`hybrid2027.foodAnalysisResult`) : aperçu ligne par ligne, rien n'est modifié avant **Appliquer** ; ensuite, valeurs « Estimation du coach IA », hypothèses et incertitude visibles dans la fiche du repas.
+- [ ] Réimporter la même réponse : « Déjà appliqué », rien ne change.
+- [ ] Modifier un repas déjà envoyé, puis importer une réponse pour l'ancienne version : ligne « Obsolète », décochée.
+- [ ] Un repas « À préciser » affiche les questions du coach ; écrire une précision et préparer une nouvelle demande.
+- [ ] Noms longs : affichés sur deux lignes (Journal, Menus, Analyses), jamais coupés en une ligne.
+
+## 8. Bibliothèque personnelle (V1.2.3)
+- [ ] Nutrition › icône **livre** (en-tête) : la bibliothèque s'ouvre ; le Journal reste l'écran par défaut de l'onglet.
+- [ ] **Nouvelle entrée** : un aliment (100 g, deux portions usuelles, valeurs de l'étiquette) ; puis une **recette** (portions préparées, ingrédients, congélation).
+- [ ] Journal › Ajouter un repas › **Ma bibliothèque** : choisir l'aliment, une portion usuelle ; les valeurs notées correspondent à la portion.
+- [ ] **Repas récent** : reprendre un repas d'un autre jour.
+- [ ] Importer `examples/exemple-bibliotheque.json` (icône d'import de la bibliothèque) : aperçu (nouvelles, doublon probable), import ; le « Déjeuner habituel » calcule ses valeurs à partir de ses composants.
+- [ ] Recherche (« chili », une marque), favoris (étoile), filtres par type.
+- [ ] Modifier une entrée déjà utilisée : les repas passés ne changent pas. **Archiver** : l'entrée disparaît des recherches, reste dans « Archivés ».
+- [ ] Un repas analysé propose **Enregistrer dans ma bibliothèque** (jamais automatiquement) ; Menus › une recette › **Ajouter à ma bibliothèque**.
+
+## 9. Données du bloc
+- [ ] Sauvegarde complète puis restauration : photos, bibliothèque, journal identiques. **Sauvegarde sans photos** : fichier plus léger, repas conservés, photos signalées comme absentes.
+- [ ] Fermer et rouvrir ; Mode Avion : tout fonctionne. Training et Wellness inchangés.
+- [ ] Le dimanche, la carte « Bilan hebdomadaire prêt » d'Aujourd'hui a une petite icône et ne recouvre plus les onglets.

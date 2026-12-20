@@ -175,9 +175,9 @@ ok('J11', 'Corriger une consommation déjà enregistrée (historique conservé)'
   `(1 → 1,5 portion : ${after11.v} kcal ; révision ${L11.revision}, ${L11.changes.length} entrées d’historique)`);
 
 /* ============ J12. Repas spontané (avec et sans valeurs) ============ */
-await pg.locator('[data-add-spontaneous]').first().click(); await pg.waitForSelector('[data-spontaneous]');
+await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="describe"]').click(); await pg.waitForSelector('[data-spontaneous]');
 await pg.locator('[data-spont-name]').fill('Muffin et café au lait'); await pg.locator('[data-save-spontaneous]').click(); await pg.waitForTimeout(300);
-await pg.locator('[data-add-spontaneous]').first().click(); await pg.waitForSelector('[data-spontaneous]');
+await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="describe"]').click(); await pg.waitForSelector('[data-spontaneous]');
 await pg.locator('[data-spont-name]').fill('Barre tendre'); await pg.locator('[data-value-input="spont-kcal"]').fill('150'); await pg.locator('[data-value-input="spont-proteinG"]').fill('3'); await pg.locator('[data-value-input="spont-carbsG"]').fill('22'); await pg.locator('[data-value-input="spont-fatG"]').fill('6');
 await pg.locator('[data-save-spontaneous]').click(); await pg.waitForTimeout(300);
 const sp = (await logs()).filter((l) => l.origin === 'spontaneous'); const c12 = await consumed(); const counts12 = await pg.locator('[data-journal-counts]').innerText();
@@ -274,12 +274,12 @@ ok('J18', 'Accès compact dans Aujourd’hui (état des confirmations, accès au
   `(« ${line.replace(/\s+/g, ' ').trim()} » ; ordre ${todayOrder.join(' → ')} ; le journal n’est pas dupliqué ; un toucher ouvre le journal du jour)`);
 
 /* ============ J19. Menus : retouches ergonomiques ============ */
-await h.sub('Menus');
+await h.sub('Menus'); await pg.waitForTimeout(300); // WebKit : laisser la mise en page se stabiliser
 const planRowH = await pg.locator('[data-plan-item]').first().evaluate((e) => e.getBoundingClientRect().height);
 const chevSvg = await pg.locator('[data-plan-item] svg').first().evaluate((e) => e.getBoundingClientRect().width).catch(() => 0);
 const truncated = await pg.locator('.meal-cat').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
 const soirée = await pg.locator('[data-menu-day="2027-01-08"]').innerText();
-await pg.locator(`[data-menu-day="2027-01-04"] [data-meal="${M('d1-sou')}"]`).click(); await pg.waitForSelector('[data-meal-sheet]');
+await pg.locator(`[data-menu-day="2027-01-04"] [data-meal="${M('d1-sou')}"]`).click(); await pg.waitForSelector('[data-meal-sheet]'); await pg.waitForTimeout(300);
 const macroTops = await pg.locator('[data-meal-sheet] .macros .macro').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))].length);
 const macroH = await pg.locator('[data-meal-sheet] .macros .macro').first().evaluate((e) => e.getBoundingClientRect().height);
 const portions = await pg.locator('[data-portions]').innerText();
@@ -287,14 +287,14 @@ await pg.screenshot({ path: join(shots, `v121-repas-portions${SFX}.png`) });
 await h.closeSheet();
 await pg.screenshot({ path: join(shots, `v121-menus${SFX}.png`), fullPage: true });
 ok('J19', 'Menus : liste compacte, catégories lisibles, portions explicites, macros compactes', planRowH < 72 && chevSvg <= 16 && truncated === 0 && /Collation soirée/.test(soirée) && macroTops === 1 && macroH <= 80 && /Moi\s+1 portion/.test(portions) && /Partenaire/.test(portions) && /Restants/.test(portions) && /Recette\s+4 portions préparées/.test(portions),
-  `(ligne de menu ${Math.round(planRowH)} px, chevron ${Math.round(chevSvg)} px ; aucune catégorie tronquée ; macros sur une ligne (${Math.round(macroH)} px) ; portions : moi / partenaire / restants / recette)`);
+  `(ligne de menu ${Math.round(planRowH)} px, chevron ${Math.round(chevSvg)} px ; catégories tronquées : ${truncated} ; macros sur ${macroTops} ligne(s) (${Math.round(macroH)} px) ; portions : moi / partenaire / restants / recette)`);
 
 /* ============ J20. Fuseau horaire : la journée reste la date locale de Toronto ============ */
 await ctx.close();
 ({ ctx, pg } = await persistent(prof, 390, 844, '2027-01-07T04:30:00Z')); h = H(pg); // 6 janv., 23 h 30 à Toronto
 await pg.goto(URL0); await pg.waitForSelector('.tabbar');
 await h.tab('Nutrition'); const lateDate = await pg.locator('[data-journal]').getAttribute('data-journal');
-await pg.locator('[data-add-spontaneous]').first().click(); await pg.waitForSelector('[data-spontaneous]');
+await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="describe"]').click(); await pg.waitForSelector('[data-spontaneous]');
 const spDate = await pg.locator('[data-spontaneous] input[type=date]').inputValue();
 await pg.locator('[data-spont-name]').fill('Tisane'); await pg.locator('[data-save-spontaneous]').click(); await pg.waitForTimeout(300);
 const tisane = (await logs()).find((l) => l.name === 'Tisane');

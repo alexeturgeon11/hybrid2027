@@ -170,7 +170,7 @@ function describe(l: MealConsumptionRecord): string {
 }
 
 /** Repas spontané (hors menu). Sans valeurs connues, il est marqué « À analyser » : rien n'est inventé. */
-export async function addSpontaneous(p: { date: ISODate; category: MealCategory; time?: string; name: string; description?: string; quantities?: string; values?: NutritionValues; pendingAnalysis?: boolean; photos?: Omit<FoodPhotoRecord, 'logId'>[]; extra?: Partial<MealConsumptionRecord> }) {
+export async function addSpontaneous(p: { date: ISODate; category: MealCategory; time?: string; name: string; description?: string; quantities?: string; values?: NutritionValues; pendingAnalysis?: boolean; photos?: Omit<FoodPhotoRecord, 'logId'>[]; extra?: Partial<MealConsumptionRecord>; extraOps?: WriteOp[] }) {
   if (!canLog(p.date)) throw new Error('Impossible de documenter un jour à venir.');
   const photos = p.photos || [];
   if (photos.length > 6) throw new Error('Au plus 6 photos par repas.');
@@ -184,7 +184,7 @@ export async function addSpontaneous(p: { date: ISODate; category: MealCategory;
     quantities: p.quantities?.trim() || undefined, photoIds: photos.length ? photos.map((x) => x.id) : undefined,
     revision: 1, changes: [{ at, detail: 'Repas hors menu ajouté' }], confirmedAt: at, createdAt: at, updatedAt: at, ...(p.extra || {}),
   } as MealConsumptionRecord);
-  await write([{ store: 'nutritionLogs', put: [log] }, ...(photos.length ? [{ store: 'foodPhotos' as const, put: photos.map((x) => ({ ...x, logId: log.id })) }] : [])]);
+  await write([{ store: 'nutritionLogs', put: [log] }, ...(photos.length ? [{ store: 'foodPhotos' as const, put: photos.map((x) => ({ ...x, logId: log.id })) }] : []), ...(p.extraOps || [])]);
   return log;
 }
 

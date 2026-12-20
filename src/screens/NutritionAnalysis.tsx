@@ -6,7 +6,8 @@
  */
 import { useState } from 'react';
 import { Banner, FilePick, Icon, TopBar, confirmDialog, toast, useData } from '../ui/kit';
-import { back } from '../nav';
+import { back, go } from '../nav';
+import { canSaveToLibrary } from '../logic/foodLibrary';
 import { formatDayShort } from '../logic/dates';
 import type { FoodPhotoRecord, MealConsumptionRecord } from '../types';
 import { ANALYSIS_LABELS, MEAL_CATEGORY_LABELS, UNCERTAINTY_LABELS } from '../types';
@@ -253,6 +254,8 @@ function ResultImport() {
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<number | null>(null);
+  const [appliedIds, setAppliedIds] = useState<string[]>([]);
+  const logs = useData().nutritionLogs;
   const check = (t = text) => {
     setParsed(null); setErr(null); setDone(null);
     const p = parseJSONText(t);
@@ -264,7 +267,7 @@ function ResultImport() {
   const apply = async () => {
     if (!parsed) return;
     setBusy(true);
-    try { const ids = await applyAnalysisResult(parsed, chosen); setDone(ids.length); setParsed(null); setText(''); toast(`${ids.length} repas mis à jour`); }
+    try { const ids = await applyAnalysisResult(parsed, chosen); setDone(ids.length); setAppliedIds(ids); setParsed(null); setText(''); toast(`${ids.length} repas mis à jour`); }
     catch (e: any) { toast(`${e.message}`); }
     setBusy(false);
   };
@@ -279,7 +282,7 @@ function ResultImport() {
           <button className="btn sm primary" data-check-result disabled={!text.trim()} onClick={() => check()}>Vérifier</button>
         </div>
       </div>
-      {done !== null && <div className="mt12" data-result-applied={done}><Banner kind="ok">{done} repas mis à jour. Les estimations sont marquées « Estimation du coach IA ».</Banner></div>}
+      {done !== null && <div className="mt12" data-result-applied={done}><Banner kind="ok">{done} repas mis à jour. Les estimations sont marquées « Estimation du coach IA ».</Banner>{appliedIds.map((id) => logs.find((l) => l.id === id)).filter((l): l is MealConsumptionRecord => !!l && canSaveToLibrary(l)).length > 0 && <div className="card tight mt8" data-library-suggest><p className="xs muted">Un repas que vous reprenez souvent ? Enregistrez-le dans votre bibliothèque (facultatif).</p>{appliedIds.map((id) => logs.find((l) => l.id === id)).filter((l): l is MealConsumptionRecord => !!l && canSaveToLibrary(l)).map((l) => <button key={l.id} className="btn sm block ghost mt8" data-save-to-library={l.id} onClick={() => go({ name: 'libraryEdit', fromLog: l.id })}><Icon name="book" /> {l.name}</button>)}</div>}</div>}
       {err && <div className="mt12" data-result-error><Banner kind="err">{err}</Banner></div>}
       {parsed && !parsed.ok && <div className="mt12" data-result-error><Banner kind="err"><b>Réponse refusée : {parsed.errors.length} erreur(s).</b> Rien n’a été modifié.<ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{parsed.errors.slice(0, 10).map((e) => <li key={e}>{e}</li>)}</ul></Banner></div>}
       {parsed?.ok && (

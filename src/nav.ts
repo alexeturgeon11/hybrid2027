@@ -21,7 +21,12 @@ export type Route =
   // Nutrition : onglet principal depuis la V1.2.1 (openNutrition dans screens/Nutrition.tsx)
   | { name: 'nutritionRecipe'; planRecordId: string; recipeId: string }
   | { name: 'importNutrition' }
-  | { name: 'nutritionAnalyses'; select?: string[] };
+  | { name: 'nutritionAnalyses'; select?: string[] }
+  // V1.2.3 : bibliothèque alimentaire personnelle
+  | { name: 'nutritionLibrary'; pick?: { date: string; category?: import('./types').MealCategory } }
+  | { name: 'libraryEntry'; id: string }
+  | { name: 'libraryEdit'; id?: string; fromLog?: string }
+  | { name: 'libraryImport' };
 
 interface NavState { tab: Tab; stack: Route[] }
 let nav: NavState = { tab: 'today', stack: [] };

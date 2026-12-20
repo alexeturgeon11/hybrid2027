@@ -707,7 +707,7 @@ export interface Recipe {
 }
 
 /** Aliment ou produit hors recette, avec sa quantité et ses valeurs pour cette quantité. */
-export interface FoodItemPortion { name: string; quantity?: number | null; unit?: string; values: NutritionValues }
+export interface FoodItemPortion { name: string; quantity?: number | null; unit?: string; values: NutritionValues; libraryRef?: { entryId: string; version: number } }
 
 /** Membre du foyer (portions familiales). « isUser » = l'utilisatrice. */
 export interface HouseholdMember { id: string; label: string; isUser?: boolean }
@@ -910,6 +910,8 @@ export interface MealConsumptionRecord {
   planned?: PlannedSnapshot;
   ownValues?: NutritionValues;   // valeurs du repas remplacé ou spontané, si connues (null = inconnu)
   extras?: FoodItemPortion[];    // aliments ou compléments ajoutés
+  library?: LibrarySnapshot;     // v1.2.3 : entrée de la bibliothèque utilisée (instantané figé)
+  reusedFrom?: string;           // v1.2.3 : repas récent repris
   pendingAnalysis?: boolean;     // vrai tant que l'analyse n'est pas faite (statuts to_analyze, awaiting, needs_info)
   quantities?: string;           // V1.2.2 : quantités approximatives, en texte libre (« 1 bol », « environ 150 g »)
   photoIds?: string[];           // V1.2.2 : photos locales (store foodPhotos), jamais dans les JSON d'échange
@@ -920,4 +922,72 @@ export interface MealConsumptionRecord {
   confirmedAt: ISODateTime;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+}
+
+/* ----------------------------- Bibliothèque alimentaire personnelle (v1.2.3) ----------------------------- */
+
+export type LibraryEntryType = 'food' | 'product' | 'recipe' | 'meal';
+/** Précision des valeurs : exact = étiquette ou mesure ; approximate = estimation raisonnable ; rough = estimation grossière. */
+export type ValuePrecision = 'exact' | 'approximate' | 'rough';
+
+/** Recette personnelle : même modèle que les recettes de menu (Recipe), avec la portion habituelle, la congélation, les restants et les variantes. */
+export interface LibraryRecipe {
+  servings: number;                                  // portions préparées
+  personalServings?: number;                         // portion personnelle habituelle
+  totalQuantity?: { amount: number; unit: string };
+  ingredients: { name: string; quantity?: number | null; unit?: string; ref?: string; note?: string }[]; // ref = autre entrée de la bibliothèque
+  instructions: string[];
+  prepMin?: number;
+  cookMin?: number;
+  storage?: string;                                  // conservation
+  freezer?: boolean;                                 // se congèle
+  freezerNote?: string;
+  leftovers?: boolean;                               // restants possibles
+  variants?: string[];
+  total?: NutritionValues;                           // recette complète
+}
+
+/** Store foodLibrary (v9, app 1.2.3). Valeurs pour la quantité de référence ; une recette a pour référence 1 portion. */
+export interface FoodLibraryEntry {
+  id: string;                                        // stable (fourni par le coach à l'import, généré sinon)
+  type: LibraryEntryType;
+  version: number;                                   // +1 à chaque modification
+  importedVersion?: number;                          // version du coach au dernier import
+  name: string;
+  brand?: string;
+  category?: string;
+  tags?: string[];
+  reference: { quantity: number; unit: string; label?: string };
+  portions: { label: string; quantity: number }[];  // portions usuelles, dans l'unité de référence
+  values: NutritionValues;                           // source = provenance (étiquette, estimation IA, calcul de recette, saisie manuelle)
+  precision?: ValuePrecision;
+  recipe?: LibraryRecipe;
+  components?: { ref?: string; name: string; quantity: number; unit: string }[]; // repas habituel
+  notes?: string;
+  favorite?: boolean;
+  archived?: boolean;
+  origin: 'manual' | 'import' | 'analysis' | 'menu';
+  sourceRef?: string;                                // `log:<id>` ou `menu:<planId>:<recipeId>`
+  importedFrom?: { libraryId?: string; source?: string; at: ISODateTime };
+  localEdit?: boolean;                               // modifiée sur l'appareil depuis le dernier import
+  hash: string;
+  useCount?: number;
+  lastUsedAt?: ISODateTime;
+  history: { at: ISODateTime; version: number; detail: string }[];
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/** Instantané d'une entrée utilisée dans le journal : modifier ou archiver l'entrée ne change jamais la consommation. */
+export interface LibrarySnapshot {
+  entryId: string;
+  version: number;
+  type: LibraryEntryType;
+  name: string;
+  brand?: string;
+  quantity: number;
+  unit: string;
+  label: string;
+  reference: { quantity: number; unit: string; label?: string };
+  values: NutritionValues;                           // pour la quantité de référence, au moment de l'utilisation
 }

@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.2.3-rc.1 — V1.2.3 Personal Food Library (bloc « Nutrition intelligente », incrément 2/2)
+Développé selon le mandat du 2026-12-20 (DEV-07). **Non publié** ; la V1.2.4 attend la validation du bloc.
+- **Bibliothèque personnelle** (Nutrition › icône livre) : aliments, produits commerciaux (marque), recettes personnelles et repas habituels. Valeurs pour une quantité de référence, portions usuelles, fibres, provenance (étiquette, estimation IA, calcul de recette, saisie manuelle), précision, date de mise à jour. Recherche (sans accents, marque), filtres, favoris, modification versionnée, **archivage sans perte**, historique.
+- **Recettes** compatibles avec la V1.2.4 : même modèle que les recettes de menu, plus portion personnelle, congélation, restants, variantes ; valeurs par portion et totales. Une recette d'un menu importé s'ajoute à la bibliothèque sans doublon.
+- **Repas habituels** composés d'autres entrées : valeurs calculées, inconnues si un composant l'est.
+- **Ajout rapide** d'un repas hors menu : Ma bibliothèque · Repas récent · Description libre · Photo. Portions usuelles ou quantité libre ; **instantané figé** dans le journal (modifier ou archiver une entrée ne change jamais le passé).
+- Repas analysé : « Enregistrer dans ma bibliothèque » **proposé** (après l'application d'une analyse et dans la fiche du repas), jamais automatique.
+- **Import groupé** `hybrid2027.foodLibrary` 1.0 : validation complète (unités, quantités, références), aperçu (nouvelle, mise à jour, identique, plus ancienne, doublon probable, modifiée sur l'appareil), application en une fois. Nouveaux fichiers : `schemas/food-library.schema.json`, `examples/exemple-bibliotheque.json` (fictif).
+- Données : base IndexedDB **v9** (store `foodLibrary`), migration additive ; sauvegarde **1.4** (bibliothèque comprise ; 1.0 à 1.3 acceptées). Bilan inchangé (1.8).
+- Tests : `e2e-v123.mjs` (19 tests d'acceptation, dont la migration depuis la 1.2.2-rc.1 : `tests/fixtures/build-1.2.2-rc.1.zip`), 21 tests de logique ; suites précédentes adaptées à l'ajout rapide.
+- Choix à valider : `DECISIONS-FONCTIONNELLES.md` § 3 quater (NI-11 à NI-20). Contrat : `SPECIFICATION-FORMATS.md` § 16.
+
 ## 1.2.2-rc.1 — V1.2.2 AI Food Exchange (bloc « Nutrition intelligente », incrément 1/2)
 Mandat du 2026-12-20, développé selon DEV-07. **Non publié** (publication Nutrition reportée après les fêtes).
 - **Saisie sans macros** : un repas hors menu ou remplacé s'enregistre avec une description libre, des **quantités approximatives** et des **photos** (repas ou étiquette nutritionnelle), sans aucun champ nutritionnel obligatoire ; le nom devient facultatif.

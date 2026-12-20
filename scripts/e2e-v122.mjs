@@ -85,7 +85,7 @@ await journal(); await pg.locator(`[data-check="${M('d3-dej')}"]`).click(); awai
 const kBefore = await consumedK();
 
 /* ============ K1. Repas sans macros : description, quantités, photos du repas et de l'étiquette ============ */
-await pg.locator('[data-add-spontaneous]').first().click(); await pg.waitForSelector('[data-spontaneous]');
+await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="describe"]').click(); await pg.waitForSelector('[data-spontaneous]');
 await pg.locator('[data-spont-description]').fill('Bol de riz, poulet teriyaki et brocoli');
 await pg.locator('[data-spont-quantities]').fill('1 grand bol');
 await addPhotos('[data-spontaneous]', 'meal', bigPhoto, 1);
@@ -127,7 +127,7 @@ ok('K4', 'Exportation d’une demande d’analyse individuelle', req1ok && req1.
 
 /* ============ K5. Demande groupée + photos transmises séparément ============ */
 await h.back(); await h.closeSheet();
-await pg.locator('[data-add-spontaneous]').first().click(); await pg.waitForSelector('[data-spontaneous]');
+await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="describe"]').click(); await pg.waitForSelector('[data-spontaneous]');
 await pg.locator('[data-spont-name]').fill('Pâtes chez des amis'); await pg.locator('[data-save-spontaneous]').click(); await pg.waitForTimeout(300);
 const pates = (await logs()).find((l) => l.name === 'Pâtes chez des amis');
 await openAnalyses();
@@ -207,7 +207,7 @@ ok('K10', 'Résultat invalide refusé sans aucune modification (et demande impor
 
 /* ============ K11. Journal : statuts explicites, noms sur deux lignes, fiche du repas analysé ============ */
 await journal();
-await pg.locator('[data-add-spontaneous]').first().click(); await pg.waitForSelector('[data-spontaneous]');
+await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="describe"]').click(); await pg.waitForSelector('[data-spontaneous]');
 const longName = 'Salade de quinoa, pois chiches et feta au citron';
 await pg.locator('[data-spont-name]').fill(longName); await pg.locator('[data-save-spontaneous]').click(); await pg.waitForTimeout(300);
 const lng = (await logs()).find((l) => l.name === longName);
@@ -250,7 +250,7 @@ const warnLight = await restore(light.path); const lLight = (await logs()).lengt
 await journal(); await openRow(bol.id); const missingTxt = await pg.locator('[data-photos-missing]').innerText().catch(() => ''); await h.closeSheet();
 await h.tab('Aujourd’hui'); await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
 await restore(full.path); const after13 = await snap13();
-ok('K13', 'Sauvegarde 1.3 (photos comprises) et restauration à l’identique ; sauvegarde allégée sans photos', bk.schemaVersion === '1.3' && bk.data.foodPhotos.length === 2 && bkl.data.foodPhotos.length === 0 && bkl.photosExcluded === 2 && /absente/.test(warnLight) && lLight === JSON.parse(before13).l.length && pLight === 0 && /absente/.test(missingTxt) && after13 === before13,
+ok('K13', 'Sauvegarde 1.3 (photos comprises) et restauration à l’identique ; sauvegarde allégée sans photos', /^1\.[3-9]$/.test(bk.schemaVersion) && bk.data.foodPhotos.length === 2 && bkl.data.foodPhotos.length === 0 && bkl.photosExcluded === 2 && /absente/.test(warnLight) && lLight === JSON.parse(before13).l.length && pLight === 0 && /absente/.test(missingTxt) && after13 === before13,
   `(sauvegarde complète : ${bk.data.foodPhotos.length} photos ; sans photos : repas conservés, photos manquantes signalées ; restauration complète identique)`);
 
 /* ============ K14. Libérer l'espace : photos des repas analysés ============ */
@@ -263,7 +263,7 @@ ok('K14', 'Gestion de l’espace : suppression groupée des photos des repas ana
 const s15 = JSON.stringify(await logs());
 await ctx.close(); ({ ctx, pg } = await persistent(prof)); h = H(pg);
 await pg.goto(URL0); await pg.waitForSelector('.tabbar');
-ok('K15', 'Persistance après fermeture et réouverture', JSON.stringify(await logs()) === s15 && (await h.meta()).v === 8);
+ok('K15', 'Persistance après fermeture et réouverture', JSON.stringify(await logs()) === s15 && (await h.meta()).v >= 8);
 
 /* ============ K16. Ergonomie iPhone (3 tailles) ============ */
 await ctx.close();
@@ -275,7 +275,7 @@ for (const [w, hh, name] of [[375, 667, 'SE'], [390, 844, '15'], [430, 932, 'Pro
   await HH.tab('Nutrition'); await ovf('Journal');
   await P.locator('[data-analyses-link]').click(); await P.waitForSelector('[data-analyses-screen]'); await ovf('Analyses');
   await P.locator('[data-build-request]').click(); await P.waitForSelector('[data-request-panel]'); await ovf('Demande');
-  await HH.back(); await P.locator('[data-add-spontaneous]').first().click(); await P.waitForSelector('[data-spontaneous]'); await ovf('Saisie');
+  await HH.back(); await P.locator('[data-add-meal]').first().click(); await P.locator('[data-add-choice="describe"]').click(); await P.waitForSelector('[data-spontaneous]'); await ovf('Saisie');
   const btnH = await P.locator('[data-spontaneous] label.btn').first().evaluate((e) => e.getBoundingClientRect().height);
   if (name === 'SE') await P.screenshot({ path: join(shots, `v122-iphone-SE-saisie${SFX}.png`) });
   mob.push({ name, ok: !over.length && btnH >= 36, over, btnH: Math.round(btnH) });
@@ -293,7 +293,7 @@ if (V121 && existsSync(join(V121, 'index.html'))) {
   await P.locator('[data-import-nutrition] input[type=file]').setInputFiles(file('menu-m.json', example)); await P.waitForSelector('[data-import-preview]');
   await P.locator('[data-confirm-import]').click(); await P.waitForSelector('[data-menu-plan]');
   await HH.tab('Nutrition'); await P.locator(`[data-check="${M('d3-dej')}"]`).click(); await P.waitForTimeout(300);
-  await P.locator('[data-add-spontaneous]').first().click(); await P.waitForSelector('[data-spontaneous]'); await P.locator('[data-spont-name]').fill('Muffin'); await P.locator('[data-save-spontaneous]').click(); await P.waitForTimeout(300);
+  await P.locator('[data-add-spontaneous]').first().click(); await P.waitForSelector('[data-spontaneous]'); await P.locator('[data-spont-name]').fill('Muffin'); await P.locator('[data-save-spontaneous]').click(); await P.waitForTimeout(300); // ancienne version : pas de choix d’ajout
   const m0 = await HH.meta(); const ST = ['nutritionPlans', 'nutritionMeals', 'nutritionLogs', 'programs', 'logs', 'recovery'];
   const bef = {}; for (const s of ST) bef[s] = JSON.stringify(await HH.idb(s));
   root = NEW; await P.reload(); await P.waitForSelector('.tabbar'); await P.waitForTimeout(800);
@@ -301,7 +301,7 @@ if (V121 && existsSync(join(V121, 'index.html'))) {
   await HH.tab('Nutrition'); const muffinChip = await P.locator('[data-journal-row] [data-analysis-chip]').first().getAttribute('data-analysis-chip').catch(() => null);
   const link = await P.locator('[data-analyses-link]').getAttribute('data-analyses-link').catch(() => null);
   await c.ctx.close(); rmSync(p2, { recursive: true, force: true });
-  ok('K17', 'Migration depuis la 1.2.1-rc.1 (IndexedDB v7 → v8), sans perte', m0.v === 7 && m1.v === 8 && m1.stores.includes('foodPhotos') && !diff.length && muffinChip === 'to_analyze' && link === '1/0',
+  ok('K17', 'Migration depuis la 1.2.1-rc.1 (IndexedDB v7 → v8 et plus), sans perte', m0.v === 7 && m1.v >= 8 && m1.stores.includes('foodPhotos') && !diff.length && muffinChip === 'to_analyze' && link === '1/0',
     `(v${m0.v} → v${m1.v} : magasin foodPhotos ajouté ; menus, journal, entraînement et Wellness identiques${diff.length ? ' SAUF ' + diff.join(', ') : ''} ; l’ancien « À analyser » rejoint la file d’analyse)`);
 } else ok('K17', 'Migration depuis la 1.2.1-rc.1', false, '(build 1.2.1-rc.1 absent)');
 

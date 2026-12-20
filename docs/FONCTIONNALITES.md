@@ -1,4 +1,14 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.1-rc.1` ; production : V1.1.5)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.3-rc.1` ; production : V1.1.5)
+
+### Bloc « Nutrition intelligente » (`1.2.3-rc.1`, même branche, non publié)
+- **Ajout rapide d'un repas hors menu** : Ma bibliothèque · Repas récent · Description libre · Photo.
+- **Repas sans macros** (V1.2.2) : description, quantités approximatives, photos du repas ou de l'étiquette (réduites, 6 par repas, stockées sur l'appareil, supprimables). Statuts **À analyser**, **En attente de résultat**, **Analysé**, **À préciser** ; une valeur inconnue n'est jamais comptée comme zéro.
+- **Nutrition › Journal › Analyses des repas** : demande individuelle ou groupée (`hybrid2027.foodAnalysisRequest`), photos transmises séparément (partage iOS ou téléchargement) ; réponse du coach (`hybrid2027.foodAnalysisResult`) vérifiée, présentée ligne par ligne, appliquée en une fois ; doublons et résultats obsolètes détectés ; questions du coach et précisions ; suppression groupée des photos des repas analysés.
+- **Bibliothèque personnelle** (V1.2.3, icône livre de l'en-tête Nutrition) : aliments, produits (marque), recettes (portions, ingrédients, préparation, temps, conservation, congélation, restants, variantes) et repas habituels (composés d'autres entrées). Valeurs pour une quantité de référence, portions usuelles, provenance, précision, date. Recherche, filtres, favoris, modification (versionnée), archivage sans perte, historique. Import groupé `hybrid2027.foodLibrary` avec aperçu (nouvelles, mises à jour, identiques, doublons probables, modifiées sur l'appareil).
+- Réutilisation dans le journal avec **instantané figé** : modifier ou archiver une entrée ne change jamais un repas passé. Un repas analysé ou une recette de menu peut être **enregistré dans la bibliothèque, sur proposition** (jamais automatiquement).
+- Noms de repas sur **deux lignes** (Journal, Menus, Analyses).
+- Bilan **1.8** (couverture des données, analyses), base **v9**, sauvegarde **1.4** (avec ou sans photos).
+- Détail : `NUTRITION-ARCHITECTURE.md`, `SPECIFICATION-FORMATS.md` § 15-16.
 
 ### Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, non publié)
 - **Navigation à 5 onglets** : Aujourd'hui · Programme · Nutrition · Wellness · Coaching. Progression n'est plus un onglet ; ses fonctionnalités sont redistribuées :
@@ -139,6 +149,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Un entraînement supplémentaire en saisie rapide n'a pas d'exercices : il compte dans la charge, la durée et la Readiness, mais pas dans la progression par exercice. Utilisez la séance détaillée pour suivre des charges.
 - L’allure n’est calculée que si distance **et** durée sont saisies.
 - Sans `@types/react` (build hors ligne), le typage React repose sur `src/shims.d.ts`.
+- Nutrition (branche) : les photos sont stockées en JPEG réduit dans la base locale et dans la sauvegarde complète (qui peut devenir lourde : « Sauvegarde sans photos » disponible). La bibliothèque ne convertit pas les unités (g ↔ tasse) : une portion s'exprime dans l'unité de référence de l'entrée. Les ingrédients d'une recette saisie à la main sont du texte (quantité, unité, nom) : ses valeurs sont celles saisies, pas recalculées.
 
 ## 🔜 Fonctionnalités futures (non implémentées, prévues par l’architecture)
 - Synchronisation infonuagique et authentification (brancher un adaptateur sur `db.ts`)
@@ -147,7 +158,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Import RENPHO automatique (aujourd’hui : export CSV depuis l’app RENPHO, puis import)
 - Connexion directe à un coach IA par API (clé fournie par l’utilisatrice, avec consentement explicite à chaque envoi)
 - Notifications hebdomadaires (Web Push, possible sur iOS 16.4 et plus pour une PWA installée, mais nécessite un serveur)
-- Module Nutrition : analyses IA (V1.2.2), photos (V1.2.3), épicerie (V1.2.4)… voir `ROADMAP.md`
+- Module Nutrition : planification familiale, épicerie et restants (V1.2.4)… voir `ROADMAP.md`
 - Import Markdown ou texte structuré
 - Bibliothèque d’exercices avec vidéos, modèles de séances réutilisables
 - Mode sombre, widgets

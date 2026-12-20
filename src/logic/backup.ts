@@ -4,8 +4,8 @@ import { getState, replaceAll, DataState } from '../db';
 import { isValidISODate, toISODate, uid } from './dates';
 
 export const BACKUP_FORMAT = 'hybrid2027.backup';
-/** 1.3 (app 1.2.2) : section facultative foodPhotos (photos de repas, en data URL ; exclues si l'utilisatrice choisit une sauvegarde allégée). 1.2 (app 1.2.1) : section facultative nutritionLogs (journal alimentaire). 1.1 (app 1.2.0) : nutritionPlans et nutritionMeals. Les sauvegardes 1.0 et 1.1 restent acceptées (sections absentes = listes vides). */
-export const BACKUP_SCHEMA_VERSION = '1.3';
+/** 1.4 (app 1.2.3) : section facultative foodLibrary (bibliothèque alimentaire personnelle). 1.3 (app 1.2.2) : section facultative foodPhotos (photos de repas, en data URL ; exclues si l'utilisatrice choisit une sauvegarde allégée). 1.2 (app 1.2.1) : section facultative nutritionLogs (journal alimentaire). 1.1 (app 1.2.0) : nutritionPlans et nutritionMeals. Les sauvegardes 1.0 et 1.1 restent acceptées (sections absentes = listes vides). */
+export const BACKUP_SCHEMA_VERSION = '1.4';
 
 export function buildBackup(opts: { photos?: boolean } = {}): any {
   const s = getState();
@@ -14,7 +14,7 @@ export function buildBackup(opts: { photos?: boolean } = {}): any {
     format: BACKUP_FORMAT, schemaVersion: BACKUP_SCHEMA_VERSION, exportedAt: new Date().toISOString(),
     data: {
       programs: s.programs, versions: s.versions, logs: s.logs, recovery: s.recovery, bodycomp: s.bodycomp,
-      references: s.references, reviews: s.reviews, recoveryDefs: s.recoveryDefs, recoveryLogs: s.recoveryLogs, symptomEpisodes: s.symptomEpisodes, symptomObservations: s.symptomObservations, careVisits: s.careVisits, rehabPrescriptions: s.rehabPrescriptions, rehabVersions: s.rehabVersions, rehabCompletions: s.rehabCompletions, restrictions: s.restrictions, readiness: s.readiness, nutritionPlans: s.nutritionPlans, nutritionMeals: s.nutritionMeals, nutritionLogs: s.nutritionLogs, foodPhotos: withPhotos ? s.foodPhotos : [], settings: s.settings,
+      references: s.references, reviews: s.reviews, recoveryDefs: s.recoveryDefs, recoveryLogs: s.recoveryLogs, symptomEpisodes: s.symptomEpisodes, symptomObservations: s.symptomObservations, careVisits: s.careVisits, rehabPrescriptions: s.rehabPrescriptions, rehabVersions: s.rehabVersions, rehabCompletions: s.rehabCompletions, restrictions: s.restrictions, readiness: s.readiness, nutritionPlans: s.nutritionPlans, nutritionMeals: s.nutritionMeals, nutritionLogs: s.nutritionLogs, foodPhotos: withPhotos ? s.foodPhotos : [], foodLibrary: s.foodLibrary, settings: s.settings,
     },
     ...(withPhotos ? {} : { photosExcluded: s.foodPhotos.length }),
   };
@@ -27,11 +27,11 @@ export function checkBackup(obj: any): BackupCheck {
   if (String(obj.schemaVersion || '').split('.')[0] !== APP_SCHEMA_VERSION.split('.')[0]) return { ok: false, error: `Version de sauvegarde ${obj.schemaVersion} incompatible.` };
   const d = obj.data;
   // recoveryDefs / recoveryLogs : absents des sauvegardes antérieures à 1.1.1 → listes vides
-  const keys = ['programs', 'versions', 'logs', 'recovery', 'bodycomp', 'references', 'reviews', 'recoveryDefs', 'recoveryLogs', 'symptomEpisodes', 'symptomObservations', 'careVisits', 'rehabPrescriptions', 'rehabVersions', 'rehabCompletions', 'restrictions', 'readiness', 'nutritionPlans', 'nutritionMeals', 'nutritionLogs', 'foodPhotos'];
+  const keys = ['programs', 'versions', 'logs', 'recovery', 'bodycomp', 'references', 'reviews', 'recoveryDefs', 'recoveryLogs', 'symptomEpisodes', 'symptomObservations', 'careVisits', 'rehabPrescriptions', 'rehabVersions', 'rehabCompletions', 'restrictions', 'readiness', 'nutritionPlans', 'nutritionMeals', 'nutritionLogs', 'foodPhotos', 'foodLibrary'];
   for (const k of keys) if (d[k] !== undefined && !Array.isArray(d[k])) return { ok: false, error: `Section « ${k} » invalide.` };
   const data: DataState = {
     programs: d.programs || [], versions: d.versions || [], logs: d.logs || [], recovery: d.recovery || [], bodycomp: d.bodycomp || [],
-    references: d.references || [], reviews: d.reviews || [], recoveryDefs: d.recoveryDefs || [], recoveryLogs: d.recoveryLogs || [], symptomEpisodes: d.symptomEpisodes || [], symptomObservations: d.symptomObservations || [], careVisits: d.careVisits || [], rehabPrescriptions: d.rehabPrescriptions || [], rehabVersions: d.rehabVersions || [], rehabCompletions: d.rehabCompletions || [], restrictions: d.restrictions || [], readiness: d.readiness || [], nutritionPlans: d.nutritionPlans || [], nutritionMeals: d.nutritionMeals || [], nutritionLogs: d.nutritionLogs || [], foodPhotos: d.foodPhotos || [], settings: d.settings || undefined,
+    references: d.references || [], reviews: d.reviews || [], recoveryDefs: d.recoveryDefs || [], recoveryLogs: d.recoveryLogs || [], symptomEpisodes: d.symptomEpisodes || [], symptomObservations: d.symptomObservations || [], careVisits: d.careVisits || [], rehabPrescriptions: d.rehabPrescriptions || [], rehabVersions: d.rehabVersions || [], rehabCompletions: d.rehabCompletions || [], restrictions: d.restrictions || [], readiness: d.readiness || [], nutritionPlans: d.nutritionPlans || [], nutritionMeals: d.nutritionMeals || [], nutritionLogs: d.nutritionLogs || [], foodPhotos: d.foodPhotos || [], foodLibrary: d.foodLibrary || [], settings: d.settings || undefined,
   } as DataState;
   const warnings = sanitize(data, keys);
   const counts: Record<string, number> = {};
@@ -86,7 +86,7 @@ export async function restoreBackup(data: DataState) {
 }
 
 export async function wipeAll() {
-  await replaceAll({ programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [], nutritionPlans: [], nutritionMeals: [], nutritionLogs: [], foodPhotos: [], settings: { rules: getState().settings.rules, onboarded: true } });
+  await replaceAll({ programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [], nutritionPlans: [], nutritionMeals: [], nutritionLogs: [], foodPhotos: [], foodLibrary: [], settings: { rules: getState().settings.rules, onboarded: true } });
 }
 
 /* ------------------------------ CSV composition corporelle ------------------------------ */

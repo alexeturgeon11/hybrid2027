@@ -23,6 +23,8 @@ import { loadNutritionDemo } from '../logic/nutritionDemo';
 import { BodyCompView } from './Progress';
 import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoEditFor } from './NutritionAnalysis';
 import { analysisQueue } from '../logic/foodAnalysis';
+import { RecentSheet, SaveToLibraryButton } from './NutritionLibrary';
+import { addMenuRecipe, libraryEntryForRecipe } from '../logic/foodLibrary';
 
 /* ------------------------------ État de l'onglet ------------------------------ */
 
@@ -137,7 +139,10 @@ export function NutritionScreen() {
     <div className="screen" data-nutrition-screen data-nutrition-space={s.space}>
       <div className="topbar">
         <div><div className="eyebrow" style={{ textTransform: 'none' }}>Journal, menus et composition</div><h1>Nutrition</h1></div>
-        <button className="icon-btn" aria-label="Importer un menu" onClick={() => go({ name: 'importNutrition' })}><Icon name="upload" /></button>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="icon-btn" aria-label="Ma bibliothèque" data-open-library onClick={() => go({ name: 'nutritionLibrary' })}><Icon name="book" /></button>
+          <button className="icon-btn" aria-label="Importer un menu" onClick={() => go({ name: 'importNutrition' })}><Icon name="upload" /></button>
+        </div>
       </div>
       <div className="wtabs three mb12" role="tablist" aria-label="Espaces Nutrition">
         {([['journal', 'Journal'], ['menus', 'Menus'], ['body', 'Composition']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={s.space === k} className={s.space === k ? 'on' : ''} onClick={() => pick(k)}>{l}</button>)}
@@ -211,13 +216,13 @@ function JournalView({ date }: { date: ISODate }) {
             {upcoming && <button className="small mt8" style={{ color: 'var(--sage-d)', textAlign: 'left' }} onClick={() => setNS({ date: upcoming.startDate })}>Prochain menu : « {upcoming.name} », à partir du {formatDayShort(upcoming.startDate)} ›</button>}
             <div className="btn-row mt12">
               <button className="btn sm" onClick={() => go({ name: 'importNutrition' })}><Icon name="upload" /> Importer un menu</button>
-              {loggable && <button className="btn sm" data-add-spontaneous onClick={() => openSpontaneous(date)}><Icon name="plus" /> Repas hors menu</button>}
+              {loggable && <button className="btn sm" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas</button>}
             </div>
           </div>
         ) : (
           <div className="mt12">
             <NutritionEmpty />
-            {loggable && <button className="btn block mt12" data-add-spontaneous onClick={() => openSpontaneous(date)}><Icon name="plus" /> Noter un repas hors menu</button>}
+            {loggable && <button className="btn block mt12" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas</button>}
           </div>
         )
       ) : (
@@ -231,7 +236,7 @@ function JournalView({ date }: { date: ISODate }) {
           {loggable && (
             <div className="stack mt12">
               {c.notLogged > 0 && <button className="btn primary block" data-confirm-day disabled={busy} onClick={allDay}><Icon name="check" /> Tout mangé comme prévu</button>}
-              <button className="btn sm block ghost" data-add-spontaneous onClick={() => openSpontaneous(date)}><Icon name="plus" /> Noter un repas hors menu</button>
+              <button className="btn sm block ghost" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas hors menu</button>
             </div>
           )}
           {!loggable && <p className="xs muted mt8">Journée à venir : les repas pourront être confirmés le jour venu.</p>}
@@ -443,11 +448,15 @@ type SheetState =
   | { kind: 'meal'; id: string }
   | { kind: 'log'; draft: MealConsumptionRecord; isNew: boolean }
   | { kind: 'add'; planRecordId: string; date: ISODate }
-  | { kind: 'spontaneous'; date: ISODate };
+  | { kind: 'spontaneous'; date: ISODate; photoFirst?: boolean }
+  | { kind: 'choice'; date: ISODate }
+  | { kind: 'recent'; date: ISODate };
 let sheetSet: ((s: SheetState | null) => void) | null = null;
 export function openMeal(id: string) { sheetSet?.({ kind: 'meal', id }); }
 export function openAdd(planRecordId: string, date: ISODate) { sheetSet?.({ kind: 'add', planRecordId, date }); }
-function openSpontaneous(date: ISODate) { sheetSet?.({ kind: 'spontaneous', date }); }
+function openSpontaneous(date: ISODate, photoFirst = false) { sheetSet?.({ kind: 'spontaneous', date, photoFirst }); }
+/** Ajout rapide (V1.2.3) : bibliothèque, repas récent, description libre ou photo. */
+function openAddChoice(date: ISODate) { sheetSet?.({ kind: 'choice', date }); }
 /** Correction d'une consommation (ou création avec options : portion différente, remplacement, ajout). */
 function openLog(log: MealConsumptionRecord, _m?: PlannedMealRecord, isNew = false) { sheetSet?.({ kind: 'log', draft: JSON.parse(JSON.stringify(log)), isNew }); }
 /** Demande d'analyse individuelle : ouvre l'écran Analyses avec ce repas sélectionné et la demande prête. */
@@ -461,7 +470,34 @@ export function MealSheetHost() {
   if (s.kind === 'meal') return <MealSheet id={s.id} onClose={close} />;
   if (s.kind === 'log') return <LogSheet initial={s.draft} isNew={s.isNew} onClose={close} />;
   if (s.kind === 'add') return <AddMealSheet planRecordId={s.planRecordId} date={s.date} onClose={close} />;
-  return <SpontaneousSheet date={s.date} onClose={close} />;
+  if (s.kind === 'choice') return <AddChoiceSheet date={s.date} onClose={close} onPick={(k) => {
+    if (k === 'library') { close(); go({ name: 'nutritionLibrary', pick: { date: s.date } }); }
+    else if (k === 'recent') set({ kind: 'recent', date: s.date });
+    else set({ kind: 'spontaneous', date: s.date, photoFirst: k === 'photo' });
+  }} />;
+  if (s.kind === 'recent') return <RecentSheet date={s.date} onClose={close} />;
+  return <SpontaneousSheet key={s.photoFirst ? 'photo' : 'text'} date={s.date} photoFirst={s.photoFirst} onClose={close} />;
+}
+
+function AddChoiceSheet({ date, onClose, onPick }: { date: ISODate; onClose: () => void; onPick: (k: 'library' | 'recent' | 'describe' | 'photo') => void }) {
+  const data = useData();
+  const nLib = data.foodLibrary.filter((e) => !e.archived).length;
+  const choices: { k: 'library' | 'recent' | 'describe' | 'photo'; icon: string; t: string; d: string }[] = [
+    { k: 'library', icon: 'book', t: 'Ma bibliothèque', d: nLib ? `${nLib} aliment${nLib > 1 ? 's' : ''}, produits, recettes et repas habituels` : 'Vos aliments, produits, recettes et repas habituels' },
+    { k: 'recent', icon: 'list', t: 'Repas récent', d: 'Reprendre un repas déjà noté' },
+    { k: 'describe', icon: 'edit', t: 'Description libre', d: 'En mots simples, sans calcul' },
+    { k: 'photo', icon: 'camera', t: 'Photo', d: 'Du repas ou de l’étiquette, à analyser plus tard' },
+  ];
+  return (
+    <Sheet title="Ajouter un repas" onClose={onClose}>
+      <div data-add-choice-sheet={date}>
+        <p className="xs muted">{formatDayShort(date)} · hors menu</p>
+        <div className="add-choices mt12">
+          {choices.map((c) => <button key={c.k} className="add-choice" data-add-choice={c.k} {...(c.k === 'describe' ? { 'data-add-spontaneous': '' } : {})} onClick={() => onPick(c.k)}><Icon name={c.icon} size={22} /><span><b>{c.t}</b><span className="xs muted">{c.d}</span></span></button>)}
+        </div>
+      </div>
+    </Sheet>
+  );
 }
 
 function MealSheet({ id, onClose }: { id: string; onClose: () => void }) {
@@ -625,6 +661,8 @@ function LogSummary({ log }: { log: MealConsumptionRecord }) {
           {log.quantities && <p className="xs muted mt8">Quantités : {log.quantities}</p>}
           <PhotoStrip log={log} />
           {(isAnalyzable(log) || log.analysis) && <AnalysisPanel log={log} onRequest={() => requestAnalysis(log.id)} />}
+          {log.library && <p className="xs muted mt8" data-log-library={log.library.entryId}>Depuis ma bibliothèque : {log.library.label} (valeurs de la version {log.library.version}, figées).</p>}
+          <SaveToLibraryButton log={log} />
         </>
       )}
     </div>
@@ -743,6 +781,7 @@ function LogSheet({ initial, isNew, onClose }: { initial: MealConsumptionRecord;
         )}
 
         {!isNew && stored && (isAnalyzable(stored) || stored.analysis) && <AnalysisPanel log={stored} onRequest={() => requestAnalysis(stored.id)} />}
+        {!isNew && stored && <SaveToLibraryButton log={stored} />}
 
         {d.status !== 'not_eaten' && <div className="card tight mt12" data-log-preview><div className="small bold mb8">Valeurs notées</div><MacroGrid totals={preview} word={{}} /></div>}
 
@@ -756,7 +795,7 @@ function LogSheet({ initial, isNew, onClose }: { initial: MealConsumptionRecord;
   );
 }
 
-function SpontaneousSheet({ date, onClose }: { date: ISODate; onClose: () => void }) {
+function SpontaneousSheet({ date, onClose, photoFirst }: { date: ISODate; onClose: () => void; photoFirst?: boolean }) {
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [cat, setCat] = useState<MealCategory>('snack_pm');
@@ -770,6 +809,7 @@ function SpontaneousSheet({ date, onClose }: { date: ISODate; onClose: () => voi
     <Sheet title="Repas hors menu" onClose={onClose}>
       <div data-spontaneous>
         <p className="xs muted">Un repas ou une collation qui n’était pas au menu. Une description ou une photo suffit : les valeurs sont facultatives.</p>
+        {photoFirst && <div className="mt12" data-photo-first><div className="small bold">Photo du repas ou de l’étiquette</div><PhotoPicker value={ph} onChange={setPh} /></div>}
         <div className="field"><label>Journée</label><input type="date" value={d} max={today} onChange={(e: any) => setD(e.target.value)} /></div>
         <div className="field"><label>Nom (facultatif)</label><input value={name} data-spont-name onChange={(e: any) => setName(e.target.value)} placeholder="ex. Muffin et café au lait" /></div>
         <div className="grid2 mt12">
@@ -778,8 +818,8 @@ function SpontaneousSheet({ date, onClose }: { date: ISODate; onClose: () => voi
         </div>
         <div className="field"><label>Description (facultatif)</label><textarea value={desc} data-spont-description onChange={(e: any) => setDesc(e.target.value)} placeholder="Ce que j’ai mangé, en mots simples" style={{ minHeight: 64 }} /></div>
         <div className="field"><label>Quantités approximatives (facultatif)</label><input value={qty} data-spont-quantities onChange={(e: any) => setQty(e.target.value)} placeholder="ex. 1 assiette, 2 tranches" /></div>
-        <div className="small bold mt12">Photos (facultatif)</div>
-        <PhotoPicker value={ph} onChange={setPh} />
+        {!photoFirst && <><div className="small bold mt12">Photos (facultatif)</div>
+        <PhotoPicker value={ph} onChange={setPh} /></>}
         <div className="small bold mt12">Valeurs, si vous les connaissez</div>
         <ValuesFields value={vals} prefix="spont" onChange={setVals} />
         <p className="xs muted mt8">{hasValues(vals) ? 'Les valeurs vides restent inconnues.' : 'Sans valeurs, le repas sera marqué « À analyser » : rien n’est inventé.'}</p>
@@ -874,11 +914,20 @@ export function RecipeScreen({ planRecordId, recipeId }: { planRecordId: string;
         <div className="card tight">{r.instructions.length ? <ol className="small" style={{ paddingLeft: 18, margin: 0 }}>{r.instructions.map((s, i) => <li key={i} style={{ padding: '3px 0' }}>{s}</li>)}</ol> : <p className="small muted">Non précisée.</p>}</div>
       </div>
       {r.storage && <div className="section"><div className="section-title"><h3>Conservation et restants</h3></div><div className="card tight small">{r.storage}</div></div>}
+      <RecipeLibraryLink plan={plan} r={r} />
       <div className="section"><div className="section-title"><h3>Repas prévus avec cette recette ({uses.length})</h3></div>
         <div className="card tight">{uses.length ? uses.map((m) => <MealRow key={m.id} m={m} plan={plan} showDay />) : <p className="small muted">Aucun repas ne l’utilise actuellement.</p>}</div>
       </div>
     </div>
   );
+}
+
+/** Recette d'un menu → bibliothèque personnelle (jamais automatique ; sans doublon). */
+function RecipeLibraryLink({ plan, r }: { plan: NutritionPlanRecord; r: Recipe }) {
+  useData();
+  const ex = libraryEntryForRecipe(plan, r);
+  if (ex) return <button className="btn sm block ghost mt12" data-recipe-in-library={ex.id} onClick={() => go({ name: 'libraryEntry', id: ex.id })}><Icon name="book" /> Dans ma bibliothèque ›</button>;
+  return <button className="btn sm block mt12" data-recipe-to-library onClick={async () => { try { await addMenuRecipe(plan, r); toast('Recette ajoutée à ma bibliothèque'); } catch (e: any) { toast(e.message); } }}><Icon name="book" /> Ajouter à ma bibliothèque</button>;
 }
 
 function valuesToTotals(v: Recipe['perServing']): Totals {

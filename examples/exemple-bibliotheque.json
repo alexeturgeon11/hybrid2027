@@ -1,0 +1,102 @@
+{
+  "format": "hybrid2027.foodLibrary",
+  "schemaVersion": "1.0",
+  "libraryId": "lib-exemple-2026-12",
+  "source": "Exemple fictif (coach IA)",
+  "createdAt": "2026-12-20T10:00:00-05:00",
+  "entries": [
+    {
+      "id": "food-flocons-avoine",
+      "version": 1,
+      "type": "food",
+      "name": "Flocons d'avoine",
+      "category": "Céréales",
+      "reference": { "quantity": 100, "unit": "g" },
+      "portions": [ { "label": "½ tasse", "quantity": 40 }, { "label": "1 tasse", "quantity": 80 } ],
+      "values": { "kcal": 380, "proteinG": 13, "carbsG": 60, "fatG": 7, "fiberG": 10, "source": "product_label", "precision": "exact" }
+    },
+    {
+      "id": "food-bleuets-congeles",
+      "version": 1,
+      "type": "food",
+      "name": "Bleuets congelés",
+      "category": "Fruits",
+      "reference": { "quantity": 100, "unit": "g" },
+      "portions": [ { "label": "½ tasse", "quantity": 75 } ],
+      "values": { "kcal": 57, "proteinG": 0.7, "carbsG": 14, "fatG": 0.3, "fiberG": 2.4, "source": "external", "precision": "approximate" }
+    },
+    {
+      "id": "prod-yogourt-grec-0",
+      "version": 2,
+      "type": "product",
+      "name": "Yogourt grec nature 0 %",
+      "brand": "Marque fictive",
+      "category": "Produits laitiers",
+      "reference": { "quantity": 100, "unit": "g", "label": "100 g" },
+      "portions": [ { "label": "¾ tasse", "quantity": 175 }, { "label": "Pot individuel", "quantity": 100 } ],
+      "values": { "kcal": 57, "proteinG": 10, "carbsG": 4, "fatG": 0, "source": "product_label", "precision": "exact" },
+      "notes": "Valeurs relevées sur l'étiquette (exemple fictif)."
+    },
+    {
+      "id": "prod-barre-proteinee",
+      "version": 1,
+      "type": "product",
+      "name": "Barre protéinée chocolat",
+      "brand": "Marque fictive",
+      "category": "Collations",
+      "reference": { "quantity": 1, "unit": "barre", "label": "1 barre (60 g)" },
+      "portions": [ { "label": "1 barre", "quantity": 1 }, { "label": "½ barre", "quantity": 0.5 } ],
+      "values": { "kcal": 210, "proteinG": 20, "carbsG": 22, "fatG": 7, "fiberG": null, "source": "product_label", "precision": "exact" }
+    },
+    {
+      "id": "recette-chili-dinde",
+      "version": 1,
+      "type": "recipe",
+      "name": "Chili de dinde aux haricots",
+      "category": "Plats principaux",
+      "tags": ["batch", "congélation"],
+      "portions": [ { "label": "1 portion", "quantity": 1 }, { "label": "1 ½ portion", "quantity": 1.5 } ],
+      "values": { "kcal": 420, "proteinG": 38, "carbsG": 40, "fatG": 11, "fiberG": 11, "source": "recipe_calculated", "precision": "approximate" },
+      "recipe": {
+        "servings": 6,
+        "personalServings": 1,
+        "totalQuantity": { "amount": 2.4, "unit": "kg" },
+        "ingredients": [
+          { "name": "Dinde hachée extra-maigre", "quantity": 900, "unit": "g" },
+          { "name": "Haricots rouges en conserve, rincés", "quantity": 2, "unit": "boîte", "note": "boîtes de 540 ml" },
+          { "name": "Tomates en dés", "quantity": 1, "unit": "boîte" },
+          { "name": "Oignon", "quantity": 1, "unit": "unité" },
+          { "name": "Poivron rouge", "quantity": 1, "unit": "unité" },
+          { "name": "Assaisonnement à chili", "quantity": 2, "unit": "c. à soupe" },
+          { "name": "Huile d'olive", "quantity": 1, "unit": "c. à soupe" }
+        ],
+        "instructions": [
+          "Faire revenir l'oignon et le poivron dans l'huile.",
+          "Ajouter la dinde et cuire jusqu'à ce qu'elle ne soit plus rosée.",
+          "Ajouter les tomates, les haricots et l'assaisonnement ; mijoter 30 minutes."
+        ],
+        "prepMin": 15,
+        "cookMin": 40,
+        "storage": "4 jours au réfrigérateur.",
+        "freezer": true,
+        "freezerNote": "Se congèle 3 mois en portions individuelles.",
+        "leftovers": true,
+        "variants": ["Remplacer la dinde par des lentilles (version végé)."]
+      },
+      "notes": "Recette fictive d'exemple."
+    },
+    {
+      "id": "repas-dejeuner-avoine",
+      "version": 1,
+      "type": "meal",
+      "name": "Déjeuner habituel : gruau, bleuets et yogourt grec",
+      "category": "Déjeuners",
+      "components": [
+        { "ref": "food-flocons-avoine", "quantity": 40, "unit": "g" },
+        { "ref": "food-bleuets-congeles", "quantity": 75, "unit": "g" },
+        { "ref": "prod-yogourt-grec-0", "quantity": 175, "unit": "g" }
+      ],
+      "favorite": true
+    }
+  ]
+}

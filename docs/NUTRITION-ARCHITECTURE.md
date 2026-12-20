@@ -1,4 +1,4 @@
-# Nutrition — architecture (V1.2.0 « Nutrition Foundation & Meal Planning »)
+# Nutrition — architecture (V1.2.0 « Nutrition Foundation & Meal Planning », complétée jusqu’à la V1.2.3)
 
 > Version de référence : 1.1.5-rc.4 (étiquette git `pre-v1.2.0`, point de restauration). Version livrée : **1.2.0-rc.1**, branche `amelioration/nutrition-v1.2.0`.
 > Principe : **planifier plutôt que comptabiliser**. Le coach IA prépare un menu ; l'app le présente, le rend modifiable et, plus tard (V1.2.1), permettra de confirmer ce qui a été mangé. Aucun calcul à faire pour l'utilisatrice.
@@ -79,8 +79,9 @@ Correspondance avec les entités du cahier des charges :
 | NutritionTarget | `NutritionTarget` / `NutritionTargets` | livré (import seulement) |
 | DataSource | `NutritionSource` : ai_estimate, product_label, manual, recipe_calculated, external, unknown | livré |
 | FoodLogEntry | futur store `foodLog` : `{ id, date, plannedMealId?, status: MealLogStatus, values, source, revision, createdAt }` | **1.2.1** |
-| MealAnalysis | futur store `mealAnalyses` : `{ id, foodLogId, requestId, mealRevision, result, importedAt }` | **1.2.2** |
-| MealAttachment | futur store `attachments` : Blob dans IndexedDB, référencé par id (jamais en Base64 dans les bilans) | **1.2.2** |
+| MealAnalysis | **livré en 1.2.2** sous la forme `MealConsumptionRecord.analysis` (pas de store séparé, NI-01) | livré |
+| MealAttachment | **livré en 1.2.2** : store `foodPhotos` (JPEG réduit en data URL, référencé par `ref` ; jamais dans les JSON d'échange ni les bilans) | livré |
+| FoodLibraryEntry | **livré en 1.2.3** : store `foodLibrary` (aliment, produit, recette, repas habituel) ; `LibrarySnapshot` figé dans la consommation | livré |
 | GroceryItem, LeftoverBatch | dérivés des recettes et de `MealHousehold.leftover*` | **1.2.4** |
 | HydrationEntry, SupplementRoutine, SupplementIntake | stores dédiés | **1.2.6** |
 | BodyMeasurement | extension de `bodycomp` (ou store `measurements`) avec le format de mesure normalisé (§ 7) | **1.2.7** |
@@ -117,6 +118,28 @@ Règles (`src/logic/nutritionLog.ts`) :
 - supprimer un menu conserve le journal ; un repas documenté n'est plus replanifiable ;
 - bilan 1.7 : `src/logic/nutritionReport.ts` (`SPECIFICATION-FORMATS.md` § 14).
 
+## 4 ter. Analyse assistée et bibliothèque (V1.2.2 + V1.2.3, base v8 puis v9)
+
+```
+MealConsumptionRecord (nutritionLogs)
+ ├─ quantities, photoIds ──────────────► FoodPhotoRecord (foodPhotos : meal | label, ref « hyb-<id>.jpg »)
+ ├─ analysis { status, requestId, requestedRevision, clarification, result, appliedResults }
+ │     to_analyze → awaiting (demande copiée/téléchargée/partagée) → analyzed | needs_info
+ ├─ library : LibrarySnapshot { entryId, version, quantity, unit, values } (figé)
+ └─ reusedFrom (repas récent repris)
+
+FoodLibraryEntry (foodLibrary)
+ ├─ type food | product | recipe | meal ; reference { quantity, unit } ; portions[] (même unité)
+ ├─ values (pour la référence ; null = inconnu) + source + precision
+ ├─ recipe : LibraryRecipe (même modèle que Recipe des menus + portion perso, congélation, restants, variantes)
+ ├─ components[] (repas habituel → autres entrées, même unité que leur référence)
+ └─ version, importedVersion, localEdit, archived, favorite, origin, sourceRef, history
+```
+
+- **Analyse** (`src/logic/foodAnalysis.ts`) : la demande cite `mealRef` et `revision` ; l'export ne change pas la révision, toute correction l'incrémente. Un résultat est validé en entier, présenté ligne par ligne (ok, obsolète, remplace, déjà appliqué, introuvable, non analysable) puis appliqué en **une transaction** ; `resultId` mémorisé contre les doublons. Les valeurs appliquées deviennent `ownValues` (source `ai_estimate`).
+- **Photos** (`src/logic/photos.ts`) : réduites par canvas (≤ 1280 px, JPEG 0,72), 6 par repas ; supprimées avec le repas ; partage natif ou téléchargement.
+- **Bibliothèque** (`src/logic/foodLibrary.ts`) : aucune conversion d'unités ; un total calculé (repas habituel, recette à ingrédients référencés) reste inconnu si un composant l'est. Utiliser une entrée copie un instantané : le passé ne change jamais. Import `hybrid2027.foodLibrary` : validation complète (unités, quantités, références dans le fichier ou la bibliothèque), aperçu (nouvelle, mise à jour, identique, plus ancienne, doublon probable, modifiée sur l'appareil), application atomique. Une recette de menu s'ajoute avec un identifiant stable dérivé (`menu:<planId>:<recipeId>`), sans doublon : prête pour la V1.2.4.
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |
@@ -135,8 +158,9 @@ Règles (`src/logic/nutritionLog.ts`) :
 |---|---|---|
 | `hybrid2027.nutritionPlan` **1.0** | coach → app | Livré (`schemas/nutrition-plan.schema.json`). |
 | `hybrid2027.nutritionAdjustment` | coach → app | `planId` + `basedOnImportSeq` ; remplace des journées ou des repas par `id` (comme `adjustment` pour l'entraînement). Ne touche jamais un repas documenté. |
-| `hybrid2027.foodAnalysisRequest` | app → coach | `requestId`, liste de `{ mealId, mealRevision, date, category, description, photos: [{ attachmentId, fileName }] }` ; photos jointes à part, jamais en Base64 obligatoire. |
-| `hybrid2027.foodAnalysisResult` | coach → app | `requestId`, `[{ mealId, mealRevision, values, confidence, items[] }]` ; refusé ou signalé si `mealRevision` ne correspond plus. |
+| `hybrid2027.foodAnalysisRequest` **1.0** | app → coach | **Livré en 1.2.2** (`schemas/food-analysis-request.schema.json`, `SPECIFICATION-FORMATS.md` § 15). |
+| `hybrid2027.foodAnalysisResult` **1.0** | coach → app | **Livré en 1.2.2** (`schemas/food-analysis-result.schema.json`). |
+| `hybrid2027.foodLibrary` **1.0** | coach → app | **Livré en 1.2.3** (`schemas/food-library.schema.json`, § 16). |
 | `hybrid2027.weeklyReport` | app → coach | **Inchangé (1.6)**. Une section `nutrition` facultative (bilan 1.7) viendra avec le journal (1.2.1), en distinguant prévu, documenté et inconnu. |
 | `hybrid2027.backup` | sauvegarde | **1.1** : sections `nutritionPlans`, `nutritionMeals`. 1.0 toujours acceptée. |
 

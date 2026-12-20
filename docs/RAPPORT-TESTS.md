@@ -1,4 +1,18 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.2-rc.1`)
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.1`)
+
+## 0000. Bloc « Nutrition intelligente », incrément V1.2.3 (`1.2.3-rc.1`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **20/20 étapes, 366/366 vérifications** |
+| **WebKit**, `npm run test:webkit` | **20/20 étapes, 366/366 vérifications** (après correction de deux attentes de test sensibles au rythme de WebKit : aperçu d'import L6, mise en page J19 ; aucun défaut de l'application) |
+| Vrai iPhone | **Non fait** : validation fonctionnelle de fin de bloc (`VALIDATION-MANUELLE-V1.2.0.md` § 6 à 9) |
+
+Couverture du § 8 du mandat (V1.2.2 : voir la section suivante) :
+- `e2e-v123.mjs` (**19/19**) : L1 accès (Journal par défaut, bibliothèque à un toucher) ; L2 **création d'un aliment** ; L3 **réutilisation** dans le journal par l'ajout rapide, portion usuelle, instantané ; L4 **création et réutilisation d'une recette** (1 ½ portion) ; L5 **import groupé** (aperçu, doublon probable, dépendances, une transaction) ; L6 doublons, versions, fichier invalide refusé ; L7 recherche, filtres, favoris ; L8 **calcul des portions** (repas habituel composé, demi-barre, inconnu ≠ 0), recalculé indépendamment ; L9 **données historiques** (modification et archivage sans effet sur le passé) ; L10 repas récent ; L11 repas analysé → bibliothèque, sur proposition ; L12 recette de menu → bibliothèque sans doublon ; L13 noms sur deux lignes ; L14 **sauvegarde 1.4** et restauration ; L15 persistance ; L16 **Training & Wellness** intacts ; L17 **ergonomie iPhone** 3 tailles ; L18 **migration depuis la 1.2.2-rc.1** (v8 → v9, `tests/fixtures/build-1.2.2-rc.1.zip`) ; L19 aucune requête externe.
+- `test-nutrition.ts` : 66/66 (21 vérifications de la bibliothèque : import, versions, doublons, unités, références, atomicité, instantanés, archivage, recherche, recettes de menu, sauvegarde 1.4). `verify-formats.ts` : schéma et exemple `hybrid2027.foodLibrary`, validés aussi par l'application.
+- Non-régression : toutes les suites précédentes (Training, Wellness, Nutrition quotidienne, V1.2.2) passent ; `e2e-v121` et `e2e-v122` passent par le nouvel ajout rapide (« Description libre »).
+- Défauts trouvés et corrigés pendant les tests : la détection de doublon ne rapprochait pas « d’ » et « d' » (apostrophes typographique et droite) ; un import par défaut échouait quand un repas habituel utilisait une entrée décochée du même fichier (elle est maintenant cochée avec lui).
 
 ## 000. Bloc « Nutrition intelligente », incrément V1.2.2 (`1.2.2-rc.1`, 2026-12-20)
 

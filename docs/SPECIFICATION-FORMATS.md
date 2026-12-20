@@ -1,6 +1,6 @@
 # HYBRID 2027 — Spécification des formats JSON (référence pour le coach IA)
 
-Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.8** (section facultative `nutrition`, § 14). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.3** (photos de repas ajoutées). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
+Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.8** (section facultative `nutrition`, § 14). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Bibliothèque **`hybrid2027.foodLibrary` 1.0** (§ 16). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.4** (photos de repas, bibliothèque). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
 Chaque exemple est validé à la fois par son schéma et par l'application (`npm test`, étape « Contrats JSON »).
 
 ## Contrats stables (RC1)
@@ -12,8 +12,9 @@ Chaque exemple est validé à la fois par son schéma et par l'application (`npm
 | `hybrid2027.weeklyReport` | Application → coach | **1.8** | 1.6 (V1.1.5 stable) figé ; 1.7 (V1.2.1) : section facultative `nutrition` ; **1.8 (V1.2.2)** : suivi des analyses ; les bilans 1.5 à 1.7 restent valides (§ 12, § 14) | `weekly-report.schema.json` (1.8) · `historique/weekly-report-1.7.schema.json`, `-1.6` et `-1.5` (figés) |
 | `hybrid2027.foodAnalysisRequest` | Application → coach | **1.0** | **nouveau (V1.2.2)** : demande d'analyse d'un ou plusieurs repas (§ 15) | `food-analysis-request.schema.json` |
 | `hybrid2027.foodAnalysisResult` | Coach → application | **1.0** | **nouveau (V1.2.2)** : valeurs estimées, hypothèses, incertitude, questions (§ 15) | `food-analysis-result.schema.json` |
+| `hybrid2027.foodLibrary` | Coach → application | **1.0** | **nouveau (V1.2.3)** : bibliothèque personnelle (aliments, produits, recettes, repas habituels) (§ 16) | `food-library.schema.json` |
 | `hybrid2027.nutritionPlan` | Coach → application | **1.0** | **nouveau (V1.2.0)** : menu hebdomadaire planifié (§ 13) | `nutrition-plan.schema.json` |
-| `hybrid2027.backup` | Sauvegarde complète | **1.3** | interne ; 1.1 ajoute `nutritionPlans` et `nutritionMeals`, 1.2 ajoute `nutritionLogs` (journal), 1.3 ajoute `foodPhotos` (photos, sauf sauvegarde « sans photos ») ; les sauvegardes de toutes les versions depuis la V1.0 se restaurent (sections absentes = vides) | — |
+| `hybrid2027.backup` | Sauvegarde complète | **1.4** | interne ; 1.1 ajoute `nutritionPlans` et `nutritionMeals`, 1.2 ajoute `nutritionLogs` (journal), 1.3 ajoute `foodPhotos` (photos, sauf sauvegarde « sans photos »), 1.4 ajoute `foodLibrary` (bibliothèque) ; les sauvegardes de toutes les versions depuis la V1.0 se restaurent (sections absentes = vides) | — |
 
 **Politique de version du bilan.** Un ajout facultatif et rétrocompatible incrémente la version mineure (1.6…). Un changement incompatible (champ retiré, sens d'un champ modifié) passerait à 2.0. Il serait documenté ici et proposé avant d'être appliqué, avec une période où l'ancienne version reste exportable. La RC1 n'apporte aucun changement incompatible. La RC4 passe à **1.6** par ajout seulement : le bilan 1.5 ne pouvait pas représenter un entraînement réalisé sans séance prescrite (§ 12).
 
@@ -515,3 +516,32 @@ Une ligne appliquée remplace les valeurs du repas (source `ai_estimate`), conse
 
 ### 15.4 États d'analyse d'un repas
 `to_analyze` (À analyser) → `awaiting` (En attente de résultat, dès que la demande est copiée, téléchargée ou partagée) → `analyzed` (Analysé) ou `needs_info` (À préciser). Un repas en attente reste une consommation réelle ; ses valeurs inconnues ne sont jamais comptées comme zéro. Un ancien « À analyser » de la 1.2.1 devient `to_analyze`.
+
+## 16. Bibliothèque alimentaire personnelle (`hybrid2027.foodLibrary` 1.0)
+
+Schéma : `schemas/food-library.schema.json`. Exemple valide (fictif) : `examples/exemple-bibliotheque.json`. Sens : coach → application (le coach peut aussi le produire à partir d'étiquettes ou de recettes fournies par l'utilisatrice).
+
+### 16.1 Structure
+`{ format, schemaVersion: "1.0", libraryId?, source?, createdAt?, entries: [ … ] }`. Chaque entrée :
+- `id` **stable** (lettres, chiffres, `- _ . : @`), `version` (entier ≥ 1, défaut 1), `type` : `food` (aliment générique), `product` (produit commercial, `brand`), `recipe` (recette personnelle), `meal` (repas habituel) ;
+- `name`, `brand?`, `category?`, `tags?` ;
+- `reference { quantity, unit, label? }` : quantité à laquelle se rapportent les valeurs (obligatoire pour `food` et `product` ; défaut 1 `portion` pour une recette, 1 `repas` pour un repas habituel) ;
+- `portions[] { label, quantity }` : portions usuelles **dans l'unité de référence** ;
+- `values { kcal, proteinG, carbsG, fatG, fiberG?, source?, precision? }` : `null` = inconnu (jamais 0) ; `source` = provenance (`product_label` étiquette, `ai_estimate` estimation IA, `recipe_calculated` calcul de recette, `manual` saisie manuelle, `external`, `unknown`) ; `precision` = `exact`, `approximate` ou `rough` ;
+- `recipe` (type `recipe`) : même modèle que les recettes d'un menu (§ 13) — `servings`, `personalServings?`, `totalQuantity?`, `ingredients[] { name, quantity?, unit?, ref?, note? }`, `instructions[]`, `prepMin?`, `cookMin?`, `storage?`, `freezer?`, `freezerNote?`, `leftovers?`, `variants[]?`, `total?` (recette entière ; `values` = 1 portion) ;
+- `components[] { ref, quantity, unit? }` (type `meal`) : autres entrées (du fichier ou déjà dans la bibliothèque), quantités dans **leur** unité de référence ;
+- `notes?`, `favorite?`.
+
+Unités reconnues : g, kg, ml, l, oz, lb, unité, portion, repas, tasse, c. à soupe, c. à thé, tranche, barre, sachet, boîte, bouteille, canette, pot, œuf, poignée, pincée (quelques alias anglais et pluriels sont acceptés). **Aucune conversion** n'est faite entre unités.
+
+### 16.2 Import
+1. Validation complète : format, version, identifiants (uniques dans le fichier), unités, quantités positives, valeurs positives ou `null`, références (`components[].ref`, `ingredients[].ref`) présentes dans le fichier ou la bibliothèque, unités compatibles. **Une seule erreur refuse tout le fichier** ; rien n'est écrit.
+2. Valeurs calculées si absentes : repas habituel = somme des composants ; recette dont tous les ingrédients sont référencés = somme ÷ portions. Un composant inconnu rend le total inconnu.
+3. Aperçu ligne par ligne : **Nouvelle** (cochée) ; **Mise à jour** (même `id`, `version` plus élevée, cochée) ; **Identique** (rien à faire) ; **Version plus ancienne** (décochée) ; **Doublon probable** (même type, nom et marque, autre `id` ; décochée) ; **Modifiée sur l'appareil** (l'utilisatrice l'a changée depuis le dernier import ; décochée). Une entrée cochée qui utilise une autre entrée du fichier coche aussi celle-ci.
+4. Application des lignes choisies en **une transaction**. Une mise à jour garde l'`id`, les favoris et l'archivage, incrémente la version locale et note `importedVersion` et l'historique.
+
+### 16.3 Utilisation et historique
+Utiliser une entrée dans le journal copie un **instantané** (`MealConsumptionRecord.library` : entrée, version, quantité, unité, valeurs de référence) et les valeurs mises à l'échelle. Modifier, réimporter ou archiver l'entrée ne modifie jamais une consommation passée. Les entrées ne sont jamais supprimées, seulement archivées.
+
+### 16.4 Sauvegarde
+Sauvegarde **1.4** : section facultative `foodLibrary` (absente = bibliothèque vide). Les sauvegardes 1.0 à 1.3 restent acceptées. Le bilan hebdomadaire reste en **1.8** : une consommation tirée de la bibliothèque y figure comme tout repas hors menu, avec ses valeurs et leur provenance.

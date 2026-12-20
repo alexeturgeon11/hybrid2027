@@ -13,6 +13,7 @@ import { ExportScreen, ImportAdjustScreen } from './screens/Exchange';
 import { SettingsScreen } from './screens/Settings';
 import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen, resetNutritionSpace } from './screens/Nutrition';
 import { AnalysesScreen } from './screens/NutritionAnalysis';
+import { LibraryEditScreen, LibraryEntryScreen, LibraryImportScreen, LibraryScreen } from './screens/NutritionLibrary';
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, weekStart } from './logic/program';
 import { previousWeeks, weekMetrics } from './logic/review';
 import { addDays, todayISO } from './logic/dates';
@@ -89,6 +90,10 @@ function Routed() {
       case 'nutritionRecipe': return <RecipeScreen planRecordId={top.planRecordId} recipeId={top.recipeId} />;
       case 'importNutrition': return <ImportNutritionScreen />;
       case 'nutritionAnalyses': return <AnalysesScreen key={(top.select || []).join(',')} select={top.select} />;
+      case 'nutritionLibrary': return <LibraryScreen key={top.pick ? `pick:${top.pick.date}` : 'browse'} pick={top.pick} />;
+      case 'libraryEntry': return <LibraryEntryScreen key={top.id} id={top.id} />;
+      case 'libraryEdit': return <LibraryEditScreen key={(top.id || '') + (top.fromLog || '')} id={top.id} fromLog={top.fromLog} />;
+      case 'libraryImport': return <LibraryImportScreen />;
     }
   }
   switch (nav.tab) {
@@ -104,7 +109,7 @@ export function App() {
   const nav = useNav();
   useAutoWeeklyReview();
   const top = nav.stack[nav.stack.length - 1];
-  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe', 'nutritionAnalyses'].includes(top.name);
+  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe', 'nutritionAnalyses', 'nutritionLibrary', 'libraryEntry', 'libraryEdit', 'libraryImport'].includes(top.name);
   const [, force] = useState(0);
   useEffect(() => { const h = () => force((x) => x + 1); window.addEventListener('focus', h); return () => window.removeEventListener('focus', h); }, []);
   return (

@@ -1,6 +1,7 @@
 /**
  * V1.2.0 — tests de la logique Nutrition (sans navigateur ; stockage en mémoire).
  * V1.2.1 — journal alimentaire : confirmation, regroupement sans doublon, instantané, valeurs inconnues.
+ * V1.2.3 — bibliothèque personnelle : import (aperçu, doublons, versions, références, unités), réutilisation, instantanés, archivage.
  * V1.2.2 — analyse assistée : demande, validation et application des résultats (doublons, résultats obsolètes, atomicité), photos.
  *   npx tsx scripts/test-nutrition.ts
  */
@@ -15,6 +16,8 @@ import { analysisStatus } from '../src/logic/nutritionLog';
 import { applyAnalysisResult, buildAnalysisRequest, markRequested, parseAnalysisResult, reviewAnalysisResult } from '../src/logic/foodAnalysis';
 import { deletePhotos } from '../src/logic/photos';
 import { nutritionReportJSON } from '../src/logic/nutritionReport';
+import { addMenuRecipe, applyFoodLibrary, canSaveToLibrary, draftFromLog, logFromLibrary, logFromRecent, parseFoodLibrary, recentMeals, saveEntry, searchLibrary, setArchived, setFavorite } from '../src/logic/foodLibrary';
+import { buildBackup, checkBackup } from '../src/logic/backup';
 
 let failed = 0;
 const ok = (l: string, c: unknown, x = '') => { if (!c) failed++; console.log(`${c ? '✅' : '❌'} ${l} ${x}`); };
@@ -164,6 +167,69 @@ await deletePhotos(['ph-a1b']);
 ok('Suppression d’une photo : retirée du repas, le repas reste', getState().foodPhotos.every((p) => p.id !== 'ph-a1b') && getState().nutritionLogs.find((l) => l.id === a1.id)!.photoIds!.join() === 'ph-a1');
 await unconfirm(a1.id);
 ok('Suppression du repas : ses photos sont supprimées aussi', !getState().foodPhotos.some((p) => p.logId === a1.id));
+
+// 12. V1.2.3 — bibliothèque alimentaire personnelle
+const libFile = JSON.parse(readFileSync('examples/exemple-bibliotheque.json', 'utf8'));
+const lp1 = parseFoodLibrary(clone(libFile));
+const meal12 = lp1.lines.find((l) => l.draft.id === 'repas-dejeuner-avoine')!;
+ok('Import bibliothèque : fichier valide, aperçu (6 nouvelles entrées), valeurs du repas calculées depuis ses composants', lp1.ok && lp1.lines.length === 6 && lp1.lines.every((l) => l.state === 'new' && l.defaultOn) && meal12.draft.values.kcal === 294.6 && meal12.draft.values.fiberG === null, `(repas habituel : ${meal12.draft.values.kcal} kcal ; fibres inconnues pour le yogourt → total inconnu)`);
+ok('Rien n’est écrit avant la validation', getState().foodLibrary.length === 0);
+const ap12 = await applyFoodLibrary(lp1, lp1.lines.map((l) => l.draft.id));
+const chili = getState().foodLibrary.find((e) => e.id === 'recette-chili-dinde')!;
+const bar = getState().foodLibrary.find((e) => e.id === 'prod-barre-proteinee')!;
+ok('Import appliqué en une fois ; recette compatible (ingrédients, portions, conservation, congélation) ; inconnu conservé', ap12.added === 6 && getState().foodLibrary.length === 6 && chili.recipe!.servings === 6 && chili.recipe!.ingredients.length === 7 && chili.recipe!.freezer === true && chili.recipe!.total!.kcal === 2520 && chili.values.kcal === 420 && bar.values.fiberG === null && chili.importedVersion === 1 && chili.origin === 'import');
+const lp2 = parseFoodLibrary(clone(libFile));
+ok('Réimport identique : aucun doublon, rien à importer', lp2.ok && lp2.lines.every((l) => l.state === 'unchanged' && !l.selectable) && (await throws(() => applyFoodLibrary(lp2, lp2.lines.map((l) => l.draft.id)))) && getState().foodLibrary.length === 6);
+const upd = clone(libFile); upd.entries = [upd.entries[2]]; upd.entries[0].version = 3; upd.entries[0].values.kcal = 59;
+const lp3 = parseFoodLibrary(upd);
+ok('Mise à jour contrôlée : version plus récente proposée, cochée', lp3.lines[0].state === 'update' && lp3.lines[0].defaultOn);
+await applyFoodLibrary(lp3, ['prod-yogourt-grec-0']);
+const yog = getState().foodLibrary.find((e) => e.id === 'prod-yogourt-grec-0')!;
+ok('Mise à jour appliquée : même identifiant, version incrémentée, historique', yog.values.kcal === 59 && yog.version === 2 && yog.importedVersion === 3 && yog.history.length === 2 && getState().foodLibrary.length === 6);
+const old = clone(libFile); old.entries = [old.entries[2]]; old.entries[0].version = 1; old.entries[0].values.kcal = 50;
+ok('Version plus ancienne : décochée par défaut', parseFoodLibrary(old).lines[0].state === 'older' && !parseFoodLibrary(old).lines[0].defaultOn);
+const sim = clone(libFile); sim.entries = [{ ...sim.entries[0], id: 'autre-id-avoine' }];
+ok('Doublon probable (même nom, autre identifiant) : signalé, décoché', parseFoodLibrary(sim).lines[0].state === 'similar' && !parseFoodLibrary(sim).lines[0].defaultOn);
+const badU = clone(libFile); badU.entries[0].reference.unit = 'boisseau'; badU.entries[1].portions[0].quantity = -2;
+const badR = clone(libFile); badR.entries[5].components[0].ref = 'inexistant'; badR.entries[5].components[1].unit = 'tasse';
+const pbu = parseFoodLibrary(badU); const pbr = parseFoodLibrary(badR);
+ok('Unités, quantités et références validées : fichier refusé, rien n’est écrit', !pbu.ok && pbu.errors.some((e) => /boisseau/.test(e)) && pbu.errors.some((e) => /portion/.test(e)) && !pbr.ok && pbr.errors.some((e) => /inexistant/.test(e)) && pbr.errors.some((e) => /aucune conversion/.test(e)) && getState().foodLibrary.length === 6);
+const dep = { format: 'hybrid2027.foodLibrary', schemaVersion: '1.0', entries: [ { id: 'f-riz', type: 'food', name: 'Riz basmati cuit', reference: { quantity: 100, unit: 'g' }, values: { kcal: 130, proteinG: 2.7, carbsG: 28, fatG: 0.3 } }, { id: 'm-riz', type: 'meal', name: 'Bol de riz', components: [ { ref: 'f-riz', quantity: 200, unit: 'g' } ] } ] };
+const pdep = parseFoodLibrary(dep);
+ok('Référence entre entrées : un repas sans son composant n’est pas importé (atomique)', pdep.ok && (await throws(() => applyFoodLibrary(pdep, ['m-riz']))) && !getState().foodLibrary.some((e) => e.id === 'm-riz' || e.id === 'f-riz'));
+// réutilisation dans le journal
+const oats = getState().foodLibrary.find((e) => e.id === 'food-flocons-avoine')!;
+const l12 = await logFromLibrary(oats.id, { date: today, category: 'breakfast', quantity: 80 });
+ok('Repas depuis la bibliothèque : portion mise à l’échelle, instantané figé, utilisation comptée', l12.ownValues!.kcal === 304 && l12.ownValues!.proteinG === 10.4 && l12.library!.entryId === oats.id && l12.library!.label === '1 tasse (80 g)' && !l12.pendingAnalysis && getState().foodLibrary.find((e) => e.id === oats.id)!.useCount === 1);
+await saveEntry({ ...getState().foodLibrary.find((e) => e.id === oats.id)!, values: { ...oats.values, kcal: 999 } } as any);
+const oats2 = getState().foodLibrary.find((e) => e.id === oats.id)!;
+ok('Modifier une entrée ne change jamais une consommation passée ; modification locale protégée à l’import', oats2.version === 2 && oats2.localEdit === true && getState().nutritionLogs.find((l) => l.id === l12.id)!.ownValues!.kcal === 304 && parseFoodLibrary(clone(libFile)).lines.find((l) => l.draft.id === oats.id)!.state === 'local');
+await setArchived(oats.id, true);
+ok('Archivage sans perte : absente des recherches, conservée, consommations intactes', !searchLibrary('avoine').some((e) => e.id === oats.id) && searchLibrary('', { type: 'archived' }).some((e) => e.id === oats.id) && getState().nutritionLogs.some((l) => l.id === l12.id));
+await setArchived(oats.id, false); await setFavorite('prod-barre-proteinee', true);
+ok('Recherche (sans accents, marque) et favoris en tête', searchLibrary('yogourt grec').map((e) => e.id).join() === 'repas-dejeuner-avoine,prod-yogourt-grec-0' && searchLibrary('chili DINDE')[0]?.id === 'recette-chili-dinde' && searchLibrary('', { type: 'fav' }).map((e) => e.id).sort().join() === 'prod-barre-proteinee,repas-dejeuner-avoine' && searchLibrary('')[0].favorite === true);
+const rec12 = recentMeals(today);
+const again12 = await logFromRecent(rec12.find((l) => l.id === l12.id)!.id, { date: today, category: 'snack_pm' });
+ok('Repas récent réutilisé : mêmes valeurs, nouvelle consommation', rec12.some((l) => l.id === l12.id) && again12.id !== l12.id && again12.ownValues!.kcal === 304 && again12.reusedFrom === l12.id);
+// depuis un repas analysé : proposé, jamais automatique
+const s12 = await addSpontaneous({ date: today, category: 'lunch', name: 'Wrap au thon', quantities: '1 grand wrap' });
+const q12 = buildAnalysisRequest([s12.id]); await markRequested(q12);
+await applyAnalysisResult(parseAnalysisResult({ format: 'hybrid2027.foodAnalysisResult', schemaVersion: '1.0', resultId: 'res-12', requestId: q12.requestId, results: [{ mealRef: s12.id, revision: 1, status: 'analyzed', values: { kcal: 520, proteinG: 34, carbsG: 48, fatG: 19 }, assumptions: ['Tortilla de 25 cm'], uncertainty: 'medium' }] }), [s12.id]);
+const an12 = getState().nutritionLogs.find((l) => l.id === s12.id)!;
+const n12 = getState().foodLibrary.length;
+ok('Repas analysé : enregistrement proposé, jamais automatique', canSaveToLibrary(an12) && getState().foodLibrary.length === n12);
+const d12 = draftFromLog(an12);
+const e12 = await saveEntry({ ...d12, name: d12.name + ' (biblio)' }, 'analysis', { sourceRef: `log:${an12.id}` });
+ok('Entrée créée depuis le repas analysé : valeurs estimées, provenance IA, hypothèses en note', e12.values.source === 'ai_estimate' && e12.values.kcal === an12.ownValues!.kcal && e12.origin === 'analysis' && !canSaveToLibrary(an12) && /Hypothèses/.test(e12.notes || ''));
+// recette d'un menu importé
+const plan12 = getState().nutritionPlans[getState().nutritionPlans.length - 1];
+const r12 = plan12.content.recipes[0];
+const lr1 = await addMenuRecipe(plan12, r12); const lr2 = await addMenuRecipe(plan12, r12);
+ok('Recette d’un menu ajoutée à la bibliothèque, sans doublon ; réutilisable (même modèle)', lr1.id === lr2.id && lr1.type === 'recipe' && lr1.recipe!.ingredients.length === r12.ingredients.length && lr1.values.kcal === (r12.perServing.kcal ?? null) && getState().foodLibrary.filter((e) => e.sourceRef === lr1.sourceRef).length === 1);
+ok('Saisie manuelle invalide refusée (unité inconnue)', await throws(() => saveEntry({ type: 'food', name: 'Test', reference: { quantity: 100, unit: 'boisseau' }, portions: [], values: { kcal: 1, proteinG: null, carbsG: null, fatG: null, source: 'manual' } })));
+const bk12 = buildBackup(); const ck12 = checkBackup(JSON.parse(JSON.stringify(bk12)));
+const old12 = JSON.parse(JSON.stringify(bk12)); old12.schemaVersion = '1.3'; delete old12.data.foodLibrary;
+ok('Sauvegarde 1.4 : bibliothèque comprise ; une sauvegarde 1.3 se restaure (bibliothèque vide)', bk12.schemaVersion === '1.4' && ck12.ok && ck12.data!.foodLibrary.length === getState().foodLibrary.length && checkBackup(old12).ok && checkBackup(old12).data!.foodLibrary.length === 0);
 
 console.log(`\n${failed ? `${failed} échec(s)` : 'Tous les tests de logique Nutrition sont réussis'}`);
 process.exit(failed ? 1 : 0);
