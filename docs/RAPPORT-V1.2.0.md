@@ -22,7 +22,7 @@ Branche : `amelioration/nutrition-v1.2.0`. Point de retour : étiquette `pre-v1.
 ## 4. Tests
 - `npm run typecheck` : OK.
 - `npm test` : toutes les suites précédentes (v1.0 → RC4) + « Logique Nutrition » (23/23) + « V1.2.0 — Nutrition » (**24/24** tests d'acceptation du § 29) — résultat détaillé dans le rapport final de la session.
-- Anciennes suites : leurs contrôles « base en v5 » (`e2e-v114`, `e2e-rc1`, `e2e-rc4`) acceptent désormais « v5 ou plus » (la base passe en v6). **Échec préexistant** : `e2e-v111` tests 5 et 12 (durée de sauna non enregistrée dans la feuille de détails) échouent aussi avec la RC4 publiée (`tests/fixtures/build-1.1.5-rc.4.zip`) sur ce laptop ; ce n'est pas une régression de la V1.2.0. À examiner à part.
+- Anciennes suites : leurs contrôles « base en v5 » (`e2e-v114`, `e2e-rc1`, `e2e-rc4`) acceptent désormais « v5 ou plus » (la base passe en v6). **Échec préexistant** : `e2e-v111` tests 5 et 12 (durée de sauna non enregistrée dans la feuille de détails) échouent aussi avec la RC4 publiée (`tests/fixtures/build-1.1.5-rc.4.zip`) sur ce laptop ; ce n'est pas une régression de la V1.2.0. À examiner à part. *Mise à jour du 2026-12-19 (1.2.0-rc.2) : corrigé par la V1.1.5 (correctif « sauna »), intégrée à cette branche. Les tests 5 et 12 passent de nouveau ; suite complète 17/17 étapes, 254/254 vérifications sous Chromium et sous WebKit.*
 - Contrats : `nutrition-plan.schema.json` valide l'exemple, et l'application l'analyse sans erreur (7 journées, 34 repas, 9 recettes).
 - Chiffres vérifiés : lundi 4 janv. 1905 kcal / P 122,5 / G 214 / L 60,8 (objectif Endurance 2500) ; 1,5 portion 810 kcal, ¾ 405 kcal ; samedi 1195 kcal « + ? » ; iPhone SE, 15 et Pro Max sans débordement ; 0 requête externe.
 

@@ -6,7 +6,7 @@
  * Readiness en bas (accès au détail, pas de répétition des signaux), jour de repos, installation sans programme,
  * zones tactiles, débordements, barre fixe.
  */
-import { chromium } from 'playwright';
+import { browser } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -16,7 +16,7 @@ const shots = join(process.cwd(), 'test-results'); mkdirSync(shots, { recursive:
 const srv = createServer((q, r) => { let p = (q.url || '/').split('?')[0]; if (p.endsWith('/')) p += 'index.html'; const f = join(root, p); if (!existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': extname(f) === '.html' ? 'text/html; charset=utf-8' : 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(readFileSync(f)); }).listen(5314);
 const URL0 = 'http://localhost:5314/';
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
-const b = await chromium.launch();
+const b = await browser.launch();
 const errs = []; const external = [];
 const SIZES = [
   { name: 'iPhone SE (375 × 667)', w: 375, h: 667, st: 20, sb: 0 },
@@ -34,7 +34,7 @@ async function open(size = SIZES[1], fixed) {
   await pg.goto(URL0); await pg.waitForSelector('.tabbar');
   return { ctx, pg };
 }
-const demo = async (pg) => { await pg.getByRole('button', { name: 'Réglages et données' }).click(); await pg.getByRole('button', { name: 'Charger la démo' }).click(); await pg.waitForTimeout(1500); await pg.locator('.tabbar').getByRole('button', { name: 'Aujourd’hui' }).click(); await pg.waitForTimeout(300); };
+const demo = async (pg) => { await pg.getByRole('button', { name: 'Réglages et données' }).click(); await pg.getByRole('button', { name: 'Charger la démo' }).click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(1500); await pg.locator('.tabbar').getByRole('button', { name: 'Aujourd’hui' }).click(); await pg.waitForTimeout(300); };
 const idb = (pg, store) => pg.evaluate((s) => new Promise((res) => { const r = indexedDB.open('hybrid2027'); r.onsuccess = () => { const q = r.result.transaction(s).objectStore(s).getAll(); q.onsuccess = () => { res(q.result); r.result.close(); }; }; }), store);
 const idbPut = (pg, store, rows) => pg.evaluate(([s, rows]) => new Promise((res) => { const r = indexedDB.open('hybrid2027'); r.onsuccess = () => { const tx = r.result.transaction(s, 'readwrite'); rows.forEach((x) => tx.objectStore(s).put(x)); tx.oncomplete = () => { r.result.close(); res(true); }; }; }), [store, rows]);
 const todayOf = (pg) => pg.evaluate(() => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; });

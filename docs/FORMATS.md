@@ -5,12 +5,14 @@
 | Format | Sens | Schéma | Exemple |
 |---|---|---|---|
 | `hybrid2027.program` | Coach → app (programme initial ou complet) | `schemas/program.schema.json` | `examples/program-12-semaines.json` |
-| `hybrid2027.weeklyReport` | App → coach (bilan) | `schemas/weekly-report.schema.json` | `examples/weekly-report-exemple.json` (+ `.md`) |
-| `hybrid2027.adjustment` | Coach → app (ajustement) | `schemas/adjustment.schema.json` | `examples/adjustment-semaine-2.json` |
+| `hybrid2027.weeklyReport` | App → coach (bilan) | `schemas/weekly-report.schema.json` | `examples/exemple-bilan-v1.6-supplementaires.json` (+ `.md`), bilan 1.6 actuel |
+| `hybrid2027.adjustment` | Coach → app (ajustement) | `schemas/adjustment.schema.json` | `examples/adjustment-semaine-2.json` (suit `program-12-semaines.json`) ; `examples/exemple-ajustement-semaine-2.json` (suit `exemple-programme-1-semaine.json`) |
 | `hybrid2027.nutritionPlan` | Coach → app (menu de la semaine, V1.2.0) | `schemas/nutrition-plan.schema.json` | `examples/exemple-menu-7-jours.json` |
 | `hybrid2027.backup` | Sauvegarde complète (schéma 1.1 depuis la V1.2.0) | interne (structure des stores) | produit par ⚙︎ → Sauvegarde |
 
 Les schémas suivent JSON Schema 2020-12. Les exemples sont validés par `npm test` (étape « Contrats JSON »). Exemples de bilan : `examples/exemple-bilan-v1.6-supplementaires.json` (1.6, avec entraînements supplémentaires) et `examples/historique/exemple-bilan-complet-v1.5.json` (1.5 complet).
+
+> Précision du 2026-12-19 : `examples/weekly-report-exemple.json` (+ `.md`) est un bilan **1.0**, conservé comme exemple de rétrocompatibilité. Ce n’est pas le modèle actuel. Les deux exemples d’ajustement sont volontaires : chacun accompagne un programme différent.
 
 ## Règles communes
 - Unités : **kg**, **mètres**, **secondes** (durées des blocs AMRAP/EMOM/cap : minutes, champs suffixés `Min`).

@@ -2,7 +2,7 @@
  * Tests v1.1.1 — Wellness (15 critères) + mise à niveau depuis la v1.1 + restauration d'une sauvegarde v1.0.
  *   node scripts/build.mjs && node scripts/e2e-v111.mjs <dist-v1.1> [sauvegarde-v1.0.json]
  */
-import { chromium } from 'playwright';
+import { browser } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -13,7 +13,7 @@ const shots = join(process.cwd(), 'test-results'); mkdirSync(shots, { recursive:
 const srv = createServer((q, r) => { let p = (q.url || '/').split('?')[0]; if (p.endsWith('/')) p += 'index.html'; const f = join(root, p); if (!existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': extname(f) === '.html' ? 'text/html; charset=utf-8' : 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(readFileSync(f)); }).listen(5302);
 
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
-const b = await chromium.launch();
+const b = await browser.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' });
 const pg = await ctx.newPage(); const errs = []; const external = [];
 pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
@@ -38,7 +38,7 @@ await pg.goto('http://localhost:5302/'); await pg.waitForSelector('text=Bienvenu
 /* ---------- Données créées avec la version en ligne (1.1) ---------- */
 let before = null, oldDaily = null;
 if (OLD) {
-  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(800);
+  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(800);
   await tab('Récupération'); await btn('Check-in du jour').click(); await pg.waitForTimeout(300);
   await pg.locator('.field').filter({ hasText: 'Énergie physique' }).locator('.scale button').nth(3).click();
   await pg.locator('.field').filter({ hasText: 'Durée du sommeil' }).locator('input').fill('7.5');
@@ -56,7 +56,7 @@ if (OLD) {
   const h = await pg.locator('input[aria-label="Heures de sommeil"]').inputValue(); const m = await pg.locator('input[aria-label="Minutes de sommeil"]').inputValue();
   ok('M2', 'Check-in saisi en 1.1 relu dans Wellness (même enregistrement, sans doublon)', /4\/5/.test(eg) && h === '7' && m === '30', `(énergie « ${eg.replace(/\n/g, ' ')} », sommeil ${h} h ${m})`);
 } else {
-  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(800);
+  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(800);
 }
 
 /* ---------- 1. Check-in matin + soir ---------- */
@@ -208,7 +208,7 @@ const bk = JSON.parse(readFileSync(bp, 'utf8'));
 let oldOk = 'non testée';
 if (OLD_BACKUP && existsSync(OLD_BACKUP)) {
   await pg.locator('input[type=file]').first().setInputFiles(OLD_BACKUP); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.waitForTimeout(500);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(500);
   const ob = JSON.parse(readFileSync(OLD_BACKUP, 'utf8'));
   const logsN = (await idb('logs')).length; const rl = await recLogs();
   oldOk = logsN === ob.data.logs.length && rl.length === 0 ? 'ok' : 'échec';
@@ -216,7 +216,7 @@ if (OLD_BACKUP && existsSync(OLD_BACKUP)) {
   // Puis restauration de la sauvegarde 1.1.1
   await tab('Aujourd’hui'); await btn('Réglages et données').click();
   await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.waitForTimeout(500);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await sheet('Restaurer'); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(500);
 }
 const rl2 = await recLogs();
 ok('B', 'Sauvegarde/restauration incluant Wellness ; anciennes sauvegardes v1.0 compatibles', bk.data.recoveryLogs.length === snap2.logs && bk.data.recoveryDefs.length === 1 && bk.data.settings.recoveryPrefs && rl2.length === snap2.logs && oldOk !== 'échec', `(sauvegarde v1.0 : ${oldOk})`);

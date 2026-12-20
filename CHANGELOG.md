@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.2.0-rc.2 — V1.2.0 Nutrition, intégration de la V1.1.5 stable
+Aucune nouvelle fonctionnalité Nutrition. La branche intègre la V1.1.5 publiée (étiquette `v1.1.5`).
+- **Correctif « sauna »** (RC5) : la durée saisie dans la feuille de détails d'une activité de récupération n'est plus perdue. Les tests 5 et 12 de `e2e-v111` passent de nouveau sur cette branche.
+- **Outils de test** : `scripts/_engine.mjs`, `npm run test:webkit`, attentes des messages « Démo chargée » et « Données restaurées », CI GitHub (`.github/workflows/tests.yml`).
+- **Documentation** consolidée : feuille de route, décisions DEV, NUT et NAV, développement par blocs fonctionnels (DEV-07). Cette branche est la base du bloc « Nutrition quotidienne » (V1.2.0 + V1.2.1).
+- Contrats et données inchangés par rapport à la 1.2.0-rc.1 : base v6, sauvegarde 1.1, `nutritionPlan` 1.0, bilan 1.6.
+
 ## 1.2.0-rc.1 — V1.2.0 Nutrition Foundation & Meal Planning (version candidate 1)
 Premier module Nutrition, centré sur la **planification** : aucun journal de consommation (V1.2.1), aucune analyse de photo (V1.2.3). Training et Wellness inchangés.
 *Note du 2026-12-19 : selon la feuille de route officielle (`docs/ROADMAP.md`), les photos et les échanges avec l’IA relèvent de la V1.2.2 (AI Food Exchange).*
@@ -15,6 +22,23 @@ Premier module Nutrition, centré sur la **planification** : aucun journal de co
 - Données : base IndexedDB **v6** (stores `nutritionPlans`, `nutritionMeals`), migration additive depuis v5 ; sauvegarde **1.1** (les sauvegardes 1.0 se restaurent). Menu de démonstration fictif supprimé avec les autres données fictives.
 - Nouveaux fichiers : `schemas/nutrition-plan.schema.json`, `examples/exemple-menu-7-jours.json`, `docs/NUTRITION-ARCHITECTURE.md`, `docs/VALIDATION-MANUELLE-V1.2.0.md`, `docs/RAPPORT-V1.2.0.md`.
 - Tests : `scripts/test-nutrition.ts` (logique), `scripts/e2e-v120.mjs` (24 tests d'acceptation, dont la migration depuis la RC4 publiée), ajoutés à `npm test`.
+
+## 1.1.5 — V1.1 Training & Wellness, version stable (publiée le 2026-12-19, étiquette `v1.1.5`)
+Version stable = la RC5 (`1.1.5-rc.5`) **sans aucun changement fonctionnel**. Seuls le numéro de version (donc la constante `CACHE` du service worker) et la documentation changent.
+- Aperçu RC5 validé par l’utilisatrice sur son iPhone le 2026-12-19, sans anomalie. Après publication, l’application publiée a été validée sur l’iPhone (partie B) : tout fonctionne.
+- Regroupe la consolidation documentaire (feuille de route, décisions DEV, NUT et NAV, procédure de publication) et le correctif « sauna ».
+- Contrats inchangés : programme 1.0, ajustement 1.0, bilan 1.6 (relit la 1.5), sauvegarde 1.0. Base IndexedDB inchangée (v5).
+- Tests sur la branche d'intégration : voir `docs/RAPPORT-INTEGRATION-V1.1.5.md`.
+
+## 1.1.5-rc.5 — V1.1 Training & Wellness, version candidate 5 (correctif « sauna »)
+Correction d'un seul défaut, sur une branche indépendante de la Nutrition (décision DEV-02). Aucun changement de format, de base de données ni d'écran.
+- **Défaut corrigé** (présent depuis la 1.1.1, donc aussi dans la RC4 en ligne) : dans la feuille de détails d'une activité de récupération (« ⋯ » sur une pastille, par exemple Sauna), la durée était perdue si l'on saisissait la température moins d'une demi-seconde après. Les deux enregistrements automatiques partaient de la même fiche, et le second effaçait le premier. Le bilan affichait alors une durée vide.
+  - Les enregistrements d'une même occurrence passent maintenant en file, un à la fois, à partir de la version la plus récente (`updateOccurrence`, `src/logic/wellness.ts`).
+  - Effet secondaire corrigé : une occurrence supprimée pendant une saisie en cours n'est plus recréée.
+  - L'enregistrement en un toucher sur la pastille ne change pas.
+- **Tests** : nouveau `scripts/e2e-v115-sauna.mjs` (7 tests). Il reproduit le défaut sur la RC4 (4 échecs) et passe sur la RC5. Les tests 5 et 12 de `e2e-v111` passent de nouveau.
+- **WebKit** : `npm run test:webkit` lance les mêmes parcours sous WebKit (Playwright), avec un rapport séparé. Le moteur se choisit avec `scripts/_engine.mjs` (`PW_ENGINE`). WebKit ne remplace pas la validation sur un vrai iPhone. Résultat : **15/15 étapes, 204/204 vérifications**, comme sous Chromium. Les écarts du premier passage venaient tous des scripts de test : délais fixes trop courts pour Safari, qui met environ 2,7 s pour une restauration contre 0,3 s, et API propres à Chromium. Ils sont analysés dans `docs/RAPPORT-TESTS.md` § 0. Les scripts attendent maintenant les messages « Démo chargée » et « Données restaurées ».
+- **Intégration continue** : `.github/workflows/tests.yml` lance le typecheck et `npm test` (Chromium) sur les branches de travail et les pull requests, jamais sur `main`. Ce workflow ne publie rien. Première exécution (commit `7453b46`) : succès.
 
 ## 1.1.5-rc.4 — V1.1 Training & Wellness, version candidate cumulative RC4 (entraînements supplémentaires)
 Correction fonctionnelle intégrée à la RC3. Tout le reste est conservé : Readiness 1.1, Aujourd'hui « plan de match », décisions D01 à D04. Pas de module Nutrition.

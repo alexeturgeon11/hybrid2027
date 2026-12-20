@@ -1,82 +1,153 @@
 # HYBRID 2027
 
-> Document de référence du projet. Volontairement général pour l'instant : on l'étoffera au fur et à mesure.
+> **Point d'entrée permanent du projet**, pour Claude Code, ChatGPT et l'utilisatrice. Mis à jour le 2026-12-19.
+> **GitHub est la source de vérité** (décision DEV-05) : ce qui n'est pas dans le dépôt n'est pas une référence.
 
 ## C'est quoi l'application
 
-HYBRID 2027 est une **application web de suivi d'entraînement hybride** (force, haltérophilie, gymnastique, course, intervalles, HYROX…), avec suivi de la **récupération** et un **coaching adaptatif** semaine après semaine.
+HYBRID 2027 est une **application web de suivi d'entraînement hybride** (force, haltérophilie, gymnastique, course, intervalles, HYROX…). Elle suit aussi la **récupération** (Wellness) et propose un **coaching adaptatif** semaine après semaine. La **Nutrition** est en développement (V1.2.x).
 
 Elle est **local-first** : pas de serveur ni de compte. Toutes les données restent dans le navigateur de l'appareil. Elle s'installe comme une app sur téléphone (PWA) et fonctionne hors ligne.
 
-### Grandes sections
+### Grandes sections (en production)
 
-- **Aujourd'hui** : la séance du jour à réaliser et à noter (charges, RPE, durée, FC, commentaires).
-- **Programme** : le programme d'entraînement par semaines, séances, blocs et exercices, modifiable.
-- **Récupération** : check-in quotidien (sommeil, énergie, stress, HRV, FC au repos, douleurs, cycle…).
+- **Aujourd'hui** : la séance du jour à réaliser et à noter, les check-ins, les favoris.
+- **Programme** : le programme par semaines, séances, blocs et exercices, modifiable.
 - **Progression** : historique, composition corporelle, références et records.
+- **Wellness** : check-ins (sommeil, énergie, stress, HRV, FC au repos, douleurs, cycle…), récupération, corps et soins, tendances.
 - **Coaching** : bilan de semaine et ajustement du programme.
 
 ### La boucle de coaching
 
-L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller avec un assistant IA externe (ChatGPT, Claude…) :
+L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller avec un assistant IA externe :
 
-1. On **importe un programme** en JSON (format `hybrid2027.program`).
+1. On **importe un programme** en JSON (`hybrid2027.program`).
 2. On s'entraîne et on note ses séances et sa récupération dans l'app.
-3. En fin de semaine, l'app génère un **rapport** (`hybrid2027.weekly`, en Markdown) à coller dans l'IA.
+3. En fin de semaine, l'app génère un **bilan** (`hybrid2027.weeklyReport`, en JSON et en Markdown) à coller dans l'IA.
 4. L'IA répond avec un **ajustement** en JSON (`hybrid2027.adjustment`), qu'on importe. L'app crée alors une nouvelle version du programme.
 5. Les **sauvegardes et restaurations** complètes se font en JSON (`hybrid2027.backup`).
+6. Sur la branche Nutrition seulement : le **menu de la semaine** (`hybrid2027.nutritionPlan`).
 
-Ces formats ont chacun un champ `schemaVersion`. Ils font partie du « contrat » avec l'IA et avec les anciennes sauvegardes : il faut les faire évoluer avec soin.
+### Contrats JSON en vigueur
 
-## Les fichiers
+| Format | `schemaVersion` | Schéma | Remarque |
+|---|---|---|---|
+| `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
+| `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
+| `hybrid2027.weeklyReport` | 1.6 (relit 1.5 et avant) | `schemas/weekly-report.schema.json` | ancien schéma 1.5 dans `schemas/historique/` |
+| `hybrid2027.backup` | 1.0 (production) · 1.1 (branche Nutrition) | aucun schéma, structure des stores | la 1.0 reste acceptée |
+| `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | branche Nutrition seulement |
 
-| Fichier | Rôle |
+Ces formats sont un **contrat** avec l'IA et avec les anciennes sauvegardes. Les spécifications (`docs/SPECIFICATION-FORMATS.md`, `docs/FORMATS.md`), les schémas (`schemas/`) et les exemples (`examples/`) sont les **références officielles**.
+
+## Documents de référence
+
+**Documents actifs** (tenus à jour) :
+
+| Document | Contenu |
 |---|---|
-| `src/` | **Code source** React 19 + TypeScript : `screens/` (écrans), `logic/` (calculs, import/export, Readiness…), `ui/kit.tsx` (composants), `db.ts` (IndexedDB), `types.ts`. |
-| `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`, `.nojekyll` | **App compilée publiée** par GitHub Pages. C'est ce que l'iPhone charge. Ces fichiers sont générés par le build et ne se modifient pas à la main. |
-| `scripts/` | Build (`build.mjs`), copie à la racine (`deploy-root.mjs`) et tests (`test-all.mjs`, `e2e-*.mjs`…). |
-| `schemas/`, `examples/` | Schémas JSON et exemples des formats échangés avec le coach IA. |
-| `docs/` | Documentation détaillée : fonctionnalités, formats, modèle de données, migrations, Readiness, publication, rapports de tests. |
-| `tests/fixtures/` | Anciennes versions compilées et sauvegarde de démo, pour tester les migrations. |
-| `README.md`, `CHANGELOG.md` | Présentation et historique des versions. |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | **Feuille de route officielle** et état de chaque version |
+| [`docs/DECISIONS-FONCTIONNELLES.md`](docs/DECISIONS-FONCTIONNELLES.md) | **Registre des décisions validées** (DEV-xx, NUT-xx) et propositions en attente |
+| [`docs/PUBLICATION-GITHUB.md`](docs/PUBLICATION-GITHUB.md) | Branches, contrôles avant publication, visibilité du dépôt, retour arrière |
+| `README.md`, `CHANGELOG.md` | Présentation, historique des versions |
+| `docs/FONCTIONNALITES.md`, `docs/GUIDE.md` | État réel des fonctionnalités, mode d'emploi |
+| `docs/SPECIFICATION-FORMATS.md`, `docs/FORMATS.md` | Formats d'échange et consigne pour le coach IA |
+| `docs/MODELE-DONNEES.md`, `docs/MIGRATIONS.md` | Stores IndexedDB, migrations |
+| `docs/READINESS.md` | Calcul de la Readiness |
+| `docs/SAUVEGARDE-RESTAURATION.md` | Sauvegarder et restaurer |
+| `docs/VALIDATION-MANUELLE.md` | Liste de validation sur iPhone |
+| `docs/RAPPORT-TESTS.md` | Résultats cumulés des tests automatisés |
+| `docs/NUTRITION-ARCHITECTURE.md`, `docs/VALIDATION-MANUELLE-V1.2.0.md` | Nutrition (sur la branche `amelioration/nutrition-v1.2.0` tant qu'elle n'est pas fusionnée) |
 
-**Hébergement :** GitHub Pages, à partir de la racine de la branche `main`. Le dépôt est privé.
+**Documents historiques** (constats d'une version passée, à ne pas réécrire) : `docs/RAPPORT-CONSOLIDATION.md`, `docs/RAPPORT-MODIFICATIONS-FINAL.md`, `docs/RAPPORT-MODIFICATIONS-RC2.md`, `docs/RAPPORT-MODIFICATIONS-RC4.md`, `docs/READINESS-CORRECTION-1.1.md`, `docs/DIAGNOSTIC-ENTRAINEMENTS-SUPPLEMENTAIRES.md`, `docs/INVENTAIRE-FICHIERS.md` (instantané RC4), `docs/RAPPORT-V1.2.0.md` (branche Nutrition), `examples/historique/`, `schemas/historique/`. On peut seulement y **ajouter** une note datée de correction.
 
-### Côté technique
+## Rôles
 
-- Version actuelle : **1.1.5-rc.4** (`package.json`). L'app est écrite en **React 19 + TypeScript**, puis compilée par esbuild dans un seul `index.html`.
-- **Build :** il faut Node.js. Lancer `npm install`, puis `npm run build` (sortie dans `dist/`), puis `npm run deploy:root` (copie à la racine du dépôt). `npm run dev` fait le build et sert l'app sur http://localhost:5173. Les tests se lancent avec `npm test` et `npm run typecheck`.
-- Les données sont stockées dans **IndexedDB** (base `hybrid2027`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
+| Qui | Responsabilités |
+|---|---|
+| **L'utilisatrice** | Décide du fonctionnel et des priorités. Valide chaque version (aperçu, iPhone). **Seule à autoriser** une fusion ou une publication sur `main`, un changement de visibilité du dépôt, d'hébergement, de coûts, ou le démarrage d'un incrément. |
+| **ChatGPT** | Conception fonctionnelle et coaching. Rédige les cahiers des charges et les mandats. Consulte la feuille de route, les décisions et les rapports **dans GitHub**. |
+| **Claude Code** | Analyse, développement, tests, documentation, commits et pushes sur les branches de travail. Consigne les décisions validées. Rédige le rapport de fin d'incrément. Ne fusionne ni ne publie sur `main` sans autorisation explicite. |
+
+## Protocole à chaque incrément
+
+1. Consulter `docs/ROADMAP.md` et `docs/DECISIONS-FONCTIONNELLES.md`.
+2. Consigner les nouvelles exigences fonctionnelles validées dans la documentation **existante**. Pas de dossier parallèle « pour ChatGPT ».
+3. Développer sur la branche appropriée (voir plus bas).
+4. Exécuter les tests et contrôles de régression.
+5. Mettre à jour les documents concernés (CHANGELOG, FONCTIONNALITES, RAPPORT-TESTS, formats…).
+6. Faire les commits et les pushes autorisés.
+7. Donner un **rapport synthétique dans la conversation**, avec :
+   - la version et la branche ;
+   - l'identifiant complet du commit ;
+   - les changements réalisés ;
+   - les résultats des tests ;
+   - les limitations connues ;
+   - les contrats JSON modifiés ;
+   - les décisions à valider ;
+   - des liens GitHub figés au commit (`https://github.com/alexeturgeon11/hybrid2027/blob/<commit>/<chemin>`) ;
+   - le statut de validation et de publication.
+
+Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne peut pas lire GitHub.
+
+### Développement par blocs fonctionnels (DEV-07, 2026-12-19)
+
+- Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
+- Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
+- Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
+- Prochain bloc : **Nutrition quotidienne** (V1.2.0 + V1.2.1, nouvelle navigation comprise). Ne pas commencer avant son mandat. Détail : `docs/ROADMAP.md`.
+
+### Les quatre états d'une version
+
+**Développement terminé** (code commité) → **Validation technique** (tests passés, échecs documentés) → **Validation utilisatrice** (approuvée par l'utilisatrice) → **Publication** (fusionnée dans `main`, après autorisation). Un rapport dit toujours dans quel état se trouve la version. Voir `docs/ROADMAP.md`.
+
+## Branches et publication
+
+- `main` = **production**, publiée par GitHub Pages (racine de `main`) sur `https://alexeturgeon11.github.io/hybrid2027/`. Tout push sur `main` arrive sur l'iPhone.
+- `correctif/…` pour Training & Wellness, créée à partir de `main`. `amelioration/…` pour un incrément. `documentation/…` pour la doc seule.
+- **Aucune fusion, aucun push sur `main` et aucune étiquette sans l'autorisation explicite de l'utilisatrice**, donnée dans la conversation pour cette opération précise. La documentation seule n'y fait pas exception.
+- Une branche Nutrition n'est fusionnée qu'après la V1.1.5 stable et la validation explicite de l'utilisatrice (DEV-04).
+- **Contrôles avant publication** (détail dans `docs/PUBLICATION-GITHUB.md` § 3) :
+  - nouvelle version dans `package.json` et entrée dans `CHANGELOG.md` ;
+  - `npm run typecheck` et `npm test`, échecs documentés et jamais masqués ;
+  - build et `deploy:root`, nouvelle constante `CACHE` dans `sw.js` ;
+  - aperçu, puis validation par l'utilisatrice ;
+  - sauvegarde sur l'iPhone avant la publication.
+
+## Règles générales
+
+1. **Ne jamais perdre les données de l'utilisatrice.** Tout changement de structure (stores IndexedDB, formats JSON) reste compatible ou prévoit une migration. On ne renomme ni ne supprime un champ sans plan de migration.
+2. **Préserver le local-first et le hors-ligne.** Pas de serveur, pas de compte, pas de dépendance réseau obligatoire, aucun envoi de données vers l'extérieur.
+3. **Petits changements, un à la fois**, chacun sur sa branche, testé avant `main`.
+4. **Modifier le code source, pas le compilé.** On change `src/`, puis on rebuild. On n'édite jamais `index.html` ou `sw.js` à la main.
+5. **Changer la version à chaque mise en ligne**, sinon les téléphones gardent l'ancienne version en cache.
+6. **Faire évoluer les formats avec soin** : augmenter `schemaVersion` et continuer d'accepter l'ancienne version.
+7. **Garder le style existant** : interface en français, ton bienveillant, fond crème `#F4F2ED`, vert sauge, encre gris foncé, pensée d'abord pour le téléphone en portrait.
+8. **Tester avant de publier.** WebKit (Playwright) ne remplace pas une validation sur un vrai iPhone (DEV-06).
+9. **Consigner chaque décision validée** dans `docs/DECISIONS-FONCTIONNELLES.md`, dans le même commit que le travail qui l'applique.
+10. **Ne pas développer en avance** sur l'incrément prévu par la feuille de route.
+
+## Confidentialité
+
+- **Jamais de données personnelles réelles dans GitHub** : sauvegardes, bilans, journaux, photos de repas, exports, mesures de santé. Les exemples et fixtures sont fictifs, et marqués comme tels.
+- Le `.gitignore` exclut les exports de l'app et les secrets. On ne le contourne pas (`git add -f`).
+- Le dépôt est **public** au 2026-12-19 (options d'une mise en privé : `docs/PUBLICATION-GITHUB.md` § 4). On ne change pas sa visibilité sans autorisation.
+- Aucune clé d'API, aucun jeton, aucune télémétrie.
+
+## Côté technique
+
+- Version en production : **1.1.5** (stable, étiquette `v1.1.5`, publiée le 2026-12-19). En cours : bloc Nutrition quotidienne (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5). Voir `package.json` de chaque branche.
+- **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
+- **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
+- Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
+- **IndexedDB**, base `hybrid2027` : v5 en production, v6 sur la branche Nutrition. Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
 - Le service worker ne s'active qu'en HTTPS. En local (http), l'app marche, mais pas le mode hors ligne.
-- L'interface est en **français**, avec une palette douce : fond crème `#F4F2ED`, vert sauge, encre gris foncé.
+- **Aperçu** pour l'utilisatrice : artefact Claude (DEV-03). Pas de téléchargement, pas de service worker.
 
-## Règles générales pour les améliorations
+## Points ouverts
 
-1. **Ne jamais perdre les données de l'utilisateur.** Tout changement de structure des données (stores IndexedDB, formats JSON) doit rester compatible avec l'existant ou prévoir une migration. On ne renomme ni ne supprime un champ sans plan de migration.
-2. **Préserver le local-first et le hors-ligne.** Pas de serveur, pas de compte, pas de dépendance réseau obligatoire, pas d'envoi de données vers l'extérieur.
-3. **Petits changements, un à la fois.** Une seule personne code sur ce projet. Les retouches sans effet sur l'app (doc) peuvent aller directement sur `main`. Tout ce qui touche l'app passe par une branche, se teste, puis est fusionné dans `main`, puisque `main` est ce qui est en ligne sur l'iPhone.
-4. **Modifier le code source, pas le compilé.** Les changements se font dans `src/`, puis on rebuild. On n'édite jamais `index.html` ou `sw.js` à la main.
-5. **Changer la version à chaque mise en ligne.** On augmente `version` dans `package.json`. Le build génère alors une nouvelle constante `CACHE` dans `sw.js`, sans quoi les téléphones gardent l'ancienne version. On ajoute aussi une entrée dans `CHANGELOG.md`.
-6. **Faire évoluer les formats avec soin.** Quand on change `hybrid2027.program`, `.weekly`, `.adjustment` ou `.backup`, on augmente `schemaVersion`, et l'app doit continuer d'accepter l'ancienne version.
-7. **Garder le style existant.** Interface en français, ton bienveillant, mêmes couleurs et composants, pensée d'abord pour le téléphone (portrait).
-8. **Tester avant de publier.** Ouvrir l'app en local, vérifier les écrans touchés, faire une sauvegarde et une restauration, et vérifier le mode hors ligne si `sw.js` ou les fichiers ont changé.
-
-## Workflow Git
-
-```powershell
-git pull                          # récupérer la dernière version
-git switch -c amelioration/xyz    # une branche par amélioration
-# ... modifications + tests ...
-git add -A
-git commit -m "Décrire le changement"
-git push -u origin amelioration/xyz
-```
-
-Ensuite, fusionner dans `main` (pull request sur GitHub, ou `git merge` en local). Le site se met à jour tout seul.
-
-## Points à surveiller / à faire
-
-- **Node.js n'est pas installé sur le laptop.** Il faut l'installer pour pouvoir rebuild et lancer les tests.
-- **Version stable 1.1.5 :** la RC4 est en ligne. Une fois validée sur l'iPhone, passer `package.json` à `1.1.5`, rebuild, publier, puis créer l'étiquette `v1.1.5`.
-- **Tester sur le téléphone avant `main` :** il faudrait un hébergement de prévisualisation sur une **autre adresse** que `alexeturgeon11.github.io` (Cloudflare Pages, par exemple), pour que les tests n'utilisent pas la même base de données que la vraie app.
-- **GitHub Pages et dépôt privé :** avec un compte gratuit, GitHub Pages ne fonctionne pas sur un dépôt privé. Vérifier que le site reste accessible.
+- **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
+- **Bloc Nutrition quotidienne** : attendre le mandat fonctionnel consolidé de ChatGPT avant tout développement.
+- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
+- **Intégration continue** : `.github/workflows/tests.yml` lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
+- **Visibilité du dépôt** : décision à prendre (DEV-01).

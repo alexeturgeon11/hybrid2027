@@ -5,7 +5,7 @@
  * N24 inclut la migration directe de la base v5 (RC4 en production) vers v6 lorsque le build RC4 est fourni.
  * Horloge fixée au mercredi 6 janvier 2027, 10 h (Toronto) : le menu exemple (4 → 10 janvier) est « en cours ».
  */
-import { chromium } from 'playwright';
+import { browser as engine } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -32,7 +32,7 @@ const errs = []; const external = [];
 const opts = (w = 390, h = 844) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' });
 const wire = (p) => { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); p.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://localhost:5320') && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); }); };
 async function persistent(profile, w, h) {
-  const ctx = await chromium.launchPersistentContext(profile, opts(w, h));
+  const ctx = await engine.launchPersistentContext(profile, opts(w, h));
   await ctx.clock.setFixedTime(new Date(NOW));
   const pg = ctx.pages()[0] || await ctx.newPage(); wire(pg);
   return { ctx, pg };
@@ -54,7 +54,7 @@ const ajv = new Ajv({ allErrors: true, unknownFormats: 'ignore', logger: false }
 const sc = (f) => ({ ...JSON.parse(readFileSync('schemas/' + f, 'utf8')), $schema: 'http://json-schema.org/draft-07/schema#' });
 for (const f of ['program.schema.json', 'adjustment.schema.json', 'weekly-report.schema.json', 'nutrition-plan.schema.json']) ajv.addSchema(sc(f), f);
 
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const prof = join(tmpdir(), `h27-v120-${Date.now()}`);
 let { ctx, pg } = await persistent(prof); let h = H(pg);
 await pg.goto(URL0); await pg.waitForSelector('.tabbar');
@@ -274,23 +274,23 @@ await pg.locator('.sheet .btn').filter({ hasText: 'Oui, tout supprimer' }).last(
 const wiped = await nut();
 await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
 await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(800);
+await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300);
 const restored = await snap();
 // Une sauvegarde 1.0 (sans section Nutrition) se restaure toujours
 await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
 await pg.locator('input[type=file]').first().setInputFiles(join(process.cwd(), 'tests/fixtures/sauvegarde-v1.0-demo.json')); await pg.waitForSelector('text=Restaurer (remplace');
-await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(800);
+await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300);
 const old = await nut(); const oldProgs = await h.idb('programs');
 await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
 await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(800);
+await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300);
 ok('N19', 'Sauvegardes et restaurations fonctionnent', bk.format === 'hybrid2027.backup' && bk.schemaVersion === '1.1' && bk.data.nutritionPlans.length === 5 && bk.data.nutritionMeals.length === 34 * 5 && wiped.plans.length === 0 && restored === s18 && old.plans.length === 0 && oldProgs.length >= 1 && (await snap()) === s18,
   `(sauvegarde 1.1 : ${bk.data.nutritionPlans.length} menus, ${bk.data.nutritionMeals.length} repas ; suppression puis restauration à l’identique ; une sauvegarde 1.0 se restaure toujours)`);
 
 /* ============ N21. Training et Wellness opérationnels ============ */
 await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
 if (await pg.getByRole('button', { name: 'Supprimer les données de démonstration' }).count()) { await h.btn('Supprimer les données de démonstration').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Supprimer' }).last().click(); await pg.waitForTimeout(500); }
-await h.btn('Charger la démo').click(); await pg.waitForTimeout(1500);
+await h.btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(300);
 await h.tab('Aujourd’hui');
 const order = await pg.locator('[data-plan], [data-today-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-today-section') || 'plan'));
 await pg.locator('[data-checkin=morning]').click(); await pg.waitForTimeout(300);
@@ -347,7 +347,7 @@ if (RC4 && existsSync(join(RC4, 'index.html'))) {
   const p2 = join(tmpdir(), `h27-v120m-${Date.now()}`);
   let c = await persistent(p2); let HH = H(c.pg);
   await c.pg.goto(URL0); await c.pg.waitForSelector('.tabbar');
-  await c.pg.getByRole('button', { name: 'Réglages et données' }).click(); await c.pg.getByRole('button', { name: 'Charger la démo' }).click(); await c.pg.waitForTimeout(1500);
+  await c.pg.getByRole('button', { name: 'Réglages et données' }).click(); await c.pg.getByRole('button', { name: 'Charger la démo' }).click(); await c.pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); await c.pg.waitForTimeout(300);
   const m0 = await HH.meta();
   const bef = {}; for (const s of ['programs', 'versions', 'logs', 'recovery', 'reviews', 'recoveryLogs', 'symptomEpisodes', 'careVisits', 'rehabPrescriptions', 'restrictions']) bef[s] = JSON.stringify(await HH.idb(s));
   root = NEW; await c.pg.reload(); await c.pg.waitForSelector('.tabbar'); await c.pg.waitForTimeout(800);
