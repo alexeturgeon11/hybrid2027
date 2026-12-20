@@ -170,6 +170,7 @@ export async function deleteDemoData() {
     // V1.2.0 : menu de démonstration et ses repas prévus (les menus personnels ne sont jamais touchés)
     { store: 'nutritionPlans', del: s.nutritionPlans.filter((r) => r.isDemo).map((r) => r.id) },
     { store: 'nutritionLogs', del: s.nutritionLogs.filter((r) => r.isDemo).map((r) => r.id) },
+    { store: 'foodPhotos', del: s.foodPhotos.filter((p) => p.isDemo || s.nutritionLogs.some((l) => l.isDemo && l.id === p.logId)).map((p) => p.id) },
     { store: 'nutritionMeals', del: s.nutritionMeals.filter((r) => r.isDemo || s.nutritionPlans.some((p) => p.isDemo && p.id === r.planRecordId)).map((r) => r.id) },
   ]);
   if (demoProgIds.includes(s.settings.activeProgramId || '')) await saveSettings({ activeProgramId: getState().programs[0]?.id });

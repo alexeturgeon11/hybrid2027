@@ -34,9 +34,10 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 |---|---|---|---|
 | `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
 | `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
-| `hybrid2027.weeklyReport` | 1.6 (production) · 1.7 (branche Nutrition, section `nutrition` facultative) | `schemas/weekly-report.schema.json` | schémas 1.5 et 1.6 figés dans `schemas/historique/` |
-| `hybrid2027.backup` | 1.0 (production) · 1.2 (branche Nutrition, journal compris) | aucun schéma, structure des stores | 1.0 et 1.1 restent acceptées |
+| `hybrid2027.weeklyReport` | 1.6 (production) · 1.8 (branche Nutrition, section `nutrition` facultative, suivi des analyses) | `schemas/weekly-report.schema.json` | schémas 1.5, 1.6 et 1.7 figés dans `schemas/historique/` |
+| `hybrid2027.backup` | 1.0 (production) · 1.3 (branche Nutrition, journal et photos) | aucun schéma, structure des stores | 1.0 à 1.2 restent acceptées |
 | `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | branche Nutrition seulement |
+| `hybrid2027.foodAnalysisRequest` / `foodAnalysisResult` | 1.0 | `schemas/food-analysis-request.schema.json`, `food-analysis-result.schema.json` | branche Nutrition seulement (V1.2.2) |
 
 Ces formats sont un **contrat** avec l'IA et avec les anciennes sauvegardes. Les spécifications (`docs/SPECIFICATION-FORMATS.md`, `docs/FORMATS.md`), les schémas (`schemas/`) et les exemples (`examples/`) sont les **références officielles**.
 

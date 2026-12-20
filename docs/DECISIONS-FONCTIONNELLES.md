@@ -137,6 +137,23 @@ Pris de façon autonome (DEV-07 : décisions techniques mineures), à confirmer 
 | NQ-10 | Toucher l'onglet Programme ou Nutrition ramène à Planification ou au Journal du jour. | P-NAV-D. |
 | NQ-11 | Bilan **1.7** : section `nutrition` facultative (option d'export « Nutrition », cochée par défaut), présente seulement si la semaine a un menu ou des repas documentés. | Rétrocompatible ; autorisation d'export. |
 
+## 3 quater. Choix d'implémentation du bloc « Nutrition intelligente » (V1.2.2 + V1.2.3, à valider)
+
+Mandat du 2026-12-20 (ChatGPT, validé par l'utilisatrice). Choix pris de façon autonome (DEV-07), à confirmer lors de la validation de fin de bloc. Publication reportée après les fêtes (cible : fin du bloc Organisation familiale, V1.2.4).
+
+| N° | Choix | Raison |
+|---|---|---|
+| NI-01 | Le suivi d'analyse vit **sur la consommation** (`analysis` dans `nutritionLogs`) : À analyser → En attente de résultat → Analysé ou À préciser. Un ancien « À analyser » (1.2.1) devient « À analyser » sans migration de données. | Pas de nouveau store pour un état ; compatibilité directe. |
+| NI-02 | Seuls les repas **remplacés** ou **hors menu** s'analysent (valeurs propres). Un repas du menu mangé (même modifié) garde les valeurs du menu. | Le menu fournit déjà les valeurs ; un ajout inconnu se note comme repas hors menu. |
+| NI-03 | Un repas passe « En attente de résultat » quand la demande est **copiée, téléchargée ou partagée**, pas quand elle est seulement affichée. | Refléter un envoi réel. |
+| NI-04 | Protection contre les résultats obsolètes par la **révision** du repas : toute correction (description, quantités, photos, valeurs) l'incrémente ; un résultat d'une révision antérieure est présenté « Obsolète », décoché, et ne s'applique que sur choix explicite. | Jamais d'écrasement silencieux (§ 3 du mandat). |
+| NI-05 | Anti-doublon par `resultId` mémorisé sur chaque repas ; un repas déjà analysé n'est remplacé que sur choix explicite. Application atomique des lignes cochées. | Imports idempotents. |
+| NI-06 | Photos **réduites** (1280 px au plus, JPEG 0,72), **6 au plus par repas**, store `foodPhotos` (base **v8**), en data URL. Supprimées avec le repas ; suppression groupée des photos des repas analysés. | Taille raisonnable sur iPhone ; sauvegarde JSON possible. |
+| NI-07 | Sauvegarde **1.3** : photos **incluses par défaut** ; bouton « Sauvegarde sans photos (plus légère) ». Restaurée sans photos, une sauvegarde garde les repas et signale les photos absentes. | Ne rien perdre par défaut, mais permettre un fichier léger. |
+| NI-08 | Photos transmises **séparément** : partage natif (feuille de partage iOS) ou téléchargement, chaque fichier nommé selon sa référence (`hyb-<id>.jpg`) citée dans la demande. | Jamais d'image dans les JSON (§ 3 du mandat). |
+| NI-09 | Bilan **1.8** : `summary.analysis` (renseignés, analysés, en attente, estimés, couverture) et `meals[].analysis`, facultatifs ; 1.7 figé. | Évolution rétrocompatible demandée (§ 7 du mandat). |
+| NI-10 | Les noms de repas s'affichent sur **deux lignes** au plus dans le Journal, les Menus et les Analyses. | § 6 du mandat. |
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -155,3 +172,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-19 | Validation finale de l’intégration approuvée par ChatGPT ; sauvegarde complète faite par l’utilisatrice ; **publication de la V1.1.5 stable autorisée** (fusion de `integration/v1.1.5` dans `main`). | Validée |
 | 2026-12-19 | **V1.1.5 publiée** (`main` `a3efc9a`) et validée par l’utilisatrice dans l’application publiée sur son iPhone (partie B). Étiquette `v1.1.5` autorisée ; intégration de la 1.1.5 dans la branche Nutrition autorisée. | Validée |
 | 2026-12-19 | Mandat « Nutrition quotidienne » (V1.2.0 + V1.2.1) reçu ; bloc développé en `1.2.1-rc.1` (NAV-01 à NAV-07, P-NAV-A à E, NUT-01 à NUT-03 ; choix NQ-01 à NQ-11). D-N1 remplacée par NAV-01. | Développé, validation fonctionnelle en attente |
+| 2026-12-20 | Mandat « Nutrition intelligente » (V1.2.2 AI Food Exchange + V1.2.3 Personal Food Library) reçu. Publication Nutrition reportée après les fêtes (cible : fin du bloc Organisation familiale, V1.2.4). V1.2.2 développée en `1.2.2-rc.1` (choix NI-01 à NI-10). | Développé, validation fonctionnelle en attente |

@@ -236,7 +236,7 @@ const dl2 = pg.waitForEvent('download'); await h.btn('JSON', true).click(); cons
 await pg.locator('label', { hasText: 'Nutrition (objectifs, repas prévus et consommés)' }).locator('input[type=checkbox]').check();
 await h.back();
 ok('J16', 'Bilan hebdomadaire JSON valide (1.7) avec Nutrition ; autorisation d’export respectée',
-  rep.schemaVersion === '1.7' && repOk && !!nd && nd.menus.length === 1 && wed?.consumed.kcal.value === Number(c12.v) && wed.planned.kcal.value === 1620 && wed.target.kcal === 2100 && wed.meals.spontaneous === 2 && wed.meals.pendingAnalysis === 1
+  /^1\.[7-9]$/.test(rep.schemaVersion) && repOk && !!nd && nd.menus.length === 1 && wed?.consumed.kcal.value === Number(c12.v) && wed.planned.kcal.value === 1620 && wed.target.kcal === 2100 && wed.meals.spontaneous === 2 && wed.meals.pendingAnalysis === 1
   && tue?.meals.notEaten === 1 && tue.meals.replaced === 1 && tue.meals.notLogged === 3 && nd.meals.some((m) => m.status === 'replaced' && m.pendingAnalysis && m.replacedMeal) && nd.meals.some((m) => m.status === 'not_logged') && nd.days.find((x) => x.date === '2027-01-08').meals.upcoming > 0
   && nd.summary.completenessPct !== null && /section nutrition/.test(rep.coachInstruction) && (!dm || /## Nutrition/.test(md) && /À ANALYSER/.test(md)) && !('nutrition' in rep2) && rep2.included.nutrition === false,
   `(schéma 1.7 ${repOk ? 'valide' : 'INVALIDE : ' + ajvErr} ; mercredi : objectif 2100, prévu 1620, consommé ${wed?.consumed.kcal.value} ; mardi : 1 pas mangé, 1 remplacé, ${tue?.meals.notLogged} non renseignés ; complétude ${nd?.summary.completenessPct} % ; option décochée → section absente)`);
@@ -260,7 +260,7 @@ const after17 = JSON.stringify({ p: await h.idb('nutritionPlans'), m: await h.id
 const b11 = JSON.parse(JSON.stringify(bk)); b11.schemaVersion = '1.1'; delete b11.data.nutritionLogs;
 await restore(file('sauvegarde-1.1.json', b11)); const l11 = (await logs()).length; const p11 = (await h.idb('nutritionPlans')).length;
 await restore(bp); const again = JSON.stringify({ p: await h.idb('nutritionPlans'), m: await h.idb('nutritionMeals'), l: await logs() });
-ok('J17', 'Sauvegarde et restauration (journal compris) ; sauvegarde 1.1 acceptée', bk.schemaVersion === '1.2' && bk.data.nutritionLogs.length === JSON.parse(before17).l.length && wiped === 0 && after17 === before17 && l11 === 0 && p11 >= 1 && again === before17,
+ok('J17', 'Sauvegarde et restauration (journal compris) ; sauvegarde 1.1 acceptée', /^1\.[2-9]$/.test(bk.schemaVersion) && bk.data.nutritionLogs.length === JSON.parse(before17).l.length && wiped === 0 && after17 === before17 && l11 === 0 && p11 >= 1 && again === before17,
   `(sauvegarde 1.2 : ${bk.data.nutritionLogs.length} consommations ; restauration à l’identique ; une sauvegarde 1.1 se restaure avec un journal vide)`);
 
 /* ============ J18. Intégration dans Aujourd'hui (compacte) ============ */
@@ -339,7 +339,7 @@ if (V115 && existsSync(join(V115, 'index.html'))) {
   await HH.sub('Historique'); const histOk = (await c.pg.locator('[data-program-space=history]').innerText()).length > 50;
   await HH.tab('Nutrition'); await HH.sub('Composition'); const bodyOk = /kg/.test(await c.pg.locator('[data-nutrition-body]').innerText());
   await c.ctx.close(); rmSync(p2, { recursive: true, force: true });
-  ok('J22', 'Migration depuis la V1.1.5 stable publiée, sans perte (IndexedDB v5 → v7)', m0.v === 5 && m1.v === 7 && !diff.length && ['nutritionPlans', 'nutritionMeals', 'nutritionLogs'].every((s) => m1.stores.includes(s)) && perfOk && histOk && bodyOk,
+  ok('J22', 'Migration depuis la V1.1.5 stable publiée, sans perte (IndexedDB v5 → v7)', m0.v === 5 && m1.v >= 7 && !diff.length && ['nutritionPlans', 'nutritionMeals', 'nutritionLogs'].every((s) => m1.stores.includes(s)) && perfOk && histOk && bodyOk,
     `(v${m0.v} → v${m1.v} : 3 magasins Nutrition ajoutés ; ${ST.length - 2} magasins Training et Wellness identiques${diff.length ? ' SAUF ' + diff.join(', ') : ''} ; performances, historique et composition accessibles)`);
 } else ok('J22', 'Migration depuis la V1.1.5 stable', false, '(build 1.1.5 absent)');
 

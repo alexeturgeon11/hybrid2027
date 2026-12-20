@@ -25,6 +25,7 @@ const extract = (zip) => {
 extract(join(root, 'tests/fixtures/builds.zip'));
 extract(join(root, 'tests/fixtures/build-1.1.5-rc.4.zip')); // V1.2.0 : RC4 telle que publiée (base v5), pour la migration v5 → v6
 extract(join(root, 'tests/fixtures/build-1.1.5.zip')); // V1.2.1 : V1.1.5 stable publiée sur main (base v5), pour la migration v5 → v7
+extract(join(root, 'tests/fixtures/build-1.2.1-rc.1.zip')); // V1.2.2 : 1.2.1-rc.1 (base v7, journal), pour la migration v7 → v8
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -47,6 +48,7 @@ steps.push(
   { id: 'nutrition-logic', label: 'Nutrition : logique (valeurs inconnues, portions, import atomique, chevauchements, journal alimentaire)', cmd: 'npx tsx scripts/test-nutrition.ts' },
   { id: 'v1.2.0', label: 'V1.2.0 — Nutrition Foundation & Meal Planning (24 tests d’acceptation, migration depuis la RC4)', cmd: `node scripts/e2e-v120.mjs "${B('1.1.5-rc.4')}"` },
   { id: 'v1.2.1', label: 'V1.2.1 — Nutrition quotidienne (navigation à 5 onglets, journal alimentaire, bilan 1.7, migration depuis la V1.1.5 stable)', cmd: `node scripts/e2e-v121.mjs "${B('1.1.5')}"` },
+  { id: 'v1.2.2', label: 'V1.2.2 — Analyse alimentaire assistée (photos, demandes et résultats d’analyse, doublons, résultats obsolètes, bilan 1.8, sauvegarde 1.3, migration depuis la 1.2.1-rc.1)', cmd: `node scripts/e2e-v122.mjs "${B('1.2.1-rc.1')}"` },
 );
 const out = [];
 for (const s of steps) {

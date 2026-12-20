@@ -1,6 +1,6 @@
 # HYBRID 2027 — Spécification des formats JSON (référence pour le coach IA)
 
-Version de référence : **bloc « Nutrition quotidienne »** (V1.2.0 + V1.2.1, version candidate, application `1.2.1-rc.1`). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.7** (section facultative `nutrition`, § 14). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.2** (journal alimentaire ajouté). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
+Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.8** (section facultative `nutrition`, § 14). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.3** (photos de repas ajoutées). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
 Chaque exemple est validé à la fois par son schéma et par l'application (`npm test`, étape « Contrats JSON »).
 
 ## Contrats stables (RC1)
@@ -9,9 +9,11 @@ Chaque exemple est validé à la fois par son schéma et par l'application (`npm
 |---|---|---|---|---|
 | `hybrid2027.program` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `program.schema.json` |
 | `hybrid2027.adjustment` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `adjustment.schema.json` |
-| `hybrid2027.weeklyReport` | Application → coach | **1.7** | 1.6 (V1.1.5 stable) figé ; **1.7 (V1.2.1)** : section facultative `nutrition` ; les bilans 1.5 et 1.6 restent valides (§ 12, § 14) | `weekly-report.schema.json` (1.7) · `historique/weekly-report-1.6.schema.json` et `historique/weekly-report-1.5.schema.json` (figés) |
+| `hybrid2027.weeklyReport` | Application → coach | **1.8** | 1.6 (V1.1.5 stable) figé ; 1.7 (V1.2.1) : section facultative `nutrition` ; **1.8 (V1.2.2)** : suivi des analyses ; les bilans 1.5 à 1.7 restent valides (§ 12, § 14) | `weekly-report.schema.json` (1.8) · `historique/weekly-report-1.7.schema.json`, `-1.6` et `-1.5` (figés) |
+| `hybrid2027.foodAnalysisRequest` | Application → coach | **1.0** | **nouveau (V1.2.2)** : demande d'analyse d'un ou plusieurs repas (§ 15) | `food-analysis-request.schema.json` |
+| `hybrid2027.foodAnalysisResult` | Coach → application | **1.0** | **nouveau (V1.2.2)** : valeurs estimées, hypothèses, incertitude, questions (§ 15) | `food-analysis-result.schema.json` |
 | `hybrid2027.nutritionPlan` | Coach → application | **1.0** | **nouveau (V1.2.0)** : menu hebdomadaire planifié (§ 13) | `nutrition-plan.schema.json` |
-| `hybrid2027.backup` | Sauvegarde complète | **1.2** | interne ; 1.1 ajoute `nutritionPlans` et `nutritionMeals`, 1.2 ajoute `nutritionLogs` (journal) ; les sauvegardes de toutes les versions depuis la V1.0 se restaurent (sections absentes = vides) | — |
+| `hybrid2027.backup` | Sauvegarde complète | **1.3** | interne ; 1.1 ajoute `nutritionPlans` et `nutritionMeals`, 1.2 ajoute `nutritionLogs` (journal), 1.3 ajoute `foodPhotos` (photos, sauf sauvegarde « sans photos ») ; les sauvegardes de toutes les versions depuis la V1.0 se restaurent (sections absentes = vides) | — |
 
 **Politique de version du bilan.** Un ajout facultatif et rétrocompatible incrémente la version mineure (1.6…). Un changement incompatible (champ retiré, sens d'un champ modifié) passerait à 2.0. Il serait documenté ici et proposé avant d'être appliqué, avec une période où l'ancienne version reste exportable. La RC1 n'apporte aucun changement incompatible. La RC4 passe à **1.6** par ajout seulement : le bilan 1.5 ne pouvait pas représenter un entraînement réalisé sans séance prescrite (§ 12).
 
@@ -486,3 +488,30 @@ Bloc `nutrition`, présent seulement si l'option « Nutrition (objectifs, repas 
 - `meals[]` : chaque repas documenté (`eaten_as_planned`, `eaten_modified`, `replaced`, `not_eaten`, `eaten` = hors menu) et chaque repas passé **non renseigné** (`not_logged`) ; portion, ajouts, `pendingAnalysis` (« à analyser », V1.2.2), repas prévu remplacé (`replacedMeal`).
 
 Règles : un repas non renseigné n'est pas un repas manqué ; « pas mangé » = 0 réel ; aucune donnée de photo, aucune analyse avancée. La consigne du coach (`coachInstruction`) rappelle de ne proposer ni restriction ni compensation calorique. Un bilan 1.6 ou 1.5 reste valide avec le schéma 1.7 ; le schéma 1.6 est figé dans `schemas/historique/`.
+
+**1.8 (application 1.2.2).** Ajouts facultatifs : `summary.analysis` (`eatenEntries`, `withValues` = repas mangés aux calories entièrement connues, `analyzed`, `pending` = `toAnalyze` + `awaiting` + `needsInfo`, `estimated` = valeurs de source `ai_estimate`, `withPhotos`, `coveragePct` = `withValues` / `eatenEntries`) et, pour chaque repas, `quantities` et `analysis` (`status` : `to_analyze`, `awaiting`, `analyzed`, `needs_info` ou `none` ; nombre de photos, incertitude, hypothèses, questions ouvertes, provenance, `resultId`). Aucune photo, aucune image. Un bilan 1.7 reste valide avec le schéma 1.8 ; le schéma 1.7 est figé dans `schemas/historique/weekly-report-1.7.schema.json`.
+
+## 15. Analyse alimentaire (`hybrid2027.foodAnalysisRequest` et `hybrid2027.foodAnalysisResult` 1.0)
+
+Échange **manuel** (V1.2.2) : l'application prépare une demande, l'utilisatrice la colle (ou la joint) dans sa conversation avec le coach IA, avec les photos ; le coach répond par un résultat que l'utilisatrice importe dans Nutrition › Journal › Analyses des repas. Aucune connexion directe à une API, aucun envoi automatique. Code : `src/logic/foodAnalysis.ts`, `src/logic/photos.ts`. Schémas : `food-analysis-request.schema.json`, `food-analysis-result.schema.json`. Exemples : `exemple-demande-analyse.json`, `exemple-resultat-analyse.json`.
+
+### 15.1 Demande (application → coach)
+- `requestId` : identifiant stable de la demande. `instruction` : consigne au coach. `responseFormat` : format attendu en retour.
+- `meals[]` : un ou plusieurs repas **réellement mangés** (remplacés ou hors menu) dont les valeurs sont à estimer : `mealRef` (identifiant stable du repas dans le journal), `revision` (révision du repas au moment de la demande), `date` réelle (locale) et heure, catégorie, contexte (`replaced` avec le repas du menu remplacé, ou `spontaneous`), nom, description, `quantities` (texte libre), `knownValues` (souvent `null`), ajouts, `photos[]` (`ref` = nom du fichier joint, `kind` = `meal` ou `label` pour une étiquette nutritionnelle), et, après « À préciser », `previousQuestions` et `clarification`.
+- **Photos** : jamais dans le JSON. L'application les réduit (1280 px au plus, JPEG) et les garde sur l'appareil ; l'utilisatrice les partage ou les télécharge séparément, chaque fichier portant le nom `ref`.
+
+### 15.2 Résultat (coach → application)
+- `resultId` (obligatoire, unique : anti-doublon), `requestId`, `createdAt`, `analyst` (`name`, `model` : provenance).
+- `results[]` : `mealRef` et `revision` **repris tels quels**, `status` (`analyzed` = au moins une valeur estimée ; `needs_info` = informations insuffisantes, au moins une question), `values` (kcal, protéines, glucides, lipides, fibres ; `null` = impossible à estimer, jamais 0 par défaut), `items[]` (détail facultatif), `assumptions[]`, `uncertainty` (`low`, `medium`, `high`), `questions[]`, `basis[]` (`description`, `quantities`, `photo`, `label`, `library`, `plan`, `other`), `name` (indicatif).
+
+### 15.3 Import du résultat
+Validation complète (format, identifiants, statuts, nombres positifs et vraisemblables, questions obligatoires pour `needs_info`, repas en double) → **aperçu** ligne par ligne → application des seules lignes cochées, **en une transaction**. États d'une ligne :
+- **Prêt** : appliqué par défaut.
+- **Obsolète** : la révision du repas a changé depuis la demande (repas modifié). Décoché ; appliqué seulement sur choix explicite. Un résultat ancien n'écrase jamais un repas modifié en silence.
+- **Déjà analysé** : le repas a déjà une estimation ; décoché (remplacement sur choix explicite).
+- **Déjà appliqué** (même `resultId`), **introuvable**, **rien à estimer** : non applicables.
+
+Une ligne appliquée remplace les valeurs du repas (source `ai_estimate`), conserve le résultat (hypothèses, incertitude, questions, provenance, révision analysée) et incrémente la révision du repas. `needs_info` : le repas reste « À préciser », valeurs inconnues ; les précisions saisies accompagnent la demande suivante.
+
+### 15.4 États d'analyse d'un repas
+`to_analyze` (À analyser) → `awaiting` (En attente de résultat, dès que la demande est copiée, téléchargée ou partagée) → `analyzed` (Analysé) ou `needs_info` (À préciser). Un repas en attente reste une consommation réelle ; ses valeurs inconnues ne sont jamais comptées comme zéro. Un ancien « À analyser » de la 1.2.1 devient `to_analyze`.

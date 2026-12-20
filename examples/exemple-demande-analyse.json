@@ -1,0 +1,63 @@
+{
+  "format": "hybrid2027.foodAnalysisRequest",
+  "schemaVersion": "1.0",
+  "requestId": "far-exemple-2027-01-06",
+  "createdAt": "2027-01-06T20:15:00.000Z",
+  "app": { "name": "HYBRID 2027", "version": "1.2.2-rc.1" },
+  "instruction": "Estime les valeurs nutritionnelles de chaque repas (kcal, protéines, glucides, lipides et, si possible, fibres) pour la quantité réellement mangée, à partir de la description, des quantités approximatives et des photos jointes (nommées selon photos[].ref ; une photo « label » est une étiquette nutritionnelle). Réponds uniquement par un JSON au format hybrid2027.foodAnalysisResult 1.0 : reprends requestId, et pour chaque repas mealRef et revision à l’identique. Utilise null pour une valeur que tu ne peux pas estimer (jamais 0 par défaut). Indique tes hypothèses, ton niveau d’incertitude (low, medium, high) et les éléments utilisés (basis). Si l’information est insuffisante, réponds status « needs_info » avec des questions de clarification plutôt que d’inventer. Aucun jugement, aucune restriction ni compensation calorique.",
+  "responseFormat": { "format": "hybrid2027.foodAnalysisResult", "schemaVersion": "1.0" },
+  "photosNote": "Les photos sont transmises séparément de ce JSON ; chaque fichier porte le nom indiqué dans photos[].ref.",
+  "meals": [
+    {
+      "mealRef": "eat:exemple-menu-2027-s01#1:d3-din",
+      "revision": 1,
+      "date": "2027-01-06",
+      "time": "12:15",
+      "category": "lunch",
+      "categoryLabel": "Dîner",
+      "context": "replaced",
+      "contextLabel": "Remplacé",
+      "plannedMeal": "Bol de quinoa, poulet et légumes rôtis",
+      "name": "Sandwich au poulet du café",
+      "description": "Sandwich au poulet grillé sur pain ciabatta, mayonnaise, laitue et tomate (exemple fictif).",
+      "quantities": "1 sandwich, environ 20 cm",
+      "knownValues": { "kcal": null, "proteinG": null, "carbsG": null, "fatG": null, "fiberG": null },
+      "extras": [],
+      "photos": [{ "ref": "hyb-ph-exemple1.jpg", "kind": "meal" }]
+    },
+    {
+      "mealRef": "eat-exemple-collation",
+      "revision": 2,
+      "date": "2027-01-06",
+      "time": "15:30",
+      "category": "snack_pm",
+      "categoryLabel": "Collation PM",
+      "context": "spontaneous",
+      "contextLabel": "Hors menu",
+      "plannedMeal": null,
+      "name": "Barre protéinée",
+      "description": null,
+      "quantities": "1 barre",
+      "knownValues": { "kcal": null, "proteinG": null, "carbsG": null, "fatG": null, "fiberG": null },
+      "extras": [],
+      "photos": [{ "ref": "hyb-ph-exemple2.jpg", "kind": "label" }]
+    },
+    {
+      "mealRef": "eat-exemple-souper",
+      "revision": 1,
+      "date": "2027-01-05",
+      "time": null,
+      "category": "dinner",
+      "categoryLabel": "Souper",
+      "context": "spontaneous",
+      "contextLabel": "Hors menu",
+      "plannedMeal": null,
+      "name": "Pâtes chez des amis",
+      "description": "Pâtes avec une sauce crémeuse",
+      "quantities": null,
+      "knownValues": { "kcal": null, "proteinG": null, "carbsG": null, "fatG": null, "fiberG": null },
+      "extras": [],
+      "photos": []
+    }
+  ]
+}

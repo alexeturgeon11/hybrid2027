@@ -5,14 +5,17 @@ import Ajv from 'ajv';
 import { validateProgram } from '../src/logic/importProgram';
 import { parseAdjustment } from '../src/logic/adjust';
 import { parseNutritionPlan } from '../src/logic/importNutrition';
+import { parseAnalysisResult } from '../src/logic/foodAnalysis';
 const sc = (f: string) => ({ ...JSON.parse(readFileSync('schemas/' + f, 'utf8')), $schema: 'http://json-schema.org/draft-07/schema#' });
 const ajv = new Ajv({ allErrors: true, unknownFormats: 'ignore', logger: false });
-for (const f of ['program.schema.json', 'adjustment.schema.json', 'weekly-report.schema.json', 'nutrition-plan.schema.json']) ajv.addSchema(sc(f), f);
+for (const f of ['program.schema.json', 'adjustment.schema.json', 'weekly-report.schema.json', 'nutrition-plan.schema.json', 'food-analysis-request.schema.json', 'food-analysis-result.schema.json']) ajv.addSchema(sc(f), f);
 const j = (f: string) => JSON.parse(readFileSync('examples/' + f, 'utf8'));
 const sc15 = { ...sc('historique/weekly-report-1.5.schema.json'), $id: 'weekly-report-1.5' };
 ajv.addSchema(sc15, 'weekly-report-1.5');
 const sc16 = { ...sc('historique/weekly-report-1.6.schema.json'), $id: 'weekly-report-1.6' };
 ajv.addSchema(sc16, 'weekly-report-1.6');
+const sc17 = { ...sc('historique/weekly-report-1.7.schema.json'), $id: 'weekly-report-1.7' };
+ajv.addSchema(sc17, 'weekly-report-1.7');
 let bad = false;
 const chk = (f: string, s: string) => { const ok = ajv.validate(s, j(f)); console.log(`${ok ? "✅" : "❌"} schéma  ${f} → ${s}`); if (!ok) { bad = true; console.log(ajv.errors); } };
 chk('exemple-programme-1-semaine.json', 'program.schema.json');
@@ -24,16 +27,24 @@ chk('exemple-bilan-v1.6-supplementaires.json', 'weekly-report.schema.json');
 chk('exemple-bilan-v1.6-supplementaires.json', 'weekly-report-1.6');
 // V1.2.1 : bilan 1.7 avec section Nutrition (facultative)
 chk('exemple-bilan-v1.7-nutrition.json', 'weekly-report.schema.json');
+chk('exemple-bilan-v1.7-nutrition.json', 'weekly-report-1.7');
+// V1.2.2 : bilan 1.8 (suivi des analyses)
+chk('exemple-bilan-v1.8-analyses.json', 'weekly-report.schema.json');
 // Rétrocompatibilité : les bilans 1.5 restent valides avec le schéma 1.6 ; le schéma 1.5 figé valide toujours ses exemples
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report.schema.json');
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report-1.5');
 // V1.2.0 : menu hebdomadaire (hybrid2027.nutritionPlan 1.0)
 chk('exemple-menu-7-jours.json', 'nutrition-plan.schema.json');
+// V1.2.2 : demande et résultat d'analyse alimentaire
+chk('exemple-demande-analyse.json', 'food-analysis-request.schema.json');
+chk('exemple-resultat-analyse.json', 'food-analysis-result.schema.json');
 const v = validateProgram(j('exemple-programme-1-semaine.json'));
 console.log(`${v.ok ? '✅' : '❌'} app     programme : ${v.errors.length} erreur(s), ${v.warnings.length} avertissement(s)`, v.errors, v.warnings);
 const a = parseAdjustment(j('exemple-ajustement-semaine-2.json'), v.content!, 1);
 console.log(`${a.ok ? '✅' : '❌'} app     ajustement : ${a.errors.length} erreur(s)`, a.errors, a.warnings);
 const n = parseNutritionPlan(j('exemple-menu-7-jours.json'));
 console.log(`${n.ok ? '✅' : '❌'} app     menu : ${n.errors.length} erreur(s), ${n.warnings.length} remarque(s), ${n.stats?.days} journées, ${n.stats?.meals} repas, ${n.stats?.recipes} recettes`, n.errors, n.warnings);
-if (!v.ok || !a.ok || !n.ok) bad = true;
+const fr = parseAnalysisResult(j('exemple-resultat-analyse.json'));
+console.log(`${fr.ok ? '✅' : '❌'} app     résultat d’analyse : ${fr.errors.length} erreur(s), ${fr.lines.length} repas (${fr.lines.filter((l) => l.status === 'needs_info').length} à préciser)`, fr.errors);
+if (!v.ok || !a.ok || !n.ok || !fr.ok) bad = true;
 process.exit(bad ? 1 : 0);

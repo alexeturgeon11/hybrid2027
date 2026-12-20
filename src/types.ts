@@ -817,6 +817,58 @@ export interface PlannedMealRecord {
   updatedAt: ISODateTime;
 }
 
+/* ----------------------------- Analyse alimentaire assistée (v1.2.2) ----------------------------- */
+
+/**
+ * États d'une analyse. Absence d'analyse et pendingAnalysis = à analyser (compatibilité 1.2.1).
+ * Un repas en attente reste une consommation réelle : ses valeurs inconnues restent null, jamais 0.
+ */
+export type AnalysisStatus = 'to_analyze' | 'awaiting' | 'analyzed' | 'needs_info';
+export const ANALYSIS_LABELS: Record<AnalysisStatus, string> = { to_analyze: 'À analyser', awaiting: 'En attente de résultat', analyzed: 'Analysé', needs_info: 'À préciser' };
+export type Uncertainty = 'low' | 'medium' | 'high';
+export const UNCERTAINTY_LABELS: Record<Uncertainty, string> = { low: 'faible', medium: 'moyenne', high: 'élevée' };
+
+/** Résultat d'analyse appliqué à un repas (copie de hybrid2027.foodAnalysisResult, après validation par l'utilisatrice). */
+export interface AppliedAnalysis {
+  resultId: string;
+  requestId?: string;
+  status: 'analyzed' | 'needs_info';
+  name?: string;                 // nom proposé par le coach (indicatif)
+  values: NutritionValues;       // source « ai_estimate »
+  items?: FoodItemPortion[];
+  assumptions: string[];
+  uncertainty?: Uncertainty;
+  questions: string[];
+  basis?: string[];              // description, quantities, photo, label…
+  analyst?: { name?: string; model?: string };
+  analyzedRevision: number;      // révision du repas analysée
+  createdAt?: ISODateTime;       // date du résultat (coach)
+  appliedAt: ISODateTime;
+}
+export interface MealAnalysis {
+  status: AnalysisStatus;
+  requestId?: string;
+  requestedAt?: ISODateTime;
+  requestedRevision?: number;    // révision du repas au moment de la demande
+  clarification?: string;        // réponses de l'utilisatrice aux questions (envoyées avec la demande suivante)
+  result?: AppliedAnalysis;
+  appliedResults?: string[];     // resultId déjà appliqués (anti-doublon)
+}
+
+/** Store foodPhotos (v8, app 1.2.2) : photo réduite, conservée localement, associée à un repas du journal. */
+export interface FoodPhotoRecord {
+  id: string;
+  logId: string;
+  kind: 'meal' | 'label';
+  ref: string;                   // nom de fichier transmis séparément du JSON (ex. hyb-ph-xxxx.jpg)
+  dataUrl: string;               // JPEG réduit (côté le plus long ≤ 1280 px)
+  width: number;
+  height: number;
+  bytes: number;
+  isDemo?: boolean;
+  createdAt: ISODateTime;
+}
+
 /* ----------------------------- Journal alimentaire (v1.2.1) ----------------------------- */
 
 /** Ce qui s'est réellement passé pour un repas. « eaten » = repas spontané (hors menu). Absence d'enregistrement = non renseigné. */
@@ -858,7 +910,10 @@ export interface MealConsumptionRecord {
   planned?: PlannedSnapshot;
   ownValues?: NutritionValues;   // valeurs du repas remplacé ou spontané, si connues (null = inconnu)
   extras?: FoodItemPortion[];    // aliments ou compléments ajoutés
-  pendingAnalysis?: boolean;     // « À analyser » : valeurs inconnues, à estimer plus tard (échange IA prévu en V1.2.2)
+  pendingAnalysis?: boolean;     // vrai tant que l'analyse n'est pas faite (statuts to_analyze, awaiting, needs_info)
+  quantities?: string;           // V1.2.2 : quantités approximatives, en texte libre (« 1 bol », « environ 150 g »)
+  photoIds?: string[];           // V1.2.2 : photos locales (store foodPhotos), jamais dans les JSON d'échange
+  analysis?: MealAnalysis;       // V1.2.2 : suivi de l'analyse par le coach IA (échange manuel)
   revision: number;
   changes: { at: ISODateTime; detail: string }[];
   isDemo?: boolean;

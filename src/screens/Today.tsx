@@ -354,7 +354,7 @@ export function TodayScreen() {
       <WeekPreview c={c} progId={prog.id} today={today} n={n} total={weeks.length} />
       {(isSunday || within === 'after') && (
         <button className="card tight soft mt8" style={{ width: '100%', textAlign: 'left' }} onClick={() => setTab('coaching')}>
-          <div className="row"><Icon name="coach" /><div className="grow small"><b>Bilan hebdomadaire prêt</b> · répondez aux questions et exportez-le</div><Icon name="chev" size={16} /></div>
+          <div className="row"><Icon name="coach" size={22} /><div className="grow small"><b>Bilan hebdomadaire prêt</b> · répondez aux questions et exportez-le</div><Icon name="chev" size={16} /></div>
         </button>
       )}
       <CheckinCards today={today} />

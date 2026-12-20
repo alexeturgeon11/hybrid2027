@@ -14,9 +14,9 @@
  *  • null = inconnu, jamais additionné comme 0 ; « Pas mangé » = réellement rien ;
  *  • aucune pénalité, aucune compensation, aucun objectif recalculé.
  */
-import type { ConsumptionStatus, FoodItemPortion, ISODate, MealCategory, MealConsumptionRecord, NutritionValues, PlannedMealRecord } from '../types';
+import type { AnalysisStatus, ConsumptionStatus, FoodItemPortion, FoodPhotoRecord, ISODate, MealCategory, MealConsumptionRecord, NutritionValues, PlannedMealRecord } from '../types';
 import { CONSUMPTION_LABELS } from '../types';
-import { getState, write } from '../db';
+import { getState, write, WriteOp } from '../db';
 import { todayISO, uid } from './dates';
 import { Totals, dayOrder, emptyTotals, fmtServings, mealTotals, mealsOn, mergeTotals, sumMeals, MACROS } from './nutrition';
 
@@ -32,6 +32,15 @@ export function findLog(m: Pick<PlannedMealRecord, 'id' | 'planRecordId' | 'sour
 }
 export const logForMeal = (plannedMealId: string) => { const m = getState().nutritionMeals.find((x) => x.id === plannedMealId); return m ? findLog(m) : getState().nutritionLogs.find((l) => l.id === logIdFor(plannedMealId)); };
 export const getLog = (id: string) => getState().nutritionLogs.find((l) => l.id === id);
+
+/** État d'analyse d'une consommation (V1.2.2). Un ancien « À analyser » (1.2.1) sans suivi = to_analyze. */
+export function analysisStatus(l: Pick<MealConsumptionRecord, 'analysis' | 'pendingAnalysis' | 'status'>): AnalysisStatus | undefined {
+  if (l.status === 'not_eaten') return undefined;
+  if (l.analysis?.status) return l.analysis.status;
+  return l.pendingAnalysis ? 'to_analyze' : undefined;
+}
+/** Repas dont les valeurs peuvent être estimées par le coach : remplacés ou hors menu. */
+export const isAnalyzable = (l: Pick<MealConsumptionRecord, 'status'>) => l.status === 'replaced' || l.status === 'eaten';
 export const logsOn = (date: ISODate) => getState().nutritionLogs.filter((l) => l.date === date);
 
 /** Confirmation possible aujourd'hui et pour les jours passés (rétroactive), jamais pour un jour futur. */
@@ -88,13 +97,15 @@ export async function confirmDay(date: ISODate): Promise<number> {
 
 /** Annule la confirmation (ou le « pas mangé ») : le repas redevient non renseigné. Le repas prévu n'est pas touché. */
 export async function unconfirm(logId: string) {
-  if (!getLog(logId)) return;
-  await write([{ store: 'nutritionLogs', del: [logId] }]);
+  const l = getLog(logId);
+  if (!l) return;
+  const ph = (l.photoIds || []).filter((id) => getState().foodPhotos.some((p) => p.id === id));
+  await write([{ store: 'nutritionLogs', del: [logId] }, ...(ph.length ? [{ store: 'foodPhotos' as const, del: ph }] : [])]);
 }
 
 export async function markNotEaten(plannedMealId: string) {
   const ex = logForMeal(plannedMealId);
-  if (ex) { await saveLog({ ...ex, status: 'not_eaten', servings: undefined, extras: undefined, ownValues: undefined, pendingAnalysis: undefined }, 'Pas mangé'); return; }
+  if (ex) { await saveLog({ ...ex, status: 'not_eaten', servings: undefined, extras: undefined, ownValues: undefined, pendingAnalysis: undefined, analysis: undefined }, 'Pas mangé'); return; }
   const m = guardMeal(plannedMealId);
   await write([{ store: 'nutritionLogs', put: [newLog(m, 'not_eaten')] }]);
 }
@@ -108,10 +119,13 @@ export function draftFor(plannedMealId: string): MealConsumptionRecord {
 }
 
 /** Enregistre une consommation (création ou correction) ; chaque correction est journalisée. */
-export async function saveLog(log: MealConsumptionRecord, detail?: string) {
+export async function saveLog(log: MealConsumptionRecord, detail?: string, photos: { put?: FoodPhotoRecord[]; del?: string[] } = {}) {
   if (!canLog(log.date)) throw new Error('Impossible de documenter un jour à venir.');
   if (log.servings !== undefined && !(log.servings > 0 && log.servings <= 20)) throw new Error('Portion invalide (entre 0 et 20).');
   for (const e of log.extras || []) if (!e.name.trim()) throw new Error('Chaque aliment ajouté doit avoir un nom.');
+  const delPh = new Set(photos.del || []);
+  const photoIds = [...(log.photoIds || []).filter((p) => !delPh.has(p)), ...(photos.put || []).map((p) => p.id).filter((id) => !(log.photoIds || []).includes(id))];
+  if (photoIds.length > 6) throw new Error('Au plus 6 photos par repas.');
   const prev = getLog(log.id);
   const at = now();
   const st = log.status;
@@ -121,14 +135,28 @@ export async function saveLog(log: MealConsumptionRecord, detail?: string) {
     ownValues: st === 'replaced' || st === 'eaten' ? log.ownValues : undefined,
     extras: st === 'not_eaten' ? undefined : (log.extras || []).length ? log.extras : undefined,
     pendingAnalysis: st === 'not_eaten' ? undefined : log.pendingAnalysis || undefined,
+    analysis: syncAnalysis(log),
+    quantities: st === 'not_eaten' ? undefined : log.quantities?.trim() || undefined,
+    photoIds: photoIds.length ? photoIds : undefined,
     revision: prev ? (prev.revision || 1) + 1 : log.revision || 1,
     changes: prev ? [...(prev.changes || []), { at, detail: detail || describe(log) }] : log.changes?.length ? log.changes : [{ at, detail: detail || describe(log) }],
     updatedAt: at,
   });
   // « Mangé comme prévu » sans changement de portion ni ajout ; sinon « modifié »
   if (clean.status === 'eaten_as_planned' && (clean.servings !== clean.planned?.plannedServings || (clean.extras || []).length)) clean.status = 'eaten_modified';
-  await write([{ store: 'nutritionLogs', put: [clean] }]);
+  const ops: WriteOp[] = [{ store: 'nutritionLogs', put: [clean] }];
+  if ((photos.put || []).length || delPh.size) ops.push({ store: 'foodPhotos', put: (photos.put || []).map((p) => ({ ...p, logId: clean.id })), del: [...delPh] });
+  await write(ops);
   return clean;
+}
+
+/** Garde le suivi d'analyse cohérent avec « À analyser » choisi par l'utilisatrice. */
+function syncAnalysis(l: MealConsumptionRecord) {
+  const a = l.analysis;
+  if (l.status === 'not_eaten') return undefined;
+  if (!l.pendingAnalysis) return a && a.status === 'analyzed' ? a : undefined; // résolu à la main : plus d'attente
+  if (a?.status === 'analyzed') return { ...a, status: 'to_analyze' as const }; // à refaire
+  return a;
 }
 
 function describe(l: MealConsumptionRecord): string {
@@ -142,18 +170,21 @@ function describe(l: MealConsumptionRecord): string {
 }
 
 /** Repas spontané (hors menu). Sans valeurs connues, il est marqué « À analyser » : rien n'est inventé. */
-export async function addSpontaneous(p: { date: ISODate; category: MealCategory; time?: string; name: string; description?: string; values?: NutritionValues; pendingAnalysis?: boolean }) {
+export async function addSpontaneous(p: { date: ISODate; category: MealCategory; time?: string; name: string; description?: string; quantities?: string; values?: NutritionValues; pendingAnalysis?: boolean; photos?: Omit<FoodPhotoRecord, 'logId'>[]; extra?: Partial<MealConsumptionRecord> }) {
   if (!canLog(p.date)) throw new Error('Impossible de documenter un jour à venir.');
-  const name = p.name.trim() || p.description?.trim().slice(0, 60) || '';
-  if (!name) throw new Error('Indiquez un nom ou une description.');
+  const photos = p.photos || [];
+  if (photos.length > 6) throw new Error('Au plus 6 photos par repas.');
+  const name = p.name.trim() || p.description?.trim().slice(0, 60) || (photos.length ? (photos.some((x) => x.kind === 'meal') ? 'Repas en photo' : 'Produit (étiquette en photo)') : '');
+  if (!name) throw new Error('Indiquez un nom, une description ou ajoutez une photo.');
   const known = p.values && MACROS.some((k) => typeof (p.values as any)[k] === 'number');
   const at = now();
   const log: MealConsumptionRecord = strip({
     id: uid('eat'), date: p.date, origin: 'spontaneous', category: p.category, time: p.time || undefined, name, description: p.description?.trim() || undefined,
     status: 'eaten', ownValues: known ? p.values : undefined, pendingAnalysis: p.pendingAnalysis || !known || undefined,
-    revision: 1, changes: [{ at, detail: 'Repas hors menu ajouté' }], confirmedAt: at, createdAt: at, updatedAt: at,
+    quantities: p.quantities?.trim() || undefined, photoIds: photos.length ? photos.map((x) => x.id) : undefined,
+    revision: 1, changes: [{ at, detail: 'Repas hors menu ajouté' }], confirmedAt: at, createdAt: at, updatedAt: at, ...(p.extra || {}),
   } as MealConsumptionRecord);
-  await write([{ store: 'nutritionLogs', put: [log] }]);
+  await write([{ store: 'nutritionLogs', put: [log] }, ...(photos.length ? [{ store: 'foodPhotos' as const, put: photos.map((x) => ({ ...x, logId: log.id })) }] : [])]);
   return log;
 }
 
@@ -199,7 +230,7 @@ export interface DayJournal {
   entries: JournalEntry[];
   planned: Totals;               // repas prévus du jour (portions prévues actuelles)
   consumed: Totals;              // consommations enregistrées seulement
-  counts: { planned: number; documented: number; asPlanned: number; modified: number; replaced: number; notEaten: number; notLogged: number; spontaneous: number; pendingAnalysis: number };
+  counts: { planned: number; documented: number; asPlanned: number; modified: number; replaced: number; notEaten: number; notLogged: number; spontaneous: number; pendingAnalysis: number; toAnalyze: number; awaiting: number; needsInfo: number; analyzed: number };
 }
 
 /** Journal d'une journée : repas prévus (avec leur consommation éventuelle) + consommations hors menu ou détachées du menu. */
@@ -224,6 +255,8 @@ export function dayJournal(date: ISODate): DayJournal {
       planned: pl.length, documented: pl.filter((e) => e.log).length, asPlanned: st('eaten_as_planned'), modified: st('eaten_modified'), replaced: st('replaced'),
       notEaten: st('not_eaten'), notLogged: pl.filter((e) => !e.log).length, spontaneous: logs.filter((l) => l.origin === 'spontaneous').length,
       pendingAnalysis: logs.filter((l) => l.pendingAnalysis).length,
+      toAnalyze: logs.filter((l) => analysisStatus(l) === 'to_analyze').length, awaiting: logs.filter((l) => analysisStatus(l) === 'awaiting').length,
+      needsInfo: logs.filter((l) => analysisStatus(l) === 'needs_info').length, analyzed: logs.filter((l) => analysisStatus(l) === 'analyzed').length,
     },
   };
 }

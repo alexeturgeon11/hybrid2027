@@ -9,13 +9,13 @@
  */
 import type {
   BodyCompEntry, ProgramRecord, ProgramVersion, RecoveryEntry, ReferenceEntry,
-  SessionLog, Settings, WeeklyReviewRecord, RecoveryActivityDef, RecoveryActivityLog, SymptomEpisode, SymptomObservation, CareVisit, RehabPrescription, RehabVersion, RehabCompletion, TrainingRestriction, ReadinessSnapshot, NutritionPlanRecord, PlannedMealRecord, MealConsumptionRecord,
+  SessionLog, Settings, WeeklyReviewRecord, RecoveryActivityDef, RecoveryActivityLog, SymptomEpisode, SymptomObservation, CareVisit, RehabPrescription, RehabVersion, RehabCompletion, TrainingRestriction, ReadinessSnapshot, NutritionPlanRecord, PlannedMealRecord, MealConsumptionRecord, FoodPhotoRecord,
 } from './types';
 import { DEFAULT_RULES } from './types';
 
 export const DB_NAME = 'hybrid2027';
 /** v2 (app 1.1.1) : ajout des stores recoveryDefs et recoveryLogs. La mise à niveau crée uniquement les stores manquants (non destructive). */
-export const DB_VERSION = 7; // v7 (app 1.2.1) : nutritionLogs ; v6 (app 1.2.0) : nutritionPlans, nutritionMeals ; v5 (app 1.1.4) : readiness ; v3 (app 1.1.2) : symptomEpisodes, symptomObservations ; v4 (app 1.1.3) : careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions
+export const DB_VERSION = 8; // v8 (app 1.2.2) : foodPhotos ; v7 (app 1.2.1) : nutritionLogs ; v6 (app 1.2.0) : nutritionPlans, nutritionMeals ; v5 (app 1.1.4) : readiness ; v3 (app 1.1.2) : symptomEpisodes, symptomObservations ; v4 (app 1.1.3) : careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions
 
 export const STORES = {
   programs: 'id',
@@ -38,6 +38,7 @@ export const STORES = {
   nutritionPlans: 'id', // v6 (app 1.2.0) : menus importés (contenu original immuable)
   nutritionMeals: 'id', // v6 (app 1.2.0) : repas prévus (copies de travail modifiables)
   nutritionLogs: 'id', // v7 (app 1.2.1) : consommation réelle (journal alimentaire)
+  foodPhotos: 'id', // v8 (app 1.2.2) : photos de repas et d'étiquettes (réduites, locales)
   kv: 'key',
 } as const;
 
@@ -64,6 +65,7 @@ export interface DataState {
   nutritionPlans: NutritionPlanRecord[];
   nutritionMeals: PlannedMealRecord[];
   nutritionLogs: MealConsumptionRecord[];
+  foodPhotos: FoodPhotoRecord[];
   settings: Settings;
 }
 
@@ -74,7 +76,7 @@ export let storageMode: 'indexeddb' | 'memory' = 'memory';
 export let storageError: string | undefined;
 
 const state: DataState = {
-  programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [], nutritionPlans: [], nutritionMeals: [], nutritionLogs: [],
+  programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [], nutritionPlans: [], nutritionMeals: [], nutritionLogs: [], foodPhotos: [],
   settings: { rules: { ...DEFAULT_RULES } },
 };
 

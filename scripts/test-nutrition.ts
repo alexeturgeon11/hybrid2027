@@ -1,6 +1,7 @@
 /**
  * V1.2.0 — tests de la logique Nutrition (sans navigateur ; stockage en mémoire).
  * V1.2.1 — journal alimentaire : confirmation, regroupement sans doublon, instantané, valeurs inconnues.
+ * V1.2.2 — analyse assistée : demande, validation et application des résultats (doublons, résultats obsolètes, atomicité), photos.
  *   npx tsx scripts/test-nutrition.ts
  */
 import { readFileSync } from 'node:fs';
@@ -10,6 +11,10 @@ import { addMeal, deletePlan, mealTotals, mealsOn, moveMeal, planForDate, scaleV
 import { demoNutritionJSON } from '../src/logic/nutritionDemo';
 import { addSpontaneous, confirmDay, confirmMeal, dayJournal, draftFor, logForMeal, logTotals, markNotEaten, saveLog, unconfirm } from '../src/logic/nutritionLog';
 import { todayISO } from '../src/logic/dates';
+import { analysisStatus } from '../src/logic/nutritionLog';
+import { applyAnalysisResult, buildAnalysisRequest, markRequested, parseAnalysisResult, reviewAnalysisResult } from '../src/logic/foodAnalysis';
+import { deletePhotos } from '../src/logic/photos';
+import { nutritionReportJSON } from '../src/logic/nutritionReport';
 
 let failed = 0;
 const ok = (l: string, c: unknown, x = '') => { if (!c) failed++; console.log(`${c ? '✅' : '❌'} ${l} ${x}`); };
@@ -112,6 +117,53 @@ const future = mealsOn(cur.endDate).meals.find((m) => m.planRecordId === cur.id)
 ok('Un jour à venir ne se confirme pas', cur.endDate <= today || (await throws(() => confirmMeal(future!.id))));
 await deletePlan(cur.id);
 ok('Suppression du menu : les consommations restent', getState().nutritionLogs.filter((l) => l.planRecordId === cur.id).length === todays.length && dayJournal(today).consumed.kcal.value !== null);
+
+// 11. V1.2.2 — analyse alimentaire assistée (échanges manuels)
+const fakePhoto = (id: string, kind: 'meal' | 'label' = 'meal') => ({ id, kind, ref: `hyb-${id}.jpg`, dataUrl: 'data:image/jpeg;base64,AAAA', width: 10, height: 10, bytes: 3, createdAt: new Date().toISOString() });
+const a1 = await addSpontaneous({ date: today, category: 'lunch', name: '', description: 'Bol de riz au poulet', quantities: '1 grand bol', photos: [fakePhoto('ph-a1'), fakePhoto('ph-a1b', 'label')] });
+ok('Repas sans macros : enregistré tout de suite, photos associées, valeurs inconnues', a1.name === 'Bol de riz au poulet' && a1.pendingAnalysis === true && analysisStatus(a1) === 'to_analyze' && a1.photoIds!.length === 2 && getState().foodPhotos.filter((p) => p.logId === a1.id).length === 2 && logTotals(a1).kcal.value === null);
+const a2 = await addSpontaneous({ date: today, category: 'snack_pm', name: 'Barre', photos: [fakePhoto('ph-a2', 'label')] });
+const req = buildAnalysisRequest([a1.id, a2.id]);
+ok('Demande groupée : identifiants stables, révision, date réelle, références des photos (sans image)', req.json.format === 'hybrid2027.foodAnalysisRequest' && req.json.meals.length === 2 && req.json.meals.every((m: any) => m.revision === 1 && m.date === today) && req.json.meals.find((m: any) => m.mealRef === a1.id).photos.map((p: any) => p.ref).join() === 'hyb-ph-a1.jpg,hyb-ph-a1b.jpg' && !req.text.includes('base64') && req.photoCount === 3 && req.json.meals.find((m: any) => m.mealRef === a1.id).quantities === '1 grand bol');
+await markRequested(req);
+const la1 = getState().nutritionLogs.find((l) => l.id === a1.id)!;
+ok('Demande transmise : « En attente de résultat », révision inchangée', analysisStatus(la1) === 'awaiting' && la1.revision === 1 && la1.analysis!.requestId === req.requestId && la1.pendingAnalysis === true);
+const bad1 = parseAnalysisResult({ format: 'hybrid2027.foodAnalysisResult', schemaVersion: '1.0', results: [{ mealRef: a1.id, revision: 1, status: 'needs_info', values: {} }, { mealRef: a2.id, revision: 1, values: { kcal: -5 } }, { mealRef: a2.id, revision: 1, values: { kcal: 10 } }] });
+ok('Résultat invalide refusé (resultId, questions, valeur négative, doublon de repas)', !bad1.ok && bad1.errors.some((e) => /resultId/.test(e)) && bad1.errors.some((e) => /needs_info/.test(e)) && bad1.errors.some((e) => /positif/.test(e)) && bad1.errors.some((e) => /deux fois/.test(e)));
+ok('Une demande importée par erreur est reconnue', /demande d’analyse/.test(parseAnalysisResult(req.json).errors[0]));
+const before11 = JSON.stringify(getState().nutritionLogs);
+await applyAnalysisResult(bad1, [a1.id]).catch(() => {});
+ok('Import invalide : rien n’est modifié', JSON.stringify(getState().nutritionLogs) === before11);
+const res1 = { format: 'hybrid2027.foodAnalysisResult', schemaVersion: '1.0', resultId: 'res-1', requestId: req.requestId, analyst: { name: 'ChatGPT' }, results: [
+  { mealRef: a1.id, revision: 1, status: 'analyzed', values: { kcal: 640, proteinG: 42, carbsG: 78, fatG: 14 }, assumptions: ['Bol de 500 ml'], uncertainty: 'medium', basis: ['description', 'photo'] },
+  { mealRef: a2.id, revision: 1, status: 'needs_info', values: { kcal: null }, questions: ['Quelle marque ?'], uncertainty: 'high' },
+] };
+const pr1 = parseAnalysisResult(res1);
+const rv1 = reviewAnalysisResult(pr1);
+await applyAnalysisResult(pr1, [a1.id]);
+const la1b = getState().nutritionLogs.find((l) => l.id === a1.id)!; const la2b = getState().nutritionLogs.find((l) => l.id === a2.id)!;
+ok('Résultat appliqué après validation : valeurs estimées, hypothèses, incertitude, provenance, révision', pr1.ok && rv1.every((r) => r.state === 'ok' && r.defaultOn) && analysisStatus(la1b) === 'analyzed' && la1b.ownValues!.kcal === 640 && la1b.ownValues!.source === 'ai_estimate' && !la1b.pendingAnalysis && la1b.revision === 2 && la1b.analysis!.result!.assumptions[0] === 'Bol de 500 ml' && la1b.analysis!.result!.uncertainty === 'medium' && la1b.analysis!.result!.analyst!.name === 'ChatGPT' && logTotals(la1b).kcal.value === 640);
+ok('Application partielle et atomique : la ligne non choisie reste en attente', analysisStatus(la2b) === 'awaiting' && la2b.revision === 1);
+const rv1b = reviewAnalysisResult(parseAnalysisResult(res1));
+ok('Doublon : un résultat déjà appliqué ne se réapplique pas', rv1b.find((r) => r.line.mealRef === a1.id)!.state === 'duplicate' && !rv1b.find((r) => r.line.mealRef === a1.id)!.selectable);
+await applyAnalysisResult(parseAnalysisResult(res1), [a2.id]);
+const la2c = getState().nutritionLogs.find((l) => l.id === a2.id)!;
+ok('« À préciser » : questions conservées, valeurs toujours inconnues', analysisStatus(la2c) === 'needs_info' && la2c.pendingAnalysis === true && logTotals(la2c).kcal.value === null && la2c.analysis!.result!.questions[0] === 'Quelle marque ?');
+// résultat obsolète : repas modifié après la demande
+const a3 = await addSpontaneous({ date: today, category: 'dinner', name: 'Pâtes', description: 'pâtes sauce rosée' });
+const req3 = buildAnalysisRequest([a3.id]); await markRequested(req3);
+await saveLog({ ...getState().nutritionLogs.find((l) => l.id === a3.id)!, description: 'pâtes sauce rosée et saucisse' });
+const res3 = parseAnalysisResult({ format: 'hybrid2027.foodAnalysisResult', schemaVersion: '1.0', resultId: 'res-3', requestId: req3.requestId, results: [{ mealRef: a3.id, revision: 1, status: 'analyzed', values: { kcal: 700, proteinG: 25, carbsG: 95, fatG: 22 } }] });
+const rv3 = reviewAnalysisResult(res3)[0];
+ok('Résultat obsolète : jamais appliqué en silence (décoché, signalé)', rv3.state === 'stale' && !rv3.defaultOn && rv3.selectable && getState().nutritionLogs.find((l) => l.id === a3.id)!.ownValues === undefined);
+await applyAnalysisResult(res3, [a3.id]);
+ok('Résultat obsolète appliqué seulement sur choix explicite', getState().nutritionLogs.find((l) => l.id === a3.id)!.ownValues!.kcal === 700);
+const rep11 = nutritionReportJSON(today, today, today).summary.analysis;
+ok('Bilan : renseignés, analysés, en attente, estimés, couverture', rep11.analyzed === 2 && rep11.needsInfo === 1 && rep11.estimated >= 2 && rep11.withPhotos === 2 && rep11.coveragePct !== null && rep11.pending === rep11.toAnalyze + rep11.awaiting + rep11.needsInfo);
+await deletePhotos(['ph-a1b']);
+ok('Suppression d’une photo : retirée du repas, le repas reste', getState().foodPhotos.every((p) => p.id !== 'ph-a1b') && getState().nutritionLogs.find((l) => l.id === a1.id)!.photoIds!.join() === 'ph-a1');
+await unconfirm(a1.id);
+ok('Suppression du repas : ses photos sont supprimées aussi', !getState().foodPhotos.some((p) => p.logId === a1.id));
 
 console.log(`\n${failed ? `${failed} échec(s)` : 'Tous les tests de logique Nutrition sont réussis'}`);
 process.exit(failed ? 1 : 0);

@@ -1,5 +1,5 @@
 # HYBRID 2027 — Bilan semaine 1/2
-Période : 4 janv. → 10 janv. · Généré le 2026-12-19 22 h 00 min 27 s · Format hybrid2027.weeklyReport v1.7
+Période : 4 janv. → 10 janv. · Généré le 2026-12-20 13 h 28 min 09 s · Format hybrid2027.weeklyReport v1.8
 
 ## Instruction pour le coach IA
 
@@ -75,7 +75,7 @@ Objectif : Gymnastique, conditioning et maintien HYROX · Durée : 65 min · RPE
 - Side plank : 0/3 séries [✗ | ✗ | ✗]
 - Pallof press : 0/3 séries [✗ | ✗ | ✗]
 - Mobilité hanches & thoracique : 0/1 séries [✗]
-- Après (réalisée le 2026-12-19) : RPE 6/10 (prévu 6), énergie —/5, plaisir —/5, douleur —/10, durée non renseignée
+- Après (réalisée le 2026-12-20) : RPE 6/10 (prévu 6), énergie —/5, plaisir —/5, douleur —/10, durée non renseignée
 #### 5 janv. — Strength & Power : **À venir**
 #### 7 janv. — Hybrid CrossFit : **À venir**
 
@@ -148,7 +148,7 @@ _Pondérations = hypothèses de conception. Ni diagnostic, ni autorisation médi
 
 ## Données pour analyses croisées
 
-28 jours de données sources (2026-11-22 → 2026-12-19) dans le fichier JSON (`crossAnalysis.daily`).
+28 jours de données sources (2026-11-23 → 2026-12-20) dans le fichier JSON (`crossAnalysis.daily`).
 
 ## 6. Progression
 

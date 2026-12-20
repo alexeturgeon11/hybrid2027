@@ -1,0 +1,47 @@
+{
+  "format": "hybrid2027.foodAnalysisResult",
+  "schemaVersion": "1.0",
+  "resultId": "res-exemple-2027-01-06-a",
+  "requestId": "far-exemple-2027-01-06",
+  "createdAt": "2027-01-06T20:40:00.000Z",
+  "analyst": { "name": "ChatGPT", "model": "exemple" },
+  "results": [
+    {
+      "mealRef": "eat:exemple-menu-2027-s01#1:d3-din",
+      "revision": 1,
+      "status": "analyzed",
+      "name": "Sandwich ciabatta au poulet grillé",
+      "values": { "kcal": 610, "proteinG": 38, "carbsG": 62, "fatG": 22, "fiberG": 4 },
+      "items": [
+        { "name": "Pain ciabatta", "quantity": 110, "unit": "g", "values": { "kcal": 290, "proteinG": 10, "carbsG": 55, "fatG": 3 } },
+        { "name": "Poulet grillé", "quantity": 110, "unit": "g", "values": { "kcal": 180, "proteinG": 26, "carbsG": 0, "fatG": 8 } },
+        { "name": "Mayonnaise, laitue, tomate", "values": { "kcal": 140, "proteinG": 2, "carbsG": 7, "fatG": 11 } }
+      ],
+      "assumptions": ["Sandwich de café standard d'environ 20 cm", "Une cuillère à soupe de mayonnaise"],
+      "uncertainty": "medium",
+      "questions": [],
+      "basis": ["description", "quantities", "photo"]
+    },
+    {
+      "mealRef": "eat-exemple-collation",
+      "revision": 2,
+      "status": "analyzed",
+      "name": "Barre protéinée (étiquette)",
+      "values": { "kcal": 210, "proteinG": 20, "carbsG": 23, "fatG": 7, "fiberG": 3 },
+      "assumptions": ["Valeurs lues sur l'étiquette pour une barre de 60 g"],
+      "uncertainty": "low",
+      "questions": [],
+      "basis": ["label"]
+    },
+    {
+      "mealRef": "eat-exemple-souper",
+      "revision": 1,
+      "status": "needs_info",
+      "values": { "kcal": null, "proteinG": null, "carbsG": null, "fatG": null },
+      "assumptions": [],
+      "uncertainty": "high",
+      "questions": ["Quelle quantité de pâtes environ (1 tasse, 2 tasses, une assiette pleine) ?", "La sauce contenait-elle de la viande ou du fromage ?"],
+      "basis": ["description"]
+    }
+  ]
+}

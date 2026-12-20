@@ -3046,7 +3046,7 @@
       }
     },
     "nutrition": {
-      "description": "Nutrition de la semaine (app 1.2.1+). planned = menu prévu ; consumed = repas documentés seulement ; null = inconnu ; un repas non renseigné n’est jamais compté comme consommé. Les objectifs viennent du coach.",
+      "description": "Nutrition de la semaine (app 1.2.1+). planned = menu prévu ; consumed = repas documentés seulement ; null = inconnu ; un repas non renseigné n’est jamais compté comme consommé. Les objectifs viennent du coach. 1.8 (app 1.2.2) : summary.analysis (couverture et suivi des analyses) et meals[].analysis, facultatifs.",
       "type": "object",
       "required": [
         "note",
@@ -3171,6 +3171,63 @@
               ],
               "minimum": 0,
               "maximum": 100
+            },
+            "analysis": {
+              "type": "object",
+              "description": "Couverture des données nutritionnelles (1.8). withValues = repas mangés aux calories entièrement connues ; analyzed = estimés par le coach via une demande d’analyse ; pending = toAnalyze + awaiting + needsInfo (valeurs inconnues, jamais 0) ; estimated = valeurs de source ai_estimate ; coveragePct = withValues / eatenEntries.",
+              "required": [
+                "eatenEntries",
+                "withValues",
+                "analyzed",
+                "pending",
+                "coveragePct"
+              ],
+              "properties": {
+                "eatenEntries": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "withValues": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "analyzed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pending": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "toAnalyze": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "awaiting": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "needsInfo": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "estimated": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "withPhotos": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coveragePct": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
             }
           }
         },
@@ -3465,6 +3522,66 @@
               },
               "logRevision": {
                 "type": "integer"
+              },
+              "quantities": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "analysis": {
+                "type": "object",
+                "description": "Suivi de l’analyse (1.8). status : to_analyze, awaiting, analyzed, needs_info ou none.",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "to_analyze",
+                      "awaiting",
+                      "analyzed",
+                      "needs_info",
+                      "none"
+                    ]
+                  },
+                  "photos": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "uncertainty": {
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      null
+                    ]
+                  },
+                  "assumptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "openQuestions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "resultId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
               }
             }
           }

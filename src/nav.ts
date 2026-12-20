@@ -20,7 +20,8 @@ export type Route =
   | { name: 'extraDuplicate'; date?: string }
   // Nutrition : onglet principal depuis la V1.2.1 (openNutrition dans screens/Nutrition.tsx)
   | { name: 'nutritionRecipe'; planRecordId: string; recipeId: string }
-  | { name: 'importNutrition' };
+  | { name: 'importNutrition' }
+  | { name: 'nutritionAnalyses'; select?: string[] };
 
 interface NavState { tab: Tab; stack: Route[] }
 let nav: NavState = { tab: 'today', stack: [] };

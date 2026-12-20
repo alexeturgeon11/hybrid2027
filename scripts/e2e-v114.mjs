@@ -204,7 +204,7 @@ await toggle('Readiness, références', false); await toggle('Données quotidien
 await toggle('Cycle menstruel', true); const CY = await exportJSON('v114-bilan-cycle.json'); await toggle('Cycle menstruel', false);
 const j = A.json;
 const hasDays = j.readiness?.days?.length > 0 && j.readiness.days.every((d) => d.algorithmVersion);
-const exportOk = /^1\.[567]$/.test(j.schemaVersion) && hasDays && j.readiness.references.hrv.baseline !== undefined && j.summaries?.last7 && j.summaries?.last28 && j.crossAnalysis?.daily?.length === 28 && j.crossAnalysis.dataNature.estimated.length && /## Readiness/.test(md) && j.rehab && j.restrictions && j.bodyMap && j.recoveryActivities;
+const exportOk = /^1\.[5-9]$/.test(j.schemaVersion) && hasDays && j.readiness.references.hrv.baseline !== undefined && j.summaries?.last7 && j.summaries?.last28 && j.crossAnalysis?.daily?.length === 28 && j.crossAnalysis.dataNature.estimated.length && /## Readiness/.test(md) && j.rehab && j.restrictions && j.bodyMap && j.recoveryActivities;
 ok(14, 'Le bilan contient les nouvelles informations autorisées', exportOk, `(bilan ${j.schemaVersion} : ${j.readiness?.days?.length} jours de Readiness avec version, références, résumés 7/28 j, ${j.crossAnalysis?.daily?.length} jours de données sources)`);
 const wellKeys = ['hrv', 'restingHR', 'sleepHours', 'stress', 'mood', 'wakePain'];
 const leakC = !('readiness' in NC.json) && NC.json.crossAnalysis.daily.every((d) => wellKeys.every((k) => !(k in d)) && !('readiness' in d)) && !Object.keys(NC.json.summaries.last28.metrics).some((k) => wellKeys.includes(k) || k === 'readiness') && NC.json.exclusionNotes?.length;

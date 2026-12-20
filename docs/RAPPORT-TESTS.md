@@ -1,4 +1,17 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5 et le bloc Nutrition quotidienne (`1.2.1-rc.1`)
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.2-rc.1`)
+
+## 000. Bloc « Nutrition intelligente », incrément V1.2.2 (`1.2.2-rc.1`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **19/19 étapes, 325/325 vérifications** |
+| **WebKit**, `npm run test:webkit` | **19/19 étapes, 325/325 vérifications** |
+| Vrai iPhone | **Non fait** : validation fonctionnelle de fin de bloc |
+
+- `e2e-v122.mjs` (**18/18** sur les deux moteurs, photos fictives générées) : K1 saisie sans macros avec description, quantités et photos ; K2 repas du menu remplacé et photographié ; K3 suppression d'une photo ; K4 demande individuelle ; K5 demande groupée, photos séparées du JSON ; K6 aperçu puis application d'un résultat ; K7 doublon (même `resultId`) ; K8 « À préciser », questions et précisions ; K9 résultat obsolète ; K10 résultat invalide refusé sans modification ; K11 statuts et noms sur deux lignes ; K12 bilan 1.8 ; K13 sauvegarde 1.3 avec et sans photos ; K14 gestion de l'espace ; K15 persistance ; K16 3 tailles d'iPhone ; K17 **migration depuis la 1.2.1-rc.1** (v7 → v8, `tests/fixtures/build-1.2.1-rc.1.zip`) ; K18 aucune requête externe.
+- `test-nutrition.ts` : 46/46 (14 vérifications d'analyse ajoutées). `verify-formats.ts` : 19/19 (schémas de demande et de résultat, exemples, bilan 1.8, schéma 1.7 figé).
+- Suites précédentes : tolérances de version (bilan 1.5 à 1.8, sauvegarde 1.2 et plus, base v7 et plus), **couverture inchangée**.
+- **Défaut trouvé et corrigé** (présent aussi en production 1.1.5) : le **dimanche**, l'icône de la carte « Bilan hebdomadaire prêt » d'Aujourd'hui s'affichait en très grand et recouvrait la barre d'onglets (taille d'icône manquante). Visible uniquement le dimanche : les tests d'un jour de semaine ne le voyaient pas. `e2e-v112` et `e2e-v113` ouvrent les onglets par un clic direct, car les anciennes versions qu'ils migrent gardent ce défaut.
 
 ## 00. Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, 2026-12-19)
 

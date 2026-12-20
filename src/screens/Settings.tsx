@@ -7,6 +7,7 @@ import { downloadText } from '../logic/export';
 import { deleteDemoData, hasDemoData } from '../logic/program';
 import { loadDemo } from '../demo';
 import { todayISO } from '../logic/dates';
+import { fmtBytes, photoStats } from '../logic/photos';
 import { DEFAULT_RULES, RecoveryRules } from '../types';
 
 declare const __APP_VERSION__: string;
@@ -60,12 +61,18 @@ export function SettingsScreen() {
         <p className="small">{lastBackup ? `Dernière sauvegarde : ${new Date(lastBackup).toLocaleString('fr-CA')}` : 'Aucune sauvegarde effectuée.'}</p>
         {(daysSince === null || daysSince > 7) && <div className="mt8"><Banner kind="warn">Pensez à sauvegarder vos données régulièrement.</Banner></div>}
         <button className="btn primary block mt12" onClick={async () => { downloadText(`hybrid2027-sauvegarde-${todayISO()}.json`, JSON.stringify(buildBackup(), null, 2), 'application/json'); await saveSettings({ lastBackupAt: new Date().toISOString() }); toast('Sauvegarde téléchargée'); }}><Icon name="download" /> Sauvegarde complète (JSON)</button>
+        {data.foodPhotos.length > 0 && (
+          <>
+            <p className="xs muted mt8" data-backup-photos>Inclut {photoStats().count} photo(s) de repas ({fmtBytes(photoStats().bytes)}).</p>
+            <button className="btn sm block mt8" data-backup-nophotos onClick={async () => { downloadText(`hybrid2027-sauvegarde-sans-photos-${todayISO()}.json`, JSON.stringify(buildBackup({ photos: false }), null, 2), 'application/json'); await saveSettings({ lastBackupAt: new Date().toISOString() }); toast('Sauvegarde sans photos téléchargée'); }}><Icon name="download" /> Sauvegarde sans photos (plus légère)</button>
+          </>
+        )}
         <div className="mt8"><FilePick accept=".json,application/json" label="Restaurer une sauvegarde" onText={(t) => { try { setRestore(checkBackup(JSON.parse(t))); } catch { setRestore({ ok: false, error: 'Fichier JSON illisible.' }); } }} /></div>
         {restore && (
           <div className="mt12">
             {!restore.ok ? <Banner kind="err">{restore.error}</Banner> : (
               <>
-                <Banner kind="info">Sauvegarde du {restore.exportedAt ? new Date(restore.exportedAt).toLocaleString('fr-CA') : '?'} : {restore.counts!.programs} programme(s), {restore.counts!.versions} version(s), {restore.counts!.logs} séance(s), {restore.counts!.recovery} check-in(s), {restore.counts!.bodycomp} mesure(s), {restore.counts!.recoveryLogs} activité(s) de récupération, {restore.counts!.symptomEpisodes} épisode(s), {restore.counts!.careVisits} consultation(s), {restore.counts!.rehabPrescriptions} prescription(s), {restore.counts!.restrictions} restriction(s).</Banner>
+                <Banner kind="info">Sauvegarde du {restore.exportedAt ? new Date(restore.exportedAt).toLocaleString('fr-CA') : '?'} : {restore.counts!.programs} programme(s), {restore.counts!.versions} version(s), {restore.counts!.logs} séance(s), {restore.counts!.recovery} check-in(s), {restore.counts!.bodycomp} mesure(s), {restore.counts!.recoveryLogs} activité(s) de récupération, {restore.counts!.symptomEpisodes} épisode(s), {restore.counts!.careVisits} consultation(s), {restore.counts!.rehabPrescriptions} prescription(s), {restore.counts!.restrictions} restriction(s){restore.counts!.nutritionPlans || restore.counts!.nutritionLogs ? `, ${restore.counts!.nutritionPlans} menu(s), ${restore.counts!.nutritionLogs} repas notés, ${restore.counts!.foodPhotos} photo(s)` : ''}.</Banner>
                 {!!restore.warnings?.length && <div className="mt8" data-restore-warnings><Banner kind="warn">Contrôle d’intégrité :<br />{restore.warnings.map((w) => <span key={w}>• {w}<br /></span>)}</Banner></div>}
                 <button className="btn danger block mt8" onClick={async () => {
                   if (!(await confirmDialog('Remplacer toutes les données ?', 'Les données actuelles de cet appareil seront remplacées par la sauvegarde. Conseil : téléchargez d’abord une sauvegarde de l’état actuel.', { ok: 'Restaurer', danger: true }))) return;

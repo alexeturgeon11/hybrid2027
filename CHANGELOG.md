@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 1.2.2-rc.1 — V1.2.2 AI Food Exchange (bloc « Nutrition intelligente », incrément 1/2)
+Mandat du 2026-12-20, développé selon DEV-07. **Non publié** (publication Nutrition reportée après les fêtes).
+- **Saisie sans macros** : un repas hors menu ou remplacé s'enregistre avec une description libre, des **quantités approximatives** et des **photos** (repas ou étiquette nutritionnelle), sans aucun champ nutritionnel obligatoire ; le nom devient facultatif.
+- **Photos** locales : réduites (1280 px au plus), 6 par repas au plus, supprimables, supprimées avec le repas ; suppression groupée des photos des repas déjà analysés. Jamais envoyées automatiquement.
+- **Statuts d'analyse** : À analyser, En attente de résultat, Analysé, À préciser. Un repas en attente reste une consommation réelle ; ses valeurs inconnues ne sont jamais comptées comme zéro.
+- **Nutrition › Journal › Analyses des repas** : demande **individuelle** (depuis la fiche d'un repas) ou **groupée** (`hybrid2027.foodAnalysisRequest` 1.0) à copier ou télécharger ; photos partagées ou téléchargées **séparément**, nommées selon leur référence ; import du **résultat** (`hybrid2027.foodAnalysisResult` 1.0) avec aperçu ligne par ligne, validation, application atomique, anti-doublon (`resultId`) et protection contre les **résultats obsolètes** (révision du repas). Questions du coach et précisions de l'utilisatrice jointes à la demande suivante.
+- **Noms de repas sur deux lignes** (Journal, Menus, Analyses) au lieu d'être tronqués.
+- **Bilan 1.8** : `nutrition.summary.analysis` (repas aux valeurs connues, analysés, en attente, estimés, couverture) et `meals[].analysis` ; schéma 1.7 figé dans `schemas/historique/`.
+- **Correctif** (aussi présent en production) : le dimanche, l'icône de la carte « Bilan hebdomadaire prêt » d'Aujourd'hui s'affichait en très grand et recouvrait la barre d'onglets.
+- Données : base IndexedDB **v8** (store `foodPhotos`), migration additive ; sauvegarde **1.3** (photos comprises, ou « sans photos » plus légère) ; les sauvegardes 1.0 à 1.2 se restaurent.
+- Nouveaux fichiers : `schemas/food-analysis-request.schema.json`, `schemas/food-analysis-result.schema.json`, `examples/exemple-demande-analyse.json`, `examples/exemple-resultat-analyse.json`, `scripts/e2e-v122.mjs` (18 tests d'acceptation, Chromium et WebKit, dont la migration depuis la 1.2.1-rc.1 : `tests/fixtures/build-1.2.1-rc.1.zip`).
+- Choix à valider : `DECISIONS-FONCTIONNELLES.md` § 3 quater (NI-01 à NI-10). Contrats : `SPECIFICATION-FORMATS.md` § 14 et § 15.
+
 ## 1.2.1-rc.1 — bloc « Nutrition quotidienne » (V1.2.0 + V1.2.1), version candidate
 Mandat fonctionnel du 2026-12-19, développé selon DEV-07 (une validation fonctionnelle en fin de bloc). **Non publié.**
 - **Nouvelle navigation** (NAV-01 à NAV-07, P-NAV-A à E) : Aujourd'hui · Programme · **Nutrition** · Wellness · Coaching. Progression n'est plus un onglet : Programme › Planification (par défaut) / Historique / Performances (Force · Course · HYROX · Références sportives) ; Nutrition › Composition (composition corporelle et import CSV, inchangés) ; Wellness › Corps & Soins › Références santé ; Wellness › Tendances › Sport & Wellness. Mêmes données, rien de supprimé.

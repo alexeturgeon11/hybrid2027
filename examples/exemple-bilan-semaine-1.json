@@ -1,7 +1,7 @@
 {
   "format": "hybrid2027.weeklyReport",
-  "schemaVersion": "1.7",
-  "generatedAt": "2026-12-20T03:00:27.767Z",
+  "schemaVersion": "1.8",
+  "generatedAt": "2026-12-20T18:28:09.629Z",
   "app": "HYBRID 2027",
   "coachInstruction": "Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification.",
   "included": {
@@ -647,13 +647,13 @@
       "name": "Endurance & Stability",
       "plannedDate": "2027-01-04",
       "status": "modified",
-      "date": "2026-12-19",
+      "date": "2026-12-20",
       "programVersion": 1,
       "skipReason": null,
       "targetRPE": 6,
       "checkin": {
         "pain": false,
-        "at": "2026-12-20T03:00:24.497Z",
+        "at": "2026-12-20T18:28:06.424Z",
         "skipped": true
       },
       "post": {
@@ -675,7 +675,7 @@
               "done": true,
               "distanceM": 5000,
               "durationSec": 1950,
-              "doneAt": "2026-12-20T03:00:24.543Z"
+              "doneAt": "2026-12-20T18:28:06.473Z"
             }
           ]
         },
@@ -934,12 +934,12 @@
     "references": {
       "hrv": {
         "unit": "ms",
-        "date": "2026-12-19",
+        "date": "2026-12-20",
         "baseline": null,
         "baselineObservations": 0,
         "baselineWindow": {
-          "from": "2026-11-21",
-          "to": "2026-12-18"
+          "from": "2026-11-22",
+          "to": "2026-12-19"
         },
         "trend7": null,
         "trend7Observations": 0,
@@ -949,12 +949,12 @@
       },
       "restingHR": {
         "unit": "bpm",
-        "date": "2026-12-19",
+        "date": "2026-12-20",
         "baseline": null,
         "baselineObservations": 0,
         "baselineWindow": {
-          "from": "2026-11-21",
-          "to": "2026-12-18"
+          "from": "2026-11-22",
+          "to": "2026-12-19"
         },
         "trend7": null,
         "trend7Observations": 0,
@@ -964,12 +964,12 @@
       },
       "sleepHours": {
         "unit": "h",
-        "date": "2026-12-19",
+        "date": "2026-12-20",
         "baseline": null,
         "baselineObservations": 0,
         "baselineWindow": {
-          "from": "2026-11-21",
-          "to": "2026-12-18"
+          "from": "2026-11-22",
+          "to": "2026-12-19"
         },
         "trend7": null,
         "trend7Observations": 0,
@@ -986,10 +986,10 @@
     "disclaimer": "Outil personnel d’aide à la décision ; pondérations = hypothèses de conception ; ni diagnostic, ni autorisation médicale."
   },
   "summaries": {
-    "asOf": "2026-12-19",
+    "asOf": "2026-12-20",
     "last7": {
-      "from": "2026-12-13",
-      "to": "2026-12-19",
+      "from": "2026-12-14",
+      "to": "2026-12-20",
       "metrics": {
         "readiness": {
           "mean": null,
@@ -1061,8 +1061,8 @@
       }
     },
     "last28": {
-      "from": "2026-11-22",
-      "to": "2026-12-19",
+      "from": "2026-11-23",
+      "to": "2026-12-20",
       "metrics": {
         "readiness": {
           "mean": null,
@@ -1137,37 +1137,9 @@
     "note": "mean = moyenne des jours renseignés ; n = nombre de jours renseignés ; sum pour les cumuls."
   },
   "crossAnalysis": {
-    "from": "2026-11-22",
-    "to": "2026-12-19",
+    "from": "2026-11-23",
+    "to": "2026-12-20",
     "daily": [
-      {
-        "date": "2026-11-22",
-        "hrv": null,
-        "restingHR": null,
-        "sleepHours": null,
-        "sleepQuality": null,
-        "wakeEnergy": null,
-        "fatigueMorning": null,
-        "muscleFatigue": null,
-        "wakePain": null,
-        "physicalEnergy": null,
-        "stress": null,
-        "mentalLoad": null,
-        "mood": null,
-        "fatigueEvening": null,
-        "bodyMapPainMax": null,
-        "symptomObservations": 0,
-        "sessionsRealized": 0,
-        "trainingLoad": null,
-        "runKm": null,
-        "sessionRPE": [],
-        "readiness": null,
-        "readinessConfidence": null,
-        "recoveryActivities": 0,
-        "rehabDone": 0,
-        "rehabPartial": 0,
-        "rehabNotDone": 0
-      },
       {
         "date": "2026-11-23",
         "hrv": null,
@@ -1898,6 +1870,34 @@
       },
       {
         "date": "2026-12-19",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0
+      },
+      {
+        "date": "2026-12-20",
         "hrv": null,
         "restingHR": null,
         "sleepHours": null,

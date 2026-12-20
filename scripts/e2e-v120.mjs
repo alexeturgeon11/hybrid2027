@@ -287,7 +287,7 @@ const old = await nut(); const oldProgs = await h.idb('programs');
 await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
 await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
 await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300);
-ok('N19', 'Sauvegardes et restaurations fonctionnent', bk.format === 'hybrid2027.backup' && bk.schemaVersion === '1.2' && Array.isArray(bk.data.nutritionLogs) && bk.data.nutritionPlans.length === 5 && bk.data.nutritionMeals.length === 34 * 5 && wiped.plans.length === 0 && restored === s18 && old.plans.length === 0 && oldProgs.length >= 1 && (await snap()) === s18,
+ok('N19', 'Sauvegardes et restaurations fonctionnent', bk.format === 'hybrid2027.backup' && /^1\.[2-9]$/.test(bk.schemaVersion) && Array.isArray(bk.data.nutritionLogs) && bk.data.nutritionPlans.length === 5 && bk.data.nutritionMeals.length === 34 * 5 && wiped.plans.length === 0 && restored === s18 && old.plans.length === 0 && oldProgs.length >= 1 && (await snap()) === s18,
   `(sauvegarde ${bk.schemaVersion} : ${bk.data.nutritionPlans.length} menus, ${bk.data.nutritionMeals.length} repas ; suppression puis restauration à l’identique ; une sauvegarde 1.0 se restaure toujours)`);
 
 /* ============ N21. Training et Wellness opérationnels ============ */
@@ -318,7 +318,7 @@ const repOk = ajv.validate('weekly-report.schema.json', rep);
 const mentionsNutrition = /nutrition/i.test(JSON.stringify(Object.keys(rep)));
 await h.back();
 await h.tab('Programme');
-ok('N22', 'Contrats JSON existants compatibles', rep.format === 'hybrid2027.weeklyReport' && rep.schemaVersion === '1.7' && repOk && mentionsNutrition === !!rep.nutrition,
+ok('N22', 'Contrats JSON existants compatibles', rep.format === 'hybrid2027.weeklyReport' && /^1\.[7-9]$/.test(rep.schemaVersion) && repOk && mentionsNutrition === !!rep.nutrition,
   `(bilan ${rep.schemaVersion} valide selon son schéma ; section Nutrition facultative ${rep.nutrition ? 'présente' : 'absente'} (V1.2.1) ; programmes, ajustements et sauvegardes 1.0 vérifiés par « Contrats JSON » et N19)`);
 await ctx.close();
 
@@ -358,7 +358,7 @@ if (RC4 && existsSync(join(RC4, 'index.html'))) {
   const aft = {}; for (const s of Object.keys(bef)) aft[s] = JSON.stringify(await HH.idb(s));
   const same = Object.keys(bef).every((s) => bef[s] === aft[s]);
   await c.ctx.close();
-  ok('N24', 'Régression : migration directe RC4 (base v5) → V1.2.x (base v7) sans perte', m0.v === 5 && m1.v === 7 && same && m1.stores.includes('nutritionPlans') && m1.stores.includes('nutritionMeals') && m1.stores.includes('nutritionLogs'),
+  ok('N24', 'Régression : migration directe RC4 (base v5) → V1.2.x (base v7) sans perte', m0.v === 5 && m1.v >= 7 && same && m1.stores.includes('nutritionPlans') && m1.stores.includes('nutritionMeals') && m1.stores.includes('nutritionLogs'),
     `(IndexedDB v${m0.v} → v${m1.v} : 3 magasins Nutrition ajoutés, 10 magasins Training et Wellness identiques ; les suites de régression précédentes sont exécutées par « npm test »)`);
   rmSync(p2, { recursive: true, force: true });
 } else ok('N24', 'Régression : migration depuis la RC4', false, '(build RC4 absent)');

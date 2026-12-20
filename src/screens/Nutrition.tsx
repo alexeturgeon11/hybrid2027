@@ -16,11 +16,13 @@ import {
   mealTotals, mealsOfPlan, mealsOn, memberLabel, moveMeal, movableDates, nextMeal, planForDate, planPhase, plansSorted, postponeMeal,
   recipeOf, removeMeal, restoreMeal, setServings, sumMeals, swapMeals, targetFor,
 } from '../logic/nutrition';
-import { STATUS_SHORT, addSpontaneous, canLog, confirmDay, confirmMeal, dayJournal, draftFor, getLog, logForMeal, logTotals, markNotEaten, saveLog, unconfirm } from '../logic/nutritionLog';
+import { STATUS_SHORT, addSpontaneous, analysisStatus, canLog, isAnalyzable, confirmDay, confirmMeal, dayJournal, draftFor, getLog, logForMeal, logTotals, markNotEaten, saveLog, unconfirm } from '../logic/nutritionLog';
 import { parseJSONText } from '../logic/importProgram';
 import { NutritionParseResult, OverlapStrategy, analyzeNutritionImport, applyNutritionImport, parseNutritionPlan } from '../logic/importNutrition';
 import { loadNutritionDemo } from '../logic/nutritionDemo';
 import { BodyCompView } from './Progress';
+import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoEditFor } from './NutritionAnalysis';
+import { analysisQueue } from '../logic/foodAnalysis';
 
 /* ------------------------------ État de l'onglet ------------------------------ */
 
@@ -117,7 +119,7 @@ function MealRow({ m, plan, showDay }: { m: PlannedMealRecord; plan?: NutritionP
       <span className="meal-when">{m.time || '—'}</span>
       <span className="grow" style={{ minWidth: 0 }}>
         <span className="meal-cat">{categoryLabel(m.category)}{showDay ? ` · ${formatDayShort(m.date)}` : ''}</span>
-        <b className="ellipsis" style={{ display: 'block' }}>{m.name}</b>
+        <b className="clamp2">{m.name}</b>
         <span className="xs muted">{servingsText(m, plan)}{m.leftoverFrom ? ' · restants' : ''}{m.household?.servingsServed ? ' · repas familial' : ''}</span>
       </span>
       <span className="meal-kcal num" data-meal-kcal={t.kcal.value ?? 'null'}>{t.kcal.value === null ? <span className="muted xs">kcal ?</span> : <>{Math.round(t.kcal.value)}<small> kcal{t.kcal.unknown ? '+?' : ''}</small></>}</span>
@@ -225,6 +227,7 @@ function JournalView({ date }: { date: ISODate }) {
             {j.entries.map((e) => <JournalRow key={e.kind === 'planned' ? e.meal.id : e.log.id} e={e} plan={plan} loggable={loggable} />)}
             {!j.entries.length && <p className="small muted">Aucun repas prévu ce jour-là.</p>}
           </div>
+          <AnalysesLink />
           {loggable && (
             <div className="stack mt12">
               {c.notLogged > 0 && <button className="btn primary block" data-confirm-day disabled={busy} onClick={allDay}><Icon name="check" /> Tout mangé comme prévu</button>}
@@ -241,13 +244,30 @@ function JournalView({ date }: { date: ISODate }) {
             <div className="mt8"><MacroSummary consumed={j.consumed} planned={plan ? j.planned : undefined} target={tgt.target} /></div>
             <div className="xs muted mt8" data-journal-notes>
               {c.notLogged > 0 && loggable && <div>{c.notLogged} repas non renseigné{c.notLogged > 1 ? 's' : ''} : pas compté{c.notLogged > 1 ? 's' : ''} comme consommé{c.notLogged > 1 ? 's' : ''}.</div>}
-              {c.pendingAnalysis > 0 && <div data-pending-count={c.pendingAnalysis}>{c.pendingAnalysis} repas à analyser : valeurs inconnues (« ? »), jamais comptées comme zéro.</div>}
+              {c.pendingAnalysis > 0 && <div data-pending-count={c.pendingAnalysis}>{c.pendingAnalysis} repas en attente d’analyse : valeurs inconnues (« ? »), jamais comptées comme zéro.</div>}
               {tgt.target && <div>Objectif {tgt.basis === 'profil' ? 'du profil de journée' : 'quotidien'} fourni par votre coach, à titre de repère : manger selon votre faim reste prioritaire.</div>}
             </div>
           </div>
         </>
       )}
     </div>
+  );
+}
+
+/** Accès aux analyses : visible seulement quand des repas attendent une estimation. */
+function AnalysesLink() {
+  useData();
+  const q = analysisQueue();
+  const n = q.toAnalyze.length + q.needsInfo.length; const w = q.awaiting.length;
+  if (!n && !w) return null;
+  return (
+    <button className="card tight mt12 analyses-link" style={{ width: '100%', textAlign: 'left' }} data-analyses-link={`${n}/${w}`} onClick={() => go({ name: 'nutritionAnalyses' })}>
+      <div className="row" style={{ gap: 10 }}>
+        <Icon name="share" size={20} />
+        <div className="grow small" style={{ minWidth: 0 }}><b>Analyses des repas</b><div className="xs muted">{[n ? `${n} à analyser ou à préciser` : '', w ? `${w} en attente de résultat` : ''].filter(Boolean).join(' · ')}</div></div>
+        <Icon name="chev" size={16} />
+      </div>
+    </button>
   );
 }
 
@@ -285,8 +305,8 @@ function JournalRow({ e, plan, loggable }: { e: ReturnType<typeof dayJournal>['e
         {log ? <Icon name={STATUS_ICON[status!]} size={18} /> : null}
       </button>
       <button className="journal-main" onClick={() => (m ? openMeal(m.id) : openLog(log!))}>
-        <span className="meal-cat">{time ? `${time} · ` : ''}{categoryLabel(cat)}{log?.pendingAnalysis ? <span className="chip pending" data-pending-chip>À analyser</span> : null}</span>
-        <b className="ellipsis" style={{ display: 'block' }}>{name}</b>
+        <span className="meal-cat">{time ? `${time} · ` : ''}{categoryLabel(cat)}{log ? <AnalysisChip log={log} /> : null}{(log?.photoIds || []).length ? <span className="xs muted" data-row-photos={log!.photoIds!.length}> · <Icon name="camera" size={12} /> {log!.photoIds!.length}</span> : null}</span>
+        <b className="clamp2">{name}</b>
         <span className="xs muted">{sub}</span>
       </button>
       <span className="meal-kcal num" data-meal-kcal={planned ? planned.kcal.value ?? 'null' : undefined} data-kcal-consumed={consumed ? consumed.kcal.value ?? 'null' : undefined}>
@@ -430,6 +450,8 @@ export function openAdd(planRecordId: string, date: ISODate) { sheetSet?.({ kind
 function openSpontaneous(date: ISODate) { sheetSet?.({ kind: 'spontaneous', date }); }
 /** Correction d'une consommation (ou création avec options : portion différente, remplacement, ajout). */
 function openLog(log: MealConsumptionRecord, _m?: PlannedMealRecord, isNew = false) { sheetSet?.({ kind: 'log', draft: JSON.parse(JSON.stringify(log)), isNew }); }
+/** Demande d'analyse individuelle : ouvre l'écran Analyses avec ce repas sélectionné et la demande prête. */
+function requestAnalysis(logId: string) { sheetSet?.(null); go({ name: 'nutritionAnalyses', select: [logId] }); }
 
 export function MealSheetHost() {
   const [s, set] = useState<SheetState | null>(null);
@@ -600,7 +622,9 @@ function LogSummary({ log }: { log: MealConsumptionRecord }) {
           {log.servings !== undefined && <p className="small" data-consumed-servings={log.servings}>Portion mangée : <b>{fmtServings(log.servings)}</b>{log.planned && log.servings !== log.planned.plannedServings ? <span className="muted"> (prévu {fmtServings(log.planned.plannedServings)})</span> : null}</p>}
           {(log.extras || []).map((e, i) => <p key={i} className="small">+ {e.name} <span className="muted">({fmtValue(e.values.kcal, 'kcal')})</span></p>)}
           <div className="mt8"><MacroGrid totals={t} word={{ kcal: 'mangée', proteinG: 'mangées', carbsG: 'mangés', fatG: 'mangés', fiberG: 'mangées' }} /></div>
-          {log.pendingAnalysis && <p className="xs muted mt8">À analyser : les valeurs inconnues restent « ? » en attendant une estimation (prévue avec le coach IA).</p>}
+          {log.quantities && <p className="xs muted mt8">Quantités : {log.quantities}</p>}
+          <PhotoStrip log={log} />
+          {(isAnalyzable(log) || log.analysis) && <AnalysisPanel log={log} onRequest={() => requestAnalysis(log.id)} />}
         </>
       )}
     </div>
@@ -656,6 +680,8 @@ function ExtrasEditor({ extras, onChange }: { extras: FoodItemPortion[]; onChang
 function LogSheet({ initial, isNew, onClose }: { initial: MealConsumptionRecord; isNew: boolean; onClose: () => void }) {
   const [d, setD] = useState<MealConsumptionRecord>(initial);
   const [busy, setBusy] = useState(false);
+  const [ph, setPh] = useState<PhotoEdit>(() => photoEditFor(initial));
+  const stored = useData().nutritionLogs.find((l) => l.id === initial.id);
   const planned = d.origin === 'planned';
   const set = (p: Partial<MealConsumptionRecord>) => setD({ ...d, ...p });
   const preview = logTotals({ ...d, status: d.status === 'eaten_as_planned' ? 'eaten_modified' : d.status });
@@ -666,7 +692,8 @@ function LogSheet({ initial, isNew, onClose }: { initial: MealConsumptionRecord;
       if (planned && d.status === 'replaced' && !d.name.trim()) throw new Error('Indiquez ce que vous avez mangé à la place (une description suffit).');
       if ((d.status === 'replaced' || d.status === 'eaten') && !hasValues(d.ownValues) && !d.pendingAnalysis) x = { ...d, pendingAnalysis: true };
       x = { ...x, extras: (x.extras || []).filter((e) => e.name.trim() || hasValues(e.values)) };
-      await saveLog(x);
+      const own = x.status === 'replaced' || x.status === 'eaten';
+      await saveLog(x, undefined, own ? { put: ph.added.map((p) => ({ ...p, logId: x.id })), del: ph.removed } : {});
       toast(isNew ? 'Repas noté' : 'Consommation corrigée');
       onClose();
     } catch (e: any) { toast(e.message); }
@@ -697,7 +724,10 @@ function LogSheet({ initial, isNew, onClose }: { initial: MealConsumptionRecord;
                 <div className="field" style={{ marginTop: 0 }}><label>Heure</label><input type="time" value={d.time || ''} onChange={(e: any) => set({ time: e.target.value || undefined })} /></div>
               </div>
             )}
-            <div className="field"><label>Description (facultatif)</label><textarea value={d.description || ''} data-log-description onChange={(e: any) => set({ description: e.target.value })} placeholder="Ce que contenait le repas, la quantité approximative…" style={{ minHeight: 64 }} /></div>
+            <div className="field"><label>Description (facultatif)</label><textarea value={d.description || ''} data-log-description onChange={(e: any) => set({ description: e.target.value })} placeholder="Ce que contenait le repas…" style={{ minHeight: 64 }} /></div>
+            <div className="field"><label>Quantités approximatives (facultatif)</label><input value={d.quantities || ''} data-log-quantities onChange={(e: any) => set({ quantities: e.target.value })} placeholder="ex. 1 bol, environ 150 g de poulet" /></div>
+            <div className="small bold mt12">Photos (facultatif)</div>
+            <PhotoPicker value={ph} onChange={setPh} />
             <div className="small bold mt12">Valeurs, si vous les connaissez</div>
             <ValuesFields value={d.ownValues} prefix="own" onChange={(v) => set({ ownValues: v, pendingAnalysis: hasValues(v) ? d.pendingAnalysis && !hasValues(d.ownValues) ? false : d.pendingAnalysis : true })} />
             <label className="row mt12" style={{ gap: 10 }}><input type="checkbox" data-pending-toggle checked={!!d.pendingAnalysis} onChange={(e: any) => set({ pendingAnalysis: e.target.checked })} style={{ width: 22, height: 22 }} /><span className="small">À analyser plus tard (sans calcul à faire)</span></label>
@@ -711,6 +741,8 @@ function LogSheet({ initial, isNew, onClose }: { initial: MealConsumptionRecord;
             <ExtrasEditor extras={d.extras || []} onChange={(x) => set({ extras: x })} />
           </div>
         )}
+
+        {!isNew && stored && (isAnalyzable(stored) || stored.analysis) && <AnalysisPanel log={stored} onRequest={() => requestAnalysis(stored.id)} />}
 
         {d.status !== 'not_eaten' && <div className="card tight mt12" data-log-preview><div className="small bold mb8">Valeurs notées</div><MacroGrid totals={preview} word={{}} /></div>}
 
@@ -730,24 +762,29 @@ function SpontaneousSheet({ date, onClose }: { date: ISODate; onClose: () => voi
   const [cat, setCat] = useState<MealCategory>('snack_pm');
   const [time, setTime] = useState('');
   const [vals, setVals] = useState<NutritionValues>(emptyValues());
+  const [qty, setQty] = useState('');
+  const [ph, setPh] = useState<PhotoEdit>({ existing: [], removed: [], added: [] });
   const [d, setD] = useState<ISODate>(date);
   const today = todayISO();
   return (
     <Sheet title="Repas hors menu" onClose={onClose}>
       <div data-spontaneous>
-        <p className="xs muted">Un repas ou une collation qui n’était pas au menu. Une description suffit : les valeurs sont facultatives.</p>
+        <p className="xs muted">Un repas ou une collation qui n’était pas au menu. Une description ou une photo suffit : les valeurs sont facultatives.</p>
         <div className="field"><label>Journée</label><input type="date" value={d} max={today} onChange={(e: any) => setD(e.target.value)} /></div>
-        <div className="field"><label>Nom</label><input value={name} data-spont-name onChange={(e: any) => setName(e.target.value)} placeholder="ex. Muffin et café au lait" /></div>
+        <div className="field"><label>Nom (facultatif)</label><input value={name} data-spont-name onChange={(e: any) => setName(e.target.value)} placeholder="ex. Muffin et café au lait" /></div>
         <div className="grid2 mt12">
           <div className="field" style={{ marginTop: 0 }}><label>Catégorie</label><select value={cat} onChange={(e: any) => setCat(e.target.value)}>{MEAL_CATEGORIES.map((c) => <option key={c} value={c}>{MEAL_CATEGORY_LABELS[c]}</option>)}</select></div>
           <div className="field" style={{ marginTop: 0 }}><label>Heure (facultatif)</label><input type="time" value={time} onChange={(e: any) => setTime(e.target.value)} /></div>
         </div>
-        <div className="field"><label>Description (facultatif)</label><textarea value={desc} data-spont-description onChange={(e: any) => setDesc(e.target.value)} style={{ minHeight: 64 }} /></div>
+        <div className="field"><label>Description (facultatif)</label><textarea value={desc} data-spont-description onChange={(e: any) => setDesc(e.target.value)} placeholder="Ce que j’ai mangé, en mots simples" style={{ minHeight: 64 }} /></div>
+        <div className="field"><label>Quantités approximatives (facultatif)</label><input value={qty} data-spont-quantities onChange={(e: any) => setQty(e.target.value)} placeholder="ex. 1 assiette, 2 tranches" /></div>
+        <div className="small bold mt12">Photos (facultatif)</div>
+        <PhotoPicker value={ph} onChange={setPh} />
         <div className="small bold mt12">Valeurs, si vous les connaissez</div>
         <ValuesFields value={vals} prefix="spont" onChange={setVals} />
         <p className="xs muted mt8">{hasValues(vals) ? 'Les valeurs vides restent inconnues.' : 'Sans valeurs, le repas sera marqué « À analyser » : rien n’est inventé.'}</p>
         <div className="btn-row mt16"><button className="btn" onClick={onClose}>Annuler</button><button className="btn primary" data-save-spontaneous onClick={async () => {
-          try { await addSpontaneous({ date: d, category: cat, time: time || undefined, name, description: desc, values: hasValues(vals) ? vals : undefined }); toast('Repas hors menu noté'); onClose(); } catch (e: any) { toast(e.message); }
+          try { await addSpontaneous({ date: d, category: cat, time: time || undefined, name, description: desc, quantities: qty, values: hasValues(vals) ? vals : undefined, photos: ph.added }); toast('Repas hors menu noté'); onClose(); } catch (e: any) { toast(e.message); }
         }}>Enregistrer</button></div>
       </div>
     </Sheet>

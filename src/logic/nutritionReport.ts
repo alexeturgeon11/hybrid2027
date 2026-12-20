@@ -1,6 +1,6 @@
 /**
- * Section Nutrition du bilan hebdomadaire (hybrid2027.weeklyReport 1.7, app 1.2.1).
- * Ajout facultatif et rétrocompatible : un bilan 1.6 reste valide. Aucune analyse croisée nouvelle (V1.2.8).
+ * Section Nutrition du bilan hebdomadaire (hybrid2027.weeklyReport 1.7, app 1.2.1 ; 1.8, app 1.2.2 : suivi des analyses).
+ * Ajout facultatif et rétrocompatible : un bilan 1.6 reste valide ; 1.8 ajoute summary.analysis et meals[].analysis, facultatifs. Aucune analyse croisée nouvelle (V1.2.8).
  * Distingue objectifs (fournis par le coach), valeurs prévues, valeurs consommées et valeurs inconnues (null, jamais 0).
  */
 import type { ISODate, MealConsumptionRecord, NutritionTarget, NutritionValues } from '../types';
@@ -8,13 +8,13 @@ import { MEAL_CATEGORY_LABELS } from '../types';
 import { getState } from '../db';
 import { addDays } from './dates';
 import { MACROS, MacroKey, Totals, mealTotals, mealsOn, planForDate, targetFor } from './nutrition';
-import { dayJournal, logTotals } from './nutritionLog';
+import { analysisStatus, dayJournal, isAnalyzable, logTotals } from './nutritionLog';
 
 const macroObj = (t: Totals) => Object.fromEntries(MACROS.map((k) => [k, { value: t[k].value, unknownItems: t[k].unknown }])) as Record<MacroKey, { value: number | null; unknownItems: number }>;
 const targetObj = (t?: NutritionTarget) => (t ? { kcal: t.kcal ?? null, proteinG: t.proteinG ?? null, carbsG: t.carbsG ?? null, fatG: t.fatG ?? null, fiberG: t.fiberG ?? null } : null);
 const values = (v?: NutritionValues) => (v ? { kcal: v.kcal, proteinG: v.proteinG, carbsG: v.carbsG, fatG: v.fatG, fiberG: v.fiberG ?? null, source: v.source } : null);
 
-export const NUTRITION_REPORT_NOTE = 'Nutrition : planned = menu prévu (portions personnelles actuelles) ; consumed = repas réellement documentés seulement. Un repas non renseigné n’est jamais compté comme consommé. null = inconnu (jamais 0) ; unknownItems = nombre d’éléments aux valeurs inconnues dans le total. Les objectifs viennent du coach et ne sont jamais recalculés par l’application.';
+export const NUTRITION_REPORT_NOTE = 'Nutrition : planned = menu prévu (portions personnelles actuelles) ; consumed = repas réellement documentés seulement. Un repas non renseigné n’est jamais compté comme consommé. null = inconnu (jamais 0) ; unknownItems = nombre d’éléments aux valeurs inconnues dans le total. Les objectifs viennent du coach et ne sont jamais recalculés par l’application. analysis : renseignés = valeurs connues ; analysés = estimés par le coach à partir d’une demande d’analyse ; en attente = à analyser, demande transmise ou précisions demandées (valeurs inconnues, jamais 0) ; estimés = valeurs de source ai_estimate ; coveragePct = part des repas mangés dont les calories sont entièrement connues.';
 
 function daysOf(start: ISODate, end: ISODate): ISODate[] { const out: ISODate[] = []; for (let d = start; d <= end && out.length < 31; d = addDays(d, 1)) out.push(d); return out; }
 
@@ -66,9 +66,28 @@ export function nutritionReportJSON(start: ISODate, end: ISODate, today: ISODate
       notLogged: docDays.reduce((a, d) => a + d.meals.notLogged, 0), spontaneous: days.reduce((a, d) => a + d.meals.spontaneous, 0),
       pendingAnalysis: days.reduce((a, d) => a + d.meals.pendingAnalysis, 0),
       completenessPct: plannedTotal ? Math.round((documented / plannedTotal) * 100) : null,
+      analysis: analysisSummary(logs),
     },
     days,
     meals,
+  };
+}
+
+/** Couverture des données nutritionnelles (bilan 1.8). */
+function analysisSummary(logs: MealConsumptionRecord[]) {
+  const eaten = logs.filter((l) => l.status !== 'not_eaten');
+  const st = (s: string) => eaten.filter((l) => analysisStatus(l) === s).length;
+  const full = (l: MealConsumptionRecord) => { const t = logTotals(l).kcal; return t.value !== null && t.unknown === 0; };
+  const estimated = (l: MealConsumptionRecord) => l.ownValues?.source === 'ai_estimate' || (l.extras || []).some((e) => e.values.source === 'ai_estimate') || (!isAnalyzable(l) && [l.planned?.mealValues, l.planned?.recipePerServing].some((v) => v?.source === 'ai_estimate'));
+  return {
+    eatenEntries: eaten.length,
+    withValues: eaten.filter(full).length,
+    analyzed: st('analyzed'),
+    pending: st('to_analyze') + st('awaiting') + st('needs_info'),
+    toAnalyze: st('to_analyze'), awaiting: st('awaiting'), needsInfo: st('needs_info'),
+    estimated: eaten.filter(estimated).length,
+    withPhotos: eaten.filter((l) => (l.photoIds || []).length).length,
+    coveragePct: eaten.length ? Math.round((eaten.filter(full).length / eaten.length) * 100) : null,
   };
 }
 
@@ -83,6 +102,17 @@ function mealEntry(l: MealConsumptionRecord) {
     pendingAnalysis: !!l.pendingAnalysis, description: l.description ?? null,
     extras: (l.extras || []).map((e) => ({ name: e.name, values: values(e.values) })),
     mealRevision: p?.revision ?? null, logRevision: l.revision,
+    quantities: l.quantities ?? null,
+    analysis: isAnalyzable(l) || l.analysis ? analysisEntry(l) : undefined,
+  };
+}
+
+function analysisEntry(l: MealConsumptionRecord) {
+  const r = l.analysis?.result;
+  return {
+    status: analysisStatus(l) ?? 'none', photos: (l.photoIds || []).length,
+    uncertainty: r?.uncertainty ?? null, assumptions: r?.assumptions ?? [], openQuestions: analysisStatus(l) === 'needs_info' ? r?.questions ?? [] : [],
+    source: l.ownValues?.source ?? null, resultId: r?.resultId ?? null,
   };
 }
 
@@ -95,7 +125,9 @@ export function nutritionReportMarkdown(start: ISODate, end: ISODate, today: ISO
   const s = n.summary;
   const L: string[] = ['', '## Nutrition', '', `> ${NUTRITION_REPORT_NOTE}`, ''];
   if (n.menus.length) L.push(`Menus : ${n.menus.map((m: any) => `« ${m.name} » (v${m.version}, ${m.startDate} → ${m.endDate})`).join(' ; ')}`);
-  L.push(`Repas prévus : ${s.plannedMeals} · documentés : ${s.documentedMeals}${s.completenessPct !== null ? ` (${s.completenessPct} %)` : ''} · comme prévu ${s.eatenAsPlanned}, modifiés ${s.modified}, remplacés ${s.replaced}, pas mangés ${s.notEaten}, non renseignés ${s.notLogged} · hors menu ${s.spontaneous} · à analyser ${s.pendingAnalysis}`, '');
+  const an = s.analysis;
+  L.push(`Repas prévus : ${s.plannedMeals} · documentés : ${s.documentedMeals}${s.completenessPct !== null ? ` (${s.completenessPct} %)` : ''} · comme prévu ${s.eatenAsPlanned}, modifiés ${s.modified}, remplacés ${s.replaced}, pas mangés ${s.notEaten}, non renseignés ${s.notLogged} · hors menu ${s.spontaneous} · à analyser ${s.pendingAnalysis}`);
+  L.push(`Données nutritionnelles : ${an.withValues}/${an.eatenEntries} repas mangés aux calories connues${an.coveragePct !== null ? ` (${an.coveragePct} %)` : ''} · analysés par le coach ${an.analyzed} · en attente ${an.pending} (à analyser ${an.toAnalyze}, demande transmise ${an.awaiting}, à préciser ${an.needsInfo}) · valeurs estimées ${an.estimated}`, '');
   L.push('| Jour | Profil | Objectif kcal | Prévu kcal | Consommé kcal | Prot. prévu / consommé (g) | Gluc. | Lip. | Documentés |', '|---|---|---|---|---|---|---|---|---|');
   for (const d of n.days) {
     if (!d.planId && !d.meals.documented && !d.meals.spontaneous) continue;
@@ -104,7 +136,7 @@ export function nutritionReportMarkdown(start: ISODate, end: ISODate, today: ISO
   const notable = n.meals.filter((m: any) => m.status !== 'eaten_as_planned');
   if (notable.length) {
     L.push('', 'Repas à signaler :');
-    for (const m of notable) L.push(`- ${m.date}${m.time ? ` ${m.time}` : ''} · ${MEAL_CATEGORY_LABELS[m.category as keyof typeof MEAL_CATEGORY_LABELS] ?? m.category} · ${m.name} — ${STATUS_MD[m.status]}${m.replacedMeal ? ` (au lieu de « ${m.replacedMeal} »)` : ''}${m.consumedServings !== null && m.plannedServings !== null && m.consumedServings !== m.plannedServings ? ` · portion ${m.consumedServings} (prévu ${m.plannedServings})` : ''}${m.extras.length ? ` · + ${m.extras.map((e: any) => e.name).join(', ')}` : ''}${m.pendingAnalysis ? ' · À ANALYSER' : ''}${m.description ? ` — « ${m.description} »` : ''}`);
+    for (const m of notable) L.push(`- ${m.date}${m.time ? ` ${m.time}` : ''} · ${MEAL_CATEGORY_LABELS[m.category as keyof typeof MEAL_CATEGORY_LABELS] ?? m.category} · ${m.name} — ${STATUS_MD[m.status]}${m.replacedMeal ? ` (au lieu de « ${m.replacedMeal} »)` : ''}${m.consumedServings !== null && m.plannedServings !== null && m.consumedServings !== m.plannedServings ? ` · portion ${m.consumedServings} (prévu ${m.plannedServings})` : ''}${m.extras.length ? ` · + ${m.extras.map((e: any) => e.name).join(', ')}` : ''}${m.pendingAnalysis ? ` · ${m.analysis?.status === 'awaiting' ? 'ANALYSE EN ATTENTE' : m.analysis?.status === 'needs_info' ? 'À PRÉCISER' : 'À ANALYSER'}` : m.analysis?.status === 'analyzed' ? ` · analysé${m.analysis.uncertainty ? ` (incertitude ${m.analysis.uncertainty})` : ''}` : ''}${m.description ? ` — « ${m.description} »` : ''}`);
   }
   return L;
 }

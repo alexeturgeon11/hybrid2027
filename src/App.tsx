@@ -12,6 +12,7 @@ import { CoachingScreen, ensureReview } from './screens/Coaching';
 import { ExportScreen, ImportAdjustScreen } from './screens/Exchange';
 import { SettingsScreen } from './screens/Settings';
 import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen, resetNutritionSpace } from './screens/Nutrition';
+import { AnalysesScreen } from './screens/NutritionAnalysis';
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, weekStart } from './logic/program';
 import { previousWeeks, weekMetrics } from './logic/review';
 import { addDays, todayISO } from './logic/dates';
@@ -87,6 +88,7 @@ function Routed() {
       case 'extraDuplicate': return <ExtraDuplicateScreen date={top.date} />;
       case 'nutritionRecipe': return <RecipeScreen planRecordId={top.planRecordId} recipeId={top.recipeId} />;
       case 'importNutrition': return <ImportNutritionScreen />;
+      case 'nutritionAnalyses': return <AnalysesScreen key={(top.select || []).join(',')} select={top.select} />;
     }
   }
   switch (nav.tab) {
@@ -102,7 +104,7 @@ export function App() {
   const nav = useNav();
   useAutoWeeklyReview();
   const top = nav.stack[nav.stack.length - 1];
-  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe'].includes(top.name);
+  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe', 'nutritionAnalyses'].includes(top.name);
   const [, force] = useState(0);
   useEffect(() => { const h = () => force((x) => x + 1); window.addEventListener('focus', h); return () => window.removeEventListener('focus', h); }, []);
   return (

@@ -20,7 +20,8 @@ pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m
 pg.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://localhost:5303') && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); });
 const shot = (n, full = false) => pg.screenshot({ path: join(shots, `v112-${n}.png`), fullPage: full });
 const btn = (n, exact = false) => pg.getByRole('button', { name: n, exact }).first();
-const tab = (n) => pg.locator('.tabbar').getByRole('button', { name: n }).click();
+// Le dimanche, les anciennes versions (≤ 1.2.1) affichent l'icône de la carte « Bilan hebdomadaire prêt » en très grand, par-dessus la barre d'onglets (corrigé en 1.2.2) : clic direct sur l'onglet.
+const tab = (n) => pg.locator('.tabbar').getByRole('button', { name: n }).dispatchEvent('click');
 // RC1 : Wellness réorganisé en 4 espaces ; les anciens noms d'onglets sont traduits vers le nouveau chemin (couverture inchangée).
 const WMAP = { 'Carte corporelle': ['Corps & Soins', 'Carte corporelle'], 'Soins & Réhab': ['Corps & Soins', 'Soins & Réhab'], 'Historique': ['Récupération', 'Journal'], 'Récupération': ['Récupération', 'Activités'], 'Insights': ['Tendances'] };
 const sub = async (n) => { for (const x of (WMAP[n] || [n])) { const l = pg.getByRole('tab', { name: x, exact: true }).first(); if (!(await l.count())) continue; await l.click(); await pg.waitForTimeout(200); } }; // étapes absentes ignorées (ancienne version avant migration)
