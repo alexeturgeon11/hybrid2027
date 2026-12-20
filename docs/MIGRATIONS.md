@@ -1,4 +1,4 @@
-# Migrations — de la V1.0 à la V1.2.0
+# Migrations — de la V1.0 à la V1.2.1
 
 ## Principe
 
@@ -17,6 +17,9 @@
 | 1.1.5-rc.3 | v5 | aucun ; algorithme `readiness-1.1` (les scores `readiness-1.0` déjà conservés ne sont pas réécrits) | aucune |
 | 1.1.5-rc.4 | v5 | champs facultatifs de `SessionLog` pour les entraînements supplémentaires : `kind`, `activityType`, `entryMode`, `duplicatedFrom`, `context` | aucune ; aucune association automatique d'une réalisation à une séance prescrite |
 | **1.2.0-rc.1** | **v6** | `nutritionPlans` (menus importés, contenu immuable) et `nutritionMeals` (repas prévus modifiables) ; sauvegarde 1.1 | aucune ; aucune donnée Training ou Wellness n'est lue ni réécrite |
+| **1.2.1-rc.1** | **v7** | `nutritionLogs` (journal alimentaire : consommations réelles avec instantané du repas prévu) ; sauvegarde 1.2 | aucune ; menus, repas prévus, Training et Wellness ne sont ni lus ni réécrits. Migration directe v5 → v7 depuis la 1.1.5 stable |
+
+**Retour arrière depuis la 1.2.1** (limites). La base v7 ne s'ouvre ni avec la 1.1.5 (v5) ni avec la 1.2.0 (v6) : ces versions passent en mode mémoire sans rien écrire. Pour revenir à la 1.1.5 : sauvegarde depuis la 1.2.1, suppression des données du site (ou réinstallation), installation de la 1.1.5, restauration de la sauvegarde. La 1.1.5 restaure Training et Wellness et **ignore** menus et journal (sections inconnues) ; une sauvegarde 1.2 restaurée dans une 1.2.0 perd le journal. Ces données ne sont reprises qu'en revenant à la 1.2.1 avec la même sauvegarde.
 
 **Retour arrière depuis la 1.2.0.** Point de restauration du code : étiquette git `pre-v1.2.0`. La base v6 ne s'ouvre pas avec la RC4 (mode mémoire, rien d'écrit) : faire d'abord une sauvegarde depuis la 1.2.0, puis restaurer dans la RC4 si nécessaire (les menus ne seront pas repris).
 
@@ -30,7 +33,7 @@ Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) p
 
 ## Sauvegardes
 
-- Format `hybrid2027.backup`. Schéma 1.0 jusqu'à la RC4 ; **1.1** depuis la V1.2.0 (sections facultatives `nutritionPlans` et `nutritionMeals`). Une sauvegarde 1.0 se restaure dans la 1.2.0 (Nutrition vide). Une RC4 accepte une sauvegarde 1.1 mais en ignore les sections Nutrition : restaurer avec la 1.2.0 ou plus récente.
+- Format `hybrid2027.backup`. Schéma 1.0 jusqu'à la RC4 ; **1.1** depuis la V1.2.0 (sections facultatives `nutritionPlans` et `nutritionMeals`) ; **1.2** depuis la V1.2.1 (section facultative `nutritionLogs`, absente = journal vide). Les sauvegardes 1.0 et 1.1 se restaurent dans la 1.2.1. Une sauvegarde 1.0 se restaure dans la 1.2.0 (Nutrition vide). Une RC4 accepte une sauvegarde 1.1 mais en ignore les sections Nutrition : restaurer avec la 1.2.0 ou plus récente.
 - Une sauvegarde de n'importe quelle version depuis la V1.0 se restaure. Les stores absents deviennent des listes vides.
 - RC1 : avant de restaurer, l'application contrôle l'intégrité.
   - Enregistrement sans identifiant : écarté.
@@ -47,8 +50,10 @@ Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) p
 | 1.1.1 (v2) | courante | `e2e-v112.mjs` |
 | 1.1.2 (v3) | courante | `e2e-v113.mjs` |
 | 1.1.3 (v4) | courante | `e2e-v114.mjs` |
-| 1.1.5-rc.4 (v5) | 1.2.0 (v6) | `e2e-v120.mjs` N24 (fichier RC4 publié, `tests/fixtures/build-1.1.5-rc.4.zip`) |
+| 1.1.5-rc.4 (v5) | courante (v7) | `e2e-v120.mjs` N24 (fichier RC4 publié, `tests/fixtures/build-1.1.5-rc.4.zip`) |
 | sauvegardes 1.0 et 1.1 | 1.2.0 | `e2e-v120.mjs` N19 |
+| 1.1.5 stable publiée (v5) | 1.2.1 (v7) | `e2e-v121.mjs` J22 (fichier publié sur `main`, `tests/fixtures/build-1.1.5.zip`) |
+| sauvegardes 1.1 et 1.2 | 1.2.1 | `e2e-v121.mjs` J17 |
 | sauvegarde 1.0 | courante | `e2e-v111` à `e2e-v114` (restauration de `tests/fixtures/sauvegarde-v1.0-demo.json`) |
 
 Les anciennes versions sont conservées dans `tests/fixtures/builds.zip`, compressées pour ne pas être servies par GitHub Pages.

@@ -2,17 +2,16 @@ import { Component, useEffect, useState } from 'react';
 import { ConfirmHost, Icon, ToastHost, useData } from './ui/kit';
 import { Tab, setTab, useNav, back } from './nav';
 import { TodayScreen } from './screens/Today';
-import { EditSessionScreen, ImportProgramScreen, NewProgramScreen, ProgramScreen, ProgramsScreen, SessionDetail, VersionsScreen } from './screens/Program';
+import { EditSessionScreen, ImportProgramScreen, NewProgramScreen, ProgramScreen, ProgramsScreen, SessionDetail, VersionsScreen, resetProgramSpace } from './screens/Program';
 import { LogView, WorkoutScreen } from './screens/Workout';
 import { ExtraAddScreen, ExtraDuplicateScreen, ExtraEditScreen, ExtraQuickScreen } from './screens/Extra';
 import { OccurrenceSheetHost, WellnessScreen, openWellness } from './screens/Wellness';
 import { EpisodeSheetHost } from './screens/BodyMap';
 import { CareSheetHost } from './screens/Care';
-import { ProgressScreen } from './screens/Progress';
 import { CoachingScreen, ensureReview } from './screens/Coaching';
 import { ExportScreen, ImportAdjustScreen } from './screens/Exchange';
 import { SettingsScreen } from './screens/Settings';
-import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen } from './screens/Nutrition';
+import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen, resetNutritionSpace } from './screens/Nutrition';
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, weekStart } from './logic/program';
 import { previousWeeks, weekMetrics } from './logic/review';
 import { addDays, todayISO } from './logic/dates';
@@ -20,7 +19,7 @@ import { getState } from './db';
 
 const TABS: { t: Tab; l: string; i: string }[] = [
   { t: 'today', l: 'Aujourd’hui', i: 'today' }, { t: 'program', l: 'Programme', i: 'program' },
-  { t: 'progress', l: 'Progression', i: 'progress' }, { t: 'recovery', l: 'Wellness', i: 'recovery' },
+  { t: 'nutrition', l: 'Nutrition', i: 'bowl' }, { t: 'recovery', l: 'Wellness', i: 'recovery' },
   { t: 'coaching', l: 'Coaching', i: 'coach' },
 ];
 
@@ -86,7 +85,6 @@ function Routed() {
       case 'extraQuick': return <ExtraQuickScreen key={top.logId || 'new'} date={top.date} logId={top.logId} />;
       case 'extraEdit': return <ExtraEditScreen key={(top.logId || '') + (top.fromSessionId || '') + (top.fromLogId || '')} date={top.date} logId={top.logId} fromSessionId={top.fromSessionId} fromLogId={top.fromLogId} />;
       case 'extraDuplicate': return <ExtraDuplicateScreen date={top.date} />;
-      case 'nutrition': return <NutritionScreen key={(top.view || '') + (top.date || '') + (top.planId || '')} view={top.view} date={top.date} planId={top.planId} />;
       case 'nutritionRecipe': return <RecipeScreen planRecordId={top.planRecordId} recipeId={top.recipeId} />;
       case 'importNutrition': return <ImportNutritionScreen />;
     }
@@ -94,7 +92,7 @@ function Routed() {
   switch (nav.tab) {
     case 'today': return <TodayScreen />;
     case 'program': return <ProgramScreen />;
-    case 'progress': return <ProgressScreen />;
+    case 'nutrition': return <NutritionScreen />;
     case 'recovery': return <WellnessScreen />;
     case 'coaching': return <CoachingScreen />;
   }
@@ -114,7 +112,7 @@ export function App() {
         <nav className="tabbar" aria-label="Navigation principale">
           <div className="tabbar-inner">
             {TABS.map((t) => (
-              <button key={t.t} className={`tab${nav.tab === t.t && !top ? ' active' : ''}`} onClick={() => setTab(t.t)} aria-current={nav.tab === t.t ? 'page' : undefined}>
+              <button key={t.t} className={`tab${nav.tab === t.t && !top ? ' active' : ''}`} onClick={() => { if (t.t === 'program') resetProgramSpace(); if (t.t === 'nutrition') resetNutritionSpace(); setTab(t.t); }} aria-current={nav.tab === t.t ? 'page' : undefined}>
                 <Icon name={t.i} /><span>{t.l}</span>
               </button>
             ))}

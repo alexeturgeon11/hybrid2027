@@ -23,6 +23,8 @@ Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatric
 
 À ne pas développer avant l'incrément indiqué. Le détail d'implémentation n'est **pas** encore décidé, sauf mention contraire.
 
+**NUT-01 à NUT-03 sont implémentées** dans le bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`), en attente de la validation fonctionnelle de l'utilisatrice. Choix d'implémentation : § 3 ter.
+
 | N° | Décision | Incrément prévu |
 |---|---|---|
 | NUT-01 | L'écran Nutrition quotidien présente le journal alimentaire, avec les repas à cocher, **avant** le résumé des macros. | V1.2.1 |
@@ -40,9 +42,9 @@ Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatric
 - **P-NUT-B.** Le PDF de NUT-08 serait produit par l'impression du navigateur (« Imprimer › Enregistrer en PDF »), sans bibliothèque ni serveur, pour rester local-first.
 - **P-NUT-C.** Une confirmation rétroactive (NUT-03) serait possible sur les 7 derniers jours. La limite exacte est à décider.
 
-## 2 bis. Navigation (orientation validée le 2026-12-19, implémentation en attente)
+## 2 bis. Navigation (orientation validée le 2026-12-19, implémentée dans `1.2.1-rc.1`)
 
-Orientation validée par l'utilisatrice et ChatGPT le 2026-12-19. **Analyse d'impacts (§ 2 ter) approuvée le même jour**, sur le plan fonctionnel par ChatGPT (au commit `bcffb88`) et pour les décisions P-NAV-A à P-NAV-E par l'utilisatrice. **Implémentation prévue en V1.2.1**, après la stabilisation Training & Wellness (V1.1.5 stable) et la validation de la V1.2.0. **Rien n'est développé avant.**
+Orientation validée par l'utilisatrice et ChatGPT le 2026-12-19. **Analyse d'impacts (§ 2 ter) approuvée le même jour**, sur le plan fonctionnel par ChatGPT (au commit `bcffb88`) et pour les décisions P-NAV-A à P-NAV-E par l'utilisatrice. **Implémentée dans le bloc « Nutrition quotidienne » (`1.2.1-rc.1`)**, en attente de la validation fonctionnelle de l'utilisatrice. NAV-01 remplace D-N1.
 
 | N° | Décision | Incrément prévu |
 |---|---|---|
@@ -117,6 +119,24 @@ Elles sont présentées dans `RAPPORT-V1.2.0.md` § 6 (branche Nutrition) : D-N1
 
 Autre point ouvert : les catégories « Avant l'entraînement » et « Pendant l'entraînement » sont affichées comme des **collations** sur les pastilles de recettes (icône pomme). C'est une **proposition** à confirmer.
 
+## 3 ter. Choix d'implémentation du bloc « Nutrition quotidienne » (`1.2.1-rc.1`, à valider)
+
+Pris de façon autonome (DEV-07 : décisions techniques mineures), à confirmer lors de la validation de fin de bloc.
+
+| N° | Choix | Raison |
+|---|---|---|
+| NQ-01 | Le journal est un **nouveau store** `nutritionLogs` (base IndexedDB **v7**, sauvegarde **1.2**). Le menu importé et la planification ne sont jamais modifiés par une confirmation. | Séparation stricte menu / planification / consommation (§ 9 du mandat) ; migration additive. |
+| NQ-02 | Une confirmation fige un **instantané** du repas prévu (nom, recette, valeurs, portion). Changer ou supprimer le menu ne modifie jamais une consommation passée. | Historique fiable. |
+| NQ-03 | Identifiant stable `eat:<repas prévu>` ; une nouvelle version du même menu retrouve les repas déjà documentés (même repas, même date) : aucun doublon. | Pas de doublon, réimport sûr. |
+| NQ-04 | Confirmation possible pour **aujourd'hui et le passé**, sans limite de durée ; un jour à venir ne se confirme pas. | P-NUT-C reste ouverte : aucune limite n'a été imposée. |
+| NQ-05 | Un repas documenté ne peut plus être déplacé, interchangé ou retiré : il faut d'abord annuler la confirmation. | Éviter qu'une consommation pointe vers un repas déplacé. |
+| NQ-06 | Toucher la case d'un repas « mangé comme prévu » **annule** la confirmation (avec « Rétablir ») ; pour un repas modifié, remplacé ou non mangé, le toucher ouvre la correction. | Un seul geste, réversible, sans perdre une saisie détaillée. |
+| NQ-07 | « Pas mangé » compte un **zéro réel** ; un repas non renseigné ou des valeurs absentes restent **inconnus** (« + ? »), jamais zéro. | Inconnu ≠ 0. |
+| NQ-08 | Un repas remplacé ou hors menu sans valeurs est marqué **« À analyser »** (indicateur distinct du statut), pour la V1.2.2. | Préparer l'échange avec l'IA sans analyse maintenant. |
+| NQ-09 | Le bouton Nutrition de l'en-tête d'Aujourd'hui est retiré (l'onglet existe) ; Aujourd'hui garde une ligne compacte (confirmations, consommé, prochain repas). La vue « Journée » prévue est remplacée par le journal, qui affiche aussi le prévu. | Pas de doublon d'accès ; ordre NUT-01. |
+| NQ-10 | Toucher l'onglet Programme ou Nutrition ramène à Planification ou au Journal du jour. | P-NAV-D. |
+| NQ-11 | Bilan **1.7** : section `nutrition` facultative (option d'export « Nutrition », cochée par défaut), présente seulement si la semaine a un menu ou des repas documentés. | Rétrocompatible ; autorisation d'export. |
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -134,3 +154,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-19 | Publication coordonnée de la V1.1.5 stable : la consolidation documentaire et la RC5 sont regroupées dans une branche d'intégration `integration/v1.1.5`. Fusion dans `main` seulement après l'autorisation explicite de l'utilisatrice. | Validée (utilisatrice et ChatGPT) |
 | 2026-12-19 | Validation finale de l’intégration approuvée par ChatGPT ; sauvegarde complète faite par l’utilisatrice ; **publication de la V1.1.5 stable autorisée** (fusion de `integration/v1.1.5` dans `main`). | Validée |
 | 2026-12-19 | **V1.1.5 publiée** (`main` `a3efc9a`) et validée par l’utilisatrice dans l’application publiée sur son iPhone (partie B). Étiquette `v1.1.5` autorisée ; intégration de la 1.1.5 dans la branche Nutrition autorisée. | Validée |
+| 2026-12-19 | Mandat « Nutrition quotidienne » (V1.2.0 + V1.2.1) reçu ; bloc développé en `1.2.1-rc.1` (NAV-01 à NAV-07, P-NAV-A à E, NUT-01 à NUT-03 ; choix NQ-01 à NQ-11). D-N1 remplacée par NAV-01. | Développé, validation fonctionnelle en attente |

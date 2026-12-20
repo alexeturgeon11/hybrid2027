@@ -2,7 +2,7 @@
  * Nutrition (V1.2.0) — logique de planification.
  *
  * Règles :
- *  • un repas prévu n'est jamais une consommation (aucun journal réel en V1.2.0) ;
+ *  • un repas prévu n'est jamais une consommation (la consommation réelle est dans logic/nutritionLog.ts, V1.2.1) ;
  *  • null = inconnu, 0 = réellement nul : une valeur inconnue n'est jamais additionnée comme un zéro ;
  *  • les apports personnels se calculent sur la portion personnelle, jamais sur la recette entière ;
  *  • les valeurs d'un repas sont figées à l'import (recipePerServing) : modifier une recette ne change pas un repas déjà planifié ;
@@ -191,9 +191,9 @@ export const categoryLabel = (c: MealCategory) => MEAL_CATEGORY_LABELS[c] || 'Au
 
 /* ------------------------------ Modifications du menu ------------------------------ */
 
-/** Un repas réellement documenté (V1.2.1+) n'est jamais modifié rétroactivement. En V1.2.0, aucun ne l'est. */
+/** Un repas déjà documenté dans le journal (V1.2.1) n'est plus replanifié : annuler d'abord la confirmation. */
 export function isLocked(m: PlannedMealRecord): boolean {
-  return m.status !== 'planned';
+  return m.status !== 'planned' || getState().nutritionLogs.some((l) => l.plannedMealId === m.id || (!!m.sourceMealId && l.sourceMealId === m.sourceMealId && l.date === m.date && (l.planRecordId || '').split('#')[0] === m.planRecordId.split('#')[0]));
 }
 
 function stamp(m: PlannedMealRecord, kind: PlannedMealRecord['changes'][number]['kind'], detail: string): PlannedMealRecord {
@@ -202,7 +202,7 @@ function stamp(m: PlannedMealRecord, kind: PlannedMealRecord['changes'][number][
 }
 function guard(m: PlannedMealRecord | undefined): PlannedMealRecord {
   if (!m) throw new Error('Repas introuvable.');
-  if (isLocked(m)) throw new Error('Ce repas a déjà été documenté : il ne peut plus être modifié.');
+  if (isLocked(m)) throw new Error('Ce repas est déjà documenté dans le journal : annulez la confirmation pour le replanifier.');
   return m;
 }
 const getMeal = (id: string) => getState().nutritionMeals.find((m) => m.id === id);

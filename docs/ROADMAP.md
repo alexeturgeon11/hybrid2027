@@ -8,8 +8,8 @@
 | Version | Périmètre | État au 2026-12-19 |
 |---|---|---|
 | **V1.1.5** | Stabilisation Training & Wellness. **Aucun changement de navigation** (NAV-07) | ✅ **Publiée le 2026-12-19** (`main`, commit `a3efc9a`, étiquette `v1.1.5`). Validée par l’utilisatrice dans l’application publiée sur son iPhone. |
-| **V1.2.0** | Fondation et planification Nutrition — **bloc « Nutrition quotidienne »** | `1.2.0-rc.*` sur la branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5. **Pas en production.** Validation fonctionnelle regroupée avec la V1.2.1 (DEV-07). |
-| V1.2.1 | Journal alimentaire et intégration de la Nutrition au bilan hebdomadaire. **Nouvelle navigation** : Nutrition remplace Progression comme onglet (NAV-01 à NAV-07, P-NAV-A à P-NAV-E). La composition corporelle existante est déplacée telle quelle dans Nutrition, import CSV compris | Non commencé — **bloc « Nutrition quotidienne »**, avec la V1.2.0. Démarre seulement avec le mandat fonctionnel consolidé du bloc. Analyse d’impacts de la navigation approuvée le 2026-12-19. |
+| **V1.2.0** | Fondation et planification Nutrition — **bloc « Nutrition quotidienne »** | Développement terminé, validation technique faite (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5). **Pas en production.** Validation fonctionnelle regroupée avec la V1.2.1 (DEV-07). |
+| V1.2.1 | Journal alimentaire et intégration de la Nutrition au bilan hebdomadaire. **Nouvelle navigation** : Nutrition remplace Progression comme onglet (NAV-01 à NAV-07, P-NAV-A à P-NAV-E). La composition corporelle existante est déplacée telle quelle dans Nutrition, import CSV compris | **Développement terminé, validation technique faite** (`1.2.1-rc.1`, mandat du 2026-12-19). En attente de la validation fonctionnelle de ChatGPT et de l'utilisatrice (aperçu puis iPhone). Choix d'implémentation : `DECISIONS-FONCTIONNELLES.md` § 3 ter. |
 | V1.2.2 | AI Food Exchange : descriptions, photos et échanges JSON | Non commencé |
 | V1.2.3 | Personal Food Library (bibliothèque d'aliments personnelle) | Non commencé |
 | V1.2.4 | Planification familiale, recettes, épicerie et restants | Non commencé |
@@ -27,7 +27,7 @@
 1. **La V1.1.5 stable passe avant toute Nutrition en production** (décision DEV-04).
 2. Une version Nutrition n'est fusionnée dans `main` qu'après la stabilisation de Training & Wellness et la validation explicite de l'utilisatrice.
 3. Une fonctionnalité n'est pas développée avant son incrément, même si elle est déjà décidée (voir les décisions NUT-01 à NUT-08).
-4. **Navigation** : orientation NAV-01 à NAV-07 et décisions P-NAV-A à P-NAV-E validées le 2026-12-19, analyse d’impacts approuvée. Implémentation en **V1.2.1**, pas avant (`DECISIONS-FONCTIONNELLES.md` § 2 bis et 2 ter).
+4. **Navigation** : orientation NAV-01 à NAV-07 et décisions P-NAV-A à P-NAV-E validées le 2026-12-19, analyse d’impacts approuvée. Implémentée en **V1.2.1** (`1.2.1-rc.1`) (`DECISIONS-FONCTIONNELLES.md` § 2 bis et 2 ter).
 5. Chaque incrément suit le protocole décrit dans [`CLAUDE.md`](../CLAUDE.md) (section « Protocole à chaque incrément »).
 6. **Blocs fonctionnels** (DEV-07) : voir la section suivante.
 
@@ -43,7 +43,7 @@ Les versions de la feuille de route sont regroupées en **blocs fonctionnels**.
 | Bloc | Versions | État |
 |---|---|---|
 | Stabilisation Training & Wellness | V1.1.5 | ✅ Publié le 2026-12-19 |
-| **Nutrition quotidienne** (prochain, prioritaire) | V1.2.0 + V1.2.1, nouvelle navigation comprise (NAV-01 à 07, P-NAV-A à E) | En attente du mandat consolidé. **Pas de développement avant.** |
+| **Nutrition quotidienne** (prochain, prioritaire) | V1.2.0 + V1.2.1, nouvelle navigation comprise (NAV-01 à 07, P-NAV-A à E) | Mandat reçu le 2026-12-19. Développé en `1.2.1-rc.1` ; **validation fonctionnelle de fin de bloc en attente** (`VALIDATION-MANUELLE-V1.2.0.md`). |
 | Blocs suivants | V1.2.2 → V1.3.x | À définir |
 
 ## États d'une version

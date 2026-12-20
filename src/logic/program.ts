@@ -169,6 +169,7 @@ export async function deleteDemoData() {
     { store: 'readiness', del: s.readiness.filter((r) => r.algorithmVersion === READINESS_VERSION).map((r) => r.date) },
     // V1.2.0 : menu de démonstration et ses repas prévus (les menus personnels ne sont jamais touchés)
     { store: 'nutritionPlans', del: s.nutritionPlans.filter((r) => r.isDemo).map((r) => r.id) },
+    { store: 'nutritionLogs', del: s.nutritionLogs.filter((r) => r.isDemo).map((r) => r.id) },
     { store: 'nutritionMeals', del: s.nutritionMeals.filter((r) => r.isDemo || s.nutritionPlans.some((p) => p.isDemo && p.id === r.planRecordId)).map((r) => r.id) },
   ]);
   if (demoProgIds.includes(s.settings.activeProgramId || '')) await saveSettings({ activeProgramId: getState().programs[0]?.id });
@@ -176,7 +177,7 @@ export async function deleteDemoData() {
 
 export function hasDemoData(): boolean {
   const s = getState();
-  return s.programs.some((p) => p.isDemo) || s.logs.some((l) => l.isDemo) || s.recovery.some((r) => r.isDemo) || s.bodycomp.some((b) => b.isDemo) || s.recoveryLogs.some((r) => r.isDemo) || s.symptomEpisodes.some((r) => r.isDemo) || s.careVisits.some((r) => r.isDemo) || s.rehabPrescriptions.some((r) => r.isDemo) || s.restrictions.some((r) => r.isDemo) || s.nutritionPlans.some((r) => r.isDemo);
+  return s.programs.some((p) => p.isDemo) || s.logs.some((l) => l.isDemo) || s.recovery.some((r) => r.isDemo) || s.bodycomp.some((b) => b.isDemo) || s.recoveryLogs.some((r) => r.isDemo) || s.symptomEpisodes.some((r) => r.isDemo) || s.careVisits.some((r) => r.isDemo) || s.rehabPrescriptions.some((r) => r.isDemo) || s.restrictions.some((r) => r.isDemo) || s.nutritionPlans.some((r) => r.isDemo) || s.nutritionLogs.some((r) => r.isDemo);
 }
 
 export function cloneContent(c: ProgramContent): ProgramContent {

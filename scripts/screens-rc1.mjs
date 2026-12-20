@@ -19,7 +19,7 @@ await pg.reload(); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(
 await tab('Aujourd’hui'); await shot('01-aujourdhui'); await shot('01b-aujourdhui-suite', 900);
 await tab('Programme'); await shot('02-programme');
 await pg.locator('.list-item').filter({ hasText: 'Hybrid CrossFit' }).first().click().catch(() => {}); await pg.waitForTimeout(400); await shot('02b-seance-restriction', 250); await pg.locator('.topbar-sticky .icon-btn').first().click().catch(() => {}); await pg.waitForTimeout(300);
-await tab('Progression'); await shot('03-progression'); await pg.getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.locator('[data-period] .seg button', { hasText: '90 j' }).click(); await shot('03b-progression-sport-wellness');
+await tab('Programme'); await pg.getByRole('tab', { name: 'Performances' }).click(); await shot('03-progression'); await tab('Wellness'); await pg.getByRole('tab', { name: 'Tendances' }).click(); await pg.locator('[aria-label=Tendances]').getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.locator('[data-period] .seg button', { hasText: '90 j' }).click(); await shot('03b-progression-sport-wellness');
 await tab('Wellness'); await wtab('Aujourd’hui'); await shot('04-wellness-aujourdhui');
 await wtab('Récupération'); await shot('05-wellness-recuperation');
 await wtab('Corps & Soins'); await wtab('Carte corporelle'); await pg.getByRole('button', { name: 'Dos', exact: true }).first().click(); await shot('06-body-map');

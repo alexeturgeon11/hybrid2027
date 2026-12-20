@@ -112,6 +112,8 @@ Une valeur touchée est enregistrée immédiatement ; touchez-la à nouveau pour
 - **Récupération**, **Symptômes** (carte de fréquence : touchez une région) et **Réhab** (prévu, réalisé, partiel, non réalisé, sans saisie ; les fréquences hebdomadaires sont suivies à la semaine).
 
 ## Progression
+> **Branche Nutrition (`1.2.1-rc.1`)** : Progression n'est plus un onglet. **Séances** → Programme › Historique ; **Force, Course, HYROX, Références sportives** → Programme › Performances ; **Composition corporelle** → Nutrition › Composition ; **Références santé** → Wellness › Corps & Soins ; **Sport & Wellness** → Wellness › Tendances.
+
 **Sport & Wellness** : 9 analyses croisées descriptives (charge et HRV, sommeil et énergie, course et symptômes, cycle et séances…). Une association n’est affichée qu’avec assez de données comparables, et n’indique jamais une cause.
 
 **Séances** (RC4) : toutes les séances réalisées, programmées ou supplémentaires (filtre), et statistiques par type d'activité sur 28 jours (nombre, durée réelle renseignée).
@@ -120,6 +122,11 @@ Force (1RM estimé par la formule d’Epley et charge maximale par séance, hist
 
 ## Programme
 Phases → semaines → séances. Touchez une séance pour son détail, ✎ pour la modifier (date, consignes, blocs, exercices, séries). **Modifier remplace la séance prescrite** : pour ajouter une séance, utilisez « Ajouter un entraînement ». Une séance datée hors de sa semaine porte la mention « Datée hors de la semaine n ». Chaque semaine liste aussi les entraînements supplémentaires réalisés à ses dates. Toute modification crée une version ; **Historique des versions** permet de consulter, télécharger ou restaurer une version. Les séances déjà réalisées ne sont plus modifiables.
+
+## Nutrition (branche Nutrition, `1.2.1-rc.1`)
+- **Journal** (par défaut) : les repas prévus du jour. Touchez la case d'un repas pour confirmer que vous l'avez mangé comme prévu ; touchez-la de nouveau pour annuler. « Tout mangé comme prévu » confirme d'un coup les repas restants, sans toucher à ceux que vous avez corrigés. Touchez le nom d'un repas pour indiquer une autre portion, un remplacement, un ajout ou « Pas mangé ». « Noter un repas hors menu » ajoute un repas spontané. Sans valeurs connues, un repas est marqué « À analyser » ; il n'est jamais compté comme 0.
+- **Menus** : le menu de la semaine, ses recettes et l'historique des menus. « Modifier la planification » (portion prévue, déplacer, interchanger, reporter, retirer) n'est possible que pour un repas pas encore documenté.
+- **Composition** : composition corporelle et import CSV.
 
 ## Export : ce qui part, et où
 L’écran d’export liste les sections incluses (cochables). Le cycle menstruel et les données médicales sensibles sont **toujours décochés par défaut**. Rien n’est envoyé par l’app : vous copiez, téléchargez (Markdown / JSON) ou partagez via la feuille de partage de l’iPhone.

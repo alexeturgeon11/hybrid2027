@@ -307,7 +307,6 @@ export function TodayScreen() {
     <div className="topbar compact">
       <div><div className="eyebrow">{formatLong(today)}</div><h1>Aujourd’hui</h1></div>
       <div className="row" style={{ gap: 8 }}>
-        <button className="icon-btn" onClick={() => go({ name: 'nutrition' })} aria-label="Nutrition" data-open-nutrition><Icon name="bowl" /></button>
         <button className="icon-btn" onClick={() => go({ name: 'settings' })} aria-label="Réglages et données"><Icon name="gear" /></button>
       </div>
     </div>

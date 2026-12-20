@@ -3,7 +3,7 @@
  *   npm test              (compile puis teste)
  *   node scripts/test-all.mjs --no-build
  * Prérequis : dépendances installées (npm install), navigateurs Playwright (npx playwright install chromium), commande « unzip » (ou « tar » de Windows 10+). WebKit : npx playwright install webkit, puis npm run test:webkit.
- * Les anciennes versions publiées (fixtures) sont dans tests/fixtures/builds.zip et build-1.1.5-rc.4.zip (extraites dans un dossier temporaire).
+ * Les anciennes versions publiées (fixtures) sont dans tests/fixtures/builds.zip, build-1.1.5-rc.4.zip et build-1.1.5.zip (V1.1.5 stable publiée ; extraites dans un dossier temporaire).
  */
 import { execSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -24,6 +24,7 @@ const extract = (zip) => {
 };
 extract(join(root, 'tests/fixtures/builds.zip'));
 extract(join(root, 'tests/fixtures/build-1.1.5-rc.4.zip')); // V1.2.0 : RC4 telle que publiée (base v5), pour la migration v5 → v6
+extract(join(root, 'tests/fixtures/build-1.1.5.zip')); // V1.2.1 : V1.1.5 stable publiée sur main (base v5), pour la migration v5 → v7
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -43,8 +44,9 @@ steps.push(
   { id: 'rc1', label: 'RC1 — consolidation (production 1.1.0, GitHub Pages, hors ligne, mise à jour, intégrité)', cmd: `node scripts/e2e-rc1.mjs "${B('1.1.0')}"` },
   { id: 'rc4', label: 'RC4 — entraînements supplémentaires (18 tests d’acceptation + défaut reproduit et migration directe depuis la production 1.1.0)', cmd: `node scripts/e2e-rc4.mjs "${B('1.1.0')}"` },
   { id: 'sauna', label: '1.1.5-rc.5 — régression « sauna » (détails saisis rapidement, fermeture immédiate, suppression pendant une saisie)', cmd: 'node scripts/e2e-v115-sauna.mjs' },
-  { id: 'nutrition-logic', label: 'V1.2.0 — Nutrition : logique (valeurs inconnues, portions, import atomique, chevauchements)', cmd: 'npx tsx scripts/test-nutrition.ts' },
+  { id: 'nutrition-logic', label: 'Nutrition : logique (valeurs inconnues, portions, import atomique, chevauchements, journal alimentaire)', cmd: 'npx tsx scripts/test-nutrition.ts' },
   { id: 'v1.2.0', label: 'V1.2.0 — Nutrition Foundation & Meal Planning (24 tests d’acceptation, migration depuis la RC4)', cmd: `node scripts/e2e-v120.mjs "${B('1.1.5-rc.4')}"` },
+  { id: 'v1.2.1', label: 'V1.2.1 — Nutrition quotidienne (navigation à 5 onglets, journal alimentaire, bilan 1.7, migration depuis la V1.1.5 stable)', cmd: `node scripts/e2e-v121.mjs "${B('1.1.5')}"` },
 );
 const out = [];
 for (const s of steps) {

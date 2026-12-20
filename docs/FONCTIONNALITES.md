@@ -1,4 +1,15 @@
-# Fonctionnalités — état réel (V1.1 Training & Wellness, RC4 `1.1.5-rc.4`)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.1-rc.1` ; production : V1.1.5)
+
+### Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, non publié)
+- **Navigation à 5 onglets** : Aujourd'hui · Programme · Nutrition · Wellness · Coaching. Progression n'est plus un onglet ; ses fonctionnalités sont redistribuées :
+  - Programme › **Planification** (par défaut), **Historique** (séances), **Performances** (Force · Course · HYROX · Références sportives : VO2 max, compétitions, tests) ;
+  - Nutrition › **Composition** (composition corporelle et import CSV, inchangés) ;
+  - Wellness › Corps & Soins › **Références santé** (physio, santé) ; Wellness › Tendances › **Sport & Wellness** (analyses croisées).
+- **Nutrition › Journal** : repas du jour à cocher (confirmation en un toucher de la portion prévue), « Tout mangé comme prévu » (sans écraser ni dupliquer), confirmation rétroactive, annulation avec « Rétablir », portion mangée, remplacement (description libre, « À analyser » si valeurs inconnues), ajouts (aliment, complément), « Pas mangé », repas hors menu. Résumé consommé / prévu / objectif ; une valeur inconnue n'est jamais comptée comme 0.
+- **Nutrition › Menus** : menus importés (V1.2.0), liste compacte de tous les menus, tableau des portions (moi, foyer, restants, recette), planification dans « Modifier la planification » (verrouillée pour un repas déjà documenté).
+- Aujourd'hui : ligne Nutrition compacte (confirmations, consommé, prochain repas), accès direct au journal.
+- Bilan **1.7** : section Nutrition facultative (option d'export). Base **v7**, sauvegarde **1.2**.
+- Détail : `NUTRITION-ARCHITECTURE.md`, `SPECIFICATION-FORMATS.md` § 13-14.
 
 Toutes les fonctionnalités listées comme opérationnelles sont branchées sur les données réelles (IndexedDB). Elles sont vérifiées par les étapes de `npm test` (détail et nombre exact de vérifications dans `RAPPORT-TESTS.md`), sur des écrans iPhone émulés dans Chromium, sans erreur dans la console. Aucun bouton n’est simulé.
 
@@ -85,7 +96,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Régions sur les activités de récupération ; douleurs anciennes conservées et convertibles
 - Export bilan 1.3 contrôlé par l’option « Carte corporelle »
 
-**Progression**
+**Progression** *(V1.1.5 ; dans le bloc Nutrition, réparti entre Programme › Performances, Nutrition › Composition et Wellness, voir plus haut)*
 - Force : 1RM estimé (Epley, ≤ 12 répétitions), charge maximale, historique avec RPE, exercices personnalisés détectés automatiquement ; exercices au poids du corps suivis en répétitions
 - Course : km par semaine (12 semaines), allure, allure à FC comparable (plage réglable), historique
 - HYROX : 8 stations reconnues par leur nom, historique
@@ -136,7 +147,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Import RENPHO automatique (aujourd’hui : export CSV depuis l’app RENPHO, puis import)
 - Connexion directe à un coach IA par API (clé fournie par l’utilisatrice, avec consentement explicite à chaque envoi)
 - Notifications hebdomadaires (Web Push, possible sur iOS 16.4 et plus pour une PWA installée, mais nécessite un serveur)
-- Module Nutrition (prochaine étape, après publication)
+- Module Nutrition : analyses IA (V1.2.2), photos (V1.2.3), épicerie (V1.2.4)… voir `ROADMAP.md`
 - Import Markdown ou texte structuré
 - Bibliothèque d’exercices avec vidéos, modèles de séances réutilisables
 - Mode sombre, widgets

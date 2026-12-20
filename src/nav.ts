@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export type Tab = 'today' | 'program' | 'progress' | 'recovery' | 'coaching';
+// V1.2.1 (NAV-01) : Progression n'est plus un onglet ; ses vues sont dans Programme, Nutrition et Wellness.
+export type Tab = 'today' | 'program' | 'nutrition' | 'recovery' | 'coaching';
 export type Route =
   | { name: 'session'; sessionId: string }
   | { name: 'workout'; logId: string }
@@ -17,8 +18,7 @@ export type Route =
   | { name: 'extraQuick'; date?: string; logId?: string }
   | { name: 'extraEdit'; date?: string; logId?: string; fromSessionId?: string; fromLogId?: string }
   | { name: 'extraDuplicate'; date?: string }
-  // V1.2.0 — Nutrition (espace ouvert depuis Aujourd'hui et Coaching ; la barre du bas garde ses 5 onglets)
-  | { name: 'nutrition'; view?: 'day' | 'menu'; date?: string; planId?: string }
+  // Nutrition : onglet principal depuis la V1.2.1 (openNutrition dans screens/Nutrition.tsx)
   | { name: 'nutritionRecipe'; planRecordId: string; recipeId: string }
   | { name: 'importNutrition' };
 

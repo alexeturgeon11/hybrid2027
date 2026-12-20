@@ -1,5 +1,6 @@
 /**
  * V1.2.0 — tests de la logique Nutrition (sans navigateur ; stockage en mémoire).
+ * V1.2.1 — journal alimentaire : confirmation, regroupement sans doublon, instantané, valeurs inconnues.
  *   npx tsx scripts/test-nutrition.ts
  */
 import { readFileSync } from 'node:fs';
@@ -7,6 +8,8 @@ import { getState } from '../src/db';
 import { applyNutritionImport, analyzeNutritionImport, hashContent, parseNutritionPlan } from '../src/logic/importNutrition';
 import { addMeal, deletePlan, mealTotals, mealsOn, moveMeal, planForDate, scaleValues, setServings, sumMeals, swapMeals, targetFor } from '../src/logic/nutrition';
 import { demoNutritionJSON } from '../src/logic/nutritionDemo';
+import { addSpontaneous, confirmDay, confirmMeal, dayJournal, draftFor, logForMeal, logTotals, markNotEaten, saveLog, unconfirm } from '../src/logic/nutritionLog';
+import { todayISO } from '../src/logic/dates';
 
 let failed = 0;
 const ok = (l: string, c: unknown, x = '') => { if (!c) failed++; console.log(`${c ? '✅' : '❌'} ${l} ${x}`); };
@@ -84,6 +87,31 @@ ok('Objectif du profil de journée, sinon objectif quotidien', targetFor(plan, '
 // 9. Démo : recalée sur la semaine en cours, valide
 const demo = parseNutritionPlan(demoNutritionJSON('2027-03-17'));
 ok('Menu de démonstration recalé sur la semaine en cours', demo.ok && demo.content!.startDate === '2027-03-15' && demo.content!.endDate === '2027-03-21' && demo.content!.days.length === 7);
+
+// 10. V1.2.1 — journal alimentaire (menu recalé sur la semaine en cours : seuls aujourd'hui et le passé se confirment)
+const today = todayISO();
+const cur = await applyNutritionImport(parseNutritionPlan(demoNutritionJSON(today)));
+const todays = mealsOn(today).meals.filter((m) => m.planRecordId === cur.id);
+const [m1, m2, m3] = todays;
+const l1 = await confirmMeal(m1.id); const again1 = await confirmMeal(m1.id);
+ok('Confirmation en un geste : portion prévue, instantané figé, idempotente', l1.status === 'eaten_as_planned' && l1.servings === m1.personalServings && l1.planned!.name === m1.name && again1.id === l1.id && getState().nutritionLogs.filter((l) => l.plannedMealId === m1.id).length === 1);
+const d2 = draftFor(m2.id); d2.status = 'eaten_as_planned'; d2.servings = (m2.personalServings || 1) / 2; await saveLog(d2);
+const saved2 = JSON.stringify(logForMeal(m2.id));
+const n = await confirmDay(today);
+ok('Confirmation groupée : seulement les repas non documentés, sans écraser ni dupliquer', n === todays.length - 2 && JSON.stringify(logForMeal(m2.id)) === saved2 && logForMeal(m2.id)!.status === 'eaten_modified' && new Set(getState().nutritionLogs.map((l) => l.id)).size === getState().nutritionLogs.length && (await confirmDay(today)) === 0);
+const before = logTotals(logForMeal(m1.id)!).kcal.value;
+await setServings(m1.id, (m1.personalServings || 1) * 3).catch(() => {});
+ok('Repas documenté : la planification est verrouillée et la consommation inchangée', logTotals(logForMeal(m1.id)!).kcal.value === before && getState().nutritionMeals.find((m) => m.id === m1.id)!.personalServings === m1.personalServings);
+if (m3) { await unconfirm(logForMeal(m3.id)!.id); await markNotEaten(m3.id); }
+ok('« Pas mangé » = zéro réel, pas une valeur inconnue', !m3 || (logTotals(logForMeal(m3.id)!).kcal.value === 0 && logTotals(logForMeal(m3.id)!).kcal.unknown === 0));
+const sp = await addSpontaneous({ date: today, category: 'snack_pm', name: 'Collation imprévue' });
+ok('Repas spontané sans valeurs : « à analyser », jamais zéro', sp.pendingAnalysis === true && logTotals(sp).kcal.value === null && logTotals(sp).kcal.unknown === 1);
+const dj = dayJournal(today);
+ok('Bilan de la journée : prévu et consommé distincts, inconnu signalé', dj.counts.documented === todays.length && dj.counts.spontaneous === 1 && dj.counts.pendingAnalysis === 1 && dj.consumed.kcal.unknown >= 1 && dj.planned!.kcal.value !== dj.consumed.kcal.value);
+const future = mealsOn(cur.endDate).meals.find((m) => m.planRecordId === cur.id);
+ok('Un jour à venir ne se confirme pas', cur.endDate <= today || (await throws(() => confirmMeal(future!.id))));
+await deletePlan(cur.id);
+ok('Suppression du menu : les consommations restent', getState().nutritionLogs.filter((l) => l.planRecordId === cur.id).length === todays.length && dayJournal(today).consumed.kcal.value !== null);
 
 console.log(`\n${failed ? `${failed} échec(s)` : 'Tous les tests de logique Nutrition sont réussis'}`);
 process.exit(failed ? 1 : 0);

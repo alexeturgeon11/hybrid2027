@@ -34,8 +34,8 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 |---|---|---|---|
 | `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
 | `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
-| `hybrid2027.weeklyReport` | 1.6 (relit 1.5 et avant) | `schemas/weekly-report.schema.json` | ancien schéma 1.5 dans `schemas/historique/` |
-| `hybrid2027.backup` | 1.0 (production) · 1.1 (branche Nutrition) | aucun schéma, structure des stores | la 1.0 reste acceptée |
+| `hybrid2027.weeklyReport` | 1.6 (production) · 1.7 (branche Nutrition, section `nutrition` facultative) | `schemas/weekly-report.schema.json` | schémas 1.5 et 1.6 figés dans `schemas/historique/` |
+| `hybrid2027.backup` | 1.0 (production) · 1.2 (branche Nutrition, journal compris) | aucun schéma, structure des stores | 1.0 et 1.1 restent acceptées |
 | `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | branche Nutrition seulement |
 
 Ces formats sont un **contrat** avec l'IA et avec les anciennes sauvegardes. Les spécifications (`docs/SPECIFICATION-FORMATS.md`, `docs/FORMATS.md`), les schémas (`schemas/`) et les exemples (`examples/`) sont les **références officielles**.
@@ -136,18 +136,18 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.5** (stable, étiquette `v1.1.5`, publiée le 2026-12-19). En cours : bloc Nutrition quotidienne (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5). Voir `package.json` de chaque branche.
+- Version en production : **1.1.5** (stable, étiquette `v1.1.5`, publiée le 2026-12-19). En cours : bloc Nutrition quotidienne, `1.2.1-rc.1` (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
-- **IndexedDB**, base `hybrid2027` : v5 en production, v6 sur la branche Nutrition. Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
+- **IndexedDB**, base `hybrid2027` : v5 en production, v7 sur la branche Nutrition (journal `nutritionLogs`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
 - Le service worker ne s'active qu'en HTTPS. En local (http), l'app marche, mais pas le mode hors ligne.
 - **Aperçu** pour l'utilisatrice : artefact Claude (DEV-03). Pas de téléchargement, pas de service worker.
 
 ## Points ouverts
 
 - **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
-- **Bloc Nutrition quotidienne** : attendre le mandat fonctionnel consolidé de ChatGPT avant tout développement.
-- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
+- **Bloc Nutrition quotidienne** : mandat reçu le 2026-12-19, développé en `1.2.1-rc.1` (tests 18/18 Chromium et WebKit). En attente de la validation fonctionnelle de ChatGPT et de l'utilisatrice ; aucune publication sans autorisation.
+- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications en 1.1.5 ; 18/18 étapes, 287/287 sur la branche Nutrition `1.2.1-rc.1` (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
 - **Intégration continue** : `.github/workflows/tests.yml` lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
 - **Visibilité du dépôt** : décision à prendre (DEV-01).

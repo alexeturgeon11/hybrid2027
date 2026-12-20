@@ -13,13 +13,14 @@ import type { WeeklyReviewRecord } from '../types';
 import { STATUS_LABELS } from '../types';
 import { Onboarding } from './Today';
 import { ExtraRowItem } from './Extra';
+import { openNutrition } from './Nutrition';
 
 /** V1.2.0 — Import du menu hebdomadaire (hybrid2027.nutritionPlan) : disponible avec ou sans programme d'entraînement. */
 function NutritionCoachingCard() {
   const data = useData();
   return (
     <div className="section" data-coaching-nutrition>
-      <div className="section-title"><h3>Nutrition</h3>{data.nutritionPlans.length > 0 && <button className="small bold" style={{ color: 'var(--sage-d)' }} onClick={() => go({ name: 'nutrition', view: 'menu' })}>Mes menus ›</button>}</div>
+      <div className="section-title"><h3>Nutrition</h3>{data.nutritionPlans.length > 0 && <button className="small bold" style={{ color: 'var(--sage-d)' }} onClick={() => openNutrition('menus')}>Mes menus ›</button>}</div>
       <button className="btn block" style={{ minHeight: 56 }} onClick={() => go({ name: 'importNutrition' })}><Icon name="bowl" /> IMPORTER MON MENU DE LA SEMAINE</button>
       <p className="xs muted mt8">Menu préparé par votre coach IA (format hybrid2027.nutritionPlan). Il est vérifié et présenté avant tout enregistrement.</p>
     </div>

@@ -66,7 +66,7 @@ for (const size of SIZES) {
   await pg.screenshot({ path: join(shots, `rc2-premier-ecran-${size.w}x${size.h}.png`) });
   const small = await pg.evaluate(() => [...document.querySelectorAll('.d7, [data-checkin], [data-plan] .btn, .pill[data-activity], .tabbar button, [data-readiness-row], [data-restriction-pill]')].map((e) => { const r = e.getBoundingClientRect(); return { c: e.className.split(' ')[0] || e.tagName, w: Math.round(r.width), h: Math.round(r.height) }; }).filter((x) => x.h < 34 || x.w < 40));
   if (small.length) targets.push(`${size.w} px : ${small.map((x) => `${x.c} ${x.w}×${x.h}`).join(', ')}`);
-  for (const t of ['Aujourd’hui', 'Programme', 'Progression', 'Wellness', 'Coaching']) { await pg.locator('.tabbar').getByRole('button', { name: t }).click(); await pg.waitForTimeout(150); if (!(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))) overflow.push(`${t} @${size.w}`); }
+  for (const t of ['Aujourd’hui', 'Programme', 'Nutrition', 'Wellness', 'Coaching']) { await pg.locator('.tabbar').getByRole('button', { name: t }).click(); await pg.waitForTimeout(150); if (!(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))) overflow.push(`${t} @${size.w}`); }
   await ctx.close();
 }
 ok('T1', 'Premier écran sans défilement : séance, bouton Commencer, semaine, check-ins', !fit.includes('ÉCHEC'), `(${fit.filter((x) => x !== 'ÉCHEC').join(' ; ')} ; avec le bandeau « Démo fictive »)`);

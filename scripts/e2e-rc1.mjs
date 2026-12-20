@@ -134,15 +134,15 @@ const legacy = (await pg.getByRole('tab', { name: 'Corps & Soins', exact: true }
 await shot('02-wellness-corps-soins');
 await tab('Aujourd’hui'); await pg.locator('[data-checkin=morning]').click(); await pg.waitForTimeout(300);
 const morningOn = await pg.locator('.seg button.on', { hasText: 'Matin' }).count();
-ok('R7', 'Wellness : 4 espaces, accès conservé à toutes les fonctions', spaces.join('|') === 'Aujourd’hui|Récupération|Corps & Soins|Tendances' && tGrid === 6 && noScroll && legacy && morningOn === 1, `(${spaces.join(' · ')} ; Tendances : ${tGrid} vues en grille ; lien « Tout › » de la réhabilitation → Corps & Soins › Soins & Réhab ; check-in du matin ouvert directement)`);
+ok('R7', 'Wellness : 4 espaces, accès conservé à toutes les fonctions', spaces.join('|') === 'Aujourd’hui|Récupération|Corps & Soins|Tendances' && tGrid === 7 && /* V1.2.1 : + Sport & Wellness */ noScroll && legacy && morningOn === 1, `(${spaces.join(' · ')} ; Tendances : ${tGrid} vues en grille ; lien « Tout › » de la réhabilitation → Corps & Soins › Soins & Réhab ; check-in du matin ouvert directement)`);
 
-/* ---------- R8. Analyses croisées dans Progression (moteur unique) ---------- */
-await tab('Progression'); await pg.getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.waitForTimeout(300);
+/* ---------- R8. Analyses croisées (moteur unique) : Wellness › Tendances › Sport & Wellness depuis la V1.2.1 (NAV-05) ---------- */
+await tab('Wellness'); await wtab('Tendances'); await pg.locator('[aria-label=Tendances]').getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.waitForTimeout(300);
 const pairs = await pg.locator('[data-cross]').count(); const chips = await pg.locator('.toggle-chip').allInnerTexts();
 await shot('03-progression-croisees');
 await tab('Wellness'); await wtab('Tendances');
 const crossInWellness = await pg.locator('[aria-label=Tendances] [role=tab]', { hasText: 'Croisées' }).count();
-ok('R8', 'Analyses croisées accessibles dans Progression', pairs === 1 && ['Charge et HRV', 'Sommeil et énergie', 'Course et symptômes', 'Cycle et séances', 'Réhab et symptômes'].every((c) => chips.includes(c)) && crossInWellness === 0, `(${chips.filter((c) => /et /.test(c)).length} analyses existantes, aucune nouvelle ; un seul emplacement)`);
+ok('R8', 'Analyses croisées accessibles (Wellness › Tendances › Sport & Wellness)', pairs === 1 && ['Charge et HRV', 'Sommeil et énergie', 'Course et symptômes', 'Cycle et séances', 'Réhab et symptômes'].every((c) => chips.includes(c)) && crossInWellness === 0, `(${chips.filter((c) => /et /.test(c)).length} analyses existantes, aucune nouvelle ; un seul emplacement)`);
 
 /* ---------- R9. Intégrité des sauvegardes ---------- */
 await tab('Aujourd’hui'); await btn('Réglages et données').click();
@@ -204,7 +204,7 @@ ok('R12', 'Cycle : pas de phase inventée quand les données sont insuffisantes'
 
 /* ---------- R13. Barre de navigation fixe ---------- */
 const covered = [];
-for (const t of ['Aujourd’hui', 'Programme', 'Progression', 'Wellness', 'Coaching']) {
+for (const t of ['Aujourd’hui', 'Programme', 'Nutrition', 'Wellness', 'Coaching']) {
   await tab(t); await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await pg.waitForTimeout(150);
   const g = await pg.evaluate(() => { const bar = document.querySelector('.tabbar').getBoundingClientRect().top; const items = [...document.querySelectorAll('.screen button, .screen .card')].filter((e) => e.getBoundingClientRect().height > 0); const last = items[items.length - 1]; return { bar, bottom: last ? last.getBoundingClientRect().bottom : 0 }; });
   if (g.bottom > g.bar + 1) covered.push(`${t} (${Math.round(g.bottom - g.bar)} px)`);

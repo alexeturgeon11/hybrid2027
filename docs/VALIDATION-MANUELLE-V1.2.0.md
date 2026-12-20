@@ -1,50 +1,42 @@
-# Validation manuelle — V1.2.0 Nutrition (`1.2.0-rc.1`)
+# Validation manuelle — bloc « Nutrition quotidienne » (V1.2.0 + V1.2.1, `1.2.1-rc.1`)
 
-À faire sur l'iPhone, **avec l'app installée sur l'écran d'accueil**, avant toute fusion dans `main`. Durée : 20 à 30 minutes.
+Une seule validation pour le bloc (DEV-07) : d'abord sur l'**aperçu**, puis sur l'**iPhone** (app installée sur l'écran d'accueil). Durée : 20 à 30 minutes.
 
-> **Avant tout : faire une sauvegarde** (⚙︎ › Sauvegarde) et la garder dans Fichiers. La 1.2.0 migre la base en v6 ; revenir à la RC4 demande de restaurer cette sauvegarde (les menus ne seront pas repris).
+> **Avant tout, sur l'iPhone : faire une sauvegarde complète** (⚙︎ › Sauvegarde complète) et la garder dans Fichiers. Cette version migre la base en v7 ; revenir à la 1.1.5 demande de restaurer cette sauvegarde (menus et journal ne sont pas repris par la 1.1.5).
 
-Idéalement, tester d'abord sur une **autre adresse** que l'app réelle (prévisualisation), pour ne pas toucher la vraie base. Sinon, la sauvegarde ci-dessus suffit.
+*Ancienne procédure de la V1.2.0 seule (`1.2.0-rc.1`) : historique git de ce fichier.*
 
-## 1. Mise à jour et données existantes
-- [ ] Après mise à jour (fermer/rouvrir l'app, attendre ~10 min si besoin), ⚙︎ affiche **1.2.0-rc.1**.
-- [ ] Programme, séances notées, check-ins, Readiness, Progression et entraînements supplémentaires sont **tous présents et identiques**.
-- [ ] Aujourd'hui : une icône **bol** apparaît à côté de ⚙︎. Aucune ligne Nutrition tant qu'aucun menu ne couvre la journée.
+## 1. Mise à jour et navigation
+- [ ] ⚙︎ affiche **1.2.1-rc.1**. Programme, séances, check-ins, Readiness, entraînements supplémentaires : **tout est présent et identique**.
+- [ ] 5 onglets : **Aujourd'hui · Programme · Nutrition · Wellness · Coaching**.
+- [ ] Programme s'ouvre sur **Planification** ; **Historique** (séances) ; **Performances** avec les pastilles Force · Course · HYROX · Références (VO2 max, tests, compétitions).
+- [ ] Wellness › Corps & Soins › **Références santé** (physio, santé ; « sensible » coché d'office). Wellness › Tendances › **Sport & Wellness**.
+- [ ] Nutrition › **Composition** : historique et import CSV identiques à l'ancienne Progression.
 
-## 2. Démonstration (facultatif)
-- [ ] Nutrition (icône bol) › « Charger le menu de démonstration » : un menu fictif de 7 jours s'affiche pour la semaine courante.
-- [ ] ⚙︎ › Supprimer les données fictives : le menu de démonstration disparaît, rien d'autre.
+## 2. Menus
+- [ ] Coaching › Importer mon menu de la semaine (ou Nutrition › icône d'import) : aperçu, confirmation, l'onglet Nutrition › **Menus** s'ouvre.
+- [ ] « Tous les menus » : liste compacte, petit chevron. Catégories de repas lisibles (pas de « Collation s… »).
+- [ ] Toucher un repas : macros sur une ligne ; tableau des portions (moi, autres membres, restants, recette).
 
-## 3. Import d'un vrai menu
-1. Demander le menu à ChatGPT avec la consigne de `docs/FORMATS.md` (« Consigne pour faire générer le menu de la semaine »).
-2. Coaching › **Importer mon menu de la semaine** › coller la réponse (bloc ```json accepté) › Vérifier.
-- [ ] L'aperçu indique la période, le nombre de journées, de repas et collations, de recettes, les repas familiaux/restants et les données manquantes.
-- [ ] **Annuler** : rien n'est créé.
-- [ ] Confirmer : la vue Menu de la semaine s'ouvre.
-- [ ] Réimporter le même texte : « déjà importé à l'identique », pas de doublon.
-- [ ] Coller un texte invalide (ex. un programme d'entraînement) : message d'erreur clair, rien de créé.
+## 3. Journal (Nutrition › Journal)
+- [ ] Ordre : date, repas, « **Tout mangé comme prévu** », résumé (consommé / prévu / objectif).
+- [ ] Toucher la case d'un repas : confirmé tout de suite, sans formulaire. Toucher de nouveau : annulé (« Rétablir » proposé).
+- [ ] Toucher un repas › « J'ai mangé une autre portion » : ½ ; le consommé suit, la portion prévue reste.
+- [ ] « Tout mangé comme prévu » : les autres repas sont confirmés ; la portion corrigée n'est pas écrasée.
+- [ ] Remplacer un repas par une description libre sans valeurs : pastille **« À analyser »**, total « + ? » (jamais 0).
+- [ ] Ajouter un aliment ou un complément à un repas ; marquer un repas « **Pas mangé** ».
+- [ ] « Noter un repas hors menu », avec puis sans valeurs.
+- [ ] Jour précédent : confirmation possible. Jour suivant : cases désactivées.
+- [ ] Rien ne parle de « calories restantes », aucune couleur de réussite ou d'échec.
 
-## 4. Journée
-- [ ] Aujourd'hui affiche « Nutrition prévue » (énergie et protéines prévues, prochain repas) ; un toucher ouvre Nutrition.
-- [ ] Nutrition › Journée : totaux prévus, objectif du profil (« objectif … », sans couleur de réussite/échec), prochain repas, liste par heure.
-- [ ] Flèches de date : jours précédents et suivants du menu.
-- [ ] Un repas sans valeurs affiche « ? » et le total du jour « + ? ».
+## 4. Aujourd'hui et Coaching
+- [ ] Aujourd'hui : ligne Nutrition compacte (« x/y repas confirmés », consommé, prochain repas) ; un toucher ouvre le journal du jour.
+- [ ] Coaching › Exporter mon bilan : option « Nutrition » cochée ; le Markdown contient une section **Nutrition** (prévu, consommé, non renseignés, à analyser). Décocher l'option : la section disparaît.
 
-## 5. Repas, recettes, portions
-- [ ] Toucher un repas : détail, ma portion, portions des autres membres, restants, recette.
-- [ ] « Voir la recette » : ingrédients, étapes, portions préparées, conservation.
-- [ ] Portion : passer à ½ puis 1½ ; les valeurs suivent ; le changement figure dans l'historique du repas.
-- [ ] Déplacer un repas à un autre jour ; **reporter à demain** ; interchanger deux repas.
-- [ ] Ajouter un repas libre (valeurs inconnues), le retirer, le rétablir.
+## 5. Données
+- [ ] Fermer puis rouvrir l'app : journal intact.
+- [ ] Sauvegarde puis restauration : menus et journal reviennent à l'identique.
+- [ ] Mode Avion : Nutrition fonctionne.
+- [ ] Portrait, aucun débordement horizontal ; zoom texte iOS agrandi acceptable.
 
-## 6. Menu de la semaine et historique
-- [ ] 7 jours avec totaux, recettes listées, menus regroupés (en cours / à venir / passés).
-- [ ] Importer un menu de la semaine suivante : il apparaît « à venir », sans toucher au menu courant.
-- [ ] Supprimer un menu (confirmation demandée) : seuls ce menu et ses repas disparaissent.
-
-## 7. Sauvegarde, hors ligne, affichage
-- [ ] Sauvegarde puis restauration : menus, repas modifiés et historique reviennent à l'identique.
-- [ ] Mode Avion : Nutrition s'ouvre et fonctionne.
-- [ ] Portrait, texte lisible, aucun débordement ; zoom texte iOS agrandi acceptable.
-
-Noter tout écart (capture d'écran + étape) avant d'approuver la fusion.
+Noter tout écart (capture d'écran + étape) avant d'approuver la publication.

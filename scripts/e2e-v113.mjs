@@ -240,7 +240,7 @@ ok(17, 'La programmation sportive n’est pas modifiée automatiquement', JSON.s
 
 /* ---------- 18. Statistiques sportives non faussées ---------- */
 await pg.locator('.topbar-sticky .icon-btn').first().click().catch(() => {});
-await tab('Progression'); await pg.waitForTimeout(300);
+await tab('Programme'); await pg.getByRole('tab', { name: 'Performances' }).click(); await pg.waitForTimeout(300); // V1.2.1 : Progression → Programme › Performances
 const chips = await pg.locator('.toggle-chips .toggle-chip').allInnerTexts();
 const tonAfter = await tonnageLogs();
 ok(18, 'Les données de réhabilitation ne faussent pas les statistiques sportives', tonAfter === tonBefore && !chips.some((c) => /Tibialis|Calf raises|Isométrie|Activation/.test(c)), '(volume, 1RM et listes d’exercices calculés uniquement sur les séances)');

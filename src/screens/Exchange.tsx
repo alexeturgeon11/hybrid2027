@@ -11,7 +11,7 @@ import { parseJSONText } from '../logic/importProgram';
 import { diffPrograms, parseAdjustment } from '../logic/adjust';
 import type { AdjustmentParse } from '../logic/adjust';
 import { ensureReview } from './Coaching';
-import { exerciseSummary } from './Program';
+import { exerciseSummary, resetProgramSpace } from './Program';
 import { todayISO } from '../logic/dates';
 
 /* ------------------------------ Export ------------------------------ */
@@ -107,7 +107,7 @@ export function ImportAdjustScreen() {
     try {
       await addVersion(prog.id, proposed, 'coach_adjustment', res.summary || 'Ajustement du coach IA', res.changes);
       toast(`Version ${ver.version + 1} appliquée`);
-      resetTo('program');
+      resetProgramSpace(); resetTo('program'); // V1.2.1 : nouvelle version → Planification
     } catch (e: any) { toast(`Erreur : ${e.message}`); }
     setBusy(false);
   };

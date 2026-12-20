@@ -11,6 +11,8 @@ for (const f of ['program.schema.json', 'adjustment.schema.json', 'weekly-report
 const j = (f: string) => JSON.parse(readFileSync('examples/' + f, 'utf8'));
 const sc15 = { ...sc('historique/weekly-report-1.5.schema.json'), $id: 'weekly-report-1.5' };
 ajv.addSchema(sc15, 'weekly-report-1.5');
+const sc16 = { ...sc('historique/weekly-report-1.6.schema.json'), $id: 'weekly-report-1.6' };
+ajv.addSchema(sc16, 'weekly-report-1.6');
 let bad = false;
 const chk = (f: string, s: string) => { const ok = ajv.validate(s, j(f)); console.log(`${ok ? "✅" : "❌"} schéma  ${f} → ${s}`); if (!ok) { bad = true; console.log(ajv.errors); } };
 chk('exemple-programme-1-semaine.json', 'program.schema.json');
@@ -19,6 +21,9 @@ chk('program-12-semaines.json', 'program.schema.json');
 chk('adjustment-semaine-2.json', 'adjustment.schema.json');
 chk('weekly-report-exemple.json', 'weekly-report.schema.json');
 chk('exemple-bilan-v1.6-supplementaires.json', 'weekly-report.schema.json');
+chk('exemple-bilan-v1.6-supplementaires.json', 'weekly-report-1.6');
+// V1.2.1 : bilan 1.7 avec section Nutrition (facultative)
+chk('exemple-bilan-v1.7-nutrition.json', 'weekly-report.schema.json');
 // Rétrocompatibilité : les bilans 1.5 restent valides avec le schéma 1.6 ; le schéma 1.5 figé valide toujours ses exemples
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report.schema.json');
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report-1.5');

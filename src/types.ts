@@ -809,10 +809,60 @@ export interface PlannedMealRecord {
   leftoverFrom?: string;
   notes?: string;
   removed?: boolean;             // retiré du menu (conservé pour l'historique, rétablissable)
-  status: MealLogStatus;         // toujours « planned » en V1.2.0
+  status: MealLogStatus;         // toujours « planned » : la consommation réelle vit dans nutritionLogs (V1.2.1)
   revision: number;              // incrémenté à chaque modification (futures analyses IA : détection de version)
   changes: { at: ISODateTime; kind: 'move' | 'swap' | 'portion' | 'add' | 'remove' | 'restore' | 'postpone'; detail: string }[];
   isDemo?: boolean;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/* ----------------------------- Journal alimentaire (v1.2.1) ----------------------------- */
+
+/** Ce qui s'est réellement passé pour un repas. « eaten » = repas spontané (hors menu). Absence d'enregistrement = non renseigné. */
+export type ConsumptionStatus = 'eaten_as_planned' | 'eaten_modified' | 'replaced' | 'not_eaten' | 'eaten';
+export const CONSUMPTION_LABELS: Record<ConsumptionStatus, string> = {
+  eaten_as_planned: 'Mangé comme prévu', eaten_modified: 'Mangé, modifié', replaced: 'Remplacé', not_eaten: 'Pas mangé', eaten: 'Hors menu',
+};
+
+/** Instantané du repas prévu au moment de la confirmation : une modification ultérieure du menu ou de la recette ne change jamais la consommation. */
+export interface PlannedSnapshot {
+  name: string;
+  recipeId?: string;
+  recipePerServing?: NutritionValues;
+  mealValues?: NutritionValues;
+  items?: FoodItemPortion[];
+  plannedServings: number;       // portion personnelle prévue au moment de la confirmation
+  originalServings?: number;     // base de mealValues
+  revision: number;              // révision du repas prévu confirmée
+}
+
+/**
+ * Store nutritionLogs (v7, app 1.2.1) : consommation réelle, séparée du menu importé (nutritionPlans) et de la planification (nutritionMeals).
+ * Identifiant stable `eat:<id du repas prévu>` pour un repas du menu (une seule consommation par repas prévu, jamais de doublon),
+ * identifiant généré pour un repas spontané.
+ */
+export interface MealConsumptionRecord {
+  id: string;
+  date: ISODate;
+  origin: 'planned' | 'spontaneous';
+  plannedMealId?: string;
+  planRecordId?: string;
+  sourceMealId?: string;
+  category: MealCategory;
+  time?: string;
+  name: string;                  // nom affiché (repas prévu, remplacement ou repas spontané)
+  description?: string;          // description libre (repas remplacé ou spontané, valeurs inconnues)
+  status: ConsumptionStatus;
+  servings?: number;             // portion consommée du repas prévu (eaten_as_planned / eaten_modified)
+  planned?: PlannedSnapshot;
+  ownValues?: NutritionValues;   // valeurs du repas remplacé ou spontané, si connues (null = inconnu)
+  extras?: FoodItemPortion[];    // aliments ou compléments ajoutés
+  pendingAnalysis?: boolean;     // « À analyser » : valeurs inconnues, à estimer plus tard (échange IA prévu en V1.2.2)
+  revision: number;
+  changes: { at: ISODateTime; detail: string }[];
+  isDemo?: boolean;
+  confirmedAt: ISODateTime;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }

@@ -1,0 +1,2952 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hybrid2027.local/schemas/historique/weekly-report-1.6.schema.json",
+  "title": "HYBRID 2027 — Bilan hebdomadaire (export) — version 1.6 figée",
+  "description": "Export structuré destiné à un coach IA. v1.1 : ajouts facultatifs rétrocompatibles (plaisir, localisation de la douleur après séance, exercices passés, séances avec durée renseignée). Convention : null = donnée non renseignée ; 0 = valeur réellement nulle. Les sections présentes dépendent des choix d'export (objet `included`). v1.2 (app 1.1.1) : check-ins quotidiens enrichis et activités de récupération (ajouts facultatifs). v1.3 (app 1.1.2) : carte corporelle (bodyMap), regionIds des activités de récupération. v1.4 (app 1.1.3) : careVisits, rehab, restrictions. v1.5 (app 1.1.4) : blocs facultatifs readiness, summaries, crossAnalysis, exclusionNotes. v1.6 (app 1.1.5) : entraînements supplémentaires — additionalSessions[], summary.additional, summary.totals, comparison[].additional. Ajouts facultatifs : un document 1.5 reste valide. Les champs historiques de summary (planned … finishedSessions, tonnageKg, runKm, ergKm, totalDurationMin) portent sur les séances programmées uniquement ; summary.totals couvre toutes les séances réalisées, sans double comptage. L'adhérence (summary.totals.adherencePct) exclut les supplémentaires du numérateur et du dénominateur.",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "generatedAt",
+    "coachInstruction",
+    "included",
+    "program",
+    "week",
+    "summary",
+    "modifications",
+    "constraintsNextWeek"
+  ],
+  "$defs": {
+    "num": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  },
+  "properties": {
+    "format": {
+      "const": "hybrid2027.weeklyReport"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "app": {
+      "type": "string"
+    },
+    "coachInstruction": {
+      "type": "string"
+    },
+    "nullMeans": {
+      "type": "string"
+    },
+    "included": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "properties": {
+        "plan": {
+          "type": "boolean"
+        },
+        "results": {
+          "type": "boolean"
+        },
+        "recovery": {
+          "type": "boolean"
+        },
+        "comparison": {
+          "type": "boolean"
+        },
+        "progression": {
+          "type": "boolean"
+        },
+        "questions": {
+          "type": "boolean"
+        },
+        "comments": {
+          "type": "boolean"
+        },
+        "nextWeek": {
+          "type": "boolean"
+        },
+        "responseFormat": {
+          "type": "boolean"
+        },
+        "bodyComp": {
+          "type": "boolean"
+        },
+        "cycle": {
+          "type": "boolean"
+        },
+        "references": {
+          "type": "boolean"
+        },
+        "sensitiveReferences": {
+          "type": "boolean"
+        },
+        "dailyCheckins": {
+          "type": "boolean"
+        },
+        "recoveryActivities": {
+          "type": "boolean"
+        },
+        "bodyMap": {
+          "type": "boolean"
+        },
+        "careVisits": {
+          "type": "boolean"
+        },
+        "rehab": {
+          "type": "boolean"
+        },
+        "restrictions": {
+          "type": "boolean"
+        },
+        "readiness": {
+          "type": "boolean"
+        },
+        "crossData": {
+          "type": "boolean"
+        }
+      }
+    },
+    "program": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "version",
+        "goals",
+        "startDate",
+        "totalWeeks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "startDate": {
+          "$ref": "#/$defs/date"
+        },
+        "endDate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "totalWeeks": {
+          "type": "integer"
+        },
+        "generalInstructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "progressionCriteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deloadWeeks": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "week": {
+      "type": "object",
+      "required": [
+        "number",
+        "start",
+        "end"
+      ],
+      "properties": {
+        "number": {
+          "type": "integer"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/date"
+        },
+        "end": {
+          "$ref": "#/$defs/date"
+        },
+        "phase": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "isDeload": {
+          "type": "boolean"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "planned",
+        "completed",
+        "modified",
+        "skipped",
+        "missed"
+      ],
+      "properties": {
+        "planned": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "integer"
+        },
+        "modified": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "integer"
+        },
+        "missed": {
+          "type": "integer",
+          "description": "Séances passées sans aucun enregistrement"
+        },
+        "inProgress": {
+          "type": "integer"
+        },
+        "upcoming": {
+          "type": "integer"
+        },
+        "tonnageKg": {
+          "$ref": "#/$defs/num",
+          "description": "Σ charge × répétitions des séries réalisées"
+        },
+        "setsDone": {
+          "type": "integer"
+        },
+        "runKm": {
+          "$ref": "#/$defs/num"
+        },
+        "ergKm": {
+          "$ref": "#/$defs/num"
+        },
+        "totalDurationMin": {
+          "$ref": "#/$defs/num",
+          "description": "Somme des seules durées réelles saisies ; null si aucune"
+        },
+        "durationKnownSessions": {
+          "type": "integer",
+          "description": "v1.1 — séances terminées dont la durée réelle a été saisie"
+        },
+        "finishedSessions": {
+          "type": "integer",
+          "description": "v1.1 — séances complétées ou modifiées"
+        },
+        "avgTargetRPE": {
+          "$ref": "#/$defs/num"
+        },
+        "avgActualRPE": {
+          "$ref": "#/$defs/num"
+        },
+        "rpeGap": {
+          "$ref": "#/$defs/num"
+        },
+        "additional": {
+          "type": "object",
+          "description": "v1.6 — entraînements supplémentaires réalisés pendant la semaine (dates civiles de la semaine)",
+          "required": [
+            "count"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "description": "supplémentaires réalisés"
+            },
+            "inProgress": {
+              "type": "integer"
+            },
+            "durationMin": {
+              "$ref": "#/$defs/num"
+            },
+            "durationKnownSessions": {
+              "type": "integer"
+            },
+            "load": {
+              "$ref": "#/$defs/num",
+              "description": "Σ durée réelle × RPE réel des seules séances où les deux sont saisis"
+            },
+            "loadKnownSessions": {
+              "type": "integer"
+            },
+            "tonnageKg": {
+              "$ref": "#/$defs/num"
+            },
+            "setsDone": {
+              "type": "integer"
+            },
+            "runKm": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "description": "v1.6 — totaux réels toutes séances (programmées + supplémentaires)",
+          "required": [
+            "realizedProgrammed",
+            "realizedAdditional",
+            "realizedTotal"
+          ],
+          "properties": {
+            "realizedProgrammed": {
+              "type": "integer"
+            },
+            "realizedAdditional": {
+              "type": "integer"
+            },
+            "realizedTotal": {
+              "type": "integer"
+            },
+            "adherencePct": {
+              "$ref": "#/$defs/num",
+              "description": "(complétées + modifiées) / prévues × 100, séances programmées uniquement"
+            },
+            "durationMin": {
+              "$ref": "#/$defs/num"
+            },
+            "durationKnownSessions": {
+              "type": "integer"
+            },
+            "finishedSessions": {
+              "type": "integer"
+            },
+            "load": {
+              "$ref": "#/$defs/num"
+            },
+            "loadKnownSessions": {
+              "type": "integer"
+            },
+            "tonnageKg": {
+              "$ref": "#/$defs/num"
+            },
+            "setsDone": {
+              "type": "integer"
+            },
+            "runKm": {
+              "$ref": "#/$defs/num"
+            },
+            "ergKm": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        }
+      }
+    },
+    "plannedSessions": {
+      "type": "array",
+      "items": {
+        "$ref": "program.schema.json#/$defs/session"
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sessionId",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plannedDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "upcoming",
+              "in_progress",
+              "completed",
+              "modified",
+              "skipped",
+              "missed"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "programVersion": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "skipReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetRPE": {
+            "$ref": "#/$defs/num"
+          },
+          "checkin": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "physicalEnergy": {
+                "type": "number"
+              },
+              "mentalEnergy": {
+                "type": "number"
+              },
+              "sleepQuality": {
+                "type": "number"
+              },
+              "muscleRecovery": {
+                "type": "number"
+              },
+              "motivation": {
+                "type": "number"
+              },
+              "pain": {
+                "type": "boolean"
+              },
+              "painReport": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "string"
+                  },
+                  "intensity": {
+                    "type": "number"
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              },
+              "at": {
+                "type": "string"
+              },
+              "skipped": {
+                "type": "boolean"
+              }
+            }
+          },
+          "post": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "rpe": {
+                "type": "number"
+              },
+              "energyAfter": {
+                "type": "number"
+              },
+              "pain": {
+                "type": "number"
+              },
+              "muscleFeel": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "durationMin": {
+                "type": "number",
+                "description": "Saisie manuelle ; absent = non renseigné"
+              },
+              "enjoyment": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5,
+                "description": "v1.1 — plaisir à l'entraînement"
+              },
+              "painLocation": {
+                "type": "string",
+                "description": "v1.1"
+              },
+              "avgHR": {
+                "type": "number"
+              },
+              "maxHR": {
+                "type": "number"
+              },
+              "comment": {
+                "type": "string"
+              }
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "exerciseId",
+                "plannedName",
+                "actualName",
+                "sets"
+              ],
+              "properties": {
+                "exerciseId": {
+                  "type": "string"
+                },
+                "plannedName": {
+                  "type": "string"
+                },
+                "actualName": {
+                  "type": "string"
+                },
+                "replaced": {
+                  "type": "boolean"
+                },
+                "skipped": {
+                  "type": "boolean",
+                  "description": "v1.1 — exercice passé"
+                },
+                "replaceReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rpe": {
+                  "$ref": "#/$defs/num"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "setId",
+                      "done"
+                    ],
+                    "properties": {
+                      "setId": {
+                        "type": "string"
+                      },
+                      "done": {
+                        "type": "boolean"
+                      },
+                      "reps": {
+                        "type": "number"
+                      },
+                      "load": {
+                        "type": "number"
+                      },
+                      "distanceM": {
+                        "type": "number"
+                      },
+                      "durationSec": {
+                        "type": "number"
+                      },
+                      "rpe": {
+                        "type": "number"
+                      },
+                      "doneAt": {
+                        "type": "string"
+                      },
+                      "added": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "blockScores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "blockId": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "properties": {
+        "indicator": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "green",
+                "yellow",
+                "red",
+                "unknown"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "disclaimer": {
+              "type": "string"
+            }
+          }
+        },
+        "averages": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/num"
+          }
+        },
+        "pains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "intensity": {
+                "type": "number"
+              },
+              "comment": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "unusualSymptoms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "daysLogged": {
+          "type": "integer"
+        },
+        "checkins": {
+          "type": "integer"
+        },
+        "daily": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Journée Wellness. Champs absents = non renseignés. v1.1.1 : fatigueMorning, fatigueEvening, muscleFatigue (1-5, 5 = très fatiguée), wakePain (0-10), mood (1-5). physicalEnergy = « énergie générale » du soir. Champs du cycle (cycleDay, periodStart, flow, cyclePhase, pmsSymptoms, cycleOtherSymptoms) présents uniquement si included.cycle.",
+            "required": [
+              "date"
+            ],
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "sleepHours": {
+                "type": "number"
+              },
+              "sleepQuality": {
+                "type": "number"
+              },
+              "wakeEnergy": {
+                "type": "number"
+              },
+              "fatigueMorning": {
+                "type": "number"
+              },
+              "muscleFatigue": {
+                "type": "number"
+              },
+              "wakePain": {
+                "type": "number"
+              },
+              "motivation": {
+                "type": "number"
+              },
+              "hrv": {
+                "type": "number"
+              },
+              "restingHR": {
+                "type": "number"
+              },
+              "physicalEnergy": {
+                "type": "number"
+              },
+              "stress": {
+                "type": "number"
+              },
+              "mentalLoad": {
+                "type": "number"
+              },
+              "mood": {
+                "type": "number"
+              },
+              "muscleTension": {
+                "type": "number"
+              },
+              "fatigueEvening": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              },
+              "cycleDay": {
+                "type": "number"
+              },
+              "periodStart": {
+                "type": "boolean"
+              },
+              "flow": {
+                "enum": [
+                  "none",
+                  "spotting",
+                  "light",
+                  "medium",
+                  "heavy"
+                ]
+              },
+              "cyclePhase": {
+                "enum": [
+                  "menstrual",
+                  "follicular",
+                  "ovulatory",
+                  "luteal"
+                ],
+                "description": "Phase indiquée par l'utilisatrice (l'estimation calendaire n'est pas exportée)"
+              },
+              "pmsSymptoms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cycleOtherSymptoms": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "progression": {
+      "type": "object"
+    },
+    "comparison": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "weekNumber": {
+            "type": "integer"
+          },
+          "done": {
+            "type": "integer"
+          },
+          "planned": {
+            "type": "integer"
+          },
+          "tonnageKg": {
+            "$ref": "#/$defs/num"
+          },
+          "runKm": {
+            "$ref": "#/$defs/num"
+          },
+          "avgActualRPE": {
+            "$ref": "#/$defs/num"
+          },
+          "energyBefore": {
+            "$ref": "#/$defs/num"
+          },
+          "sleepQuality": {
+            "$ref": "#/$defs/num"
+          },
+          "additional": {
+            "type": "integer",
+            "description": "v1.6 — supplémentaires réalisés"
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modifications": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "constraintsNextWeek": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "nextWeek": {
+      "oneOf": [
+        {
+          "$ref": "program.schema.json#/$defs/week"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bodyComposition": {
+      "type": "object"
+    },
+    "references": {
+      "type": "array"
+    },
+    "expectedResponse": {
+      "type": "object"
+    },
+    "dailyCheckins": {
+      "type": "array",
+      "description": "v1.2 — présent seulement si included.dailyCheckins sans included.recovery",
+      "items": {
+        "type": "object",
+        "description": "Journée Wellness. Champs absents = non renseignés. v1.1.1 : fatigueMorning, fatigueEvening, muscleFatigue (1-5, 5 = très fatiguée), wakePain (0-10), mood (1-5). physicalEnergy = « énergie générale » du soir. Champs du cycle (cycleDay, periodStart, flow, cyclePhase, pmsSymptoms, cycleOtherSymptoms) présents uniquement si included.cycle.",
+        "required": [
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "$ref": "#/$defs/date"
+          },
+          "sleepHours": {
+            "type": "number"
+          },
+          "sleepQuality": {
+            "type": "number"
+          },
+          "wakeEnergy": {
+            "type": "number"
+          },
+          "fatigueMorning": {
+            "type": "number"
+          },
+          "muscleFatigue": {
+            "type": "number"
+          },
+          "wakePain": {
+            "type": "number"
+          },
+          "motivation": {
+            "type": "number"
+          },
+          "hrv": {
+            "type": "number"
+          },
+          "restingHR": {
+            "type": "number"
+          },
+          "physicalEnergy": {
+            "type": "number"
+          },
+          "stress": {
+            "type": "number"
+          },
+          "mentalLoad": {
+            "type": "number"
+          },
+          "mood": {
+            "type": "number"
+          },
+          "muscleTension": {
+            "type": "number"
+          },
+          "fatigueEvening": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "cycleDay": {
+            "type": "number"
+          },
+          "periodStart": {
+            "type": "boolean"
+          },
+          "flow": {
+            "enum": [
+              "none",
+              "spotting",
+              "light",
+              "medium",
+              "heavy"
+            ]
+          },
+          "cyclePhase": {
+            "enum": [
+              "menstrual",
+              "follicular",
+              "ovulatory",
+              "luteal"
+            ],
+            "description": "Phase indiquée par l'utilisatrice (l'estimation calendaire n'est pas exportée)"
+          },
+          "pmsSymptoms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cycleOtherSymptoms": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recoveryActivities": {
+      "type": "object",
+      "description": "v1.2 — activités de récupération de la semaine (si included.recoveryActivities)",
+      "required": [
+        "period",
+        "totalOccurrences",
+        "byActivity",
+        "occurrences"
+      ],
+      "properties": {
+        "period": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "$ref": "#/$defs/date"
+            },
+            "end": {
+              "$ref": "#/$defs/date"
+            }
+          }
+        },
+        "totalOccurrences": {
+          "type": "integer"
+        },
+        "byActivity": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "activityId",
+              "name",
+              "category",
+              "count"
+            ],
+            "properties": {
+              "activityId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "thermo",
+                  "compression",
+                  "electro",
+                  "release",
+                  "active",
+                  "nervous",
+                  "rest",
+                  "professional",
+                  "custom"
+                ]
+              },
+              "archived": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "description": "Nombre d'occurrences"
+              },
+              "daysCount": {
+                "type": "integer"
+              },
+              "durationKnownCount": {
+                "type": "integer"
+              },
+              "totalDurationMin": {
+                "$ref": "#/$defs/num",
+                "description": "Somme des durées renseignées ; null si aucune"
+              }
+            }
+          }
+        },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "activityId",
+              "date"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "activityId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "durationMin": {
+                "$ref": "#/$defs/num"
+              },
+              "temperatureC": {
+                "$ref": "#/$defs/num"
+              },
+              "intensity": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "program": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bodyRegions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Notes de soins professionnels uniquement si included.sensitiveReferences"
+              },
+              "regionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "v1.3 — identifiants du référentiel hybrid2027.bodyRegions.v1"
+              },
+              "careVisitId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "v1.4 — consultation liée (null si included.careVisits est faux)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bodyMap": {
+      "type": "object",
+      "description": "v1.3 — carte corporelle (si included.bodyMap). Épisodes actifs, nouveaux ou résolus dans la semaine, ou observés dans la semaine. Suivi personnel, non diagnostique. Si included.bodyMap est faux, aucune donnée de la carte n'apparaît ailleurs (douleurs, questions).",
+      "required": [
+        "regionsReference",
+        "activeEpisodeIds",
+        "newEpisodeIds",
+        "resolvedEpisodeIds",
+        "episodes"
+      ],
+      "properties": {
+        "regionsReference": {
+          "const": "hybrid2027.bodyRegions.v1"
+        },
+        "disclaimer": {
+          "type": "string"
+        },
+        "activeEpisodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "newEpisodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolvedEpisodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "regionId",
+              "type",
+              "status",
+              "startDate",
+              "observations"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "regionId": {
+                "type": "string",
+                "description": "ex. calf-l (gauche anatomique), calf-r, lumbar"
+              },
+              "regionLabel": {
+                "type": "string"
+              },
+              "side": {
+                "enum": [
+                  "left",
+                  "right",
+                  null
+                ]
+              },
+              "type": {
+                "enum": [
+                  "pain",
+                  "tension",
+                  "stiffness",
+                  "muscle_fatigue",
+                  "soreness",
+                  "other"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "resolved",
+                  "archived"
+                ]
+              },
+              "startDate": {
+                "$ref": "#/$defs/date"
+              },
+              "resolvedDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "trigger": {
+                "enum": [
+                  "training",
+                  "running",
+                  "specific_exercise",
+                  "daily_activity",
+                  "unknown",
+                  "other",
+                  null
+                ]
+              },
+              "triggerDetail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Seulement si included.comments"
+              },
+              "initialIntensity": {
+                "$ref": "#/$defs/num"
+              },
+              "lastIntensity": {
+                "$ref": "#/$defs/num"
+              },
+              "lastIntensityDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observationCount": {
+                "type": "integer"
+              },
+              "trend": {
+                "enum": [
+                  "down",
+                  "up",
+                  "stable",
+                  null
+                ]
+              },
+              "observations": {
+                "type": "array",
+                "description": "Observations datées de la semaine",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "date"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "intensity": {
+                      "$ref": "#/$defs/num",
+                      "description": "0-10 ; null = non renseignée"
+                    },
+                    "moment": {
+                      "enum": [
+                        "wake",
+                        "rest",
+                        "during_training",
+                        "after_training",
+                        "other",
+                        null
+                      ]
+                    },
+                    "comment": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Seulement si included.comments"
+                    },
+                    "sessionLogId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recoveryLogId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "careVisits": {
+      "type": "object",
+      "description": "v1.4 — consultations réalisées dans la semaine et à venir (28 jours). Champs texte (motif, observations, traitements, recommandations, notes, nom) seulement si included.sensitiveReferences.",
+      "required": [
+        "textFieldsIncluded",
+        "visits",
+        "upcoming"
+      ],
+      "properties": {
+        "textFieldsIncluded": {
+          "type": "boolean"
+        },
+        "visits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "date",
+              "proType",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "proType": {
+                "enum": [
+                  "physio",
+                  "chiro",
+                  "massotherapy",
+                  "osteo",
+                  "medicine",
+                  "kinesiology",
+                  "other"
+                ]
+              },
+              "proLabel": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "done",
+                  "planned"
+                ]
+              },
+              "regionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "episodeIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observations": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "treatments": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recommendations": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "proName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nextVisitDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recoveryLogId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "prescriptionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "restrictionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "upcoming": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "date",
+              "proType",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "proType": {
+                "enum": [
+                  "physio",
+                  "chiro",
+                  "massotherapy",
+                  "osteo",
+                  "medicine",
+                  "kinesiology",
+                  "other"
+                ]
+              },
+              "proLabel": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "done",
+                  "planned"
+                ]
+              },
+              "regionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "episodeIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observations": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "treatments": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recommendations": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "proName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nextVisitDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recoveryLogId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "prescriptionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "restrictionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rehab": {
+      "type": "object",
+      "description": "v1.4 — réhabilitation (hors volume sportif). notRecorded = prévues sans saisie (≠ non réalisé).",
+      "required": [
+        "prescriptions",
+        "completions"
+      ],
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "prescriptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "status",
+              "version",
+              "frequency",
+              "week"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "paused",
+                  "ended",
+                  "archived"
+                ]
+              },
+              "version": {
+                "type": "integer"
+              },
+              "startDate": {
+                "$ref": "#/$defs/date"
+              },
+              "endDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "frequency": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "daily",
+                      "multi_daily",
+                      "weekdays",
+                      "per_week",
+                      "training_days",
+                      "rest_days",
+                      "as_needed"
+                    ]
+                  },
+                  "times": {
+                    "type": "integer"
+                  },
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    }
+                  }
+                }
+              },
+              "frequencyLabel": {
+                "type": "string"
+              },
+              "prescribed": {
+                "type": "object"
+              },
+              "instructions": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "comment": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "regionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "modifiedThisWeek": {
+                "type": "boolean"
+              },
+              "versionsThisWeek": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    },
+                    "effectiveFrom": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "params": {
+                      "type": "object"
+                    },
+                    "careVisitId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "week": {
+                "type": "object",
+                "properties": {
+                  "plannedOccurrences": {
+                    "type": "integer"
+                  },
+                  "weeklyTarget": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "done": {
+                    "type": "integer"
+                  },
+                  "partial": {
+                    "type": "integer"
+                  },
+                  "notDone": {
+                    "type": "integer"
+                  },
+                  "notRecorded": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "careVisitId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "episodeIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Vide si included.bodyMap est faux"
+              },
+              "proName": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Seulement si included.sensitiveReferences"
+              }
+            }
+          }
+        },
+        "completions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "prescriptionId",
+              "date",
+              "status",
+              "prescribed"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "prescriptionId": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "slot": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "done",
+                  "partial",
+                  "not_done"
+                ]
+              },
+              "prescribed": {
+                "type": "object",
+                "description": "Paramètres prescrits figés au moment de la réalisation"
+              },
+              "actual": {
+                "type": "object"
+              },
+              "comment": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "restrictions": {
+      "type": "object",
+      "description": "v1.4 — restrictions actives, nouvelles, modifiées ou levées durant la semaine.",
+      "required": [
+        "activeIds",
+        "newIds",
+        "modifiedIds",
+        "liftedIds",
+        "restrictions"
+      ],
+      "properties": {
+        "activeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "newIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "modifiedIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "liftedIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disclaimer": {
+          "type": "string"
+        },
+        "restrictions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "description",
+              "status",
+              "startDate"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "lifted",
+                  "archived"
+                ]
+              },
+              "startDate": {
+                "$ref": "#/$defs/date"
+              },
+              "endDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "liftedDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "activityTypes": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "run",
+                    "jump",
+                    "erg",
+                    "hyrox",
+                    "olympic",
+                    "gymnastics",
+                    "strength",
+                    "conditioning",
+                    "core",
+                    "mobility"
+                  ]
+                }
+              },
+              "exerciseKeywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "adaptations": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "regionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "changesThisWeek": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "change": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "careVisitId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "episodeIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Vide si included.bodyMap est faux"
+              },
+              "proName": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Seulement si included.sensitiveReferences"
+              }
+            }
+          }
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "description": "Readiness (v1.1.4). Scores conservés avec leur version d’algorithme ; recalculés sans la carte corporelle si elle est exclue. Absent si « Check-ins quotidiens » n’est pas coché.",
+      "required": [
+        "algorithmVersion",
+        "days",
+        "references",
+        "disclaimer"
+      ],
+      "properties": {
+        "algorithmVersion": {
+          "type": "string"
+        },
+        "method": {
+          "type": "object"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "algorithmVersion",
+              "score",
+              "category",
+              "confidence",
+              "coverage",
+              "components"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "algorithmVersion": {
+                "type": "string"
+              },
+              "score": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100
+              },
+              "category": {
+                "enum": [
+                  "good",
+                  "moderate",
+                  "recover",
+                  "low",
+                  "na"
+                ]
+              },
+              "confidence": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ]
+              },
+              "coverage": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "weight",
+                    "subScore",
+                    "inputs"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "autonomic",
+                        "sleep",
+                        "energy",
+                        "muscle",
+                        "pain",
+                        "psych",
+                        "load"
+                      ]
+                    },
+                    "weight": {
+                      "type": "number"
+                    },
+                    "subScore": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "inputs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "key",
+                          "value",
+                          "date",
+                          "nature"
+                        ],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "nature": {
+                            "enum": [
+                              "observed",
+                              "computed",
+                              "estimated"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "recomputedWithoutBodyMap": {
+                "type": "boolean"
+              },
+              "signals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "nature": {
+                "const": "computed"
+              }
+            }
+          }
+        },
+        "references": {
+          "type": "object",
+          "properties": {
+            "hrv": {
+              "type": "object",
+              "required": [
+                "baseline",
+                "baselineObservations",
+                "trend7",
+                "status"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "baseline": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "baselineObservations": {
+                  "type": "integer"
+                },
+                "baselineWindow": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                },
+                "trend7": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "trend7Observations": {
+                  "type": "integer"
+                },
+                "valueOnDate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "available",
+                    "building",
+                    "none"
+                  ]
+                },
+                "nature": {
+                  "const": "computed"
+                }
+              }
+            },
+            "restingHR": {
+              "type": "object",
+              "required": [
+                "baseline",
+                "baselineObservations",
+                "trend7",
+                "status"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "baseline": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "baselineObservations": {
+                  "type": "integer"
+                },
+                "baselineWindow": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                },
+                "trend7": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "trend7Observations": {
+                  "type": "integer"
+                },
+                "valueOnDate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "available",
+                    "building",
+                    "none"
+                  ]
+                },
+                "nature": {
+                  "const": "computed"
+                }
+              }
+            },
+            "sleepHours": {
+              "type": "object",
+              "required": [
+                "baseline",
+                "baselineObservations",
+                "trend7",
+                "status"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "baseline": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "baselineObservations": {
+                  "type": "integer"
+                },
+                "baselineWindow": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                },
+                "trend7": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "trend7Observations": {
+                  "type": "integer"
+                },
+                "valueOnDate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "available",
+                    "building",
+                    "none"
+                  ]
+                },
+                "nature": {
+                  "const": "computed"
+                }
+              }
+            }
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disclaimer": {
+          "type": "string"
+        }
+      }
+    },
+    "summaries": {
+      "type": "object",
+      "description": "Résumés calculés sur 7 et 28 jours, uniquement à partir des sources autorisées.",
+      "required": [
+        "asOf",
+        "last7",
+        "last28"
+      ],
+      "properties": {
+        "asOf": {
+          "type": "string",
+          "format": "date"
+        },
+        "last7": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "metrics"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date"
+            },
+            "to": {
+              "type": "string",
+              "format": "date"
+            },
+            "metrics": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "mean",
+                  "n"
+                ],
+                "properties": {
+                  "mean": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer"
+                  },
+                  "sum": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "last28": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "metrics"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date"
+            },
+            "to": {
+              "type": "string",
+              "format": "date"
+            },
+            "metrics": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "mean",
+                  "n"
+                ],
+                "properties": {
+                  "mean": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer"
+                  },
+                  "sum": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nature": {
+          "const": "computed"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "crossAnalysis": {
+      "type": "object",
+      "description": "Données sources quotidiennes (28 jours) pour les analyses du coach. Champ absent = source non autorisée ; null = non renseigné ; 0 = réellement nul.",
+      "required": [
+        "from",
+        "to",
+        "daily",
+        "dataNature"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        },
+        "daily": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "hrv": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "restingHR": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sleepHours": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sleepQuality": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "wakeEnergy": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "fatigueMorning": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "muscleFatigue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "wakePain": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "physicalEnergy": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "stress": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mentalLoad": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mood": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "fatigueEvening": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "bodyMapPainMax": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "trainingLoad": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "runKm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "readiness": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "symptomObservations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sessionsRealized": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "recoveryActivities": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rehabDone": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rehabPartial": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rehabNotDone": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sessionRPE": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "readinessConfidence": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "none",
+                  null
+                ]
+              },
+              "cyclePhase": {
+                "enum": [
+                  "menstrual",
+                  "follicular",
+                  "ovulatory",
+                  "luteal",
+                  null
+                ]
+              },
+              "cyclePhaseSource": {
+                "enum": [
+                  "manual",
+                  "estimated",
+                  null
+                ]
+              }
+            }
+          }
+        },
+        "dataNature": {
+          "type": "object",
+          "properties": {
+            "observed": {
+              "type": "array"
+            },
+            "computed": {
+              "type": "array"
+            },
+            "estimated": {
+              "type": "array"
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "exclusionNotes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "additionalSessions": {
+      "type": "array",
+      "description": "v1.6 — entraînements ajoutés spontanément (non prescrits, hors adhérence). Présent lorsque les résultats sont inclus.",
+      "items": {
+        "type": "object",
+        "required": [
+          "sessionId",
+          "kind",
+          "name",
+          "date",
+          "status"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "identifiant unique « extra-… », jamais présent dans un programme"
+          },
+          "kind": {
+            "const": "extra"
+          },
+          "name": {
+            "type": "string"
+          },
+          "activityType": {
+            "enum": [
+              "crossfit",
+              "hyrox",
+              "run",
+              "strength",
+              "olympic",
+              "gymnastics",
+              "bike",
+              "row",
+              "ski",
+              "swim",
+              "walk",
+              "other"
+            ]
+          },
+          "activityLabel": {
+            "type": "string"
+          },
+          "date": {
+            "$ref": "#/$defs/date"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "completed",
+              "modified"
+            ]
+          },
+          "entryMode": {
+            "enum": [
+              "quick",
+              "detailed",
+              "duplicate",
+              null
+            ]
+          },
+          "duplicatedFrom": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "sessionId": {
+                "type": "string"
+              },
+              "logId": {
+                "type": "string"
+              },
+              "programId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "context": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "programme actif à la date (analyse seulement)",
+            "properties": {
+              "programId": {
+                "type": "string"
+              },
+              "programVersion": {
+                "type": "integer"
+              },
+              "weekNumber": {
+                "type": "integer"
+              }
+            }
+          },
+          "load": {
+            "$ref": "#/$defs/num"
+          },
+          "checkin": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "physicalEnergy": {
+                "type": "number"
+              },
+              "mentalEnergy": {
+                "type": "number"
+              },
+              "sleepQuality": {
+                "type": "number"
+              },
+              "muscleRecovery": {
+                "type": "number"
+              },
+              "motivation": {
+                "type": "number"
+              },
+              "pain": {
+                "type": "boolean"
+              },
+              "painReport": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "string"
+                  },
+                  "intensity": {
+                    "type": "number"
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              },
+              "at": {
+                "type": "string"
+              },
+              "skipped": {
+                "type": "boolean"
+              }
+            }
+          },
+          "post": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "rpe": {
+                "type": "number"
+              },
+              "energyAfter": {
+                "type": "number"
+              },
+              "pain": {
+                "type": "number"
+              },
+              "muscleFeel": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "durationMin": {
+                "type": "number",
+                "description": "Saisie manuelle ; absent = non renseigné"
+              },
+              "enjoyment": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5,
+                "description": "v1.1 — plaisir à l'entraînement"
+              },
+              "painLocation": {
+                "type": "string",
+                "description": "v1.1"
+              },
+              "avgHR": {
+                "type": "number"
+              },
+              "maxHR": {
+                "type": "number"
+              },
+              "comment": {
+                "type": "string"
+              }
+            }
+          },
+          "plannedDefinition": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "définition saisie par l'utilisatrice (blocs, exercices) ; null en saisie rapide"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "exerciseId",
+                "plannedName",
+                "actualName",
+                "sets"
+              ],
+              "properties": {
+                "exerciseId": {
+                  "type": "string"
+                },
+                "plannedName": {
+                  "type": "string"
+                },
+                "actualName": {
+                  "type": "string"
+                },
+                "replaced": {
+                  "type": "boolean"
+                },
+                "skipped": {
+                  "type": "boolean",
+                  "description": "v1.1 — exercice passé"
+                },
+                "replaceReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rpe": {
+                  "$ref": "#/$defs/num"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "setId",
+                      "done"
+                    ],
+                    "properties": {
+                      "setId": {
+                        "type": "string"
+                      },
+                      "done": {
+                        "type": "boolean"
+                      },
+                      "reps": {
+                        "type": "number"
+                      },
+                      "load": {
+                        "type": "number"
+                      },
+                      "distanceM": {
+                        "type": "number"
+                      },
+                      "durationSec": {
+                        "type": "number"
+                      },
+                      "rpe": {
+                        "type": "number"
+                      },
+                      "doneAt": {
+                        "type": "string"
+                      },
+                      "added": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "blockScores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "blockId": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

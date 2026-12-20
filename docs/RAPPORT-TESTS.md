@@ -1,4 +1,20 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5 et le bloc Nutrition quotidienne (`1.2.1-rc.1`)
+
+## 00. Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, 2026-12-19)
+
+Les sections 0 à 6 ci-dessous décrivent les versions précédentes et ne sont pas réécrites.
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** (Playwright, émulation iPhone), `npm test` | **18/18 étapes, 287/287 vérifications** |
+| **WebKit** (Playwright 1.66, WebKit 27.2), `npm run test:webkit` | **18/18 étapes, 287/287 vérifications** |
+| Vrai iPhone | **Non fait** : validation fonctionnelle de fin de bloc (`VALIDATION-MANUELLE-V1.2.0.md`) |
+
+Nouvelles étapes et couverture du § 11 du mandat :
+- `e2e-v121.mjs` (**23/23** sur les deux moteurs) : J1 navigation à 5 onglets et fonctionnalités déplacées ; J2 import et journal ; J3 confirmation en un toucher ; J4 annulation ; J5 portion ; J6 confirmation groupée sans écrasement ni doublon ; J7 rétroactif et jour futur ; J8 « pas mangé » ; J9 remplacement, « À analyser », inconnu ≠ 0 ; J10 ajout d'aliment ; J11 correction avec historique ; J12 repas spontané ; J13 calcul des macros recalculé indépendamment ; J14 historique intact après nouvelle version puis suppression du menu ; J15 persistance après fermeture ; J16 bilan JSON 1.7 valide et option d'export ; J17 sauvegarde 1.2 et sauvegarde 1.1 ; J18 Aujourd'hui ; J19 ergonomie des menus ; J20 fuseau horaire (23 h 30 à Toronto) ; J21 3 tailles d'iPhone sans débordement ; J22 **migration depuis la V1.1.5 stable publiée** (v5 → v7, 16 magasins identiques) ; J23 aucune requête externe.
+- `test-nutrition.ts` : 31/31 (8 vérifications du journal ajoutées). `verify-formats.ts` : 14/14 (bilan 1.7, schéma 1.6 figé).
+- Suites précédentes adaptées à la navigation, **couverture inchangée** : `e2e.mjs` (critère 9 → Programme › Performances), `e2e-rc1` (R7 : 7 vues de Tendances ; R8 → Tendances › Sport & Wellness), `e2e-rc2`, `e2e-rc4` (Programme › Historique et Performances ; E13 accepte 1.7), `e2e-v113`, `e2e-v114` (bilan 1.5 à 1.7), `e2e-v120` (journal et « Modifier la planification » ; N17 : aucune consommation sans confirmation ; N19 sauvegarde 1.2 ; N22 bilan 1.7 ; N24 v5 → v7), `screens-rc1`.
+- Défaut trouvé et corrigé pendant les tests : « Pas mangé » était compté comme « sans valeur » au lieu d'un zéro réel.
 
 ## 0. RC5 (`1.1.5-rc.5`) : correctif « sauna » et WebKit (2026-12-19)
 

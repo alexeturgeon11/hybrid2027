@@ -23,14 +23,17 @@ import { CATEGORY_LABEL as READINESS_CATEGORY_LABEL, CONFIDENCE_LABEL as READINE
 import { firstLogDate, runKm as runKmOf } from './insights';
 import { cycleEstimate } from './wellness';
 import type { Num, WeekMetrics } from './review';
+import { hasNutritionData, nutritionReportJSON, nutritionReportMarkdown } from './nutritionReport';
 
 export const REPORT_FORMAT = 'hybrid2027.weeklyReport';
-export const REPORT_SCHEMA_VERSION = '1.6'; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
+export const REPORT_SCHEMA_VERSION = '1.7'; // 1.7 (app 1.2.1) : section facultative nutrition (objectifs, prévu, consommé, couverture) ; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
 
 export const COACH_INSTRUCTION = 'Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification.';
 
 export const EXTRA_NOTE = 'Les entraînements supplémentaires (additionalSessions) ont été ajoutés spontanément, hors prescription : ils comptent dans la charge, les volumes et la récupération, mais pas dans l’adhérence au programme.';
-const coachText = (m: WeekMetrics) => (m.extra.rows.length ? `${COACH_INSTRUCTION} ${EXTRA_NOTE}` : COACH_INSTRUCTION);
+export const NUTRITION_COACH_NOTE = 'La section nutrition décrit le menu prévu et les repas réellement documentés (contexte d’énergie et de récupération) ; un repas non renseigné n’est pas un repas manqué. Ne propose pas de restriction ni de compensation calorique ; un nouveau menu se transmet au format hybrid2027.nutritionPlan, séparément du programme.';
+const withNutrition = (m: WeekMetrics, o: ExportOptions) => !!o.nutrition && hasNutritionData(m.start, m.end);
+const coachText = (m: WeekMetrics, o?: ExportOptions) => [COACH_INSTRUCTION, m.extra.rows.length ? EXTRA_NOTE : '', o && withNutrition(m, o) ? NUTRITION_COACH_NOTE : ''].filter(Boolean).join(' ');
 
 export interface ExportOptions {
   plan: boolean; results: boolean; recovery: boolean; comparison: boolean; progression: boolean;
@@ -40,12 +43,13 @@ export interface ExportOptions {
   bodyMap: boolean; // v1.1.2
   careVisits: boolean; rehab: boolean; restrictions: boolean; // v1.1.3
   readiness: boolean; crossData: boolean; // v1.1.4
+  nutrition: boolean; // v1.2.1 (bilan 1.7)
 }
 
 export const DEFAULT_EXPORT: ExportOptions = {
   plan: true, results: true, recovery: true, comparison: true, progression: true, questions: true, comments: true,
   nextWeek: true, responseFormat: true, bodyComp: false, cycle: false, references: false, sensitiveReferences: false,
-  dailyCheckins: true, recoveryActivities: true, bodyMap: true, careVisits: true, rehab: true, restrictions: true, readiness: true, crossData: true,
+  dailyCheckins: true, recoveryActivities: true, bodyMap: true, careVisits: true, rehab: true, restrictions: true, readiness: true, crossData: true, nutrition: true,
 };
 
 export const EXPORT_LABELS: Record<keyof ExportOptions, string> = {
@@ -58,6 +62,7 @@ export const EXPORT_LABELS: Record<keyof ExportOptions, string> = {
   dailyCheckins: 'Check-ins quotidiens (Wellness)', recoveryActivities: 'Activités de récupération', bodyMap: 'Carte corporelle (douleurs, tensions…)',
   careVisits: 'Consultations professionnelles', rehab: 'Réhabilitation (prescriptions et réalisations)', restrictions: 'Restrictions d’entraînement',
   readiness: 'Readiness, références personnelles et résumés 7/28 jours', crossData: 'Données quotidiennes pour analyses croisées (28 jours)',
+  nutrition: 'Nutrition (objectifs, repas prévus et consommés)',
 };
 
 const v = (x: Num | undefined, unit = '', digits = 1): string => (x === null || x === undefined ? 'non renseigné' : `${Number.isInteger(x) ? x : x.toFixed(digits)}${unit}`);
@@ -477,7 +482,7 @@ export function buildMarkdown(inp: ReportInput): string {
   const total = allWeeks(c).length;
   L.push(`# HYBRID 2027 — Bilan semaine ${m.weekNumber}/${total}`);
   L.push(`Période : ${formatShort(m.start)} → ${formatShort(m.end)} · Généré le ${new Date().toLocaleString('fr-CA')} · Format ${REPORT_FORMAT} v${REPORT_SCHEMA_VERSION}`);
-  L.push('', '## Instruction pour le coach IA', '', `> ${coachText(m)}`);
+  L.push('', '## Instruction pour le coach IA', '', `> ${coachText(m, o)}`);
   L.push('', '## 1. Contexte et objectifs du programme', '');
   L.push(`- Programme : **${c.name}** (\`${c.id}\`, version ${version.version})`);
   L.push(`- Dates : ${c.startDate} → ${c.endDate || '—'} · ${total} semaines · Phase actuelle : ${m.phaseName || '—'}${m.isDeload ? ' · **semaine allégée (deload)**' : ''}`);
@@ -545,6 +550,7 @@ export function buildMarkdown(inp: ReportInput): string {
       L.push('', '## Composition corporelle (estimations par impédancemétrie, non cliniques)', '', `- ${first.date} → ${last.date} : poids ${first.weightKg ?? '—'} → ${last.weightKg ?? '—'} kg, masse grasse ${first.bodyFatPct ?? '—'} → ${last.bodyFatPct ?? '—'} %, masse musculaire ${first.muscleMassKg ?? '—'} → ${last.muscleMassKg ?? '—'} kg`);
     }
   }
+  if (withNutrition(m, o)) L.push(...nutritionReportMarkdown(m.start, m.end, todayISO()));
   if (o.references || o.sensitiveReferences) {
     const refs = getState().references.filter((r) => (r.sensitive ? o.sensitiveReferences : o.references));
     if (refs.length) { L.push('', '## Références', ''); refs.forEach((r) => L.push(`- ${r.date} · ${r.title}${r.value ? ` : ${r.value}` : ''}${r.note ? ` — ${r.note}` : ''}`)); }
@@ -566,7 +572,7 @@ export function buildReportJSON(inp: ReportInput): any {
   const strip = (x: any) => JSON.parse(JSON.stringify(x));
   const out: any = {
     format: REPORT_FORMAT, schemaVersion: REPORT_SCHEMA_VERSION, generatedAt: new Date().toISOString(), app: 'HYBRID 2027',
-    coachInstruction: coachText(m),
+    coachInstruction: coachText(m, o),
     included: o,
     program: {
       id: c.id, name: c.name, version: version.version, goals: c.goals, startDate: c.startDate, endDate: c.endDate,
@@ -616,6 +622,7 @@ export function buildReportJSON(inp: ReportInput): any {
   if (o.nextWeek) out.nextWeek = nw ? strip({ ...nw, phaseName: undefined }) : null;
   if (o.bodyComp) out.bodyComposition = { disclaimer: 'Estimations par impédancemétrie (balance grand public), non cliniques.', entries: getState().bodycomp.filter((b) => b.date >= addDays(m.end, -90)).map(({ isDemo, ...b }) => b) };
   if (o.references || o.sensitiveReferences) out.references = getState().references.filter((r) => (r.sensitive ? o.sensitiveReferences : o.references)).map(({ isDemo, ...r }) => r);
+  if (withNutrition(m, o)) out.nutrition = nutritionReportJSON(m.start, m.end, todayISO());
   if (o.responseFormat) out.expectedResponse = { format: 'hybrid2027.adjustment', schemaVersion: '1.0', programId: c.id, basedOnVersion: version.version, nextWeekNumber: m.weekNumber + 1, note: 'Conserver les id existants. day: 1=lundi…7=dimanche. kg, mètres, secondes.' };
   return out;
 }

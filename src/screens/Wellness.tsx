@@ -14,6 +14,7 @@ import {
 } from '../logic/wellness';
 import { InsightsView, ReadinessCompact } from './Insights';
 import { ActiveSymptomsSection, BodyMapView, RegionPickerSheet, setBodyContext } from './BodyMap';
+import { References } from './Progress';
 import { regionLabel } from '../logic/body';
 import { CareView, openVisit } from './Care';
 import { isProfessionalActivity, proLabel, visitForLog, visitFromLog } from '../logic/care';
@@ -28,7 +29,7 @@ export type WellnessSpace = 'today' | 'recovery' | 'body' | 'insights';
 export type WellnessView = WellnessSpace | 'care' | 'history';
 const VIEWS: { v: WellnessSpace; l: string }[] = [{ v: 'today', l: 'Aujourd’hui' }, { v: 'recovery', l: 'Récupération' }, { v: 'body', l: 'Corps & Soins' }, { v: 'insights', l: 'Tendances' }];
 
-let ws = { view: 'today' as WellnessSpace, bodySub: 'body' as 'body' | 'care', recSub: 'catalog' as 'catalog' | 'journal', date: todayISO(), sheet: null as null | { activityId: string; date: string } };
+let ws = { view: 'today' as WellnessSpace, bodySub: 'body' as 'body' | 'care' | 'refs', recSub: 'catalog' as 'catalog' | 'journal', date: todayISO(), sheet: null as null | { activityId: string; date: string } };
 const wl = new Set<() => void>(); let wrev = 0;
 const wemit = () => { wrev++; wl.forEach((l) => l()); };
 function useWellness() { useSyncExternalStore((cb) => { wl.add(cb); return () => { wl.delete(cb); }; }, () => wrev); return ws; }
@@ -66,9 +67,9 @@ export function WellnessScreen() {
       )}
       {w.view === 'body' && (
         <>
-          <div className="seg" role="tablist" aria-label="Corps et soins"><button role="tab" aria-selected={w.bodySub === 'body'} className={w.bodySub === 'body' ? 'on' : ''} onClick={() => setSub({ bodySub: 'body' })}>Carte corporelle</button><button role="tab" aria-selected={w.bodySub === 'care'} className={w.bodySub === 'care' ? 'on' : ''} onClick={() => setSub({ bodySub: 'care' })}>Soins & Réhab</button></div>
-          <div className="mt12"><DateBar date={w.date} /></div>
-          <div className="mt12">{w.bodySub === 'body' ? <BodyMapView date={w.date} /> : <CareView date={w.date} />}</div>
+          <div className="seg" role="tablist" aria-label="Corps et soins"><button role="tab" aria-selected={w.bodySub === 'body'} className={w.bodySub === 'body' ? 'on' : ''} onClick={() => setSub({ bodySub: 'body' })}>Carte corporelle</button><button role="tab" aria-selected={w.bodySub === 'care'} className={w.bodySub === 'care' ? 'on' : ''} onClick={() => setSub({ bodySub: 'care' })}>Soins & Réhab</button><button role="tab" aria-selected={w.bodySub === 'refs'} className={w.bodySub === 'refs' ? 'on' : ''} onClick={() => setSub({ bodySub: 'refs' })}>Références santé</button></div>
+          {w.bodySub !== 'refs' && <div className="mt12"><DateBar date={w.date} /></div>}
+          <div className="mt12">{w.bodySub === 'body' ? <BodyMapView date={w.date} /> : w.bodySub === 'care' ? <CareView date={w.date} /> : <References scope="health" />}</div>
         </>
       )}
       {w.view === 'insights' && <InsightsView />}

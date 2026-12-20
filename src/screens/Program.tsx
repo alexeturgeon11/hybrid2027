@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Banner, FilePick, Icon, NumField, Sheet, TextField, TopBar, confirmDialog, toast, useData } from '../ui/kit';
-import { back, go, replace, resetTo } from '../nav';
+import { back, go, replace, resetTo, setTab } from '../nav';
 import { addDays, formatDayShort, formatShort, isoDow, mondayOf, todayISO } from '../logic/dates';
 import {
   activeContent, activeProgram, addVersion, allWeeks, cloneContent, createProgramFromContent, currentWeekNumber, deleteProgram,
@@ -15,14 +15,41 @@ import { saveSettings, getState } from '../db';
 import { Onboarding, RehabSection, startWorkout } from './Today';
 import { ExerciseWarning, RehabWeekLine, RestrictionsBanner, setCareTab } from './Care';
 import { openWellness } from './Wellness';
-import { AddWorkoutButton, ExtraRowItem } from './Extra';
+import { AddWorkoutButton, ExtraRowItem, SessionsHistory } from './Extra';
+import { PerformancesView } from './Progress';
 import { extrasInRange, isRealizedLog } from '../logic/extra';
 import type { Block, BlockFormat, Exercise, PlannedSet, ProgramContent, Session } from '../types';
 import { BLOCK_FORMAT_LABELS, STATUS_LABELS } from '../types';
 
 /* ------------------------------ Vue programme ------------------------------ */
 
+/** V1.2.1 (NAV-03, P-NAV-D) : Programme = Planification (par défaut, écran existant) · Historique · Performances. */
+type ProgramSpace = 'plan' | 'history' | 'perf';
+let programSpace: ProgramSpace = 'plan';
+const pl = new Set<() => void>();
+export function openProgramSpace(s: ProgramSpace) { programSpace = s; pl.forEach((f) => f()); setTab('program'); }
+/** Toucher l'onglet Programme ouvre la Planification (P-NAV-D). */
+export function resetProgramSpace() { programSpace = 'plan'; pl.forEach((f) => f()); }
 export function ProgramScreen() {
+  const [space, setSpace] = useState<ProgramSpace>(programSpace);
+  useEffect(() => { const f = () => setSpace(programSpace); pl.add(f); return () => { pl.delete(f); }; }, []);
+  const pick = (s: ProgramSpace) => { programSpace = s; setSpace(s); window.scrollTo(0, 0); };
+  const tabs = (
+    <div className="wtabs three mb12" role="tablist" aria-label="Espaces Programme" data-program-tabs>
+      {([['plan', 'Planification'], ['history', 'Historique'], ['perf', 'Performances']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={space === k} className={space === k ? 'on' : ''} onClick={() => pick(k)}>{l}</button>)}
+    </div>
+  );
+  if (space === 'plan') return <ProgramPlanning tabs={tabs} />;
+  return (
+    <div className="screen" data-program-space={space}>
+      <div className="topbar"><div><div className="eyebrow">{space === 'history' ? 'Séances programmées et supplémentaires' : 'Performances sportives'}</div><h1>Programme</h1></div></div>
+      {tabs}
+      {space === 'history' ? <SessionsHistory /> : <PerformancesView />}
+    </div>
+  );
+}
+
+function ProgramPlanning({ tabs }: { tabs: any }) {
   useData();
   const prog = activeProgram();
   const ver = activeContent();
@@ -34,13 +61,14 @@ export function ProgramScreen() {
       <button className="icon-btn" onClick={() => go({ name: 'importProgram' })} aria-label="Importer"><Icon name="upload" /></button>
     </div>
   );
-  if (!prog || !ver) return <div className="screen">{header}<Onboarding /></div>;
+  if (!prog || !ver) return <div className="screen" data-program-space="plan">{header}{tabs}<Onboarding /></div>;
   const c = ver.content;
   const cur = currentWeekNumber(c, today);
   const isOpen = (n: number) => open[n] ?? n === cur;
   return (
-    <div className="screen">
+    <div className="screen" data-program-space="plan">
       {header}
+      {tabs}
       <div className="card">
         <div className="row between">
           <h2 className="grow">{c.name}</h2>
@@ -255,7 +283,7 @@ export function ImportProgramScreen() {
         await createProgramFromContent(res.content, 'import', 'Import initial');
       }
       toast('Programme importé');
-      resetTo('program');
+      resetProgramSpace(); resetTo('program');
     } catch (e: any) { toast(`Erreur : ${e.message}`); }
     setBusy(false);
   };
@@ -428,7 +456,7 @@ export function NewProgramScreen() {
     if (!v.content) { toast(v.errors[0] || 'Erreur'); return; }
     await createProgramFromContent(v.content, 'manual', 'Création manuelle');
     toast('Programme créé — ajoutez vos exercices dans chaque séance');
-    resetTo('program');
+    resetProgramSpace(); resetTo('program');
   };
   return (
     <div className="screen full">

@@ -2,6 +2,7 @@
  * Tests V1.2.0 — Nutrition Foundation & Meal Planning (Chromium, émulation iPhone, chemin GitHub Pages /hybrid2027/).
  *   node scripts/build.mjs && node scripts/e2e-v120.mjs [<build-1.1.5-rc.4>]
  * Couvre les 24 tests d'acceptation de la section 29 du cahier des charges (N1 → N24).
+ * V1.2.1 : Nutrition est un onglet (Journal · Menus · Composition) ; la journée prévue est lue dans le journal, la planification dans « Modifier la planification ».
  * N24 inclut la migration directe de la base v5 (RC4 en production) vers v6 lorsque le build RC4 est fourni.
  * Horloge fixée au mercredi 6 janvier 2027, 10 h (Toronto) : le menu exemple (4 → 10 janvier) est « en cours ».
  */
@@ -61,11 +62,12 @@ await pg.goto(URL0); await pg.waitForSelector('.tabbar');
 
 async function openImport() { await h.tab('Coaching'); await pg.getByRole('button', { name: /IMPORTER MON MENU DE LA SEMAINE/ }).click(); await pg.waitForSelector('[data-import-nutrition]'); }
 async function pick(path) { await pg.locator('[data-import-nutrition] input[type=file]').setInputFiles(path); await pg.waitForSelector('[data-import-preview], [data-import-error]'); }
-const nut = async () => ({ plans: await h.idb('nutritionPlans'), meals: await h.idb('nutritionMeals') });
+const nut = async () => ({ plans: await h.idb('nutritionPlans'), meals: await h.idb('nutritionMeals'), logs: (await h.idb('nutritionLogs')) || [] });
 const snap = async () => JSON.stringify(await nut());
-async function openNutrition(view = 'Journée') { await h.tab('Aujourd’hui'); await pg.locator('[data-open-nutrition]').click(); await pg.waitForSelector('[data-nutrition-screen]'); if (await pg.locator('.seg').count()) { await pg.locator('.seg button', { hasText: view }).click(); await pg.waitForTimeout(200); } }
+async function openNutrition(view = 'Journée') { await h.tab('Nutrition'); await pg.waitForSelector('[data-nutrition-screen]'); await pg.getByRole('tab', { name: view === 'Journée' ? 'Journal' : 'Menus', exact: true }).click(); await pg.waitForTimeout(200); }
+const planBtn = async (txt) => { await pg.locator('[data-planning]').evaluate((el) => { el.open = true; }); await pg.locator('[data-planning] button', { hasText: txt }).first().click(); };
 async function gotoDay(date) { for (let i = 0; i < 40; i++) { const cur = await pg.locator('[data-nutrition-day]').getAttribute('data-nutrition-day'); if (cur === date) return; await pg.getByRole('button', { name: cur < date ? 'Jour suivant' : 'Jour précédent' }).click(); await pg.waitForTimeout(80); } }
-const macro = async (k, scope = '[data-day-plan]') => { const el = pg.locator(`${scope} [data-macro=${k}]`).first(); return { v: await el.getAttribute('data-value'), u: Number(await el.getAttribute('data-unknown')), t: await el.innerText() }; };
+const macro = async (k) => { const row = pg.locator(`[data-macro-summary] [data-macro-row=${k}]`).first(); return { v: await row.getAttribute('data-planned'), u: Number(await row.getAttribute('data-planned-unknown')), t: (await pg.locator('[data-macro-summary] thead').innerText()) + ' ' + (await row.locator('[data-col=planned]').innerText()) }; };
 const openMealSheet = async (id) => { await pg.locator(`[data-meal="${id}"]`).first().click(); await pg.waitForSelector('[data-meal-sheet]'); };
 
 /* ============ N2 + N1. Validation avant import, puis import du menu de 7 jours ============ */
@@ -113,7 +115,7 @@ ok('N7', 'Recettes accessibles (liste du menu et depuis un repas)', /Hauts de cu
 /* ============ N8. Macros prévues correctement affichées ============ */
 await openNutrition(); await gotoDay('2027-01-04');
 const k = await macro('kcal'), p = await macro('proteinG'), cb = await macro('carbsG'), f = await macro('fatG');
-const tgt = await pg.locator('[data-day-plan] [data-target=kcal]').innerText();
+const tgt = 'objectif ' + (await pg.locator('[data-macro-summary] [data-target=kcal]').innerText()).trim();
 await pg.screenshot({ path: join(shots, 'v120-journee.png'), fullPage: true });
 const kcalRow = await pg.locator(`[data-meal="${EX}:d1-din"] [data-meal-kcal]`).getAttribute('data-meal-kcal');
 ok('N8', 'Macros prévues correctement affichées', k.v === '1905' && p.v === '122.5' && cb.v === '214' && f.v === '60.8' && /objectif 2500/.test(tgt) && kcalRow === '490' && /prévu/i.test(k.t),
@@ -125,7 +127,7 @@ const sheet = await pg.locator('[data-meal-sheet]').innerText();
 const sk = await pg.locator('[data-meal-sheet] [data-macro=kcal]').getAttribute('data-value');
 await pg.screenshot({ path: join(shots, 'v120-repas-familial.png'), fullPage: true });
 await h.closeSheet();
-ok('N9', 'Portions personnelles et familiales distinctes', sk === '560' && /Ma portion prévue : 1/.test(sheet) && /Recette de 4 portions/.test(sheet) && /Partenaire : 1 portion/.test(sheet) && /restants : 2/.test(sheet) && /Dîner du Mar 5/.test(sheet),
+ok('N9', 'Portions personnelles et familiales distinctes', sk === '560' && /Moi\s+1 portion/.test(sheet) && /Recette\s+4 portions préparées/.test(sheet) && /Partenaire\s+1 portion/.test(sheet) && /Restants\s+2 portions/.test(sheet) && /Dîner du Mar 5/.test(sheet),
   `(souper familial : ma portion = 560 kcal, jamais la recette entière (2240 kcal) ; partenaire 1 portion ; 2 portions de restants → dîner du mardi)`);
 
 /* ============ N10 + N14. Portions fractionnaires ; portions prévues modifiables ============ */
@@ -133,7 +135,7 @@ await gotoDay('2027-01-07');
 const pasta = `${EX}:d4-sou`;
 const k15 = await pg.locator(`[data-meal="${pasta}"] [data-meal-kcal]`).getAttribute('data-meal-kcal');
 await openMealSheet(pasta);
-await pg.locator('[data-meal-sheet] button', { hasText: 'Portion' }).first().click();
+await planBtn('Portion prévue');
 await pg.getByLabel('Portion personnelle').fill('0.75'); await pg.locator('[data-save-portion]').click(); await pg.waitForTimeout(300);
 const m075 = (await h.idb('nutritionMeals')).find((m) => m.id === pasta);
 const sheetTxt = await pg.locator('[data-meal-sheet]').innerText();
@@ -143,7 +145,7 @@ ok('N10', 'Portions fractionnaires supportées', k15 === '810' && m075.personalS
 await gotoDay('2027-01-04');
 const din = `${EX}:d1-din`;
 await openMealSheet(din);
-await pg.locator('[data-meal-sheet] button', { hasText: 'Portion' }).first().click();
+await planBtn('Portion prévue');
 await pg.getByRole('button', { name: 'Augmenter d’un quart de portion' }).click(); await pg.getByRole('button', { name: 'Augmenter d’un quart de portion' }).click();
 await pg.getByRole('button', { name: 'Augmenter d’un quart de portion' }).click(); await pg.getByRole('button', { name: 'Augmenter d’un quart de portion' }).click();
 await pg.locator('[data-save-portion]').click(); await pg.waitForTimeout(300);
@@ -167,7 +169,7 @@ ok('N11', 'Valeurs manquantes non remplacées par zéro', unknownRow === 'null' 
 const mv = `${EX}:d3-colpm`;
 await gotoDay('2027-01-06');
 await openMealSheet(mv);
-await pg.locator('[data-meal-sheet] .grid2 button', { hasText: 'Déplacer' }).click();
+await planBtn('Déplacer');
 await pg.locator('[data-move-date="2027-01-07"]').click(); await pg.locator('[data-confirm-move]').click(); await pg.waitForTimeout(300);
 await h.closeSheet();
 const mvRec = (await h.idb('nutritionMeals')).find((m) => m.id === mv);
@@ -180,7 +182,7 @@ ok('N12', 'Repas déplaçables', mvRec.date === '2027-01-07' && mvRec.plannedDat
 /* ============ N13. Deux repas interchangeables ============ */
 const A = `${EX}:d2-dej`, B = `${EX}:d3-dej`;
 await gotoDay('2027-01-05'); await openMealSheet(A);
-await pg.locator('[data-meal-sheet] .grid2 button', { hasText: 'Interchanger' }).click();
+await planBtn('Interchanger');
 await pg.locator(`[data-swap-with="${B}"]`).click(); await pg.waitForTimeout(300); await h.closeSheet();
 const all13 = await h.idb('nutritionMeals'); const a = all13.find((m) => m.id === A), b = all13.find((m) => m.id === B);
 const tueNow = await pg.locator('[data-nutrition-day]').innerText();
@@ -215,7 +217,7 @@ const conf = await pg.locator('[data-import-conflicts]').innerText();
 await pg.screenshot({ path: join(shots, 'v120-import-chevauchement.png'), fullPage: true });
 await pg.locator('[data-import-conflicts] .seg button', { hasText: 'Garder l’ancien' }).click();
 await pg.locator('[data-confirm-import]').click(); await pg.waitForSelector('[data-menu-plan]');
-await h.back(); await openImport();
+await openImport(); // V1.2.1 : après un import, l'onglet Nutrition › Menus s'affiche (pas de bouton Retour)
 await pick(file('menu-remplace.json', variant('menu-remplace', 'Menu remplaçant', -6)));
 const conf2 = await pg.locator('[data-import-conflicts]').innerText();
 await pg.locator('[data-confirm-import]').click(); await pg.waitForSelector('[data-menu-plan]');
@@ -228,9 +230,9 @@ ok('N5', 'Conflits de périodes détectés, stratégie explicite, rien d’écra
   `(chevauchement de 3 jours signalé ; « garder l’ancien » puis « le nouveau s’applique » : 4 janv. → menu remplaçant, 8 janv. → exemple, 11 janv. → menu chevauchant ; contenus conservés)`);
 
 /* ============ N15 + N16. Anciens menus accessibles ; menus futurs identifiés ============ */
-await h.back(); await openImport(); await pick(file('menu-passe.json', variant('menu-passe', 'Menu passé (décembre)', -14)));
+await openImport(); /* V1.2.1 : après un import, Nutrition › Menus (pas de Retour) */ await pick(file('menu-passe.json', variant('menu-passe', 'Menu passé (décembre)', -14)));
 await pg.locator('[data-confirm-import]').click(); await pg.waitForSelector('[data-menu-plan]');
-await h.back(); await openImport(); await pick(file('menu-futur.json', variant('menu-futur', 'Menu futur (fin janvier)', 14)));
+await openImport(); /* V1.2.1 : après un import, Nutrition › Menus (pas de Retour) */ await pick(file('menu-futur.json', variant('menu-futur', 'Menu futur (fin janvier)', 14)));
 const futPhase = await pg.locator('[data-import-preview]').innerText();
 await pg.locator('[data-confirm-import]').click(); await pg.waitForSelector('[data-menu-plan]');
 const futChip = await pg.locator('[data-menu-plan] [data-plan-phase]').first().getAttribute('data-plan-phase');
@@ -253,8 +255,9 @@ const todayLine = await pg.locator('[data-today-section=nutrition]').innerText()
 await pg.screenshot({ path: join(shots, 'v120-aujourdhui.png'), fullPage: true });
 const meals17 = await h.idb('nutritionMeals'); const logs17 = await h.idb('logs');
 await openNutrition(); const dayTxt = await pg.locator('[data-nutrition-screen]').innerText();
-ok('N17', 'Aucun repas prévu considéré comme consommé', meals17.every((m) => m.status === 'planned') && logs17.length === 0 && /prévu/.test(todayLine) && /Prévu/.test(dayTxt) && /prévus, pas consommés/.test(dayTxt) && !/consommé(es)? aujourd|restant(es)? à consommer|calories restantes/i.test(dayTxt),
-  `(${meals17.length} repas, tous « prévus » ; aucun enregistrement de consommation ; libellés « prévu » partout, aucune mention de calories restantes)`);
+const nlogs17 = (await h.idb('nutritionLogs')) || []; const consumed17 = await pg.locator('[data-macro-row=kcal]').getAttribute('data-consumed');
+ok('N17', 'Aucun repas prévu considéré comme consommé', meals17.every((m) => m.status === 'planned') && logs17.length === 0 && nlogs17.length === 0 && consumed17 === 'null' && /0\/\d+ repas confirmé/.test(todayLine) && /Prévu/.test(dayTxt) && /non renseigné/.test(dayTxt) && !/restant(es)? à consommer|calories restantes/i.test(dayTxt),
+  `(${meals17.length} repas, tous « prévus » ; aucune consommation tant que rien n’est confirmé (consommé : ${consumed17}) ; aucune mention de calories restantes)`);
 
 /* ============ N18. Données conservées après fermeture ============ */
 const s18 = await snap();
@@ -284,8 +287,8 @@ const old = await nut(); const oldProgs = await h.idb('programs');
 await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
 await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
 await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(300);
-ok('N19', 'Sauvegardes et restaurations fonctionnent', bk.format === 'hybrid2027.backup' && bk.schemaVersion === '1.1' && bk.data.nutritionPlans.length === 5 && bk.data.nutritionMeals.length === 34 * 5 && wiped.plans.length === 0 && restored === s18 && old.plans.length === 0 && oldProgs.length >= 1 && (await snap()) === s18,
-  `(sauvegarde 1.1 : ${bk.data.nutritionPlans.length} menus, ${bk.data.nutritionMeals.length} repas ; suppression puis restauration à l’identique ; une sauvegarde 1.0 se restaure toujours)`);
+ok('N19', 'Sauvegardes et restaurations fonctionnent', bk.format === 'hybrid2027.backup' && bk.schemaVersion === '1.2' && Array.isArray(bk.data.nutritionLogs) && bk.data.nutritionPlans.length === 5 && bk.data.nutritionMeals.length === 34 * 5 && wiped.plans.length === 0 && restored === s18 && old.plans.length === 0 && oldProgs.length >= 1 && (await snap()) === s18,
+  `(sauvegarde ${bk.schemaVersion} : ${bk.data.nutritionPlans.length} menus, ${bk.data.nutritionMeals.length} repas ; suppression puis restauration à l’identique ; une sauvegarde 1.0 se restaure toujours)`);
 
 /* ============ N21. Training et Wellness opérationnels ============ */
 await h.btn('Réglages et données').click(); await pg.waitForTimeout(200);
@@ -301,10 +304,10 @@ const planKind = await pg.locator('[data-plan]').getAttribute('data-plan');
 let workoutOk = true;
 if (planKind === 'session') { await pg.locator('[data-plan] .btn.primary').click(); await pg.waitForTimeout(500); workoutOk = (await pg.locator('.wk-header').count()) === 1; await h.back().catch(() => {}); }
 await h.tab('Programme'); const progTxt2 = await pg.locator('.screen').innerText();
-await h.tab('Progression'); const progressOk = (await pg.locator('.screen').count()) === 1;
+await h.tab('Nutrition'); const progressOk = (await pg.locator('[data-nutrition-screen]').count()) === 1; // V1.2.1 : Progression n'est plus un onglet
 const nut21 = await snap();
 ok('N21', 'Training et Wellness opérationnels', order[0] === 'plan' && order[1] === 'week' && order[2] === 'checkins' && order[3] === 'nutrition' && !!rec && workoutOk && /Semaine/.test(progTxt2) && progressOk && nut21 === s18,
-  `(ordre d’Aujourd’hui : ${order.slice(0, 4).join(' → ')}… ; check-in du matin enregistré ; séance ${planKind === 'session' ? 'démarrée' : 'non prévue ce jour'} ; Programme et Progression affichés ; menus intacts)`);
+  `(ordre d’Aujourd’hui : ${order.slice(0, 4).join(' → ')}… ; check-in du matin enregistré ; séance ${planKind === 'session' ? 'démarrée' : 'non prévue ce jour'} ; Programme et Nutrition affichés ; menus intacts)`);
 
 /* ============ N22. Contrats JSON existants compatibles ============ */
 await h.tab('Coaching'); await pg.waitForTimeout(300);
@@ -315,8 +318,8 @@ const repOk = ajv.validate('weekly-report.schema.json', rep);
 const mentionsNutrition = /nutrition/i.test(JSON.stringify(Object.keys(rep)));
 await h.back();
 await h.tab('Programme');
-ok('N22', 'Contrats JSON existants compatibles', rep.format === 'hybrid2027.weeklyReport' && rep.schemaVersion === '1.6' && repOk && !mentionsNutrition,
-  `(bilan ${rep.schemaVersion} inchangé et valide selon son schéma, aucune section Nutrition ajoutée ; programmes, ajustements et sauvegardes 1.0 vérifiés par « Contrats JSON » et N19)`);
+ok('N22', 'Contrats JSON existants compatibles', rep.format === 'hybrid2027.weeklyReport' && rep.schemaVersion === '1.7' && repOk && mentionsNutrition === !!rep.nutrition,
+  `(bilan ${rep.schemaVersion} valide selon son schéma ; section Nutrition facultative ${rep.nutrition ? 'présente' : 'absente'} (V1.2.1) ; programmes, ajustements et sauvegardes 1.0 vérifiés par « Contrats JSON » et N19)`);
 await ctx.close();
 
 /* ============ N20. Navigation utilisable sur iPhone (3 tailles) ============ */
@@ -326,12 +329,12 @@ for (const [w, hh, name] of sizes) {
   const c = await persistent(prof, w, hh); const P = c.pg; const HH = H(P);
   await P.goto(URL0); await P.waitForSelector('.tabbar');
   const tabs = await P.locator('.tabbar .tab').count();
-  const m = await P.evaluate(() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); return { bar: r('.tabbar').top, week: r('[data-today-section=week] .week7')?.bottom, checkins: r('[data-today-section=checkins] .grid2')?.bottom, btn: r('[data-open-nutrition]'), overflow: document.documentElement.scrollWidth > innerWidth + 1 }; });
-  await P.locator('[data-open-nutrition]').click(); await P.waitForSelector('[data-nutrition-screen]');
+  const m = await P.evaluate(() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); return { bar: r('.tabbar').top, week: r('[data-today-section=week] .week7')?.bottom, checkins: r('[data-today-section=checkins] .grid2')?.bottom, btn: r('.tabbar .tab:nth-child(3)'), overflow: document.documentElement.scrollWidth > innerWidth + 1 }; });
+  await P.locator('.tabbar').getByRole('button', { name: 'Nutrition' }).click(); await P.waitForSelector('[data-nutrition-screen]');
   const ov1 = await P.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   const tabbarOnNut = await P.locator('.tabbar').count();
   await P.screenshot({ path: join(shots, `v120-iphone-${name.replace(/ /g, '')}-nutrition.png`) });
-  await P.locator('.seg button', { hasText: 'Menu de la semaine' }).click(); await P.waitForTimeout(200);
+  await P.getByRole('tab', { name: 'Menus', exact: true }).click(); await P.waitForTimeout(200);
   const ov2 = await P.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   await P.locator('[data-meal]').first().click(); await P.waitForSelector('[data-meal-sheet]');
   const sheetFits = await P.evaluate(() => { const s = document.querySelector('.sheet').getBoundingClientRect(); return s.width <= innerWidth + 1; });
@@ -355,8 +358,8 @@ if (RC4 && existsSync(join(RC4, 'index.html'))) {
   const aft = {}; for (const s of Object.keys(bef)) aft[s] = JSON.stringify(await HH.idb(s));
   const same = Object.keys(bef).every((s) => bef[s] === aft[s]);
   await c.ctx.close();
-  ok('N24', 'Régression : migration directe RC4 (base v5) → V1.2.0 (base v6) sans perte', m0.v === 5 && m1.v === 6 && same && m1.stores.includes('nutritionPlans') && m1.stores.includes('nutritionMeals'),
-    `(IndexedDB v${m0.v} → v${m1.v} : 2 magasins ajoutés, 10 magasins Training et Wellness identiques ; les suites de régression précédentes sont exécutées par « npm test »)`);
+  ok('N24', 'Régression : migration directe RC4 (base v5) → V1.2.x (base v7) sans perte', m0.v === 5 && m1.v === 7 && same && m1.stores.includes('nutritionPlans') && m1.stores.includes('nutritionMeals') && m1.stores.includes('nutritionLogs'),
+    `(IndexedDB v${m0.v} → v${m1.v} : 3 magasins Nutrition ajoutés, 10 magasins Training et Wellness identiques ; les suites de régression précédentes sont exécutées par « npm test »)`);
   rmSync(p2, { recursive: true, force: true });
 } else ok('N24', 'Régression : migration depuis la RC4', false, '(build RC4 absent)');
 

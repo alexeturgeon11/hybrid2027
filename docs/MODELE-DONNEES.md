@@ -1,6 +1,6 @@
 # Modèle de données — V1.1 Training & Wellness (RC1)
 
-Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 6 depuis la V1.2.0). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
+Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 7 depuis la V1.2.1 : journal alimentaire `nutritionLogs`). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
 
 Conventions :
 - dates locales `AAAA-MM-JJ` ; horodatages ISO 8601 ;
@@ -31,6 +31,7 @@ Conventions :
 | `readiness` (`date`) | `ReadinessSnapshot` | 1.1.4 | Score Readiness conservé avec la version de son algorithme |
 | `nutritionPlans` (`id` = `<plan.id>#<n>`) | `NutritionPlanRecord` | 1.2.0 | Menu importé : contenu original immuable (journées, repas, recettes, objectifs, foyer), empreinte, version, jours cédés (`yields`), remplacement (`supersededBy`) |
 | `nutritionMeals` (`id` = `<planRecord>:<meal.id>`) | `PlannedMealRecord` | 1.2.0 | Repas **prévu** (copie de travail) : date, catégorie, portion personnelle, valeurs figées, portions familiales, restants, historique des modifications ; statut toujours `planned` |
+| `nutritionLogs` (`id` = `eat:<repas prévu>`, ou identifiant unique `eat…` hors menu) | `MealConsumptionRecord` | 1.2.1 | Consommation **réelle** (journal) : statut (mangé comme prévu, modifié, remplacé, pas mangé, hors menu), portion mangée, valeurs propres ou ajouts, « à analyser », **instantané figé** du repas prévu (`planned`), révision et historique. Jamais modifiée par un changement de menu |
 | `kv` (`key`) | — | 1.0 | `settings` : réglages, règles des signaux de vigilance, favoris, préférences d'affichage |
 
 ## Relations

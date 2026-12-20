@@ -111,8 +111,9 @@ await page.getByRole('button', { name: 'Réglages et données' }).click();
 await click('Charger la démo'); await page.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(600);
 
-// 9. Progression
-await page.getByRole('button', { name: 'Progression' }).click();
+// 9. Progression (V1.2.1 : Programme › Performances)
+await page.locator('.tabbar').getByRole('button', { name: 'Programme' }).click(); await page.waitForTimeout(200);
+await page.getByRole('tab', { name: 'Performances' }).click();
 await page.waitForTimeout(300);
 await page.getByRole('button', { name: 'Back squat' }).first().click();
 await page.waitForTimeout(200);

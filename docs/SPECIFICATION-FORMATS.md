@@ -1,6 +1,6 @@
 # HYBRID 2027 — Spécification des formats JSON (référence pour le coach IA)
 
-Version de référence : **V1.2.0 Nutrition Foundation & Meal Planning** (version candidate, application `1.2.0-rc.1`). Programme 1.0, ajustement 1.0 et bilan **1.6** inchangés. Nouveau : menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.1** (sections Nutrition ajoutées). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
+Version de référence : **bloc « Nutrition quotidienne »** (V1.2.0 + V1.2.1, version candidate, application `1.2.1-rc.1`). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.7** (section facultative `nutrition`, § 14). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.2** (journal alimentaire ajouté). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
 Chaque exemple est validé à la fois par son schéma et par l'application (`npm test`, étape « Contrats JSON »).
 
 ## Contrats stables (RC1)
@@ -9,9 +9,9 @@ Chaque exemple est validé à la fois par son schéma et par l'application (`npm
 |---|---|---|---|---|
 | `hybrid2027.program` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `program.schema.json` |
 | `hybrid2027.adjustment` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `adjustment.schema.json` |
-| `hybrid2027.weeklyReport` | Application → coach | **1.6** | 1.5 figé à la RC1 ; **1.6 proposé à la RC4** : ajouts facultatifs pour les entraînements supplémentaires, un bilan 1.5 reste valide (§ 12) | `weekly-report.schema.json` (1.6) · `historique/weekly-report-1.5.schema.json` (1.5 figé) |
+| `hybrid2027.weeklyReport` | Application → coach | **1.7** | 1.6 (V1.1.5 stable) figé ; **1.7 (V1.2.1)** : section facultative `nutrition` ; les bilans 1.5 et 1.6 restent valides (§ 12, § 14) | `weekly-report.schema.json` (1.7) · `historique/weekly-report-1.6.schema.json` et `historique/weekly-report-1.5.schema.json` (figés) |
 | `hybrid2027.nutritionPlan` | Coach → application | **1.0** | **nouveau (V1.2.0)** : menu hebdomadaire planifié (§ 13) | `nutrition-plan.schema.json` |
-| `hybrid2027.backup` | Sauvegarde complète | **1.1** | interne ; 1.1 ajoute `nutritionPlans` et `nutritionMeals` ; les sauvegardes de toutes les versions depuis la V1.0 (schéma 1.0) se restaurent | — |
+| `hybrid2027.backup` | Sauvegarde complète | **1.2** | interne ; 1.1 ajoute `nutritionPlans` et `nutritionMeals`, 1.2 ajoute `nutritionLogs` (journal) ; les sauvegardes de toutes les versions depuis la V1.0 se restaurent (sections absentes = vides) | — |
 
 **Politique de version du bilan.** Un ajout facultatif et rétrocompatible incrémente la version mineure (1.6…). Un changement incompatible (champ retiré, sens d'un champ modifié) passerait à 2.0. Il serait documenté ici et proposé avant d'être appliqué, avec une période où l'ancienne version reste exportable. La RC1 n'apporte aucun changement incompatible. La RC4 passe à **1.6** par ajout seulement : le bilan 1.5 ne pouvait pas représenter un entraînement réalisé sans séance prescrite (§ 12).
 
@@ -28,7 +28,8 @@ Fichiers de référence :
 - `program.schema.json`, `adjustment.schema.json`, `weekly-report.schema.json` (JSON Schema 2020-12)
 - `exemple-programme-1-semaine.json` : 1 semaine, 3 séances, 10 blocs, 16 exercices
 - `exemple-ajustement-semaine-2.json` : ajoute la semaine 2 au programme ci-dessus
-- `exemple-bilan-v1.6-supplementaires.json` / `.md` : bilan 1.6 réellement exporté par l'application avec trois entraînements supplémentaires (options par défaut, données fictives)
+- `exemple-bilan-v1.7-nutrition.json` / `.md` : bilan 1.7 réellement exporté par l'application (démo fictive + menu exemple) avec la section Nutrition : repas confirmés, modifiés, remplacés « à analyser », non mangés, hors menu, non renseignés
+- `exemple-bilan-v1.6-supplementaires.json` / `.md` : bilan 1.6 réellement exporté par l'application avec trois entraînements supplémentaires (options par défaut, données fictives) ; valide avec les schémas 1.6 (figé) et 1.7
 - `historique/exemple-bilan-complet-v1.5.json` / `.md` : bilan 1.5 **complet** (toutes les options cochées, données fictives) ; il reste valide avec le schéma 1.6
 - `exemple-bilan-semaine-1.json` / `.md` : bilan minimal exporté après l'import des deux fichiers ci-dessus
 - `exemple-menu-7-jours.json` : menu fictif de 7 jours (`hybrid2027.nutritionPlan` 1.0), recettes multiportions, repas familiaux, restants, avant/après entraînement
@@ -208,6 +209,8 @@ Version **1.6** (app 1.1.5) : ajouts facultatifs et rétrocompatibles pour les *
 - `comparison[].additional`.
 
 Voir § 12. Exemple : `exemple-bilan-v1.6-supplementaires.json` / `.md` (données fictives).
+
+Version **1.7** (app 1.2.1) : option `included.nutrition` (cochée par défaut) et bloc facultatif `nutrition` (voir § 14). Exemple : `exemple-bilan-v1.7-nutrition.json` / `.md`.
 
 Conventions : **`null` = donnée non renseignée ; `0` = valeur réellement nulle**. `status` : `upcoming`, `in_progress`, `completed`, `modified`, `skipped`, `missed` (séance passée sans aucun enregistrement). Le cycle menstruel et les données médicales sensibles ne sont inclus que si l'utilisatrice les coche.
 
@@ -472,3 +475,14 @@ Vérification → aperçu (période, journées, repas et collations, recettes, r
 
 ### 13.5 Contrats Nutrition futurs (non implémentés)
 `hybrid2027.nutritionAdjustment` (coach → app, V1.2.2), `hybrid2027.foodAnalysisRequest` (app → coach) et `hybrid2027.foodAnalysisResult` (coach → app). Ils citeront `mealId` + `mealRevision` pour qu'une analyse ne s'applique jamais à un repas modifié depuis. Les photos seront référencées par identifiant, jamais en Base64 obligatoire. Le bilan `hybrid2027.weeklyReport` reste en 1.6 ; une section `nutrition` facultative (1.7) viendra avec le journal (V1.2.1). Détails : `NUTRITION-ARCHITECTURE.md` § 6.
+
+## 14. Nutrition dans le bilan (bilan 1.7)
+
+Bloc `nutrition`, présent seulement si l'option « Nutrition (objectifs, repas prévus et consommés) » est cochée **et** si la semaine du bilan a un menu ou des repas documentés. Source : `src/logic/nutritionReport.ts`. Valeurs macro : `{ "value": nombre|null, "unknownItems": n }` — `value` = somme des valeurs connues, `unknownItems` = nombre d'éléments sans valeur (**jamais comptés comme 0**).
+
+- `menus[]` : menus appliqués (identifiant, version, période, objectifs déclarés, origine des objectifs).
+- `summary` : jours avec menu, jours documentés, repas prévus, documentés, mangés comme prévu, modifiés, remplacés, non mangés, **non renseignés**, hors menu, à analyser, `completenessPct` (repas documentés / repas prévus jusqu'à aujourd'hui).
+- `days[]` : date, menu, profil de journée, séance prévue, objectif (`targetBasis` : profil ou quotidien, jamais calculé par l'app), `planned`, `consumed`, compteurs (`upcoming` = repas à venir, non comptés comme manqués), complétude.
+- `meals[]` : chaque repas documenté (`eaten_as_planned`, `eaten_modified`, `replaced`, `not_eaten`, `eaten` = hors menu) et chaque repas passé **non renseigné** (`not_logged`) ; portion, ajouts, `pendingAnalysis` (« à analyser », V1.2.2), repas prévu remplacé (`replacedMeal`).
+
+Règles : un repas non renseigné n'est pas un repas manqué ; « pas mangé » = 0 réel ; aucune donnée de photo, aucune analyse avancée. La consigne du coach (`coachInstruction`) rappelle de ne proposer ni restriction ni compensation calorique. Un bilan 1.6 ou 1.5 reste valide avec le schéma 1.7 ; le schéma 1.6 est figé dans `schemas/historique/`.

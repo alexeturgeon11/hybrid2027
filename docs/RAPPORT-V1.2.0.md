@@ -42,3 +42,6 @@ Branche : `amelioration/nutrition-v1.2.0`. Point de retour : étiquette `pre-v1.
 4. **D-N9 Version `1.2.0-rc.1`** : nouvelle base v6 et nouveau contrat, à valider sur l'iPhone avant la 1.2.0 stable.
 5. Menu de démonstration chargé depuis l'écran Nutrition vide, supprimé avec les données fictives.
 6. Chevauchement : choix « le nouveau s'applique » / « garder l'ancien » par import, jours cédés rendus si le menu prioritaire est supprimé.
+
+## Note du 2026-12-19 : bloc « Nutrition quotidienne » (`1.2.1-rc.1`)
+Ce rapport reste le constat de la `1.2.0-rc.1`. Le bloc V1.2.0 + V1.2.1 est décrit dans `CHANGELOG.md` (1.2.1-rc.1), `RAPPORT-TESTS.md` § 00 et `DECISIONS-FONCTIONNELLES.md` § 3 ter. D-N1 (§ 6, point 1) est remplacée par NAV-01 ; la sauvegarde passe en 1.2 et la base en v7.

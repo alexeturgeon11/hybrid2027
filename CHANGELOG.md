@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.2.1-rc.1 — bloc « Nutrition quotidienne » (V1.2.0 + V1.2.1), version candidate
+Mandat fonctionnel du 2026-12-19, développé selon DEV-07 (une validation fonctionnelle en fin de bloc). **Non publié.**
+- **Nouvelle navigation** (NAV-01 à NAV-07, P-NAV-A à E) : Aujourd'hui · Programme · **Nutrition** · Wellness · Coaching. Progression n'est plus un onglet : Programme › Planification (par défaut) / Historique / Performances (Force · Course · HYROX · Références sportives) ; Nutrition › Composition (composition corporelle et import CSV, inchangés) ; Wellness › Corps & Soins › Références santé ; Wellness › Tendances › Sport & Wellness. Mêmes données, rien de supprimé.
+- **Journal alimentaire** (NUT-01 à NUT-03) : Nutrition › Journal (par défaut). Confirmation en un toucher, « Tout mangé comme prévu » (sans écraser ni dupliquer), confirmation rétroactive, annulation (« Rétablir »), portion mangée, remplacement avec description libre, ajouts d'aliments ou de compléments, « Pas mangé », repas hors menu, statut « À analyser » (valeurs inconnues). Résumé consommé / prévu / objectif ; inconnu ≠ 0 ; « pas mangé » = 0 réel.
+- Les consommations gardent un **instantané** du repas prévu : modifier, réimporter ou supprimer un menu ne change jamais le passé. Un repas documenté n'est plus replanifiable tant que la confirmation n'est pas annulée.
+- **Menus** : liste « Tous les menus » compacte, catégories de repas sur une ligne dédiée (plus de troncature), tableau des portions (moi, foyer, restants, recette), macros compactes sur une ligne, planification regroupée dans « Modifier la planification ».
+- **Aujourd'hui** : ligne Nutrition compacte (repas confirmés, consommé, prochain repas) ouvrant le journal ; le bouton bol de l'en-tête est retiré (l'onglet existe).
+- **Bilan 1.7** : section facultative `nutrition` (objectifs, prévu et consommé par jour, confirmés, modifiés, remplacés, non mangés, non renseignés, hors menu, à analyser, complétude), option d'export « Nutrition » cochée par défaut. Les bilans 1.5 et 1.6 restent valides ; schéma 1.6 figé dans `schemas/historique/`.
+- Données : base IndexedDB **v7** (store `nutritionLogs`), migration additive depuis la v5 (1.1.5 stable) ou la v6 ; sauvegarde **1.2** (les sauvegardes 1.0 et 1.1 se restaurent).
+- Tests : `scripts/e2e-v121.mjs` (23 tests d'acceptation, Chromium et WebKit, dont migration depuis la V1.1.5 stable publiée — `tests/fixtures/build-1.1.5.zip` — et fuseau horaire), journal dans `scripts/test-nutrition.ts`, suites précédentes adaptées à la navigation.
+- Choix d'implémentation à valider : `DECISIONS-FONCTIONNELLES.md` § 3 ter (NQ-01 à NQ-11). Procédure : `VALIDATION-MANUELLE-V1.2.0.md`.
+
 ## 1.2.0-rc.2 — V1.2.0 Nutrition, intégration de la V1.1.5 stable
 Aucune nouvelle fonctionnalité Nutrition. La branche intègre la V1.1.5 publiée (étiquette `v1.1.5`).
 - **Correctif « sauna »** (RC5) : la durée saisie dans la feuille de détails d'une activité de récupération n'est plus perdue. Les tests 5 et 12 de `e2e-v111` passent de nouveau sur cette branche.

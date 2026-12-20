@@ -1,6 +1,3 @@
-import { CrossTab, registerCrossOpener } from './Insights';
-import { SessionsHistory } from './Extra';
-import { setTab as setTabNav } from '../nav';
 import { useMemo, useState } from 'react';
 import { Banner, BarChart, FilePick, Icon, LineChart, NumField, Seg, Sheet, TextField, confirmDialog, toast, useData } from '../ui/kit';
 import { del, put, write } from '../db';
@@ -34,33 +31,36 @@ function history(logs: SessionLog[], match: (n: string) => boolean): Hist[] {
 
 const setsText = (r: ExerciseResult) => r.sets.filter((s) => s.done).map((s) => [s.reps, s.load !== undefined ? `${s.load}kg` : '', s.distanceM ? `${s.distanceM}m` : '', s.durationSec ? formatDuration(s.durationSec) : ''].filter((x) => x !== undefined && x !== '').join('×')).join(', ');
 
-/** RC1 : analyses croisées sport / Wellness (moteur partagé avec Wellness › Tendances). */
-let pendingCross = false;
-registerCrossOpener(() => { pendingCross = true; setTabNav('progress'); });
-
-export function ProgressScreen() {
-  const [tab, setTab] = useState<'force' | 'run' | 'hyrox' | 'body' | 'refs' | 'cross' | 'sessions'>(() => (pendingCross ? 'cross' : 'force'));
-  pendingCross = false;
+/**
+ * V1.2.1 (NAV-03, P-NAV-C) : Progression n'est plus un onglet. Ce module garde les vues existantes, sans changer leurs calculs :
+ * - Programme › Performances : Force · Course · HYROX · Références sportives ;
+ * - Nutrition › Composition : composition corporelle (écran et import CSV inchangés, P-NAV-A) ;
+ * - Wellness › Corps & Soins › Références santé (P-NAV-B, même store « references »).
+ */
+type PerfTab = 'force' | 'run' | 'hyrox' | 'refs';
+let perfTab: PerfTab = 'force';
+export function PerformancesView() {
+  const [tab, setTab] = useState<PerfTab>(perfTab);
+  const pick = (t: PerfTab) => { perfTab = t; setTab(t); };
   return (
-    <div className="screen">
-      <div className="topbar"><div><div className="eyebrow">Performances sportives</div><h1>Progression</h1></div></div>
-      <div className="subgrid" role="tablist" aria-label="Progression">
-        {([['force', 'Force'], ['run', 'Course'], ['hyrox', 'HYROX'], ['body', 'Composition'], ['refs', 'Références'], ['cross', 'Sport & Wellness'], ['sessions', 'Séances']] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
+    <div data-performances={tab}>
+      <div className="hscroll" role="tablist" aria-label="Performances">
+        {([['force', 'Force'], ['run', 'Course'], ['hyrox', 'HYROX'], ['refs', 'Références']] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={`toggle-chip${tab === k ? ' on' : ''}`} style={{ flex: 'none' }} onClick={() => pick(k)}>{l}</button>
         ))}
       </div>
-      <div className="mt16">
+      <div className="mt12">
         {tab === 'force' && <Strength />}
         {tab === 'run' && <Running />}
         {tab === 'hyrox' && <Hyrox />}
-        {tab === 'body' && <Body />}
-        {tab === 'refs' && <References />}
-        {tab === 'cross' && <CrossTab />}
-        {tab === 'sessions' && <SessionsHistory />}
+        {tab === 'refs' && <References scope="sport" />}
       </div>
     </div>
   );
 }
+
+/** Composition corporelle (déplacée telle quelle dans Nutrition, P-NAV-A). */
+export function BodyCompView() { return <Body />; }
 
 /* ------------------------------ Force ------------------------------ */
 
@@ -282,14 +282,17 @@ function BodyCompSheet({ onClose }: { onClose: () => void }) {
 
 /* ------------------------------ Références ------------------------------ */
 
-function References() {
+/** Types de références par espace (P-NAV-B) : un seul store, deux vues filtrées. */
+const REF_SCOPE: Record<'sport' | 'health', ReferenceType[]> = { sport: ['vo2max', 'competition', 'test'], health: ['physio', 'health'] };
+export function References({ scope }: { scope: 'sport' | 'health' }) {
   const data = useData();
   const [edit, setEdit] = useState<ReferenceEntry | null>(null);
-  const refs = data.references.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const types = REF_SCOPE[scope];
+  const refs = data.references.filter((r) => types.includes(r.type)).sort((a, b) => b.date.localeCompare(a.date));
   return (
-    <>
-      <p className="small muted">VO2 max, résultats de compétition, tests de performance, notes de physiothérapie et références de santé. Les entrées marquées « sensibles » sont exclues des exports par défaut.</p>
-      <button className="btn block mt12" onClick={() => setEdit({ id: uid('ref'), type: 'test', date: todayISO(), title: '', sensitive: false })}><Icon name="plus" /> Ajouter une référence</button>
+    <div data-references={scope}>
+      <p className="small muted">{scope === 'sport' ? 'VO2 max, résultats de compétition et tests de performance.' : 'Notes de physiothérapie et références de santé.'} Les entrées marquées « sensibles » sont exclues des exports par défaut.</p>
+      <button className="btn block mt12" onClick={() => setEdit({ id: uid('ref'), type: types[0], date: todayISO(), title: '', sensitive: scope === 'health' })}><Icon name="plus" /> Ajouter une référence</button>
       <div className="stack mt12">
         {refs.length === 0 && <div className="card empty small">Aucune référence enregistrée.</div>}
         {refs.map((r) => (
@@ -303,7 +306,7 @@ function References() {
       {edit && (
         <Sheet title="Référence" onClose={() => setEdit(null)}>
           <div className="field"><label>Type</label><select value={edit.type} onChange={(e: any) => { const t = e.target.value as ReferenceType; setEdit({ ...edit, type: t, sensitive: t === 'physio' || t === 'health' ? true : edit.sensitive }); }}>
-            {(Object.keys(REFERENCE_LABELS) as ReferenceType[]).map((t) => <option key={t} value={t}>{REFERENCE_LABELS[t]}</option>)}
+            {types.map((t) => <option key={t} value={t}>{REFERENCE_LABELS[t]}</option>)}
           </select></div>
           <div className="field"><label>Date</label><input type="date" value={edit.date} onChange={(e: any) => setEdit({ ...edit, date: e.target.value })} /></div>
           <TextField label="Titre" value={edit.title} onChange={(v) => setEdit({ ...edit, title: v })} placeholder="ex. Test 5 km, HYROX Toronto" />
@@ -316,6 +319,6 @@ function References() {
           </div>
         </Sheet>
       )}
-    </>
+    </div>
   );
 }

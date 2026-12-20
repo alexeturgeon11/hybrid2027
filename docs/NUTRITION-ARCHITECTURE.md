@@ -17,6 +17,8 @@
 
 ## 2. Architecture fonctionnelle livrée
 
+> **Mise à jour V1.2.1 (`1.2.1-rc.1`, bloc « Nutrition quotidienne »).** Nutrition devient le 3ᵉ onglet (NAV-01 ; D-N1 remplacée) avec trois espaces : **Journal** (par défaut), **Menus**, **Composition**. Le journal remplace la vue « Journée » : repas à cocher, « Tout mangé comme prévu », résumé consommé / prévu / objectif (NUT-01 à NUT-03). La feuille d'un repas commence par « Ce que j'ai mangé » ; la planification passe dans « Modifier la planification », verrouillée dès que le repas est documenté. Le bouton bol d'Aujourd'hui est retiré ; la ligne compacte reste (confirmations, consommé, prochain repas). Le tableau ci-dessous décrit la V1.2.0 ; les choix V1.2.1 sont NQ-01 à NQ-11 (`DECISIONS-FONCTIONNELLES.md` § 3 ter) et le journal est décrit au § 4 bis.
+
 | Espace | Ce qui est opérationnel en V1.2.0 | Prévu plus tard (non affiché) |
 |---|---|---|
 | **Aujourd'hui** | Bouton « Nutrition » (bol) dans l'en-tête ; une ligne compacte « Nutrition · n repas prévus · prochain repas », **sous** les check-ins, seulement si un menu couvre la journée. | Pastille « J'ai faim » (1.2.5), hydratation et suppléments (1.2.6), repas en attente d'analyse (1.2.2). |
@@ -27,7 +29,7 @@
 | **Coaching** | « IMPORTER MON MENU DE LA SEMAINE » (avec ou sans programme) : fichier ou collage → vérification → aperçu (période, journées, repas, recettes, données manquantes, chevauchements) → confirmation ou annulation. | Export `foodAnalysisRequest`, import `nutritionAdjustment` / `foodAnalysisResult` (1.2.2). |
 | **Progression** | Inchangée. | Tendances nutrition, composition corporelle, analyses croisées (1.2.7–1.2.8). |
 
-## 3. Navigation retenue (décision D-N1, à valider)
+## 3. Navigation retenue en V1.2.0 (décision D-N1, **remplacée** par NAV-01 en V1.2.1)
 
 **Solution : la barre du bas garde ses 5 onglets** (Aujourd'hui, Programme, Progression, Wellness, Coaching). La Nutrition est un **espace** ouvert depuis :
 1. le bouton bol de l'en-tête d'Aujourd'hui (toujours visible, cible de 42 px) ;
@@ -92,6 +94,29 @@ Aucun store futur n'est créé : chaque incrément ajoutera les siens (création
 - **Objectifs** : importés, affichés comme repères neutres, jamais calculés ni ajustés automatiquement (poids, Readiness, séance annulée).
 - **Présentation non punitive** : aucun rouge, aucune « calorie restante », aucun écart présenté comme un échec.
 
+## 4 bis. Journal alimentaire (V1.2.1, store `nutritionLogs`, base v7)
+
+Trois couches strictement séparées : **menu importé** (`nutritionPlans`, immuable) → **planification** (`nutritionMeals`, modifiable) → **consommation réelle** (`nutritionLogs`).
+
+```
+MealConsumptionRecord (store nutritionLogs, v7)
+ ├─ id : eat:<repas prévu>  (un seul enregistrement par repas prévu) | eat… unique (repas hors menu)
+ ├─ origin : planned | spontaneous ; plannedMealId, planRecordId, sourceMealId (retrouve le repas dans une nouvelle version du menu)
+ ├─ status : eaten_as_planned | eaten_modified | replaced | not_eaten | eaten (hors menu)
+ ├─ servings (portion mangée), ownValues (remplacement, hors menu), extras[] (aliments, compléments)
+ ├─ pendingAnalysis : « À analyser » (valeurs inconnues ; V1.2.2)
+ ├─ planned : PlannedSnapshot figé à la confirmation (nom, recette et valeurs par portion, valeurs du repas, aliments, portion prévue, révision)
+ └─ revision, changes[] (historique), confirmedAt, isDemo
+```
+
+Règles (`src/logic/nutritionLog.ts`) :
+- confirmer = créer l'enregistrement depuis la portion prévue ; aucune écriture dans le menu ni la planification ;
+- « Tout mangé comme prévu » ne crée que les enregistrements manquants (jamais d'écrasement ni de doublon) ;
+- aujourd'hui et le passé seulement ; annuler = supprimer l'enregistrement (« Rétablir » le recrée) ;
+- consommé = calculé depuis l'**instantané** ; « pas mangé » = 0 réel ; valeur absente = inconnue (« + ? ») ;
+- supprimer un menu conserve le journal ; un repas documenté n'est plus replanifiable ;
+- bilan 1.7 : `src/logic/nutritionReport.ts` (`SPECIFICATION-FORMATS.md` § 14).
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |
@@ -137,7 +162,7 @@ Contraintes documentées :
 
 | N° | Décision | Justification |
 |---|---|---|
-| D-N1 | Pas de 6ᵉ onglet ; espace Nutrition ouvert depuis Aujourd'hui et Coaching | § 3. |
+| D-N1 | Pas de 6ᵉ onglet ; espace Nutrition ouvert depuis Aujourd'hui et Coaching | § 3. **Remplacée en V1.2.1 par NAV-01** (onglet Nutrition). |
 | D-N2 | 2 stores seulement (`nutritionPlans`, `nutritionMeals`) ; recettes et objectifs dans le contenu du plan | Pas de store inutile ; les recettes sont figées avec le menu qui les apporte. La banque (1.2.3) aura son store. |
 | D-N3 | Contenu importé immuable + copies de travail | Historique fidèle (§ 15 du cahier des charges), retour possible au menu d'origine. |
 | D-N4 | Empreinte du contenu **normalisé** pour reconnaître un doublon | Un même menu réindenté ou avec des clés dans un autre ordre n'est pas un nouveau menu. |
