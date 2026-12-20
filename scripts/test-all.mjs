@@ -49,7 +49,7 @@ steps.push(
 const out = [];
 for (const s of steps) {
   const t0 = Date.now();
-  const r = spawnSync(s.cmd, { shell: true, encoding: 'utf8', env: process.env, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(s.cmd, { shell: true, encoding: 'utf8', env: { ...process.env, TZ: 'America/Toronto' } /* même fuseau que les navigateurs des tests (timezoneId) : sinon « aujourd’hui » diffère entre Node et l’app de 19 h à minuit sur un serveur en UTC */, maxBuffer: 64 * 1024 * 1024 });
   const txt = (r.stdout || '') + (r.stderr || '');
   const checks = txt.split('\n').filter((l) => /^(✅|❌)/.test(l)).map((l) => ({ pass: l.startsWith('✅'), line: l.slice(2).trim() }));
   const pass = r.status === 0 && !checks.some((c) => !c.pass);
