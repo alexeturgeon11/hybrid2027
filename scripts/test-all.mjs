@@ -52,6 +52,8 @@ for (const s of steps) {
   const pass = r.status === 0 && !checks.some((c) => !c.pass);
   out.push({ ...s, pass, status: r.status, seconds: Math.round((Date.now() - t0) / 1000), checks, tail: pass ? '' : txt.split('\n').slice(-15).join('\n') });
   console.log(`${pass ? '✅' : '❌'} ${s.label} — ${checks.length ? `${checks.filter((c) => c.pass).length}/${checks.length} vérifications` : r.status === 0 ? 'OK' : 'échec'} (${Math.round((Date.now() - t0) / 1000)} s)`);
+  // CI : une annotation par étape en échec (lisible sans connexion, contrairement au journal)
+  if (!pass && process.env.GITHUB_ACTIONS) { const bad = checks.filter((c) => !c.pass).map((c) => c.line).slice(0, 5); const msg = (bad.length ? bad.join(" | ") : txt.split("\n").filter(Boolean).slice(-6).join(" | ")).replace(/[\r\n%]/g, " ").slice(0, 900); console.log(`::error title=Échec — ${s.id}::${msg}`); }
 }
 rmSync(fx, { recursive: true, force: true });
 mkdirSync(join(root, 'test-results'), { recursive: true });
