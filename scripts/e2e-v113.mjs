@@ -2,7 +2,7 @@
  * Tests v1.1.3 — Soins & Réhabilitation (24 critères) + mise à niveau depuis la v1.1.2 + anciennes sauvegardes.
  *   node scripts/build.mjs && node scripts/e2e-v113.mjs <dist-v1.1.2> <sauvegarde-v1.0.json>
  */
-import { chromium } from 'playwright';
+import { browser } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -13,7 +13,7 @@ const shots = join(process.cwd(), 'test-results'); mkdirSync(shots, { recursive:
 const srv = createServer((q, r) => { let p = (q.url || '/').split('?')[0]; if (p.endsWith('/')) p += 'index.html'; const f = join(root, p); if (!existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': extname(f) === '.html' ? 'text/html; charset=utf-8' : 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(readFileSync(f)); }).listen(5304);
 
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
-const b = await chromium.launch();
+const b = await browser.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' });
 const pg = await ctx.newPage(); const errs = []; const external = [];
 pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
@@ -41,7 +41,7 @@ await pg.goto('http://localhost:5304/'); await pg.waitForSelector('text=Bienvenu
 
 /* ---------- Données v1.1.2 : pastille Physiothérapie déjà enregistrée ---------- */
 if (OLD) {
-  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(900);
+  await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(900);
   await tab('Wellness'); await sub('Récupération');
   await pg.locator('.pill[data-activity="physio"]').first().click(); await pg.waitForTimeout(400);
   const before = { logs: (await idb('logs')).length, rec: (await idb('recoveryLogs')).length, eps: (await idb('symptomEpisodes')).length };
@@ -49,7 +49,7 @@ if (OLD) {
   const meta = await pg.evaluate(() => new Promise((res) => { const r = indexedDB.open('hybrid2027'); r.onsuccess = () => { res({ v: r.result.version, s: Array.from(r.result.objectStoreNames) }); r.result.close(); }; }));
   const after = { logs: (await idb('logs')).length, rec: (await idb('recoveryLogs')).length, eps: (await idb('symptomEpisodes')).length };
   ok('M1', 'Migration non destructive 1.1.2 → 1.1.3 (IndexedDB v3 → v4)', meta.v >= 4 && ['careVisits', 'rehabPrescriptions', 'rehabVersions', 'rehabCompletions', 'restrictions'].every((s) => meta.s.includes(s)) && JSON.stringify(before) === JSON.stringify(after), `(base v${meta.v}, ${JSON.stringify(after)})`);
-} else { await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.waitForTimeout(900); await tab('Wellness'); await sub('Récupération'); await pg.locator('.pill[data-activity="physio"]').first().click(); await pg.waitForTimeout(400); }
+} else { await btn('Réglages et données').click(); await btn('Charger la démo').click(); await pg.getByText(/Démo chargée/).first().waitFor({ timeout: 15000 }).catch(() => {}); /* WebKit : attendre la fin réelle du chargement */ await pg.waitForTimeout(900); await tab('Wellness'); await sub('Récupération'); await pg.locator('.pill[data-activity="physio"]').first().click(); await pg.waitForTimeout(400); }
 
 const versionsBefore = JSON.stringify(await idb('versions'));
 const tonnageLogs = async () => { let t = 0; for (const l of await idb('logs')) if (l.status !== 'skipped') for (const e of l.exercises) for (const s of e.sets) if (s.done && s.load && s.reps) t += s.load * s.reps; return Math.round(t); };
@@ -301,12 +301,12 @@ const bk = JSON.parse(readFileSync(bp, 'utf8')); const counts = Object.fromEntri
 let oldOk = 'non testée';
 if (OLD_BACKUP && existsSync(OLD_BACKUP)) {
   await pg.locator('input[type=file]').first().setInputFiles(OLD_BACKUP); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(600);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(600);
   await tab('Wellness'); await sub('Soins & Réhab'); await care('Réhabilitation');
   oldOk = (await idb('careVisits')).length === 0 && (await idb('logs')).length === JSON.parse(readFileSync(OLD_BACKUP, 'utf8')).data.logs.length && (await pg.locator('text=Aucune prescription.').count()) === 1 ? 'ok' : 'échec';
   await tab('Aujourd’hui'); await btn('Réglages et données').click();
   await pg.locator('input[type=file]').first().setInputFiles(bp); await pg.waitForSelector('text=Restaurer (remplace');
-  await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.waitForTimeout(600);
+   await pg.getByText('Données restaurées').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {}); /* message de la restauration précédente disparu */ await btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); /* WebKit : restauration ≈ 2,7 s */ await pg.waitForTimeout(600);
 }
 await pg.reload(); await pg.waitForSelector('.tabbar');
 const restored = Object.fromEntries(await Promise.all(Object.keys(counts).map(async (k) => [k, (await idb(k)).length])));

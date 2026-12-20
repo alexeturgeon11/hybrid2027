@@ -1,11 +1,11 @@
 /** Importe les exemples par l'interface de l'app compilée (dist/) et exporte un bilan réel. */
-import { chromium } from 'playwright';
+import { browser } from './_engine.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
 const dist = join(process.cwd(), 'dist');
 const srv = createServer((q, r) => { let p = (q.url || '/').split('?')[0]; if (p.endsWith('/')) p += 'index.html'; const f = join(dist, p); if (!existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': extname(f) === '.html' ? 'text/html; charset=utf-8' : 'application/octet-stream' }); r.end(readFileSync(f)); }).listen(5197);
-const b = await chromium.launch();
+const b = await browser.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true });
 const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
 const btn = (n) => pg.getByRole('button', { name: n }).first();

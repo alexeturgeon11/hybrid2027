@@ -1,12 +1,37 @@
-# Validation manuelle unique — RC4, puis version stable 1.1.5
+# Validation manuelle — RC5, puis version stable 1.1.5
 
-Il n'y a **qu'une seule validation**. La RC4 contient tout le travail depuis la version publiée 1.1.0 : V1.1.1 à V1.1.4, consolidation RC1, Aujourd'hui « plan de match » (RC2), décisions RC3 et entraînements supplémentaires. Vous n'avez pas à valider les RC précédentes séparément.
+> Mise à jour le 2026-12-19 pour la RC5. La RC4 (`1.1.5-rc.4`) est la version en ligne. La RC5 = la RC4 + le correctif « sauna ». Le contexte complet est dans `RAPPORT-MODIFICATIONS-RC5.md`.
 
-Durée : 25 à 30 minutes. Le but est de vérifier sur **votre** iPhone, dans **Safari**, ce que les tests automatisés ne peuvent pas vérifier. Ces tests tournent sur Chromium avec des tailles d'iPhone et des zones de sécurité simulées, pas sur WebKit ni sur un vrai iPhone.
+Le but est de vérifier sur **votre** iPhone, dans **Safari** et dans l'app installée, ce que les tests automatisés ne peuvent pas vérifier. Ces tests tournent sous Chromium et WebKit (le moteur de Safari), avec des tailles d'iPhone simulées, mais **jamais sur un vrai iPhone**.
 
-## A. Dans l'aperçu (sans toucher à la version en ligne)
+> **Résultat consigné le 2026-12-19 :** l'utilisatrice a validé l'aperçu RC5 sur son iPhone (parties A0 et A′). **Aucune anomalie constatée.** Reste la partie B, après la publication autorisée.
 
-1. Ouvrez l'aperçu de la RC4 (lien de l'artefact) sur l'iPhone. Il utilise des données séparées de votre application.
+**Dans quel ordre :**
+- **A0** + **A′** dans l'aperçu : environ 10 minutes. C'est la validation de la RC5. ✓ Faite le 2026-12-19.
+- **A** (facultatif) : 25 minutes, si la RC4 n'a pas déjà été parcourue en entier.
+- **B** après la publication autorisée : environ 10 minutes, dans la vraie application.
+
+## A0. RC5 (`1.1.5-rc.5`) : correctif « sauna », 2 minutes
+
+1. □ Wellness › Récupération › Activités : touchez la pastille **Sauna**. Elle s'enregistre en un toucher, et le compteur affiche ×1.
+2. □ Touchez **⋯** sur Sauna. Tapez vite une **durée** (20), puis une **température** (80), et touchez **Terminé**.
+3. □ Rouvrez **⋯** : les deux valeurs sont là. Dans la RC4, la durée disparaissait.
+4. □ Supprimez l'occurrence (corbeille) : elle disparaît et ne revient pas.
+
+## A′. Points que seul un vrai iPhone peut confirmer (aperçu, environ 8 minutes)
+
+Les tests WebKit ont montré deux comportements propres à Safari. Ce ne sont pas des défauts, mais ils doivent être vérifiés à la main.
+
+5. □ ⚙︎ › **Charger la démo** : attendez le message « Démo chargée ». Sur Safari, le chargement est plus lent (quelques secondes). Aujourd'hui affiche ensuite la séance, les check-ins et la pastille de restriction.
+6. □ Coaching › **EXPORTER MON BILAN** › **Copier le rapport** : le message « Rapport copié » apparaît. Collez dans Notes : le texte commence par le bilan. Les tests automatisés ne peuvent pas vérifier le presse-papiers de Safari.
+7. □ Rotation : tournez le téléphone en paysage, puis revenez en portrait. Rien ne reste décalé.
+8. □ Clavier : dans la feuille du sauna, le clavier numérique ne cache pas le champ en cours.
+
+L'export et la restauration de sauvegarde **ne fonctionnent pas dans l'aperçu**, qui ne permet pas les téléchargements. Ils sont vérifiés à la partie B, dans la vraie application.
+
+## A. Parcours complet (facultatif si la RC4 a déjà été validée)
+
+1. Ouvrez l'aperçu de la RC5 (lien de l'artefact) sur l'iPhone. Il utilise des données séparées de votre application.
 2. ⚙︎ › **Charger la démo**.
 
 **Aujourd'hui**
@@ -76,25 +101,26 @@ Notez tout ce qui vous gêne : libellé, ordre, bouton difficile à toucher.
 
 ## B. Publication de la version stable 1.1.5 et vérification (vraie application)
 
-Après votre validation de la partie A, je prépare la version stable `1.1.5`. Seuls le numéro de version et la date du journal changent. Suivez ensuite `PUBLICATION-GITHUB.md` **dans l'ordre** : branche temporaire, puis une seule fusion. En résumé :
+Après votre validation des parties A0 et A′, et seulement avec votre **autorisation explicite**, je publie la version stable `1.1.5`, déjà préparée sur la branche `integration/v1.1.5` : par rapport à la RC5 validée, seuls le numéro de version et la documentation changent. La publication se fait par git (`PUBLICATION-GITHUB.md` § 5 bis). Vous ne faites plus de téléversement à la main.
 
-1. □ Dans l'application actuelle (1.1.0, depuis l'icône) : ⚙︎ › **Sauvegarde complète**, enregistrée dans Fichiers.
-2. □ GitHub : Code › **Download ZIP** (point de retour).
-3. □ Branche `preparation-v1.1.5` : trois envois, suppression des fichiers obsolètes, pull request, puis **une seule fusion**. L'onglet Actions doit être vert ✓.
-4. □ iPhone : ouvrez l'application **depuis l'icône**. Si besoin, fermez-la et rouvrez-la. La mise à jour passe directement de 1.1.0 à 1.1.5, sans version intermédiaire.
-5. □ ⚙︎ affiche **v1.1.5**.
-6. □ Vos programmes, séances et check-ins sont présents. Comparez avec ce que vous connaissez : séances de la semaine, dernier check-in.
+1. □ **Avant la publication**, dans l'application actuelle (RC4, depuis l'icône) : ⚙︎ › **Sauvegarde complète**, enregistrée dans Fichiers. Gardez ce fichier.
+2. □ Je fusionne dans `main` après votre « oui », je pousse, puis je vérifie que GitHub Pages sert la 1.1.5.
+3. □ Attendez environ 10 minutes (cache de GitHub Pages). Puis ouvrez l'application **depuis l'icône**, fermez-la complètement et rouvrez-la. **Ne supprimez jamais l'icône** : elle contient vos données.
+4. □ ⚙︎ affiche **v1.1.5**. Si c'est encore la RC4, fermez et rouvrez l'app une seconde fois.
+5. □ Vos programmes, séances et check-ins sont présents. Comparez avec ce que vous connaissez : séances de la semaine, dernier check-in.
    - Si vous aviez « ajouté » une séance en en modifiant une autre, elle est toujours là. Dans Programme, elle porte « Datée hors de la semaine n ». Rien n'a été déplacé ni supprimé (`DIAGNOSTIC-ENTRAINEMENTS-SUPPLEMENTAIRES.md`, § 3).
-7. □ Ajoutez un vrai entraînement supplémentaire (saisie rapide), faites un check-in et cochez une série : tout est enregistré.
+6. □ Ajoutez un vrai entraînement supplémentaire (saisie rapide), faites un check-in et cochez une série : tout est enregistré.
+7. □ Touchez la pastille **Sauna** (un toucher), puis vérifiez avec ⋯ que durée et température tiennent, comme en A0.
 8. □ Mode Avion, puis fermez et rouvrez l'application : elle s'ouvre et vos données sont là. Désactivez ensuite le mode Avion.
-9. □ ⚙︎ › nouvelle **Sauvegarde complète**.
+9. □ ⚙︎ › nouvelle **Sauvegarde complète** : le fichier s'enregistre dans Fichiers.
+10. □ Ne restaurez **pas** sur votre vraie application pour tester. La restauration remplace tout. Elle est vérifiée automatiquement sous Chromium et WebKit. Si un jour vous restaurez : attendez le message **« Données restaurées »** avant de fermer l'app. Sur Safari, la restauration prend quelques secondes (environ 3 s mesurées sous WebKit, contre 0,3 s sous Chromium).
 
 Cette validation est la **seule** faite sur un vrai iPhone avec Safari. Tant que vous ne l'avez pas faite, aucune validation Safari réelle n'est déclarée.
 
 ## C. Décision
 
-- Partie A ✓ : je prépare la version stable `1.1.5`, sans modification fonctionnelle.
-- Partie B ✓ : créez l'étiquette `v1.1.5` (`PUBLICATION-GITHUB.md`, étape 17) et commencez l'utilisation réelle.
+- Parties A0 et A′ ✓ : avec votre autorisation, je prépare et publie la version stable `1.1.5`, sans modification fonctionnelle.
+- Partie B ✓ : je crée l'étiquette `v1.1.5`, avec votre accord, et vous commencez l'utilisation réelle.
 - Défaut **bloquant** : ne saisissez plus rien et signalez-le. Vos données restent dans la sauvegarde de l'étape B1.
 - Défaut mineur : notez-le, il sera corrigé avant la version stable.
-- Point de décision : le bilan passe en **1.6**, un ajout rétrocompatible (`RAPPORT-MODIFICATIONS-RC4.md` § 4). Si vous préférez garder 1.5, dites-le avant la version stable.
+- Bilan hebdomadaire : **1.6 conservé** (décision DEV-08 du 2026-12-19).

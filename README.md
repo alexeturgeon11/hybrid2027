@@ -3,7 +3,7 @@
 Application personnelle d'entraînement hybride (CrossFit, HYROX, course), de Wellness et de coaching par un IA externe.
 Progressive Web App **locale** : React + TypeScript, stockage IndexedDB dans le navigateur, fonctionnement hors ligne, aucun serveur, aucun compte, aucune télémétrie.
 
-**Version : V1.1 Training & Wellness — version candidate RC4 (`1.1.5-rc.4`).** Elle consolide la V1.0, les incréments 1.1.1 à 1.1.4, les décisions de la RC3 et la correction « Entraînements supplémentaires ».
+**Version : V1.1 Training & Wellness — version stable `1.1.5`.** Elle consolide la V1.0, les incréments 1.1.1 à 1.1.4, les décisions de la RC3, la correction « Entraînements supplémentaires » (RC4) et le correctif « sauna » (RC5).
 
 > Boucle centrale : **PLANIFIER → EXÉCUTER → MESURER → ANALYSER → AJUSTER**.
 > Le coach IA (ChatGPT ou autre) fournit un programme JSON. L'application l'exécute et mesure, puis exporte un bilan hebdomadaire. Le coach renvoie un ajustement JSON, que l'application compare à la version en place et applique après confirmation. Aucun échange n'est automatisé.
@@ -21,7 +21,8 @@ Progressive Web App **locale** : React + TypeScript, stockage IndexedDB dans le 
 
 ## Installation et mise à jour
 
-- **Publier ou mettre à jour** (GitHub Pages, depuis le navigateur) : `docs/PUBLICATION-GITHUB.md`.
+- **Publier ou mettre à jour** (GitHub Pages, par git, après autorisation) : `docs/PUBLICATION-GITHUB.md`.
+- **Feuille de route et décisions validées** : `docs/ROADMAP.md`, `docs/DECISIONS-FONCTIONNELLES.md` (point d’entrée du projet : `CLAUDE.md`).
 - **Sauvegarder avant toute mise à jour, restaurer après** : `docs/SAUVEGARDE-RESTAURATION.md`.
 - **Valider la version candidate sur iPhone** : `docs/VALIDATION-MANUELLE.md`.
 
@@ -74,6 +75,8 @@ docs/       documentation ci-dessous
 | `docs/READINESS-CORRECTION-1.1.md` | Correction `readiness-1.1` (historique < 28 jours), validée et appliquée |
 | `docs/RAPPORT-MODIFICATIONS-FINAL.md` | Rapport de modifications (RC3) |
 | `docs/RAPPORT-MODIFICATIONS-RC4.md` | Rapport de modifications RC4 : entraînements supplémentaires |
+| `docs/RAPPORT-MODIFICATIONS-RC5.md` | Rapport de stabilisation RC5 : correctif « sauna », tests WebKit, CI |
+| `docs/RAPPORT-INTEGRATION-V1.1.5.md` | Rapport final de la branche d’intégration V1.1.5 (publication coordonnée) |
 | `docs/DIAGNOSTIC-ENTRAINEMENTS-SUPPLEMENTAIRES.md` | Cause du défaut observé dans la version publiée 1.1.0 |
 | `docs/RAPPORT-MODIFICATIONS-RC2.md` | Modifications de la RC2 |
 | `docs/INVENTAIRE-FICHIERS.md` | Liste des fichiers du dépôt par catégorie (publication) |
