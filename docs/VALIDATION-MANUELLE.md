@@ -7,6 +7,9 @@ Le but est de vérifier sur **votre** iPhone, dans **Safari** et dans l'app inst
 > **Résultats consignés le 2026-12-19 :** aperçu RC5 validé sur l’iPhone (parties A0 et A′), aucune anomalie. **V1.1.5 publiée, puis partie B validée par l’utilisatrice dans l’application publiée sur son iPhone : tout fonctionne.** Validation de la V1.1.5 terminée.
 
 ## C. Correctif `1.1.6-rc.1` : enregistrements (BUG-NUT-001), environ 5 minutes
+
+> **Résultat consigné le 2026-12-20 :** aperçu `1.1.6-rc.1` validé par l'utilisatrice sur son iPhone, tests manuels fonctionnels. Sauvegarde complète faite avant la publication. **V1.1.6 publiée le 2026-12-20** ; refaire rapidement la partie C dans l'application installée après sa mise à jour.
+
 Dans l'aperçu, puis, après une publication autorisée, dans l'app installée. À chaque étape : un message de confirmation et **aucun** message « connection is closing ».
 - [ ] Faire une **sauvegarde complète** avant d'installer la nouvelle version.
 - [ ] Aujourd'hui : ajouter un entraînement (saisie rapide). Wellness : check-in du matin. Corps & Soins › Soins & Réhab › Consultation. Progression › Composition › Saisie d'une mesure.

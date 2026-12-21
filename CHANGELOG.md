@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.1.6 — correctif de persistance IndexedDB, version stable (publiée le 2026-12-20, étiquette `v1.1.6`)
+Version stable = la `1.1.6-rc.1` **sans aucun changement fonctionnel**. Seuls le numéro de version (donc la constante `CACHE` du service worker) et la documentation changent.
+- Aperçu `1.1.6-rc.1` validé par l'utilisatrice sur son iPhone le 2026-12-20 (`VALIDATION-MANUELLE.md` partie C) : tout fonctionne. Sauvegarde complète faite par l'utilisatrice avant la publication.
+- Contenu : correctif BUG-NUT-001 (« The database connection is closing », enregistrements perdus) et icône du dimanche. Voir l'entrée `1.1.6-rc.1` ci-dessous.
+- Contrats inchangés : programme 1.0, ajustement 1.0, bilan 1.6, sauvegarde 1.0. Base IndexedDB inchangée (v5).
+
 ## 1.1.6-rc.1 — correctif de persistance IndexedDB (BUG-NUT-001) et icône du dimanche
 Branche `correctif/v1.1.6-persistance`, créée à partir de `main` (1.1.5). **Non publiée** : publication seulement sur autorisation de l'utilisatrice.
 - **Défaut corrigé (bloquant)** : « Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing », puis plus aucun enregistrement jusqu'au rechargement. Trouvé lors de la validation iPhone de la branche Nutrition ; présent dans toutes les versions, y compris la production 1.1.5. Cause : la connexion IndexedDB, ouverte une fois au démarrage, n'était jamais rouverte après sa fermeture par le navigateur (iOS : arrière-plan, autre app ; autre page qui met la base à niveau). Correctif dans `src/db.ts` (identique à la branche Nutrition `1.2.3-rc.2`) : connexion surveillée (`close`, `versionchange`), vérifiée au retour au premier plan, rouverte à la demande ; transaction rejouée (2 fois au plus) si la connexion était fermée (sans risque : elle n'avait rien écrit) ; message clair et saisie conservée en cas d'échec définitif. `main.tsx` : les échecs d'enregistrement non interceptés (check-in automatique, mesure) sont affichés.
