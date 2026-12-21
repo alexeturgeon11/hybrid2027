@@ -5,8 +5,8 @@
 | Environnement | Résultat |
 |---|---|
 | **Chromium**, `npm test` | **22/24 étapes, 451/453 vérifications** : toutes les étapes Nutrition et familiales réussies ; 2 échecs **préexistants, liés à la date** (V1.1.2 n° 14, V1.1.4 n° 13), reproduits à l’identique avec la `1.2.3-rc.4` le 2026-12-21 (lundi) alors qu’ils passaient le 2026-12-20 : les données de démonstration tirées selon la date placent le « jour sans saisie » avant la restriction fictive. Aucun lien avec la V1.2.4 ; correctif de test proposé à part |
-| **WebKit**, `npm run test:webkit` | en cours au moment du commit ; résultat ajouté au commit suivant |
-| CI GitHub (Chromium) | résultat ajouté au commit suivant |
+| **WebKit**, `npm run test:webkit` | **22/24 étapes, 451/453 vérifications** : mêmes 2 échecs préexistants liés à la date ; toutes les autres étapes réussies, dont `famille-logic` 33/33 et `v1.2.4` 16/16 |
+| CI GitHub (Chromium), commit `2686a7f` | **Échec limité aux 2 mêmes tests préexistants** (annotations « Échec — v1.1.2 » n° 14 et « Échec — v1.1.4 » n° 13) ; toutes les autres étapes réussies |
 | `npm run typecheck` | OK |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 13 |
 
