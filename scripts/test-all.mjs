@@ -47,12 +47,14 @@ steps.push(
 const out = [];
 for (const s of steps) {
   const t0 = Date.now();
-  const r = spawnSync(s.cmd, { shell: true, encoding: 'utf8', env: process.env, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(s.cmd, { shell: true, encoding: 'utf8', env: { ...process.env, TZ: 'America/Toronto' } /* même fuseau que les navigateurs des tests (timezoneId) : sinon « aujourd’hui » diffère entre Node et l’app de 19 h à minuit sur un serveur en UTC */, maxBuffer: 64 * 1024 * 1024 });
   const txt = (r.stdout || '') + (r.stderr || '');
   const checks = txt.split('\n').filter((l) => /^(✅|❌)/.test(l)).map((l) => ({ pass: l.startsWith('✅'), line: l.slice(2).trim() }));
   const pass = r.status === 0 && !checks.some((c) => !c.pass);
   out.push({ ...s, pass, status: r.status, seconds: Math.round((Date.now() - t0) / 1000), checks, tail: pass ? '' : txt.split('\n').slice(-15).join('\n') });
   console.log(`${pass ? '✅' : '❌'} ${s.label} — ${checks.length ? `${checks.filter((c) => c.pass).length}/${checks.length} vérifications` : r.status === 0 ? 'OK' : 'échec'} (${Math.round((Date.now() - t0) / 1000)} s)`);
+  // CI : une annotation par étape en échec (lisible sans connexion, contrairement au journal)
+  if (!pass && process.env.GITHUB_ACTIONS) { const bad = checks.filter((c) => !c.pass).map((c) => c.line).slice(0, 5); const msg = (bad.length ? bad.join(" | ") : txt.split("\n").filter(Boolean).slice(-6).join(" | ")).replace(/[\r\n%]/g, " ").slice(0, 900); console.log(`::error title=Échec — ${s.id}::${msg}`); }
 }
 rmSync(fx, { recursive: true, force: true });
 mkdirSync(join(root, 'test-results'), { recursive: true });
