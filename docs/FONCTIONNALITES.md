@@ -117,7 +117,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 **Nutrition › Menus : organisation familiale** (branche Nutrition, `1.2.4-rc.1`)
 - Pastilles **Menu · Recettes · Épicerie** ; le Journal reste l’écran par défaut
 - Fiche d’un repas : **préparation familiale** (portions préparées, servies, réservées) distincte de ma portion ; **restants** reliés au repas d’origine, utilisation modifiable ; incohérences signalées sans blocage ; **remplacer** par une recette du menu ou de ma bibliothèque
-- Recettes : ingrédients recalculés selon les portions à préparer, instructions, temps, conservation, congélation, valeurs par portion et recette complète ; recettes de ma bibliothèque planifiables
+- Recettes : ingrédients recalculés selon les portions à préparer, instructions, temps, conservation, congélation, valeurs par portion et recette complète ; recettes de ma bibliothèque planifiables, avec recherche et catégories ; une recette qui en utilise une autre est développée en ingrédients dans l’épicerie
 - **Liste d’épicerie** : tous les repas et collations, quantités familiales, restants comptés une fois, consolidation, rayons, cases « déjà disponible ou acheté », liste conservée jusqu’à une actualisation manuelle, impression ou PDF, copie en texte ; aucun inventaire
 
 **Coaching**

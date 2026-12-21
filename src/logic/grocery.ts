@@ -49,16 +49,16 @@ export function unitFamily(unit: string | undefined, hasQty: boolean): { family:
 
 const RULES: [GroceryCategory, RegExp][] = [
   ['frozen', /\b(surgele|congele)/],
-  ['spices', /\b(epice|origan|sel|poivre noir|cumin|paprika|cannelle|curcuma|sauce soya|soya|moutarde|vinaigre|bouillon|herbes de provence|thym seche|basilic seche)\b/],
-  ['pantry', /\b(en conserve|conserve|en de|cuite|boite|orzo|quinoa|riz|pate|couscous|avoine|flocon|lentille|haricot|pois chiche|granola|amande|noix|huile|olive|datte|hummu|farine|sucre|sirop|miel|beurre d'arachide|cereale|craquelin|chocolat)/],
+  ['spices', /\b(salsa|dijon|ketchup|mayonnaise|epice|origan|sel|poivre noir|cumin|paprika|cannelle|curcuma|sauce soya|soya|moutarde|vinaigre|bouillon|herbes de provence|thym seche|basilic seche)\b/],
+  ['pantry', /\b(en conserve|conserve|en de|cuite|boite|orzo|quinoa|riz|pate|couscous|avoine|flocon|lentille|haricot(?!s? vert)|pois chiche|granola|amande|noix|huile|olive|datte|hummu|farine|sucre|sirop|miel|beurre d'arachide|arachide|cereale|craquelin|chocolat|cacao|nouille|vermicelle|chia|graine|fecule|chapelure|poudre a pate|bicarbonate|houmous|pretzel|croustille|compote|proteine|whey|lait de coco|lait coco|sauce tomate|passata|cafe|espresso|the vert)/],
   ['protein', /\b(poulet|dinde|boeuf|porc|veau|agneau|saumon|thon|truite|morue|crevette|poisson|oeuf|tofu|tempeh|jambon|bacon|saucisse|haut de cuisse|poitrine)/],
-  ['dairy', /\b(lait|yogourt|yaourt|fromage|feta|cottage|tzatziki|beurre|creme|ricotta|parmesan|mozzarella|skyr|kefir)/],
+  ['dairy', /\b(lait|yogourt|yaourt|fromage|feta|cottage|tzatziki|beurre|creme|ricotta|parmesan|mozzarella|cheddar|skyr|kefir)/],
   ['bakery', /\b(pain|pita|tortilla|bagel|baguette|muffin anglais|brioche)/],
-  ['produce', /\b(pomme|courgette|poivron|oignon|citron|lime|brocoli|epinard|concombre|tomate|carotte|ail|gingembre|petit fruit|fruit|clementine|orange|banane|avocat|crudite|basilic|aneth|persil|coriandre|menthe|laitue|salade|chou|champignon|patate|pomme de terre|celeri|pois mange|haricot vert|courge|bleuet|fraise|framboise|raisin|poire|mangue|ananas|kiwi|legume|herbe)/],
+  ['produce', /\b(pomme|courgette|poivron|oignon|citron|lime|brocoli|epinard|concombre|tomate|carotte|ail|gingembre|petit fruit|fruit|clementine|orange|banane|avocat|crudite|basilic|aneth|persil|coriandre|menthe|laitue|salade|chou|champignon|patate|pomme de terre|celeri|pois mange|haricot vert|petits? pois?\b|edamame|mais\b|courge|bleuet|fraise|framboise|raisin|poire|mangue|ananas|kiwi|legume|herbe)/],
 ];
 export function groceryCategory(name: string): GroceryCategory {
-  const k = ingredientKey(name);
-  for (const [c, re] of RULES) if (re.test(k)) return c;
+  const k = ingredientKey(name); const raw = strip(name).replace(/[^a-z0-9%' ]+/g, ' '); // clé au singulier et nom brut (« noix », « maïs », « houmous »)
+  for (const [c, re] of RULES) if (re.test(k) || re.test(raw)) return c;
   return 'other';
 }
 
@@ -79,12 +79,23 @@ export function menuNeeds(plan: NutritionPlanRecord): Needs {
     const f = unitFamily(unit, has);
     needs.push({ key: ingredientKey(name), name: name.trim(), quantity: has ? Math.round(q! * f.factor * 1000) / 1000 : null, family: f.family, unit: f.base, source, mealId: m.id });
   };
+  /** Sous-recette de la bibliothèque (ex. « 2 portions » d'une pâte) : ses propres ingrédients, à l'échelle, au lieu d'une ligne « portions ». */
+  const lib = getState().foodLibrary;
+  const pushIngredient = (g: { name: string; quantity?: number | null; unit?: string; ref?: string }, q: number | null, source: string, m: PlannedMealRecord, depth: number) => {
+    const sub = g.ref ? lib.find((e) => e.id === g.ref && e.type === 'recipe' && e.recipe?.ingredients?.length) : undefined;
+    if (sub && depth < 4 && isNum(q) && /^portions?$/i.test((g.unit || '').trim())) {
+      const servings = sub.recipe!.servings > 0 ? sub.recipe!.servings : 1;
+      for (const s of sub.recipe!.ingredients) pushIngredient(s, isNum(s.quantity) ? (s.quantity * q) / servings : null, `${source} (${sub.name})`, m, depth + 1);
+      return;
+    }
+    push(g.name, q, g.unit, source, m);
+  };
   for (const m of list) {
     const p = preparationOf(m, plan, meals);
     if (p.kind === 'leftover') { leftoverMeals++; continue; }
     let any = false;
     if (p.recipe && p.recipe.ingredients.length) {
-      for (const g of p.recipe.ingredients) push(g.name, scaledQuantity(g.quantity, p.recipe.servings, p.prepared), g.unit, p.recipe.name, m);
+      for (const g of p.recipe.ingredients) pushIngredient(g, scaledQuantity(g.quantity, p.recipe.servings, p.prepared), p.recipe.name, m, 0);
       any = true;
     }
     if (m.items?.length) {
@@ -106,8 +117,8 @@ const pluralUnit = (u: string) => u.replace(/^([^\s.]+)(?=\s|$)/, (w) => (/[sx]$
 export function displayQty(q: number | null, family: Family, unit: string): string {
   if (q === null || family === 'none') return 'quantité à préciser';
   const num = (v: number, d = 2) => String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ',');
-  if (family === 'mass') return q >= 1000 ? `${num(q / 1000)} kg` : `${q >= 20 ? Math.round(q / 5) * 5 : num(q, 1)} g`;
-  if (family === 'volume') return q >= 1000 ? `${num(q / 1000)} l` : `${q >= 20 ? Math.round(q / 5) * 5 : num(q, 1)} ml`;
+  if (family === 'mass') return q >= 1000 ? `${num(q / 1000)} kg` : `${q >= 20 ? Math.round(q / 5) * 5 : q >= 2 ? Math.round(q) : num(q, 1)} g`;
+  if (family === 'volume') return q >= 1000 ? `${num(q / 1000)} l` : `${q >= 20 ? Math.round(q / 5) * 5 : q >= 2 ? Math.round(q) : num(q, 1)} ml`;
   if (family === 'count') { const c = Math.ceil(q - 0.05); return `${c}`; }
   const thirds = Math.abs(q * 3 - Math.round(q * 3)) < 0.06 && Math.abs(q * 4 - Math.round(q * 4)) > 0.06;
   const r = thirds ? Math.round(q * 3) / 3 : Math.round(q * 4) / 4 || Math.round(q * 100) / 100;

@@ -119,5 +119,6 @@ Dans l'aperçu (⚙︎ › Charger la démo, puis Nutrition › Menus, ou votre 
 - [ ] Épicerie › « Créer la liste » : rayons, quantités lisibles, rien en double pour les restants ; cochez 3 articles, fermez et rouvrez l'app : ils restent cochés.
 - [ ] Modifiez une portion dans le menu : la liste signale qu'elle est peut-être désuète ; « Actualiser » garde cochés les articles inchangés.
 - [ ] « Imprimer · PDF » sur l'iPhone (dans l'app installée et dans Safari) : la feuille d'impression ne montre que la liste. Si l'impression ne s'ouvre pas, « Copier » fonctionne. *(Dans l'aperçu Claude, l'impression peut être bloquée.)*
+- [ ] Avec **votre propre bibliothèque** (import depuis Nutrition › bibliothèque › importer) : l'import prend quelques secondes au plus ; Recettes › recherche « poulet », puis catégorie « Souper » ; planifiez une recette qui en utilise une autre : l’épicerie liste les ingrédients de la sous-recette, jamais « N portions ».
 - [ ] Journal, Wellness, entraînement : comme avant.
 

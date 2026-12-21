@@ -28,7 +28,7 @@ export interface RecipeView {
   totalQuantity?: { amount: number; unit: string };
   prepMin?: number;
   cookMin?: number;
-  ingredients: Ingredient[];
+  ingredients: (Ingredient & { ref?: string })[]; // ref : autre entrée de la bibliothèque (sous-recette possible)
   instructions: string[];
   perServing: NutritionValues;
   total?: NutritionValues;       // recette entière, pour `servings` portions
@@ -44,7 +44,7 @@ export function recipeFromLibrary(e: FoodLibraryEntry): RecipeView | undefined {
   const r = e.recipe;
   return {
     key: `lib:${e.id}`, origin: 'library', id: e.id, name: e.name, description: e.notes, servings: r.servings > 0 ? r.servings : 1, totalQuantity: r.totalQuantity,
-    prepMin: r.prepMin, cookMin: r.cookMin, ingredients: r.ingredients.map((g) => ({ name: g.name, quantity: g.quantity ?? null, unit: g.unit, note: g.note })),
+    prepMin: r.prepMin, cookMin: r.cookMin, ingredients: r.ingredients.map((g) => ({ name: g.name, quantity: g.quantity ?? null, unit: g.unit, note: g.note, ref: g.ref })),
     instructions: r.instructions || [], perServing: e.values, total: r.total, storage: r.storage, freezer: r.freezer, freezerNote: r.freezerNote, libraryId: e.id, libraryVersion: e.version,
   };
 }

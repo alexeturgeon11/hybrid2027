@@ -4,14 +4,40 @@
 
 | Environnement | Résultat |
 |---|---|
-| **Chromium**, `npm test` | **22/24 étapes, 451/453 vérifications** : toutes les étapes Nutrition et familiales réussies ; 2 échecs **préexistants, liés à la date** (V1.1.2 n° 14, V1.1.4 n° 13), reproduits à l’identique avec la `1.2.3-rc.4` le 2026-12-21 (lundi) alors qu’ils passaient le 2026-12-20 : les données de démonstration tirées selon la date placent le « jour sans saisie » avant la restriction fictive. Aucun lien avec la V1.2.4 ; correctif de test proposé à part |
-| **WebKit**, `npm run test:webkit` | **22/24 étapes, 451/453 vérifications** : mêmes 2 échecs préexistants liés à la date ; toutes les autres étapes réussies, dont `famille-logic` 33/33 et `v1.2.4` 16/16 |
+| **Chromium**, `npm test` | **22/24 étapes, 451/453 vérifications** au commit `2686a7f`, **453/455** après la validation avec la bibliothèque réelle : toutes les étapes Nutrition et familiales réussies ; 2 échecs **préexistants, liés à la date** (V1.1.2 n° 14, V1.1.4 n° 13), reproduits à l’identique avec la `1.2.3-rc.4` le 2026-12-21 (lundi) alors qu’ils passaient le 2026-12-20 : les données de démonstration tirées selon la date placent le « jour sans saisie » avant la restriction fictive. Aucun lien avec la V1.2.4 ; correctif de test proposé à part |
+| **WebKit**, `npm run test:webkit` | **22/24 étapes, 451/453 vérifications**, puis **453/455** après la validation avec la bibliothèque réelle : mêmes 2 échecs préexistants liés à la date ; toutes les autres étapes réussies, dont `famille-logic` 35/35 et `v1.2.4` 16/16 |
 | CI GitHub (Chromium), commit `2686a7f` | **Échec limité aux 2 mêmes tests préexistants** (annotations « Échec — v1.1.2 » n° 14 et « Échec — v1.1.4 » n° 13) ; toutes les autres étapes réussies |
 | `npm run typecheck` | OK |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 13 |
 
 - `test-famille.ts` (**33/33**, logique, données en mémoire) : rendement et portions familiales (ma portion et sa révision inchangées), quantités recalculées (règle de trois, quantité inconnue conservée), valeurs par portion et recette complète, restants comptés une fois (4 repas de restants, recette en lot), incohérences signalées sans blocage (restants > réservés, servies + réservées > préparées, restants avant la préparation, origine retirée), utilisation des restants modifiable, consolidation (g/kg, ml/l, pluriels, parenthèses), **unités incompatibles** séparées et signalées, quantité non précisée ≠ 0, arrondis, rayons, liste enregistrée et désuète, **actualisation avec cases conservées**, ingrédients retirés, remplacement refusé sur un repas confirmé (consommation intacte), recettes de la bibliothèque, **sauvegarde et restauration**.
 - `e2e-v124.mjs` (**16/16**, interface, iPhone émulé) : F1 navigation (Journal par défaut, pastilles) ; F2 recettes (ingrédients, instructions, temps, conservation, congélation, portions ajustables, par portion ≠ complète) ; F3 portions familiales et rendement depuis un repas ; F4 restants (préparé ↔ restants) ; F5 incohérence non bloquante ; F6 remplacement, repas confirmé protégé ; F7 épicerie (rayons, consolidation, restants, aucun débordement horizontal) ; F8 cases cochées après rechargement ; F9 liste désuète, actualisation, cases conservées ; F10 **impression** (feuille d'impression seule, rayons, cases ; PDF sous Chromium) ; F11 copie texte ; F12 recettes de la bibliothèque planifiées sans doublon ; F13 sauvegarde 1.4 et restauration à l'identique ; F14 non-régression entraînement, Wellness, Journal ; F15 **passage depuis la 1.2.3-rc.4** (base v9, données identiques) ; F16 aucun envoi extérieur, aucune erreur.
+- `test-famille.ts` complété (**35/35**) : sous-recette développée dans l'épicerie (aucune ligne « portions ») ; rayons des noms au pluriel ou invariables ; arrondi des petites quantités.
+
+### Validation avec la bibliothèque personnelle réelle (2026-12-21, fichier hors dépôt)
+
+Fichier `hybrid2027.foodLibrary` 1.0 préparé par le coach : **123 entrées** (72 aliments, 7 produits, 44 recettes ; 264 ingrédients de recette). Le fichier et les captures restent sur le laptop, **jamais dans le dépôt** ; les scripts de cette validation lisent le fichier en argument et ne sont pas versionnés. Aucune donnée nutritionnelle n'a été modifiée.
+
+| Vérification | Résultat |
+|---|---|
+| Schéma officiel `food-library.schema.json` | **Valide** ; 123 identifiants uniques, aucune référence manquante, aucun nom en double |
+| Cohérence interne | Totaux des 44 recettes = somme des ingrédients ; valeurs par portion = total ÷ rendement (aucun écart) |
+| Analyse par l'application | 123 lignes « nouvelle », 0 erreur, 0 avertissement (7 ms) |
+| Import (logique et écran, Chromium et WebKit) | 123 ajoutées en une opération ; **valeurs identiques au fichier** (kcal, macros, rendements, ingrédients) ; aperçu 40 à 130 ms, application 0,1 s (Chromium) à **2,4 s (WebKit)** |
+| Doublons | Réimport du même fichier : 123 « Identique », rien à importer ; mêmes aliments sous d'autres identifiants : « doublon probable », décochés |
+| Persistance | Bibliothèque identique après rechargement et après fermeture complète ; sauvegarde 1.4 (172 Ko) et restauration conformes |
+| Familial (semaine de 24 repas réels : déjeuners, collations, soupers de 5 portions, dîners et soupers en restants) | Rendement 5 ≠ portions préparées ; rendement doublé : ingrédients ×2, valeurs personnelles inchangées ; 6 repas de restants **comptés une fois** ; aucune incohérence signalée à tort |
+| Liste d'épicerie | 43 lignes (24 repas) ou 70 (avec le menu exemple), en 4 à 140 ms ; **aucune unité mixte**, aucune quantité inconnue ; actualisation avec cases conservées |
+| Ergonomie mobile (390 et 320 px, Chromium et WebKit) | Aucun débordement horizontal ; bibliothèque 123 entrées : ouverture 0,4 s, filtre 0,1 s, recherche 0,1 s ; pastille Recettes (53 tuiles) 0,3 s ; aucune erreur, aucun envoi extérieur |
+
+**Défauts trouvés grâce à ces données, corrigés en `1.2.4-rc.1`** : (1) une recette utilisant une autre recette (« 2 portions » d'une pâte) donnait une ligne « 2 portions » dans l'épicerie au lieu de ses ingrédients (OF-14) ; (2) rayons : 9 lignes sur 43 en « Autres » et 2 mal classées (« beurre d'arachide » en produits laitiers, « nouilles aux œufs » en viandes) → 0 en « Autres » ; (3) fausse précision (« 16,2 g ») ; (4) 53 tuiles de recettes sans recherche (OF-15) ; (5) « Recette complète (1 portions) » et « 657.5 kcal » sur les tuiles.
+
+**Observations sur le fichier (signalées, non corrigées : données de l'utilisatrice)** :
+- Aucune recette n'a de texte de **conservation** (`storage`) : seule la congélation (19 recettes) et les restants (25) s'affichent.
+- **Œufs en grammes** (« Œuf entier » 200 g) : l'épicerie affiche des grammes d'œufs ; à exprimer en unités si souhaité (aucune conversion g ↔ unités).
+- **Macros incohérentes avec les calories** (règle 4-4-9) pour 3 aliments : « Cacao non sucré » (228 kcal pour des macros qui en donnent environ 438), « Poudre à pâte » (53 contre environ 112), « Jus citron » (22 contre environ 31). Les légumes (écarts de 20 à 29 %) s'expliquent par les fibres. Impact négligeable aux quantités utilisées ; à faire vérifier par le coach.
+- Valeurs toutes « approximatives » (estimations du coach ou étiquettes) : cohérent avec le contrat.
+
 - Ajustements de tests existants (navigation seulement, couverture inchangée) : `e2e-v120` N7 et `e2e-v123` ouvrent les recettes depuis la pastille Recettes.
 
 ## 0000000. Bilan hebdomadaire 1.9 avec ou sans programme (`1.2.3-rc.4`, 2026-12-20)

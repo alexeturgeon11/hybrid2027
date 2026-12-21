@@ -565,6 +565,9 @@ Unités reconnues : g, kg, ml, l, oz, lb, unité, portion, repas, tasse, c. à s
 3. Aperçu ligne par ligne : **Nouvelle** (cochée) ; **Mise à jour** (même `id`, `version` plus élevée, cochée) ; **Identique** (rien à faire) ; **Version plus ancienne** (décochée) ; **Doublon probable** (même type, nom et marque, autre `id` ; décochée) ; **Modifiée sur l'appareil** (l'utilisatrice l'a changée depuis le dernier import ; décochée). Une entrée cochée qui utilise une autre entrée du fichier coche aussi celle-ci.
 4. Application des lignes choisies en **une transaction**. Une mise à jour garde l'`id`, les favoris et l'archivage, incrémente la version locale et note `importedVersion` et l'historique.
 
+### 16.2 bis Sous-recettes et liste d'épicerie (application 1.2.4)
+Un ingrédient de recette peut renvoyer à **une autre recette** de la bibliothèque (`ref` + `unit: "portion"`, ex. 2 portions d'une pâte à crêpes de 8 portions). L'écran de recette l'affiche tel quel ; la liste d'épicerie le remplace par les ingrédients de la sous-recette, à l'échelle (2/8 de la pâte). Pour des courses lisibles, le coach exprime de préférence les aliments achetés à l'unité **en unités** (œufs : `"unit": "unité"`) plutôt qu'en grammes. Le champ `category` d'une recette (Déjeuner, Souper, Collation…) sert de filtre dans Nutrition › Menus › Recettes. Contrat 1.0 inchangé.
+
 ### 16.3 Utilisation et historique
 Utiliser une entrée dans le journal copie un **instantané** (`MealConsumptionRecord.library` : entrée, version, quantité, unité, valeurs de référence) et les valeurs mises à l'échelle. Modifier, réimporter ou archiver l'entrée ne modifie jamais une consommation passée. Les entrées ne sont jamais supprimées, seulement archivées.
 

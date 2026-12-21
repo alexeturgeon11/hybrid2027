@@ -102,7 +102,7 @@ export function ReplaceEditor({ m, plan, onDone }: { m: PlannedMealRecord; plan?
       {menu.length > 0 && <div className="xs muted bold mb8">Recettes du menu</div>}
       {menu.map((r) => <button key={r.id} className="list-item" data-replace-with={`menu:${r.id}`} onClick={() => pick({ recipeId: r.id })}><span className="grow"><b>{r.name}</b><div className="xs muted">{fmtValue(r.perServing.kcal, 'kcal')} / portion</div></span><Icon name="swap" /></button>)}
       {lib.length > 0 && <div className="xs muted bold mb8 mt12">Ma bibliothèque</div>}
-      {lib.map((e) => <button key={e.id} className="list-item" data-replace-with={`lib:${e.id}`} onClick={() => pick({ libraryId: e.id })}><span className="grow"><b>{e.name}</b><div className="xs muted">{fmtValue(e.values.kcal, 'kcal')} / portion</div></span><Icon name="swap" /></button>)}
+      {lib.map((e) => <button key={e.id} className="list-item" data-replace-with={`lib:${e.id}`} onClick={() => pick({ libraryId: e.id })}><span className="grow"><b>{e.name}</b><div className="xs muted">{fmtValue(typeof e.values.kcal === 'number' ? Math.round(e.values.kcal) : e.values.kcal, 'kcal')} / portion</div></span><Icon name="swap" /></button>)}
       {!menu.length && !lib.length && <p className="small muted">Aucune autre recette disponible.</p>}
       <p className="xs muted mt8">Ma portion est conservée ; les valeurs prévues deviennent celles de la nouvelle recette.</p>
       <button className="btn sm mt12" onClick={onDone}>Annuler</button>
@@ -112,10 +112,19 @@ export function ReplaceEditor({ m, plan, onDone }: { m: PlannedMealRecord; plan?
 
 /* ------------------------------ Pastille Recettes ------------------------------ */
 
+/** Recherche et catégorie des recettes de ma bibliothèque : conservées en revenant d'une recette (pas de stockage). */
+const libRecipeFilter = { q: '', cat: '' };
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
+
 export function RecipesView({ plan }: { plan: NutritionPlanRecord }) {
   useData();
   const meals = mealsOfPlan(plan.id);
-  const lib = libraryRecipes();
+  const all = libraryRecipes();
+  const [q, setQ0] = useState(libRecipeFilter.q); const [cat, setCat0] = useState(libRecipeFilter.cat);
+  const setQ = (v: string) => { libRecipeFilter.q = v; setQ0(v); }; const setCat = (v: string) => { libRecipeFilter.cat = v === cat ? '' : v; setCat0(libRecipeFilter.cat); };
+  const cats = [...all.reduce((m, e) => (e.category ? m.set(e.category, (m.get(e.category) || 0) + 1) : m), new Map<string, number>())].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  const tools = all.length > 8;
+  const lib = !tools ? all : all.filter((e) => (!cat || e.category === cat) && (!q.trim() || fold(`${e.name} ${e.category || ''} ${(e.recipe?.ingredients || []).map((g) => g.name).join(' ')}`).includes(fold(q.trim()))));
   return (
     <div data-recipes-view={plan.id}>
       <p className="xs muted mb8">Menu : <b>{plan.name}</b> ({formatDayShort(plan.startDate)} → {formatDayShort(plan.endDate)})</p>
@@ -150,17 +159,23 @@ export function RecipesView({ plan }: { plan: NutritionPlanRecord }) {
         ) : <div className="card tight"><p className="small muted">Ce menu ne contient pas de recette.</p></div>}
       </div>
       <div className="section" data-library-recipes={lib.length}>
-        <div className="section-title"><h3>Ma bibliothèque ({lib.length})</h3></div>
+        <div className="section-title"><h3>Ma bibliothèque ({lib.length === all.length ? all.length : `${lib.length} sur ${all.length}`})</h3></div>
+        {tools && (
+          <div className="mb8" data-lib-recipe-tools>
+            <input type="search" data-lib-recipe-search placeholder="Rechercher une recette ou un ingrédient…" value={q} onChange={(e: any) => setQ(e.target.value)} />
+            {cats.length > 1 && <div className="chip-filter mt8" role="tablist" aria-label="Catégorie">{cats.map((c) => <button key={c} role="tab" aria-selected={cat === c} className={`toggle-chip${cat === c ? ' on' : ''}`} data-lib-recipe-cat={c} onClick={() => setCat(c)}>{c}</button>)}</div>}
+          </div>
+        )}
         {lib.length ? (
           <div className="recipe-grid">
             {lib.map((e) => (
               <button key={e.id} className="recipe-tile" data-lib-recipe={e.id} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, libraryId: e.id })}>
                 <b className="recipe-name">{e.name}</b>
-                <span className="recipe-meta xs muted"><span>{fmtServings(e.recipe!.servings)} portion{e.recipe!.servings > 1 ? 's' : ''}</span><span>{fmtValue(e.values.kcal, 'kcal')} / portion</span>{e.recipe!.freezer && <span>se congèle</span>}</span>
+                <span className="recipe-meta xs muted"><span>{fmtServings(e.recipe!.servings)} portion{e.recipe!.servings > 1 ? 's' : ''}</span><span>{fmtValue(typeof e.values.kcal === 'number' ? Math.round(e.values.kcal) : e.values.kcal, 'kcal')} / portion</span>{e.recipe!.freezer && <span>se congèle</span>}</span>
               </button>
             ))}
           </div>
-        ) : <div className="card tight"><p className="small muted">Les recettes de votre bibliothèque apparaîtront ici. Depuis une recette du menu : « Ajouter à ma bibliothèque ».</p></div>}
+        ) : all.length ? <div className="card tight" data-lib-recipe-none><p className="small muted">Aucune recette ne correspond.</p></div> : <div className="card tight"><p className="small muted">Les recettes de votre bibliothèque apparaîtront ici. Depuis une recette du menu : « Ajouter à ma bibliothèque ».</p></div>}
       </div>
     </div>
   );
@@ -222,7 +237,7 @@ export function RecipeScreen({ planRecordId, recipeId, libraryId, mealId }: { pl
           <p className="xs muted mt8">{NUTRITION_SOURCE_LABELS[r.perServing.source]} · valeurs estimées.{meal ? ` Ma portion prévue : ${fmtServings(meal.personalServings ?? 1)}.` : ''}</p>
         </div>
         <div className="card tight mt12" data-recipe-whole={whole.kcal ?? 'null'}>
-          <div className="small bold mb8">Recette complète ({fmtServings(n)} portions)</div>
+          <div className="small bold mb8">Recette complète ({fmtServings(n)} portion{n > 1 ? 's' : ''})</div>
           <MacroGrid totals={valuesToTotals(whole)} word={{}} />
           <p className="xs muted mt8">Pour toute la famille : ce total n’est jamais compté dans mes apports.</p>
         </div>

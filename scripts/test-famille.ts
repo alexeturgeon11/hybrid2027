@@ -82,6 +82,7 @@ ok('Unités incompatibles : lignes séparées et signalées (jamais additionnée
 ok('Quantité non précisée : jamais 0', L('Sel')[0].quantity === null && L('Sel')[0].display === 'quantité à préciser');
 ok('Arrondis pour les courses', displayQty(2.67, 'count', 'unité') === '3' && displayQty(1003, 'mass', 'g') === '1 kg' && displayQty(37, 'volume', 'ml') === '35 ml' && displayQty(0.33, 'other', 'tasse') === '⅓ tasse');
 ok('Regroupement par rayon', groceryCategory('Filets de saumon') === 'protein' && groceryCategory('Courgettes') === 'produce' && groceryCategory('Tomates en dés') === 'pantry' && groceryCategory('Petits fruits surgelés') === 'frozen' && groceryCategory('Yogourt grec 2 %') === 'dairy' && groceryCategory('Pain pita de blé entier') === 'bakery' && groceryCategory('Origan séché') === 'spices' && groceryCategory('Truc inconnu') === 'other');
+ok('Rayons : noms au pluriel ou invariables, mots composés (cas réels)', groceryCategory('Beurre arachide') === 'pantry' && groceryCategory('Nouilles aux œufs sèches') === 'pantry' && groceryCategory('Noix de Grenoble') === 'pantry' && groceryCategory('Maïs') === 'produce' && groceryCategory('Petits pois') === 'produce' && groceryCategory('Haricots verts') === 'produce' && groceryCategory('Haricots noirs cuits') === 'pantry' && groceryCategory('Houmous') === 'pantry' && groceryCategory('Cheddar extra-fort') === 'dairy' && groceryCategory('Œuf entier') === 'protein' && displayQty(16.2, 'mass', 'g') === '16 g' && displayQty(0.5, 'mass', 'g') === '0,5 g');
 ok('Toutes les collations et repas du menu : repas sans ingrédients listés à part', g0.incomplete.length === 7 && line('Clémentines')!.quantity === 2 && line('Dattes medjool')!.quantity === 2);
 
 /* 4. Liste enregistrée, désuète, actualisation et cases cochées */
@@ -116,6 +117,14 @@ await setHouseholdServings(added.id, { served: 3 });
 ok('Repas ajouté depuis la bibliothèque : ses ingrédients entrent dans l’épicerie', computeGrocery(P()).lines.some((l) => l.key.startsWith('crevette decortiquee|') && (l.quantity || 0) >= 450));
 await setServings(M('d7-din').id, 2);
 ok('Portion personnelle modifiée : n’affecte pas le rendement déclaré d’un autre repas', preparationOf(M('d7-sou'), P()).prepared === 4);
+// Sous-recette de la bibliothèque (données fictives) : « 2 portions » d'une pâte → ses ingrédients, jamais une ligne « portions »
+const pate = await saveEntry({ type: 'recipe', name: 'Pâte à crêpes fictive', reference: { quantity: 1, unit: 'portion' }, portions: [], values: { kcal: 150, proteinG: 10, carbsG: 15, fatG: 4, source: 'manual' }, recipe: { servings: 8, ingredients: [{ name: 'Farine fictive', quantity: 120, unit: 'g' }, { name: 'Lait fictif', quantity: 480, unit: 'ml' }], instructions: ['Mélanger'] } } as any);
+const garnie = await saveEntry({ type: 'recipe', name: 'Crêpes garnies fictives', reference: { quantity: 1, unit: 'portion' }, portions: [], values: { kcal: 350, proteinG: 25, carbsG: 35, fatG: 10, source: 'manual' }, recipe: { servings: 1, ingredients: [{ name: pate.name, ref: pate.id, quantity: 2, unit: 'portion' }, { name: 'Bleuets fictifs', quantity: 70, unit: 'g' }], instructions: ['Garnir'] } } as any);
+const gm = await addMeal(plan0.id, { date: D(6), category: 'breakfast', libraryId: garnie.id, servings: 1 });
+await setHouseholdServings(gm.id, { served: 2 });
+const gl = computeGrocery(P()).lines;
+ok('Sous-recette de la bibliothèque développée en ingrédients (aucune ligne « portions »)', lineOf(gl, 'Farine fictive')?.quantity === 60 && lineOf(gl, 'Lait fictif')?.quantity === 240 && lineOf(gl, 'Bleuets fictifs')?.quantity === 140 && !lineOf(gl, pate.name), '(2 crêpes garnies = 4 portions de pâte sur 8 : farine 60 g, lait 240 ml ; bleuets 140 g)');
+await removeMeal(gm.id);
 await saveEntry({ type: 'recipe', name: 'Soupe test', reference: { quantity: 1, unit: 'portion' }, portions: [], values: { kcal: 200, proteinG: 10, carbsG: 20, fatG: 5, source: 'manual' }, recipe: { servings: 4, ingredients: [{ name: 'Bouillon de légumes', quantity: 1, unit: 'l' }], instructions: ['Chauffer'], freezer: true } } as any);
 
 /* 6. Persistance : sauvegarde 1.4 et restauration (aucune migration) */
