@@ -4,27 +4,36 @@ import { back, resetTo } from '../nav';
 import { getState, put } from '../db';
 import { formatDayShort } from '../logic/dates';
 import { activeContent, activeProgram, addVersion, cloneContent, findSession, protectLocked } from '../logic/program';
-import { previousWeeks, weekMetrics } from '../logic/review';
+import { calendarWeekMetrics, previousCalendarWeeks, previousWeeks, weekMetrics } from '../logic/review';
 import { computeIndicator } from '../logic/recovery';
-import { buildMarkdown, buildReportJSON, copyText, DEFAULT_EXPORT, downloadText, EXPORT_LABELS, ExportOptions, shareReport } from '../logic/export';
+import { buildMarkdown, buildReportJSON, copyText, DEFAULT_EXPORT, downloadText, EXPORT_LABELS, ExportOptions, PROGRAM_ONLY_OPTIONS, shareReport } from '../logic/export';
 import { parseJSONText } from '../logic/importProgram';
 import { diffPrograms, parseAdjustment } from '../logic/adjust';
 import type { AdjustmentParse } from '../logic/adjust';
-import { ensureReview } from './Coaching';
+import { ensureCalendarReview, ensureReview } from './Coaching';
 import { exerciseSummary, resetProgramSpace } from './Program';
-import { todayISO } from '../logic/dates';
+import { formatShort, todayISO } from '../logic/dates';
 
 /* ------------------------------ Export ------------------------------ */
 
 const SENSITIVE: (keyof ExportOptions)[] = ['cycle', 'sensitiveReferences'];
 
-export function ExportScreen({ weekNumber }: { weekNumber: number }) {
+export function ExportScreen({ weekNumber, weekStart }: { weekNumber: number; weekStart?: string }) {
   useData();
   const prog = activeProgram();
   const ver = activeContent();
+  const calendar = !!weekStart && (!prog || !ver); // bilan 1.9 : semaine civile sans programme
   const [opts, setOpts] = useState<ExportOptions>(() => { try { return { ...DEFAULT_EXPORT, ...JSON.parse(localStorage.getItem('h27-export-opts') || '{}'), cycle: false, sensitiveReferences: false }; } catch { return DEFAULT_EXPORT; } });
   const [showPreview, setShowPreview] = useState(false);
   const built = useMemo(() => {
+    if (calendar && weekStart) {
+      const m = calendarWeekMetrics(weekStart);
+      const prev = previousCalendarWeeks(weekStart, 3);
+      const review = ensureCalendarReview(weekStart, m, prev, true);
+      const indicator = computeIndicator(getState().settings.rules, m.end < todayISO() ? m.end : todayISO(), { excludeBodyMap: !opts.bodyMap });
+      const inp = { version: null, metrics: m, prev, indicator, review, options: opts };
+      return { md: buildMarkdown(inp), json: JSON.stringify(buildReportJSON(inp), null, 2), review };
+    }
     if (!prog || !ver) return null;
     const m = weekMetrics(ver.content, prog.id, weekNumber);
     const prev = previousWeeks(ver.content, prog.id, weekNumber, 3);
@@ -32,16 +41,18 @@ export function ExportScreen({ weekNumber }: { weekNumber: number }) {
     const indicator = computeIndicator(getState().settings.rules, m.end < todayISO() ? m.end : todayISO(), { excludeBodyMap: !opts.bodyMap });
     const inp = { version: ver, metrics: m, prev, indicator, review, options: opts };
     return { md: buildMarkdown(inp), json: JSON.stringify(buildReportJSON(inp), null, 2), review };
-  }, [prog?.id, ver?.id, weekNumber, opts, getState().reviews]);
-  if (!prog || !ver || !built) return null;
-  const base = `hybrid2027-bilan-S${weekNumber}-${todayISO()}`;
+  }, [prog?.id, ver?.id, weekNumber, weekStart, opts, getState().reviews]);
+  if (!built) return null;
+  const base = calendar ? `hybrid2027-bilan-semaine-${weekStart}-${todayISO()}` : `hybrid2027-bilan-S${weekNumber}-${todayISO()}`;
+  const title = calendar ? `semaine du ${formatShort(weekStart as string)}` : `semaine ${weekNumber}`;
+  const optionKeys = (Object.keys(EXPORT_LABELS) as (keyof ExportOptions)[]).filter((k) => !calendar || !(PROGRAM_ONLY_OPTIONS as readonly string[]).includes(k));
   const mark = () => { void put('reviews', { ...built.review, exportedAt: new Date().toISOString() }); };
   const toggle = (k: keyof ExportOptions) => { const next = { ...opts, [k]: !opts[k] }; setOpts(next); try { const { cycle, sensitiveReferences, ...keep } = next; localStorage.setItem('h27-export-opts', JSON.stringify(keep)); } catch { /* ignore */ } };
   const unanswered = built.review.questions.filter((q) => !built.review.answers[q.id]).length;
 
   return (
     <div className="screen full">
-      <TopBar title={`Exporter — semaine ${weekNumber}`} onBack={back} />
+      <TopBar title={`Exporter — ${title}`} onBack={back} />
       <Banner>Rien n’est envoyé automatiquement. Vous choisissez quoi copier, télécharger ou partager, et avec qui.</Banner>
       {unanswered > 0 && <div className="mt12"><Banner kind="warn">{unanswered} question(s) sans réponse. Vous pouvez y répondre dans l’onglet Coaching avant d’exporter.</Banner></div>}
 
@@ -51,13 +62,13 @@ export function ExportScreen({ weekNumber }: { weekNumber: number }) {
           <button className="btn" onClick={() => { downloadText(`${base}.md`, built.md, 'text/markdown'); mark(); }}><Icon name="download" /> Markdown</button>
           <button className="btn" onClick={() => { downloadText(`${base}.json`, built.json, 'application/json'); mark(); }}><Icon name="download" /> JSON</button>
         </div>
-        <button className="btn block" onClick={async () => { const r = await shareReport(`HYBRID 2027 — bilan semaine ${weekNumber}`, built.md, built.json, `${base}.md`, `${base}.json`); if (r === 'unsupported') toast('Partage natif non disponible sur cet appareil'); if (r === 'shared') mark(); }}><Icon name="share" /> Partager…</button>
+        <button className="btn block" onClick={async () => { const r = await shareReport(`HYBRID 2027 — bilan ${title}`, built.md, built.json, `${base}.md`, `${base}.json`); if (r === 'unsupported') toast('Partage natif non disponible sur cet appareil'); if (r === 'shared') mark(); }}><Icon name="share" /> Partager…</button>
       </div>
 
       <div className="section">
         <div className="section-title"><h3>Données incluses</h3></div>
         <div className="card tight">
-          {(Object.keys(EXPORT_LABELS) as (keyof ExportOptions)[]).map((k) => (
+          {optionKeys.map((k) => (
             <label key={k} className="list-item" style={{ cursor: 'pointer' }}>
               <span className="grow">{EXPORT_LABELS[k]}{SENSITIVE.includes(k) && <span className="chip red" style={{ marginLeft: 6 }}>sensible</span>}</span>
               <input type="checkbox" checked={opts[k]} onChange={() => toggle(k)} style={{ width: 22, height: 22 }} />

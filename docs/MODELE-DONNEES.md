@@ -123,3 +123,7 @@ Règles :
 - le contenu importé n'est jamais modifié ; chaque modification d'un repas prévu incrémente `revision` et s'ajoute à `changes` ;
 - supprimer un menu (action explicite) supprime ses repas prévus et rend les jours que d'autres menus lui avaient cédés ;
 - `isDemo` : le menu de démonstration se supprime avec les autres données fictives.
+
+## Bilans sans programme (bilan 1.9, `1.2.3-rc.4`)
+
+Store `reviews` inchangé (aucune migration). Un bilan de semaine civile, sans programme, a l'identifiant `calendar:<lundi>` (`programId` = '', `weekNumber` = 0) et le champ facultatif `weekStart` (lundi). Les bilans de programme gardent l'identifiant `<programId>:w<n>`. Les deux sont sauvegardés et restaurés comme avant (sauvegarde 1.4).

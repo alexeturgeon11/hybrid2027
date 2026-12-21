@@ -7,6 +7,8 @@
 3. **Lundi, mardi, jeudi** : **Aujourd’hui** → **Commencer l’entraînement**.
 4. Dimanche : faites aussi la **sauvegarde** (⚙︎ → Sauvegarde complète).
 
+*Sans programme d’entraînement (branche Nutrition)* : Coaching propose le bilan de la **semaine du lundi au dimanche** (flèches pour les semaines précédentes), avec vos entraînements libres, votre Wellness et votre Nutrition. Exportez-le de la même façon ; il n’y a pas de programmation ajustée à importer. Depuis Nutrition › Journal, « Envoyer ma semaine au coach IA » y mène directement.
+
 ## Premier lancement
 - **Importer mon programme** : collez le JSON du coach ou choisissez un fichier. L’app valide le format, affiche un aperçu (semaines, dates, séances), signale les champs manquants, permet de corriger la date de début, puis demande confirmation.
 - **Charger la démo** : un programme fictif de 4 semaines avec des résultats inventés, signalé partout par un bandeau jaune. Bouton **Supprimer** dans le bandeau ou dans les réglages.
@@ -123,7 +125,7 @@ Force (1RM estimé par la formule d’Epley et charge maximale par séance, hist
 ## Programme
 Phases → semaines → séances. Touchez une séance pour son détail, ✎ pour la modifier (date, consignes, blocs, exercices, séries). **Modifier remplace la séance prescrite** : pour ajouter une séance, utilisez « Ajouter un entraînement ». Une séance datée hors de sa semaine porte la mention « Datée hors de la semaine n ». Chaque semaine liste aussi les entraînements supplémentaires réalisés à ses dates. Toute modification crée une version ; **Historique des versions** permet de consulter, télécharger ou restaurer une version. Les séances déjà réalisées ne sont plus modifiables.
 
-## Nutrition (branche Nutrition, `1.2.3-rc.1`)
+## Nutrition (branche Nutrition, `1.2.3-rc.4`)
 - **Journal** (par défaut) : les repas prévus du jour. Touchez la case d'un repas pour confirmer que vous l'avez mangé comme prévu ; touchez-la de nouveau pour annuler. « Tout mangé comme prévu » confirme d'un coup les repas restants, sans toucher à ceux que vous avez corrigés. Touchez le nom d'un repas pour indiquer une autre portion, un remplacement, un ajout ou « Pas mangé ». « Ajouter un repas hors menu » propose quatre choix : **Ma bibliothèque**, **Repas récent**, **Description libre**, **Photo**. Une description ou une photo suffit : sans valeurs connues, le repas est marqué « À analyser » ; il n'est jamais compté comme 0.
 - **Menus** : le menu de la semaine, ses recettes et l'historique des menus. « Modifier la planification » (portion prévue, déplacer, interchanger, reporter, retirer) n'est possible que pour un repas pas encore documenté.
 - **Composition** : composition corporelle et import CSV.

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Banner, BarChart, Icon, TextField, ToggleChips, useData, toast } from '../ui/kit';
-import { go } from '../nav';
+import { go, setTab } from '../nav';
 import { getState, put } from '../db';
-import { formatDayShort, formatPace, formatShort, isoDow, todayISO, addDays } from '../logic/dates';
+import { formatDayShort, formatPace, formatShort, isoDow, todayISO, addDays, mondayOf } from '../logic/dates';
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, weekStart } from '../logic/program';
-import { previousWeeks, weekMetrics } from '../logic/review';
+import { calendarWeekMetrics, previousCalendarWeeks, previousWeeks, weekMetrics } from '../logic/review';
+import { DEFAULT_EXPORT, modulesBlock } from '../logic/export';
 import type { Num, WeekMetrics } from '../logic/review';
 import { computeIndicator } from '../logic/recovery';
 import { CATEGORY_LABEL, readinessOn } from '../logic/readiness';
@@ -74,7 +75,7 @@ export function CoachingScreen() {
   const ver = activeContent();
   const [week, setWeek] = useState<number>(() => defaultReviewWeek(ver));
   const header = <div className="topbar"><div><div className="eyebrow">Bilan hebdomadaire</div><h1>Coaching</h1></div></div>;
-  if (!prog || !ver) return <div className="screen">{header}<Onboarding /><NutritionCoachingCard /></div>;
+  if (!prog || !ver) return <div className="screen">{header}<CalendarReview /><Onboarding /><NutritionCoachingCard /></div>;
   const c = ver.content;
   const weeks = allWeeks(c);
   const n = weeks.some((w) => w.number === week) ? week : weeks[0].number;
@@ -210,9 +211,11 @@ function ReviewQuestions({ review, persist }: { review: WeeklyReviewRecord; pers
     <div className="section">
       <div className="section-title"><h3>Questions de la semaine ({r.questions.length})</h3>
         <button className="small" style={{ color: 'var(--sage-d)', fontWeight: 600 }} onClick={() => {
-          const prog = activeProgram(); const ver = activeContent(); if (!prog || !ver) return;
-          const m = weekMetrics(ver.content, prog.id, r.weekNumber);
-          const q = generateQuestions(m, previousWeeks(ver.content, prog.id, r.weekNumber, 3), computeIndicator(getState().settings.rules, m.end < todayISO() ? m.end : todayISO()));
+          const prog = activeProgram(); const ver = activeContent();
+          let m: WeekMetrics, prev: WeekMetrics[];
+          if (r.weekStart) { m = calendarWeekMetrics(r.weekStart); prev = previousCalendarWeeks(r.weekStart, 3); }
+          else { if (!prog || !ver) return; m = weekMetrics(ver.content, prog.id, r.weekNumber); prev = previousWeeks(ver.content, prog.id, r.weekNumber, 3); }
+          const q = generateQuestions(m, prev, computeIndicator(getState().settings.rules, m.end < todayISO() ? m.end : todayISO()));
           save({ ...r, questions: q, generatedAt: new Date().toISOString() }); toast('Questions recalculées');
         }}>Recalculer</button>
       </div>
@@ -235,3 +238,74 @@ function ReviewQuestions({ review, persist }: { review: WeeklyReviewRecord; pers
     </div>
   );
 }
+
+/* ------------------------------ Bilan 1.9 : semaine civile sans programme ------------------------------ */
+
+/** Semaine proposée sans programme : la semaine courante le dimanche, sinon la précédente si elle contient des données. */
+export function defaultCalendarWeek(): string {
+  const t = todayISO(); const mon = mondayOf(t);
+  if (isoDow(t) === 7) return mon;
+  const prev = addDays(mon, -7); const md = modulesBlock(calendarWeekMetrics(prev), DEFAULT_EXPORT);
+  return [md.training, md.wellness, md.nutrition].some((x) => x.status === 'data') ? prev : mon;
+}
+
+/** Récupère ou crée l'enregistrement de bilan d'une semaine civile (persisté si la semaine est terminée). */
+export function ensureCalendarReview(monday: string, m: WeekMetrics, prev: WeekMetrics[], persist: boolean): WeeklyReviewRecord {
+  const id = `calendar:${monday}`;
+  const existing = getState().reviews.find((r) => r.id === id);
+  const ind = computeIndicator(getState().settings.rules, m.end < todayISO() ? m.end : todayISO());
+  if (existing) {
+    if (!Object.keys(existing.answers).length && !existing.exportedAt) {
+      const q = generateQuestions(m, prev, ind);
+      if (JSON.stringify(q) !== JSON.stringify(existing.questions)) { const upd = { ...existing, questions: q, generatedAt: new Date().toISOString() }; void put('reviews', upd); return upd; }
+    }
+    return existing;
+  }
+  const rec: WeeklyReviewRecord = { id, programId: '', weekNumber: 0, weekStart: monday, generatedAt: new Date().toISOString(), questions: generateQuestions(m, prev, ind), answers: {} };
+  if (persist) void put('reviews', rec);
+  return rec;
+}
+
+const MOD_FR: Record<string, string> = { data: 'Données présentes', noData: 'Aucune donnée', excluded: 'Exclu' };
+
+function CalendarReview() {
+  useData();
+  const [monday, setMonday] = useState<string>(() => defaultCalendarWeek());
+  const m = calendarWeekMetrics(monday);
+  const prev = previousCalendarWeeks(monday, 3);
+  const ended = todayISO() >= m.end;
+  const review = ensureCalendarReview(monday, m, prev, ended);
+  const md = modulesBlock(m, DEFAULT_EXPORT);
+  const thisMonday = mondayOf(todayISO());
+  return (
+    <div data-calendar-review={monday}>
+      <div className="card tight">
+        <div className="row between">
+          <button className="icon-btn plain" onClick={() => setMonday(addDays(monday, -7))} aria-label="Semaine précédente"><Icon name="back" /></button>
+          <div className="center"><div className="bold">Semaine du {formatShort(m.start)}</div><div className="small muted">{formatShort(m.start)} → {formatShort(m.end)} · sans programme</div></div>
+          <button className="icon-btn plain" disabled={monday >= thisMonday} onClick={() => setMonday(addDays(monday, 7))} aria-label="Semaine suivante"><span style={{ transform: 'rotate(180deg)', display: 'grid' }}><Icon name="back" /></span></button>
+        </div>
+      </div>
+      {!ended && <div className="mt12"><Banner>Bilan provisoire : la semaine se termine le dimanche {formatDayShort(m.end)}. Vous pouvez déjà l’exporter.</Banner></div>}
+      <div className="section">
+        <div className="section-title"><h3>Ma semaine</h3></div>
+        <div className="card" data-modules={`${md.training.status}|${md.wellness.status}|${md.nutrition.status}`}>
+          <div className="grid3">
+            <div className="stat" data-module="training"><div className="v">{m.extra.count}</div><div className="l">Entraînement{m.extra.count > 1 ? 's' : ''} · {MOD_FR[md.training.status]}</div></div>
+            <div className="stat" data-module="wellness"><div className="v">{m.recoveryDays}<small>/7</small></div><div className="l">Jours Wellness · {MOD_FR[md.wellness.status]}</div></div>
+            <div className="stat" data-module="nutrition"><div className="v">{md.nutrition.mealsLogged}</div><div className="l">Repas notés · {MOD_FR[md.nutrition.status]}{md.nutrition.status === 'data' && !md.nutrition.menu ? ' (sans menu)' : ''}</div></div>
+          </div>
+          <p className="xs muted mt8">Aucun programme d’entraînement actif : pas de séances prévues ni d’adhérence (sans objet). Les entraînements libres, le Wellness et la Nutrition sont inclus dans un seul bilan.</p>
+          {m.extra.rows.length > 0 && <div className="mt8">{m.extra.rows.map((r) => <ExtraRowItem key={r.logId} l={r.log} showDate />)}</div>}
+        </div>
+      </div>
+      <ReviewQuestions review={review} persist={ended} />
+      <div className="stack mt24">
+        <button className="btn primary block" style={{ minHeight: 60 }} data-export-calendar onClick={() => { void put('reviews', getState().reviews.find((r) => r.id === review.id) || review); go({ name: 'export', weekNumber: 0, weekStart: monday }); }}><Icon name="share" /> EXPORTER MON BILAN POUR MON COACH IA</button>
+      </div>
+    </div>
+  );
+}
+
+/** Raccourci depuis Nutrition vers le bilan hebdomadaire consolidé (P-NI-22, option A). */
+export function goToWeeklyReport() { setTab('coaching'); }

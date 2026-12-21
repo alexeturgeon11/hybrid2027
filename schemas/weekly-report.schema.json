@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hybrid2027.local/schemas/weekly-report.schema.json",
   "title": "HYBRID 2027 — Bilan hebdomadaire (export)",
-  "description": "Export structuré destiné à un coach IA. v1.1 : ajouts facultatifs rétrocompatibles (plaisir, localisation de la douleur après séance, exercices passés, séances avec durée renseignée). Convention : null = donnée non renseignée ; 0 = valeur réellement nulle. Les sections présentes dépendent des choix d'export (objet `included`). v1.2 (app 1.1.1) : check-ins quotidiens enrichis et activités de récupération (ajouts facultatifs). v1.3 (app 1.1.2) : carte corporelle (bodyMap), regionIds des activités de récupération. v1.4 (app 1.1.3) : careVisits, rehab, restrictions. v1.5 (app 1.1.4) : blocs facultatifs readiness, summaries, crossAnalysis, exclusionNotes. v1.6 (app 1.1.5) : entraînements supplémentaires — additionalSessions[], summary.additional, summary.totals, comparison[].additional. Ajouts facultatifs : un document 1.5 reste valide. Les champs historiques de summary (planned … finishedSessions, tonnageKg, runKm, ergKm, totalDurationMin) portent sur les séances programmées uniquement ; summary.totals couvre toutes les séances réalisées, sans double comptage. L'adhérence (summary.totals.adherencePct) exclut les supplémentaires du numérateur et du dénominateur. v1.7 (app 1.2.1) : section facultative nutrition (menus, objectifs, valeurs prévues et consommées par journée, statut de chaque repas, repas hors menu, à analyser, complétude). Ajout facultatif : un document 1.6 reste valide.",
+  "description": "Export structuré destiné à un coach IA. v1.1 : ajouts facultatifs rétrocompatibles (plaisir, localisation de la douleur après séance, exercices passés, séances avec durée renseignée). Convention : null = donnée non renseignée ; 0 = valeur réellement nulle. Les sections présentes dépendent des choix d'export (objet `included`). v1.2 (app 1.1.1) : check-ins quotidiens enrichis et activités de récupération (ajouts facultatifs). v1.3 (app 1.1.2) : carte corporelle (bodyMap), regionIds des activités de récupération. v1.4 (app 1.1.3) : careVisits, rehab, restrictions. v1.5 (app 1.1.4) : blocs facultatifs readiness, summaries, crossAnalysis, exclusionNotes. v1.6 (app 1.1.5) : entraînements supplémentaires — additionalSessions[], summary.additional, summary.totals, comparison[].additional. Ajouts facultatifs : un document 1.5 reste valide. Les champs historiques de summary (planned … finishedSessions, tonnageKg, runKm, ergKm, totalDurationMin) portent sur les séances programmées uniquement ; summary.totals couvre toutes les séances réalisées, sans double comptage. L'adhérence (summary.totals.adherencePct) exclut les supplémentaires du numérateur et du dénominateur. v1.7 (app 1.2.1) : section facultative nutrition (menus, objectifs, valeurs prévues et consommées par journée, statut de chaque repas, repas hors menu, à analyser, complétude). Ajout facultatif : un document 1.6 reste valide. v1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (suivi des analyses). v1.9 (app 1.2.3-rc.4) : bilan possible SANS programme d'entraînement actif — program = null, week.basis = \"calendar\" (lundi → dimanche), week.number, champs de séances programmées de summary, summary.totals.realizedProgrammed, summary.totals.adherencePct, modifications et expectedResponse à null (jamais 0, jamais de programme fictif) ; modules (état de Training, Wellness, Nutrition : data / noData / excluded) ; notApplicable (chemins sans objet cette semaine). Avec un programme, le document est inchangé à part modules et notApplicable (vide) : un document 1.8 reste valide.",
   "type": "object",
   "required": [
     "format",
@@ -218,7 +218,10 @@
       }
     },
     "program": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "required": [
         "id",
         "name",
@@ -273,7 +276,8 @@
             "type": "integer"
           }
         }
-      }
+      },
+      "description": "v1.9 : null quand aucun programme d'entraînement n'est actif (week.basis = \"calendar\")."
     },
     "week": {
       "type": "object",
@@ -284,7 +288,10 @@
       ],
       "properties": {
         "number": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "id": {
           "type": [
@@ -305,7 +312,17 @@
           ]
         },
         "isDeload": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "program",
+            "calendar"
+          ],
+          "description": "v1.9 — program : semaine du programme actif ; calendar : semaine civile lundi → dimanche, sans programme (absent avant 1.9 = program)"
         }
       }
     },
@@ -320,33 +337,57 @@
       ],
       "properties": {
         "planned": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "completed": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "modified": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "skipped": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "missed": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "Séances passées sans aucun enregistrement"
         },
         "inProgress": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "upcoming": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "tonnageKg": {
           "$ref": "#/$defs/num",
           "description": "Σ charge × répétitions des séries réalisées"
         },
         "setsDone": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "runKm": {
           "$ref": "#/$defs/num"
@@ -359,11 +400,17 @@
           "description": "Somme des seules durées réelles saisies ; null si aucune"
         },
         "durationKnownSessions": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "v1.1 — séances terminées dont la durée réelle a été saisie"
         },
         "finishedSessions": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "v1.1 — séances complétées ou modifiées"
         },
         "avgTargetRPE": {
@@ -423,7 +470,10 @@
           ],
           "properties": {
             "realizedProgrammed": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "realizedAdditional": {
               "type": "integer"
@@ -894,13 +944,22 @@
         "type": "object",
         "properties": {
           "weekNumber": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "done": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "planned": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "tonnageKg": {
             "$ref": "#/$defs/num"
@@ -920,6 +979,10 @@
           "additional": {
             "type": "integer",
             "description": "v1.6 — supplémentaires réalisés"
+          },
+          "start": {
+            "$ref": "#/$defs/date",
+            "description": "v1.9 — premier jour de la semaine comparée"
           }
         }
       }
@@ -962,7 +1025,10 @@
       }
     },
     "modifications": {
-      "type": "array",
+      "type": [
+        "array",
+        "null"
+      ],
       "items": {
         "type": "string"
       }
@@ -990,7 +1056,10 @@
       "type": "array"
     },
     "expectedResponse": {
-      "type": "object"
+      "type": [
+        "object",
+        "null"
+      ]
     },
     "dailyCheckins": {
       "type": "array",
@@ -3587,6 +3656,109 @@
           }
         }
       }
+    },
+    "modules": {
+      "type": "object",
+      "description": "v1.9 — état de chaque module pour la semaine : data = au moins une donnée ; noData = rien d'enregistré (≠ 0) ; excluded = non coché à l'export.",
+      "required": [
+        "training",
+        "wellness",
+        "nutrition"
+      ],
+      "properties": {
+        "training": {
+          "type": "object",
+          "required": [
+            "status",
+            "program"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "data",
+                "noData",
+                "excluded"
+              ]
+            },
+            "program": {
+              "enum": [
+                "active",
+                "none"
+              ]
+            },
+            "programmedSessions": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "programmedLogged": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "spontaneousSessions": {
+              "type": "integer"
+            }
+          }
+        },
+        "wellness": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "data",
+                "noData",
+                "excluded"
+              ]
+            },
+            "daysLogged": {
+              "type": "integer"
+            },
+            "sessionCheckins": {
+              "type": "integer"
+            },
+            "recoveryActivities": {
+              "type": "integer"
+            },
+            "careVisits": {
+              "type": "integer"
+            }
+          }
+        },
+        "nutrition": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "data",
+                "noData",
+                "excluded"
+              ]
+            },
+            "menu": {
+              "type": "boolean"
+            },
+            "mealsLogged": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "notApplicable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "v1.9 — chemins JSON sans objet cette semaine (valeur null). Sans programme : program, week.number, séances programmées, adhérence, modifications, plannedSessions, results, nextWeek, expectedResponse."
     }
   }
 }

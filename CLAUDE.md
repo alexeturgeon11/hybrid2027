@@ -34,7 +34,7 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 |---|---|---|---|
 | `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
 | `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
-| `hybrid2027.weeklyReport` | 1.6 (production) · 1.8 (branche Nutrition, section `nutrition` facultative, suivi des analyses) | `schemas/weekly-report.schema.json` | schémas 1.5, 1.6 et 1.7 figés dans `schemas/historique/` |
+| `hybrid2027.weeklyReport` | 1.6 (production) · 1.9 (branche Nutrition : section `nutrition`, suivi des analyses, bilan avec ou sans programme, `modules`, `notApplicable`) | `schemas/weekly-report.schema.json` | schémas 1.5 à 1.8 figés dans `schemas/historique/` |
 | `hybrid2027.backup` | 1.0 (production) · 1.4 (branche Nutrition, journal, photos, bibliothèque) | aucun schéma, structure des stores | 1.0 à 1.3 restent acceptées |
 | `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | branche Nutrition seulement |
 | `hybrid2027.foodAnalysisRequest` / `foodAnalysisResult` | 1.0 | `schemas/food-analysis-request.schema.json`, `food-analysis-result.schema.json` | branche Nutrition seulement (V1.2.2) |
@@ -138,7 +138,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition quotidienne et Nutrition intelligente, `1.2.3-rc.3` (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
+- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition quotidienne et Nutrition intelligente, `1.2.3-rc.4` (bilan 1.9) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.

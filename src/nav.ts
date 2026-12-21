@@ -8,7 +8,7 @@ export type Route =
   | { name: 'logView'; logId: string }
   | { name: 'importProgram' }
   | { name: 'importAdjust' }
-  | { name: 'export'; weekNumber: number }
+  | { name: 'export'; weekNumber: number; weekStart?: string } // weekStart : bilan 1.9 sans programme (semaine civile)
   | { name: 'settings' }
   | { name: 'versions' }
   | { name: 'programs' }

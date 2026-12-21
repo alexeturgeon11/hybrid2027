@@ -99,3 +99,12 @@ Dans l'aperçu Nutrition. Faire d'abord **⚙︎ › Sauvegarde complète** si l
 - [ ] Quitter l'app 1 minute, revenir, enregistrer encore un repas. Puis **fermer complètement** l'app (ou recharger l'aperçu) et la rouvrir : tout est là.
 - [ ] Sans programme d'entraînement (aperçu vierge, ou après « Effacer toutes les données » **seulement avec une sauvegarde**) : import du menu, bibliothèque et analyses restent accessibles depuis Nutrition. Le journal de la semaine ne s'exporte pas sans programme (P-NI-22, à décider).
 
+## 12. Bilan hebdomadaire 1.9 (`1.2.3-rc.4`), environ 10 minutes
+Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient des données à garder.
+- [ ] **Sans programme** (aperçu vierge) : Coaching affiche « Semaine du … » (lundi → dimanche) et « Ma semaine » (entraînements, jours Wellness, repas notés), puis « Exporter mon bilan ». Copier le rapport : il dit « aucun programme actif » et ne parle d'aucune adhérence.
+- [ ] Ajouter un entraînement libre (Aujourd'hui › Ajouter), un check-in Wellness et un repas décrit : ils apparaissent dans « Ma semaine » et dans le rapport.
+- [ ] Nutrition › Journal › « **Envoyer ma semaine au coach IA** » : ouvre le bilan de Coaching.
+- [ ] Flèche « Semaine précédente » : semaine sans données, bilan quand même exportable (« aucune donnée »).
+- [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
+- [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
+

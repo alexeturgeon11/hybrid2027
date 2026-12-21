@@ -266,7 +266,7 @@ function AnalysesLink() {
   useData();
   const q = analysisQueue();
   const n = q.toAnalyze.length + q.needsInfo.length; const w = q.awaiting.length;
-  return (
+  return (<>
     <button className="card tight mt12 analyses-link" style={{ width: '100%', textAlign: 'left' }} data-analyses-link={`${n}/${w}`} onClick={() => go({ name: 'nutritionAnalyses' })}>
       <div className="row" style={{ gap: 10 }}>
         <Icon name="share" size={20} />
@@ -274,7 +274,15 @@ function AnalysesLink() {
         <Icon name="chev" size={16} />
       </div>
     </button>
-  );
+    {/* Bilan 1.9 (P-NI-22, option A) : envoyer sa semaine au coach, avec ou sans programme d'entraînement */}
+    <button className="card tight mt8 analyses-link" style={{ width: '100%', textAlign: 'left' }} data-week-report-link onClick={() => resetTo('coaching')}>
+      <div className="row" style={{ gap: 10 }}>
+        <Icon name="coach" size={20} />
+        <div className="grow small" style={{ minWidth: 0 }}><b>Envoyer ma semaine au coach IA</b><div className="xs muted">Bilan hebdomadaire consolidé : Nutrition, Wellness et entraînements</div></div>
+        <Icon name="chev" size={16} />
+      </div>
+    </button>
+  </>);
 }
 
 const STATUS_ICON: Record<ConsumptionStatus, string> = { eaten_as_planned: 'check', eaten_modified: 'check', replaced: 'swap', not_eaten: 'close', eaten: 'check' };

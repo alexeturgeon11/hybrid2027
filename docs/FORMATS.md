@@ -1,6 +1,6 @@
 # Formats d’échange JSON — résumé et consigne pour le coach IA
 
-> Référence complète et à jour (bilan 1.6, rétrocompatible 1.5) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
+> Référence complète et à jour (bilan 1.6 en production ; 1.9 sur la branche Nutrition, rétrocompatible 1.5 à 1.8) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
 
 | Format | Sens | Schéma | Exemple |
 |---|---|---|---|
@@ -51,6 +51,8 @@ Réimporter un programme dont l’`id` existe déjà crée une **nouvelle versio
 
 ## Bilan (`hybrid2027.weeklyReport`)
 Contient : contexte et objectifs, semaine analysée, résumé chiffré, programmation prévue, résultats réels (check-in, séries, scores, bilan après séance), récupération (moyennes, douleurs, indicateur avec raisons, relevés quotidiens), progression, comparaison avec les 3 semaines précédentes, questions et réponses, commentaires, modifications déjà effectuées, contraintes, programmation prévue pour la semaine suivante, format de réponse attendu. L’objet `included` indique les sections choisies. **`null` = non renseigné ; `0` = zéro réel.** Statut `missed` = séance passée sans enregistrement.
+
+**Bilan sans programme (1.9, branche Nutrition).** Sans programme d'entraînement actif, le bilan porte sur la semaine civile (lundi → dimanche) : `program` = null, aucune adhérence (champs listés dans `notApplicable`), et `modules` indique si Training, Wellness et Nutrition ont des données. Détails : `SPECIFICATION-FORMATS.md` § 14 bis.
 
 **Entraînements supplémentaires (bilan 1.6).** Ce sont des séances ajoutées spontanément, hors programme. On les trouve dans `additionalSessions[]`, jamais dans `results[]`.
 - `summary.totals` donne les totaux réels (séances programmées + supplémentaires) et l'**adhérence**, qui porte sur les séances programmées seulement.

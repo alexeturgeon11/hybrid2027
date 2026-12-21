@@ -165,11 +165,11 @@ Demandé après la publication de la V1.1.6 : chaque échange prévu doit respec
 | Import d'aliments et de recettes dans la bibliothèque | `foodLibrary` 1.0 | ✅ Nutrition › icône livre › Importer | Valeurs fournies par le coach ; portions mises à l'échelle par l'app |
 | Export des repas en attente d'analyse | `foodAnalysisRequest` 1.0 | ✅ Nutrition › Journal › « Analyses des repas avec mon coach IA » | Aucune valeur demandée : description, quantités, photos |
 | Import des résultats d'analyse | `foodAnalysisResult` 1.0 | ✅ même écran | Valeurs du coach appliquées et totalisées par l'app |
-| Export du journal alimentaire de la semaine | `weeklyReport` 1.8, section `nutrition` | ❌ **Absent** : le bilan n'existe que pour une semaine de programme (Coaching) | Totaux calculés par l'app ; inconnu ≠ 0 |
+| Export du journal alimentaire de la semaine | `weeklyReport` **1.9**, section `nutrition` | ✅ depuis `1.2.3-rc.4` : Coaching › bilan de la semaine civile, ou Nutrition › Journal › « Envoyer ma semaine au coach IA » (avant : ❌, bilan seulement avec un programme) | Totaux calculés par l'app ; inconnu ≠ 0 |
 
-**Manque constaté** : sans programme, aucun export hebdomadaire du journal. Le contrat `weeklyReport` exige `program`, `week` et `summary` (séances) ; il n'y a pas d'autre contrat d'export du journal, et l'orientation validée exclut un rapport nutritionnel indépendant (§ 4 quater). Le combler change un contrat : **proposition P-NI-22**, analyse d'impacts dans `DECISIONS-FONCTIONNELLES.md` § 3 quater. Rien n'est développé avant sa validation.
+**Manque constaté** : sans programme, aucun export hebdomadaire du journal. Le contrat `weeklyReport` exige `program`, `week` et `summary` (séances) ; il n'y a pas d'autre contrat d'export du journal, et l'orientation validée exclut un rapport nutritionnel indépendant (§ 4 quater). Le combler change un contrat : **proposition P-NI-22**, analyse d'impacts dans `DECISIONS-FONCTIONNELLES.md` § 3 quater. Rien n'est développé avant sa validation. **Mise à jour du 2026-12-20 :** option A validée (DEC-01), livrée en `1.2.3-rc.4` (bilan 1.9, `SPECIFICATION-FORMATS.md` § 14 bis).
 
-Autre limite (inchangée) : avec un programme, le bilan s'exporte depuis **Coaching** seulement ; aucun raccourci depuis Nutrition (voir P-NI-22, option A).
+Raccourci depuis Nutrition ajouté en `1.2.3-rc.4` (« Envoyer ma semaine au coach IA »), avec ou sans programme.
 
 ## 5. Versionnement et historique
 

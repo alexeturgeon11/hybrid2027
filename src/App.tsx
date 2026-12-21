@@ -77,7 +77,7 @@ function Routed() {
       case 'logView': return <LogView logId={top.logId} />;
       case 'importProgram': return <ImportProgramScreen />;
       case 'importAdjust': return <ImportAdjustScreen />;
-      case 'export': return <ExportScreen weekNumber={top.weekNumber} />;
+      case 'export': return <ExportScreen weekNumber={top.weekNumber} weekStart={top.weekStart} />;
       case 'settings': return <SettingsScreen />;
       case 'versions': return <VersionsScreen />;
       case 'programs': return <ProgramsScreen />;

@@ -120,6 +120,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Jusqu’à 4 questions adaptatives par règles transparentes (déclencheur affiché), réponses à choix + précision, contraintes de la semaine suivante
 - Export Markdown + JSON versionné, choix des sections, sections sensibles désactivées par défaut, Copier / Télécharger MD / Télécharger JSON / Partager (feuille de partage iOS)
 - Instruction au coach intégrée + format de réponse attendu
+- **Sans programme d’entraînement** (branche Nutrition, bilan 1.9) : bilan de la semaine civile (lundi → dimanche) avec entraînements libres, Wellness et Nutrition ; aucune adhérence ni séance prescrite ; état de chaque module (données présentes, aucune donnée, exclu). Raccourci depuis Nutrition › Journal « Envoyer ma semaine au coach IA ».
 - Import d’ajustement : validation, comparatif actuel / proposé, ajouts, suppressions, charges, volumes, raisons, protection des séances réalisées, confirmation obligatoire
 
 **PWA**

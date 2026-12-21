@@ -416,6 +416,8 @@ export interface WeeklyReviewRecord {
   answers: Record<string, string>;
   constraintsNextWeek?: string;
   modificationsNote?: string;
+  /** Bilan 1.9 sans programme : lundi de la semaine civile (id `calendar:<lundi>`, programId '', weekNumber 0). */
+  weekStart?: ISODate;
   exportedAt?: ISODateTime;
   isDemo?: boolean;
 }

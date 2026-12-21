@@ -1,4 +1,17 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.3`)
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
+
+## 0000000. Bilan hebdomadaire 1.9 avec ou sans programme (`1.2.3-rc.4`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **22/22 étapes, 404/404 vérifications** |
+| **WebKit**, `npm run test:webkit` | en cours au moment du commit ; résultat ajouté au commit suivant |
+| `npm run typecheck` | OK |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 12 |
+
+- Nouvelle étape `e2e-bilan19.mjs` (**9/9**), chaque scénario dans une application neuve : B1 semaine sans aucune donnée (bilan généré, `program` = null, aucune adhérence, modules « noData ») ; B2 Wellness seul ; B3 entraînement spontané seul (compté, jamais dans une adhérence) ; B4 Nutrition seule **sans menu**, valeurs inconnues à null, accès par le raccourci de Nutrition ; B5 combiné sans programme (trois modules, menu, contraintes, Markdown) ; B6 semaine précédente sans données (zéro réel ≠ inconnu) ; B7 **programme actif** : séances, adhérence et ajustement comme avant ; B8 compatibilité : bilans 1.5 à 1.8 valides avec le schéma 1.9 et leur schéma figé, bilan 1.9 avec programme valide selon le schéma 1.8 ; B9 aucun envoi extérieur, aucune erreur.
+- Couverture de DEC-03 : export sans programme (B1-B6), sans menu (B4), avec entraînements spontanés (B3, B5), Wellness seul (B2), Nutrition seule (B4), combiné (B5, B7), semaine sans données (B1, B6), compatibilité des contrats (B8, `verify-formats` : exemple 1.9, schéma 1.8 figé), non-régression des bilans existants (toutes les suites, dont `e2e-v121`, `e2e-v122` K12, `e2e-rc4` E13, `e2e-v114`).
+- **DEC-02** : correctif de fuseau horaire publié sur `main` (`2aeff67`, seul `scripts/test-all.mjs`) ; CI de la branche `correctif/ci-fuseau-horaire` (arbre identique à `main`) **verte** le 2026-12-21 à 03 h 14 UTC, soit 22 h 14 à Toronto, dans la fenêtre qui échouait.
 
 ## 000000. Intégration de la V1.1.6 et audit des échanges nutritionnels (`1.2.3-rc.3`, 2026-12-20)
 

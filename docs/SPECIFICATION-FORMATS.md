@@ -492,6 +492,28 @@ Règles : un repas non renseigné n'est pas un repas manqué ; « pas mangé » 
 
 **1.8 (application 1.2.2).** Ajouts facultatifs : `summary.analysis` (`eatenEntries`, `withValues` = repas mangés aux calories entièrement connues, `analyzed`, `pending` = `toAnalyze` + `awaiting` + `needsInfo`, `estimated` = valeurs de source `ai_estimate`, `withPhotos`, `coveragePct` = `withValues` / `eatenEntries`) et, pour chaque repas, `quantities` et `analysis` (`status` : `to_analyze`, `awaiting`, `analyzed`, `needs_info` ou `none` ; nombre de photos, incertitude, hypothèses, questions ouvertes, provenance, `resultId`). Aucune photo, aucune image. Un bilan 1.7 reste valide avec le schéma 1.8 ; le schéma 1.7 est figé dans `schemas/historique/weekly-report-1.7.schema.json`.
 
+## 14 bis. Bilan 1.9 : un seul bilan consolidé, avec ou sans programme (application 1.2.3-rc.4, décision DEC-01)
+
+Training, Wellness et Nutrition sont trois modules autonomes, réunis dans **un seul** contrat `hybrid2027.weeklyReport`. Le bilan se génère pour toute semaine : sans aucune donnée, Wellness seul, Nutrition seule (avec ou sans menu), entraînements spontanés seuls, programme actif, ou toute combinaison.
+
+**Sans programme actif** (`week.basis` = `"calendar"`, semaine civile **lundi → dimanche**, Coaching › « Semaine du … ») :
+- `program` = **null** ; `week.number`, `week.id`, `week.phase`, `week.isDeload` = null. **Aucun programme fictif.**
+- `summary` : tous les champs des séances programmées (`planned`, `completed`, `modified`, `skipped`, `missed`, `inProgress`, `upcoming`, `tonnageKg`, `setsDone`, `runKm`, `ergKm`, `totalDurationMin`, `durationKnownSessions`, `finishedSessions`, RPE) = null ; `summary.totals.realizedProgrammed` et `summary.totals.adherencePct` = null (**aucune adhérence artificielle**). `summary.additional` et le reste de `summary.totals` portent sur les entraînements spontanés (0 = zéro réel).
+- `modifications` et `expectedResponse` = null ; `plannedSessions`, `results` et `nextWeek` absents ; les options d'export « Programmation prévue », « Programmation semaine suivante » et « Format de réponse attendu » ne sont pas proposées (`included` les met à false).
+- `comparison[]` : semaines civiles précédentes (`start`, `weekNumber` = null, `done` et `planned` = null).
+- Consigne du coach adaptée : pas d'ajustement possible ; un programme se propose au format `hybrid2027.program`, un menu au format `hybrid2027.nutritionPlan`.
+
+**Nouveaux champs (toujours présents en 1.9)** :
+- `modules` : `training` (`status`, `program` = `active` | `none`, `programmedSessions`, `programmedLogged`, `spontaneousSessions`), `wellness` (`status`, `daysLogged`, `sessionCheckins`, `recoveryActivities`, `careVisits`), `nutrition` (`status`, `menu`, `mealsLogged`). `status` : `data` (au moins une donnée), `noData` (rien d'enregistré cette semaine), `excluded` (non coché à l'export).
+- `notApplicable` : chemins JSON **sans objet** cette semaine (vide avec un programme).
+- `week.basis` : `program` ou `calendar` (absent avant 1.9 = `program`).
+
+**Quatre cas distincts** (`nullMeans`) : **absent** = module `noData` ; **non applicable** = chemin listé dans `notApplicable` (null) ; **inconnu** = null hors `notApplicable` (non renseigné) ; **zéro** = 0, valeur réellement nulle.
+
+**Avec un programme** : document inchangé (semaine du programme, séances, adhérence, ajustement attendu) ; s'ajoutent `week.basis` = `program`, `modules` et `notApplicable` = []. Les entraînements spontanés, le Wellness et la Nutrition y figurent comme avant.
+
+**Compatibilité** : les bilans 1.5 à 1.8 restent valides avec le schéma 1.9 ; un bilan 1.9 **avec** programme reste valide selon le schéma 1.8 figé (`schemas/historique/weekly-report-1.8.schema.json`). Exemple : `examples/exemple-bilan-v1.9-sans-programme.json` (+ `.md`), fictif. Aucun changement de base de données : un bilan sans programme est enregistré dans `reviews` avec l'identifiant `calendar:<lundi>`.
+
 ## 15. Analyse alimentaire (`hybrid2027.foodAnalysisRequest` et `hybrid2027.foodAnalysisResult` 1.0)
 
 Échange **manuel** (V1.2.2) : l'application prépare une demande, l'utilisatrice la colle (ou la joint) dans sa conversation avec le coach IA, avec les photos ; le coach répond par un résultat que l'utilisatrice importe dans Nutrition › Journal › Analyses des repas. Aucune connexion directe à une API, aucun envoi automatique. Code : `src/logic/foodAnalysis.ts`, `src/logic/photos.ts`. Schémas : `food-analysis-request.schema.json`, `food-analysis-result.schema.json`. Exemples : `exemple-demande-analyse.json`, `exemple-resultat-analyse.json`.

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.2.3-rc.4 — bilan hebdomadaire 1.9, avec ou sans programme (finalisation du bloc « Nutrition intelligente »)
+Décisions DEC-01 à DEC-04 du 2026-12-20 (P-NI-22, option A). **Non publié.**
+- **Coaching sans programme** : bilan de la **semaine civile** (lundi → dimanche, semaines précédentes accessibles) avec entraînements libres, Wellness et Nutrition, questions de la semaine, contraintes, puis « Exporter mon bilan ». Avec un programme, Coaching ne change pas.
+- **Bilan 1.9** : un seul contrat consolidé. Sans programme : `program` = null, aucune adhérence ni séance prescrite (null, listés dans `notApplicable`), jamais de programme fictif ; `modules` donne l'état de Training, Wellness et Nutrition (`data`, `noData`, `excluded`). Avec un programme : document inchangé, plus `modules`, `notApplicable` = [] et `week.basis`. Schéma 1.8 figé dans `schemas/historique/` ; bilans 1.5 à 1.8 toujours valides. Spécification : `SPECIFICATION-FORMATS.md` § 14 bis ; exemple `exemple-bilan-v1.9-sans-programme`.
+- **Nutrition** : raccourci « Envoyer ma semaine au coach IA » (Journal, sous la carte des analyses), vers le bilan de Coaching.
+- Données : aucune migration (base v9) ; un bilan sans programme est enregistré dans `reviews` (`calendar:<lundi>`). Sauvegarde 1.4 inchangée.
+- Tests : nouvelle étape `e2e-bilan19.mjs` (9 vérifications : semaine vide, Wellness seul, entraînement spontané seul, Nutrition seule sans menu et accès depuis Nutrition, combiné, semaine sans données, programme actif, compatibilité 1.5 à 1.8, aucun envoi extérieur) ; `verify-formats` : exemple 1.9, schéma 1.8 figé ; `e2e-v122` K12 accepte 1.8 ou 1.9.
+
 ## 1.2.3-rc.3 — intégration de la V1.1.6 stable et audit des échanges nutritionnels
 Mandat du 2026-12-20, après la publication de la V1.1.6. **Non publié** : publication Nutrition seulement sur autorisation explicite de l'utilisatrice.
 - **Intégration de la V1.1.6** (étiquette `v1.1.6`) : le correctif de persistance était déjà identique sur la branche (`1.2.3-rc.2`) ; conflits seulement dans la documentation, les numéros de version et les tests (on garde `e2e-persistance` Nutrition, 19 vérifications, qui couvre aussi les enregistrements Training et Wellness). Aucune fonctionnalité Nutrition modifiée.
