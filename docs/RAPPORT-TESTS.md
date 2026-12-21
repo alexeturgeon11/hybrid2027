@@ -1,4 +1,18 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.2`)
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.3`)
+
+## 000000. Intégration de la V1.1.6 et audit des échanges nutritionnels (`1.2.3-rc.3`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **22/22 étapes, 393/393 vérifications** |
+| **WebKit**, `npm run test:webkit` | en cours au moment du commit de fusion ; résultat ajouté au commit suivant |
+| `npm run typecheck` | OK |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 11 |
+
+- Intégration de la V1.1.6 (étiquette `v1.1.6`) : toutes les suites Training, Wellness et Nutrition passent, dont les migrations (depuis la 1.0.0, la 1.1.x, la V1.1.5 stable, la 1.2.1-rc.1 et la 1.2.2-rc.1), les contrats JSON (`verify-formats`), la sauvegarde et la restauration, et `e2e-persistance` (19/19).
+- Nouvelle étape `e2e-echanges.mjs` (**8/8**) : application neuve **sans programme** ; E1-E2 accès (Nutrition, Coaching) ; E3 import d'un menu avec recettes ; E4 import de la bibliothèque (aliments, produits, recettes, repas habituels) ; E5 repas décrit sans macros puis export `foodAnalysisRequest` validé par son schéma ; E6 import `foodAnalysisResult` : valeurs appliquées et totalisées sans calcul manuel ; E7 persistance après réouverture ; E8 aucun envoi extérieur ni erreur.
+- Couverture du § 3 du mandat (validation fonctionnelle) : confirmation des repas planifiés (`e2e-v121` J3, `e2e-persistance` P4), portions (J5, P5), repas hors menu (`e2e-v123` L3, P6), description ou photo (`e2e-v122` K1-K2, P6-P7), aliments créés et modifiés (L2, L9, P8-P9), mesures corporelles (P10), import des menus (`e2e-v120`, P2, E3), persistance après fermeture (L15, K15, P17, E7), reprise après fermeture de la connexion (P1-P16).
+- Manque constaté (pas un défaut de code) : sans programme, pas d'export hebdomadaire du journal (P-NI-22, à décider).
 
 ## 00000. Correctif `1.2.3-rc.2` : persistance (BUG-NUT-001) et accès aux analyses (GAP-NUT-001), 2026-12-20
 
@@ -54,6 +68,20 @@ Nouvelles étapes et couverture du § 11 du mandat :
 - `test-nutrition.ts` : 31/31 (8 vérifications du journal ajoutées). `verify-formats.ts` : 14/14 (bilan 1.7, schéma 1.6 figé).
 - Suites précédentes adaptées à la navigation, **couverture inchangée** : `e2e.mjs` (critère 9 → Programme › Performances), `e2e-rc1` (R7 : 7 vues de Tendances ; R8 → Tendances › Sport & Wellness), `e2e-rc2`, `e2e-rc4` (Programme › Historique et Performances ; E13 accepte 1.7), `e2e-v113`, `e2e-v114` (bilan 1.5 à 1.7), `e2e-v120` (journal et « Modifier la planification » ; N17 : aucune consommation sans confirmation ; N19 sauvegarde 1.2 ; N22 bilan 1.7 ; N24 v5 → v7), `screens-rc1`.
 - Défaut trouvé et corrigé pendant les tests : « Pas mangé » était compté comme « sans valeur » au lieu d'un zéro réel.
+
+## 00 bis. Production : correctif `1.1.6-rc.1` puis `1.1.6` stable (branche `correctif/v1.1.6-persistance`, publiée le 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **16/16 étapes, 214/214 vérifications** |
+| **WebKit**, `npm run test:webkit` | **16/16 étapes, 214/214 vérifications** |
+| Vrai iPhone | **Fait le 2026-12-20** sur l'aperçu : fonctionnel (`VALIDATION-MANUELLE.md` partie C) |
+| Version stable `1.1.6` (même code, numéro changé), 2026-12-20 | Chromium **16/16 étapes, 214/214** ; WebKit **16/16, 214/214** |
+
+- **Reproduction** : `e2e-persistance.mjs` ferme réellement les connexions IndexedDB de la page avant chaque enregistrement, comme iOS. Sur la build **1.1.5 publiée**, il échoue dès P1 en WebKit (« The database connection is closing », rien n'est conservé) ; sur la 1.1.6-rc.1, il passe **10/10** en Chromium et WebKit.
+- Couverture : programme (démo), entraînement en saisie rapide, check-in Wellness (enregistrement automatique), consultation, mesure corporelle ; panne persistante : message clair, saisie conservée, nouvelle tentative sans doublon ; retours d'arrière-plan et 12 changements d'onglet ; deux pages ouvertes ; relecture après rechargement ; aucune erreur inattendue.
+- Exécuté un dimanche : `e2e-v112` et `e2e-v113` passent grâce au correctif de l'icône (les versions anciennes qu'ils migrent gardent le défaut : clic direct sur les onglets).
+- Exécution avec `TZ=America/Toronto` (même fuseau que les navigateurs).
 
 ## 0. RC5 (`1.1.5-rc.5`) : correctif « sauna » et WebKit (2026-12-19)
 

@@ -52,6 +52,7 @@ steps.push(
   { id: 'v1.2.2', label: 'V1.2.2 — Analyse alimentaire assistée (photos, demandes et résultats d’analyse, doublons, résultats obsolètes, bilan 1.8, sauvegarde 1.3, migration depuis la 1.2.1-rc.1)', cmd: `node scripts/e2e-v122.mjs "${B('1.2.1-rc.1')}"` },
   { id: 'v1.2.3', label: 'V1.2.3 — Bibliothèque alimentaire personnelle (aliments, produits, recettes, repas habituels, import groupé, portions, historique, sauvegarde 1.4, migration depuis la 1.2.2-rc.1)', cmd: `node scripts/e2e-v123.mjs "${B('1.2.2-rc.1')}"` },
   { id: 'persistance', label: 'Persistance IndexedDB (BUG-NUT-001 : connexion fermée par le navigateur, échec et nouvelle tentative, arrière-plan, deux pages, rechargement ; 12 types de données)', cmd: 'node scripts/e2e-persistance.mjs' },
+  { id: 'echanges', label: 'Échanges nutritionnels sans programme d’entraînement (import du menu et de la bibliothèque, export des repas à analyser, import des résultats, contrats JSON, persistance)', cmd: 'node scripts/e2e-echanges.mjs' },
 );
 const out = [];
 for (const s of steps) {

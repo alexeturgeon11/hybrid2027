@@ -73,7 +73,7 @@ export interface DataState {
 
 type Row = Record<string, any>;
 
-/* Connexion IndexedDB (correctif BUG-NUT-001, 1.2.3-rc.2).
+/* Connexion IndexedDB (correctif BUG-NUT-001, 1.2.3-rc.2 ; même code publié en production 1.1.6).
  * Avant : une seule connexion ouverte au démarrage, jamais rouverte. Quand le navigateur la ferme
  * (iOS : app en arrière-plan, sélecteur de photos, visionneuse Claude ; autre onglet qui met la base à niveau),
  * chaque écriture échouait (« The database connection is closing ») et rien n'était enregistré.

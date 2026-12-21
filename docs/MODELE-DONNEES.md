@@ -49,7 +49,7 @@ ReadinessSnapshot.date ↔ données du jour (calculé, jamais saisi)
 
 Les liens vont toujours **de la donnée dérivée vers la source**. Une suppression ne se propage jamais silencieusement. Supprimer une consultation retire l'activité qu'elle a créée et détache ses prescriptions et restrictions ; supprimer une activité liée détache la consultation.
 
-## Connexion à la base (correctif BUG-NUT-001, `1.2.3-rc.2`)
+## Connexion à la base (correctif BUG-NUT-001, `1.2.3-rc.2` ; même code publié en production en `1.1.6`)
 
 Toutes les écritures passent par `src/db.ts` (`write`, `put`, `del`, `saveSettings`, `replaceAll`), en une transaction atomique.
 - **Avant** : une seule connexion IndexedDB, ouverte au démarrage et gardée en mémoire, sans gestion de `close` ni de `versionchange`. Quand le navigateur la fermait (iOS : app en arrière-plan, sélecteur de photos ou appareil photo, visionneuse Claude ; autre page qui met la base à niveau), **chaque** écriture suivante échouait avec « The database connection is closing », jusqu'au rechargement de l'app. L'état affiché n'était pas modifié (l'écriture est confirmée avant la mise à jour de l'écran), mais rien n'était enregistré.

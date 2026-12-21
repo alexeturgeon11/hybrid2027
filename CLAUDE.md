@@ -138,7 +138,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.5** (stable, étiquette `v1.1.5`, publiée le 2026-12-19). En cours : blocs Nutrition quotidienne et Nutrition intelligente, `1.2.3-rc.2` (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
+- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition quotidienne et Nutrition intelligente, `1.2.3-rc.3` (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
@@ -148,10 +148,11 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
+- **V1.1.6 stable** : publiée le 2026-12-20 (étiquette `v1.1.6`, branche `correctif/v1.1.6-persistance`) : persistance IndexedDB (BUG-NUT-001 : « The database connection is closing ») et icône du dimanche. Aperçu validé par l'utilisatrice sur son iPhone.
 - **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
 - **Bloc Nutrition quotidienne** : mandat reçu le 2026-12-19, développé en `1.2.1-rc.1` (tests 18/18 Chromium et WebKit). En attente de la validation fonctionnelle de ChatGPT et de l'utilisatrice ; aucune publication sans autorisation.
-- **Bloc Nutrition intelligente** : mandat reçu le 2026-12-20, développé en `1.2.2-rc.1` puis `1.2.3-rc.1` (choix NI-01 à NI-20 à valider). Publication Nutrition reportée après les fêtes. Défaut trouvé : le dimanche, l'icône de la carte « Bilan hebdomadaire prêt » recouvre la barre d'onglets ; **corrigé sur la branche Nutrition, encore présent en production 1.1.5** (correctif `correctif/…` possible si l'utilisatrice le demande).
-- **BUG-NUT-001** (validation iPhone du 2026-12-20) : enregistrements perdus, « The database connection is closing ». Connexion IndexedDB jamais rouverte après sa fermeture par iOS ; **corrigé en `1.2.3-rc.2`** sur la branche Nutrition (`src/db.ts`, test `e2e-persistance`). Le défaut existe aussi en **production 1.1.5** (même `db.ts`) : correctif `correctif/…` à proposer à l'utilisatrice.
+- **Bloc Nutrition intelligente** : mandat reçu le 2026-12-20, développé en `1.2.2-rc.1` puis `1.2.3-rc.1` (choix NI-01 à NI-20 à valider). Publication Nutrition reportée après les fêtes. Défaut trouvé : le dimanche, l'icône de la carte « Bilan hebdomadaire prêt » recouvre la barre d'onglets ; **corrigé** sur la branche Nutrition et en production depuis la 1.1.6.
+- **BUG-NUT-001** (validation iPhone du 2026-12-20) : enregistrements perdus, « The database connection is closing ». Connexion IndexedDB jamais rouverte après sa fermeture par iOS ; **corrigé en `1.2.3-rc.2`** sur la branche Nutrition (`src/db.ts`, test `e2e-persistance`). Même correctif publié en **production 1.1.6** le 2026-12-20, puis intégré à la branche Nutrition en `1.2.3-rc.3`.
 - **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications en 1.1.5 ; 18/18 étapes, 287/287 sur la branche Nutrition `1.2.1-rc.1` (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
 - **Intégration continue** : `.github/workflows/tests.yml` lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
 - **Visibilité du dépôt** : décision à prendre (DEV-01).

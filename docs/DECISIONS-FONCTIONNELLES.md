@@ -165,6 +165,18 @@ Mandat du 2026-12-20 (ChatGPT, validé par l'utilisatrice). Choix pris de façon
 | NI-20 | Le bilan reste en **1.8** : un repas tiré de la bibliothèque y figure comme un repas hors menu, avec ses valeurs et leur provenance. | Pas de changement de contrat sans besoin du coach. |
 | NI-21 | (1.2.3-rc.2, GAP-NUT-001) La carte **« Analyses des repas avec mon coach IA »** du Journal est **toujours visible** (avant : seulement si des repas attendaient une analyse). Elle donne accès à l'envoi des repas à analyser et à l'import d'un résultat. Aucun nouveau contrat ni nouvelle fonction. | L'utilisatrice ne trouvait pas comment transmettre ses repas au coach : la carte n'apparaissait jamais, puisque les enregistrements échouaient (BUG-NUT-001). |
 
+### Proposition P-NI-22 (non validée) : exporter le journal alimentaire de la semaine sans programme d'entraînement
+
+Constat (audit du 2026-12-20, `NUTRITION-ARCHITECTURE.md` § 4 quinquies) : sans programme actif, Coaching n'affiche que l'accueil et l'import du menu ; le bilan hebdomadaire, seul export du journal de la semaine, n'existe pas. Les quatre autres échanges fonctionnent sans programme.
+
+| Option | Ce qui change | Contrats | Données et migrations | Risques |
+|---|---|---|---|---|
+| **A. Bilan 1.9 sans programme** (recommandée) | Coaching sans programme propose « Bilan de la semaine » (lundi → dimanche) avec la seule section `nutrition` (et Wellness si coché) ; raccourci « Envoyer ma semaine au coach » dans Nutrition | `weeklyReport` **1.9** : `program`, `week.number` et `summary` peuvent valoir `null` quand il n'y a pas de programme ; 1.5 à 1.8 restent acceptées ; consigne du coach complétée | Aucun store, aucune migration ; sauvegarde inchangée | Le coach doit gérer un bilan sans séances (consigne et exemple à fournir) ; schéma 1.8 figé dans `schemas/historique/` |
+| B. Nouveau contrat `hybrid2027.nutritionJournal` 1.0 | Export depuis Nutrition, indépendant du bilan | Nouveau format, schéma, exemple, consigne | Aucune | Contredit l'orientation validée (pas de rapport nutritionnel indépendant) ; deux exports qui se recoupent |
+| C. Statu quo | Rien ; il faut un programme (même minimal) pour exporter le journal | Aucun | Aucune | Le besoin « sans programme » reste non couvert |
+
+Estimation de A : une version candidate, tests (`e2e-echanges`, `verify-formats`, bilans 1.5 à 1.9). **À valider par l'utilisatrice et ChatGPT avant tout développement.**
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -184,3 +196,5 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-19 | **V1.1.5 publiée** (`main` `a3efc9a`) et validée par l’utilisatrice dans l’application publiée sur son iPhone (partie B). Étiquette `v1.1.5` autorisée ; intégration de la 1.1.5 dans la branche Nutrition autorisée. | Validée |
 | 2026-12-19 | Mandat « Nutrition quotidienne » (V1.2.0 + V1.2.1) reçu ; bloc développé en `1.2.1-rc.1` (NAV-01 à NAV-07, P-NAV-A à E, NUT-01 à NUT-03 ; choix NQ-01 à NQ-11). D-N1 remplacée par NAV-01. | Développé, validation fonctionnelle en attente |
 | 2026-12-20 | Mandat « Nutrition intelligente » (V1.2.2 AI Food Exchange + V1.2.3 Personal Food Library) reçu. Publication Nutrition reportée après les fêtes (cible : fin du bloc Organisation familiale, V1.2.4). V1.2.2 développée en `1.2.2-rc.1` (choix NI-01 à NI-10), V1.2.3 en `1.2.3-rc.1` (choix NI-11 à NI-20). Validation iPhone : BUG-NUT-001 (persistance) et GAP-NUT-001 (exportations introuvables), corrigés en `1.2.3-rc.2` (NI-21). | Développé, validation fonctionnelle en attente |
+| 2026-12-20 | V1.1.6 intégrée à la branche Nutrition (`1.2.3-rc.3`). Audit des échanges nutritionnels : un manque (journal de la semaine sans programme), proposition **P-NI-22** soumise avec son analyse d'impacts, non développée. | En attente |
+| 2026-12-20 | Correctif `1.1.6-rc.1` (BUG-NUT-001, icône du dimanche) validé par l'utilisatrice sur son iPhone ; sauvegarde complète faite ; **publication de la V1.1.6 stable autorisée** (fusion dans `main`, étiquette `v1.1.6`), puis intégration de la 1.1.6 dans la branche Nutrition. | Validée |

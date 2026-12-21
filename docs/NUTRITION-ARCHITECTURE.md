@@ -155,6 +155,22 @@ Constat de la validation iPhone : l'import des menus était trouvé, pas l'envoi
 
 **Limites** : la section `nutrition` n'apparaît dans le bilan que si la semaine contient un menu ou un repas noté ; l'export des analyses ne contient que les repas sans valeurs ou « À préciser » (un repas déjà chiffré n'est pas renvoyé) ; l'aperçu Claude ne permet ni téléchargement ni partage de photos (utiliser Copier, ou l'app installée).
 
+## 4 quinquies. Échanges nutritionnels : audit complémentaire (2026-12-20, `1.2.3-rc.3`)
+
+Demandé après la publication de la V1.1.6 : chaque échange prévu doit respecter son contrat, ne demander **aucun calcul manuel des macros** et rester accessible sur l'iPhone **même sans programme d'entraînement actif**. Vérifié dans l'application (Chromium et WebKit, `e2e-echanges.mjs`, application neuve sans programme) :
+
+| Échange | Contrat | Sans programme | Macros |
+|---|---|---|---|
+| Import des menus et des recettes | `nutritionPlan` 1.0 (recettes comprises) | ✅ Nutrition › « Importer mon menu (JSON) » ou icône d'import de l'en-tête ; Coaching › carte Nutrition | Valeurs fournies par le coach |
+| Import d'aliments et de recettes dans la bibliothèque | `foodLibrary` 1.0 | ✅ Nutrition › icône livre › Importer | Valeurs fournies par le coach ; portions mises à l'échelle par l'app |
+| Export des repas en attente d'analyse | `foodAnalysisRequest` 1.0 | ✅ Nutrition › Journal › « Analyses des repas avec mon coach IA » | Aucune valeur demandée : description, quantités, photos |
+| Import des résultats d'analyse | `foodAnalysisResult` 1.0 | ✅ même écran | Valeurs du coach appliquées et totalisées par l'app |
+| Export du journal alimentaire de la semaine | `weeklyReport` 1.8, section `nutrition` | ❌ **Absent** : le bilan n'existe que pour une semaine de programme (Coaching) | Totaux calculés par l'app ; inconnu ≠ 0 |
+
+**Manque constaté** : sans programme, aucun export hebdomadaire du journal. Le contrat `weeklyReport` exige `program`, `week` et `summary` (séances) ; il n'y a pas d'autre contrat d'export du journal, et l'orientation validée exclut un rapport nutritionnel indépendant (§ 4 quater). Le combler change un contrat : **proposition P-NI-22**, analyse d'impacts dans `DECISIONS-FONCTIONNELLES.md` § 3 quater. Rien n'est développé avant sa validation.
+
+Autre limite (inchangée) : avec un programme, le bilan s'exporte depuis **Coaching** seulement ; aucun raccourci depuis Nutrition (voir P-NI-22, option A).
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |

@@ -87,3 +87,15 @@ Dans l'aperçu, puis dans l'app installée. À chaque étape : un message de con
 - [ ] **Fermer complètement l'app** (ou recharger l'aperçu), la rouvrir : tout ce qui a été confirmé est encore là.
 - [ ] Journal › carte **« Analyses des repas avec mon coach IA »** (visible même sans repas en attente) : les repas photo et description y sont ; Préparer la demande › Copier. Coaching › bilan de la semaine › la case « Nutrition » est cochée ; Copier le JSON.
 - [ ] Si un message « Enregistrement impossible » apparaît : la fenêtre reste ouverte avec ce qui a été saisi ; toucher de nouveau « Enregistrer ». Noter quand c'est arrivé.
+
+## 11. Validation fonctionnelle Nutrition (`1.2.3-rc.3`, après la V1.1.6), environ 15 minutes
+Dans l'aperçu Nutrition. Faire d'abord **⚙︎ › Sauvegarde complète** si l'aperçu contient des données à garder. À chaque étape : un message de confirmation, **aucun** « connection is closing ».
+- [ ] Journal : **confirmer** un repas planifié ; **changer la portion** d'un autre (½).
+- [ ] **+ Ajouter** un repas hors menu : par **Description** (sans aucune valeur), puis par **Photo**, puis depuis **Ma bibliothèque**.
+- [ ] Bibliothèque (icône livre) : **créer** un aliment, puis le **modifier** ; créer une recette.
+- [ ] Nutrition › Composition › **Saisie d'une mesure**.
+- [ ] Nutrition › icône d'import : **importer un menu JSON** (`examples/exemple-menu-7-jours.json` ou un menu du coach).
+- [ ] Journal › « Analyses des repas avec mon coach IA » : cocher les repas décrits ou photographiés › Préparer la demande › **Copier** ; coller la réponse du coach (`foodAnalysisResult`) › Appliquer : les valeurs apparaissent sans aucun calcul.
+- [ ] Quitter l'app 1 minute, revenir, enregistrer encore un repas. Puis **fermer complètement** l'app (ou recharger l'aperçu) et la rouvrir : tout est là.
+- [ ] Sans programme d'entraînement (aperçu vierge, ou après « Effacer toutes les données » **seulement avec une sauvegarde**) : import du menu, bibliothèque et analyses restent accessibles depuis Nutrition. Le journal de la semaine ne s'exporte pas sans programme (P-NI-22, à décider).
+
