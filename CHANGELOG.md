@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.2.4-rc.1 — Organisation familiale (V1.2.4)
+Mandat du 2026-12-21 ; choix OF-01 à OF-13. **Non publié.**
+- **Nutrition › Menus : pastilles Menu · Recettes · Épicerie** (NUT-04). Le Journal reste l'écran par défaut.
+- **Préparation familiale** dans la fiche d'un repas : portions préparées (rendement), servies et réservées, distinctes de ma portion ; mes valeurs ne changent jamais avec les portions de la famille.
+- **Restants** : repas « restants » reliés à leur repas d'origine, utilisation modifiable, incohérences signalées sans blocage.
+- **Remplacer** un repas par une recette du menu ou de ma bibliothèque ; ajouter au menu une recette de ma bibliothèque (sans copie).
+- **Recettes** : ingrédients recalculés selon les portions à préparer, instructions, temps, conservation et congélation, valeurs par portion et pour la recette complète.
+- **Liste d'épicerie** (NUT-05 à NUT-08) : tous les repas et collations, quantités familiales, restants comptés une fois, ingrédients consolidés (unités compatibles), regroupés par rayon, cases « déjà disponible ou acheté », liste conservée jusqu'à une actualisation manuelle (signalée désuète si le menu change ; cases conservées si la quantité ne change pas), impression ou PDF, copie en texte. Aucun inventaire permanent.
+- Données : champs facultatifs `preparedServings` et `libraryRecipe` (`nutritionMeals`), `grocery` (`nutritionPlans`) ; base v9 et sauvegarde 1.4 inchangées ; **aucun contrat JSON modifié**.
+- Documentation : principe directeur PD-01 ; décisions CORP-01 à CORP-08 (suivi corporel simplifié, V1.2.7) et analyse d'impacts ; feuille de route révisée.
+- Tests : `test-famille.ts` (33 vérifications de logique), `e2e-v124.mjs` (16 vérifications d'interface, dont le passage depuis la 1.2.3-rc.4 : fixture `tests/fixtures/build-1.2.3-rc.4.zip`) ; `e2e-v120` et `e2e-v123` : les recettes s'ouvrent depuis la pastille Recettes.
+
 ## 1.2.3-rc.4 — bilan hebdomadaire 1.9, avec ou sans programme (finalisation du bloc « Nutrition intelligente »)
 Décisions DEC-01 à DEC-04 du 2026-12-20 (P-NI-22, option A). **Non publié.**
 - **Coaching sans programme** : bilan de la **semaine civile** (lundi → dimanche, semaines précédentes accessibles) avec entraînements libres, Wellness et Nutrition, questions de la semaine, contraintes, puis « Exporter mon bilan ». Avec un programme, Coaching ne change pas.

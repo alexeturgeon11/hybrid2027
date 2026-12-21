@@ -19,7 +19,7 @@ export type Route =
   | { name: 'extraEdit'; date?: string; logId?: string; fromSessionId?: string; fromLogId?: string }
   | { name: 'extraDuplicate'; date?: string }
   // Nutrition : onglet principal depuis la V1.2.1 (openNutrition dans screens/Nutrition.tsx)
-  | { name: 'nutritionRecipe'; planRecordId: string; recipeId: string }
+  | { name: 'nutritionRecipe'; planRecordId?: string; recipeId?: string; libraryId?: string; mealId?: string }
   | { name: 'importNutrition' }
   | { name: 'nutritionAnalyses'; select?: string[] }
   // V1.2.3 : bibliothèque alimentaire personnelle

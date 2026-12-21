@@ -108,3 +108,16 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
+## 13. Organisation familiale (`1.2.4-rc.1`), environ 15 minutes
+Dans l'aperçu (⚙︎ › Charger la démo, puis Nutrition › Menus, ou votre propre menu importé).
+- [ ] Nutrition s'ouvre sur le **Journal** ; Menus affiche les pastilles **Menu · Recettes · Épicerie**.
+- [ ] Menu › un souper familial : « Préparation familiale » montre portions préparées, servies et réservées ; changez-les : « Valeurs prévues pour ma portion » ne bouge pas.
+- [ ] Un dîner « Restants » : il indique le repas d'origine ; « Préparer plutôt ce repas », puis « Utiliser des restants » pour revenir.
+- [ ] Réservez 0 portion sur un souper dont les restants sont prévus : un avertissement apparaît, rien n'est bloqué.
+- [ ] Recettes › une recette : − / + recalculent les ingrédients ; « par portion » ne change pas, « recette complète » oui ; conservation et congélation affichées.
+- [ ] Remplacer un repas futur par une autre recette ; un repas déjà confirmé ne peut pas être remplacé.
+- [ ] Épicerie › « Créer la liste » : rayons, quantités lisibles, rien en double pour les restants ; cochez 3 articles, fermez et rouvrez l'app : ils restent cochés.
+- [ ] Modifiez une portion dans le menu : la liste signale qu'elle est peut-être désuète ; « Actualiser » garde cochés les articles inchangés.
+- [ ] « Imprimer · PDF » sur l'iPhone (dans l'app installée et dans Safari) : la feuille d'impression ne montre que la liste. Si l'impression ne s'ouvre pas, « Copier » fonctionne. *(Dans l'aperçu Claude, l'impression peut être bloquée.)*
+- [ ] Journal, Wellness, entraînement : comme avant.
+

@@ -19,6 +19,7 @@ declare module 'react' {
 }
 declare module 'react/jsx-runtime' { export const jsx: any; export const jsxs: any; export const Fragment: any; }
 declare module 'react-dom/client' { export function createRoot(el: Element): { render(n: any): void }; }
+declare module 'react-dom' { export function createPortal(node: any, el: Element): any; }
 declare namespace JSX {
   type Element = any;
   interface IntrinsicElements { [k: string]: any }

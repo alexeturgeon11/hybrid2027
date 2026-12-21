@@ -1,25 +1,29 @@
 # HYBRID 2027 — Feuille de route officielle
 
 > **Document actif.** Validée par l'utilisatrice et ChatGPT le 2026-12-19.
+> **Révisée le 2026-12-21** (mandat V1.2.4) : V1.2.7 = simplification du suivi corporel et pesée hebdomadaire (CORP-01 à CORP-08), Renpho prioritaire en V1.3.x.
+>
+> **Principe directeur de conception (PD-01, validé le 2026-12-21)** : *une donnée ne mérite d'être suivie que si elle contribue à une meilleure décision.* On privilégie systématiquement la réduction de la charge mentale, la simplicité de saisie, la valeur réelle des données, l'autonomie de l'utilisatrice, l'absence de culpabilisation et la réutilisation des informations déjà disponibles.
+>
 > L'ordre et le périmètre des incréments ne changent pas sans une validation fonctionnelle de l'utilisatrice, consignée dans [`DECISIONS-FONCTIONNELLES.md`](DECISIONS-FONCTIONNELLES.md).
 
 ## Incréments
 
-| Version | Périmètre | État au 2026-12-19 |
+| Version | Périmètre | État au 2026-12-21 |
 |---|---|---|
 | **V1.1.5** | Stabilisation Training & Wellness. **Aucun changement de navigation** (NAV-07) | ✅ **Publiée le 2026-12-19** (`main`, commit `a3efc9a`, étiquette `v1.1.5`). Validée par l’utilisatrice dans l’application publiée sur son iPhone. |
 | **V1.1.6** | Correctif de persistance IndexedDB (BUG-NUT-001) et icône du dimanche. Aucun changement de format ni de base | ✅ **Publiée le 2026-12-20** (`main`, étiquette `v1.1.6`). Aperçu validé par l'utilisatrice sur son iPhone. |
 | **V1.2.0** | Fondation et planification Nutrition — **bloc « Nutrition quotidienne »** | Développement terminé, validation technique faite (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5). **Pas en production.** Validation fonctionnelle regroupée avec la V1.2.1 (DEV-07). |
 | V1.2.1 | Journal alimentaire et intégration de la Nutrition au bilan hebdomadaire. **Nouvelle navigation** : Nutrition remplace Progression comme onglet (NAV-01 à NAV-07, P-NAV-A à P-NAV-E). La composition corporelle existante est déplacée telle quelle dans Nutrition, import CSV compris | **Développement terminé, validation technique faite** (`1.2.1-rc.1`, mandat du 2026-12-19). En attente de la validation fonctionnelle de ChatGPT et de l'utilisatrice (aperçu puis iPhone). Choix d'implémentation : `DECISIONS-FONCTIONNELLES.md` § 3 ter. |
 | V1.2.2 | AI Food Exchange : descriptions, photos et échanges JSON — **bloc « Nutrition intelligente »** | **Développement terminé, validation technique faite** (`1.2.2-rc.1`, mandat du 2026-12-20). Validation fonctionnelle regroupée avec la V1.2.3. Choix : `DECISIONS-FONCTIONNELLES.md` § 3 quater (NI-01 à NI-10). |
-| V1.2.3 | Personal Food Library (bibliothèque d'aliments personnelle) — **bloc « Nutrition intelligente »** | **Développement terminé, validation technique faite** (`1.2.3-rc.1`, puis `1.2.3-rc.3` : correctif de persistance et intégration de la V1.1.6 ; `1.2.3-rc.4` : **bilan 1.9** avec ou sans programme, DEC-01 et DEC-03). En attente de la validation fonctionnelle de fin de bloc. Choix : NI-11 à NI-20. |
-| V1.2.4 | Planification familiale, recettes, épicerie et restants | Non commencé |
+| V1.2.3 | Personal Food Library (bibliothèque d'aliments personnelle) — **bloc « Nutrition intelligente »** | **Développement terminé, validation technique faite** (`1.2.3-rc.1`, puis `1.2.3-rc.3` : correctif de persistance et intégration de la V1.1.6 ; `1.2.3-rc.4` : **bilan 1.9** avec ou sans programme, DEC-01 et DEC-03). **Validée fonctionnellement par l'utilisatrice sur iPhone le 2026-12-21** (bloc approuvé pour poursuivre ; non publié). Choix : NI-11 à NI-20. |
+| V1.2.4 | **Organisation familiale** : pastilles Menu · Recettes · Épicerie, portions familiales et rendement, recettes, restants, liste d'épicerie (NUT-04 à NUT-08) | **Développement terminé, validation technique faite** (`1.2.4-rc.1`, mandat du 2026-12-21). Validation utilisatrice en attente. Choix : OF-01 à OF-13. |
 | V1.2.5 | « J'ai faim » | Non commencé |
 | V1.2.6 | Hydratation et suppléments | Non commencé |
-| V1.2.7 | **Enrichissement** de la composition corporelle (déjà déplacée dans Nutrition en V1.2.1, P-NAV-A) | Non commencé |
+| V1.2.7 | **Simplification du suivi corporel et pesée hebdomadaire** (CORP-01 à CORP-07) : poids du dimanche matin dans Wellness, carte de rappel le dimanche, retrait de Composition de Nutrition, anciennes données conservées. *Remplace l'ancien périmètre « enrichissement de la composition corporelle ».* Analyse d'impacts : `DECISIONS-FONCTIONNELLES.md` § 3 quinquies | Non commencé (à ne pas développer avant son tour) |
 | V1.2.8 | Intelligence nutritionnelle, avec la consolidation des analyses croisées Sport, Wellness et Nutrition (NAV-07) | Non commencé |
 | V1.2.9 | Consolidation Nutrition | Non commencé |
-| V1.3.x | Connectivité : Apple Health, Renpho, évolution des échanges de données (incluant éventuellement le CSV) | Non commencé |
+| V1.3.x | **Connectivité et automatisation** : **Renpho en priorité** (CORP-08), Apple Health, évolution des échanges de données (incluant éventuellement le CSV) | Non commencé |
 
 **Le CSV est explicitement reporté** à la V1.3.x : aucun nouvel import ni export CSV n'est prévu avant (par exemple pour la Nutrition). L'import CSV de composition corporelle déjà en production (en-têtes RENPHO, écran Progression, puis Nutrition dès la V1.2.1) reste tel quel.
 
@@ -46,9 +50,9 @@ Les versions de la feuille de route sont regroupées en **blocs fonctionnels**.
 | Stabilisation Training & Wellness | V1.1.5 | ✅ Publié le 2026-12-19 |
 | Correctif de persistance | V1.1.6 | ✅ Publié le 2026-12-20 |
 | **Nutrition quotidienne** (prochain, prioritaire) | V1.2.0 + V1.2.1, nouvelle navigation comprise (NAV-01 à 07, P-NAV-A à E) | Mandat reçu le 2026-12-19. Développé en `1.2.1-rc.1` ; **validation fonctionnelle de fin de bloc en attente** (`VALIDATION-MANUELLE-V1.2.0.md`). |
-| **Nutrition intelligente** | V1.2.2 + V1.2.3 | Mandat reçu le 2026-12-20. Développé en `1.2.3-rc.1` (branche `amelioration/nutrition-v1.2.0`) ; **validation fonctionnelle de fin de bloc en attente** (`VALIDATION-MANUELLE-V1.2.0.md` § V1.2.2-V1.2.3). La V1.2.4 attend cette validation. |
-| Organisation familiale | V1.2.4 | Non commencé. **Publication Nutrition reportée après les fêtes** (décision de l'utilisatrice, 2026-12-20). |
-| Blocs suivants | V1.2.5 → V1.3.x | À définir |
+| **Nutrition intelligente** | V1.2.2 + V1.2.3 | Développé jusqu'en `1.2.3-rc.4` (bilan 1.9). **Validé par l'utilisatrice sur iPhone le 2026-12-21**, approuvé pour poursuivre ; non publié. |
+| **Organisation familiale** | V1.2.4 | Mandat reçu le 2026-12-21. Développé en `1.2.4-rc.1` ; validation utilisatrice en attente (`VALIDATION-MANUELLE-V1.2.0.md` § 13). **Pas de publication Nutrition sur `main` ni de V1.2.5 sans autorisation.** |
+| Blocs suivants | V1.2.5 « J'ai faim » → V1.2.9 consolidation ; V1.3.x connectivité | À définir |
 
 ## États d'une version
 

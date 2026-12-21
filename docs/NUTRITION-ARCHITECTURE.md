@@ -171,6 +171,13 @@ Demandé après la publication de la V1.1.6 : chaque échange prévu doit respec
 
 Raccourci depuis Nutrition ajouté en `1.2.3-rc.4` (« Envoyer ma semaine au coach IA »), avec ou sans programme.
 
+## 4 sexies. Organisation familiale (V1.2.4, `1.2.4-rc.1`, base v9 inchangée)
+
+- **Logique** : `src/logic/family.ts` (recette d'un repas, du menu ou de la bibliothèque ; portions servies, réservées, préparées ; restants ; incohérences ; remplacement) et `src/logic/grocery.ts` (besoins du menu, consolidation, rayons, arrondis, liste enregistrée, actualisation). Écrans : `src/screens/NutritionFamily.tsx`.
+- **Données** (champs facultatifs, aucune migration) : `nutritionMeals.preparedServings` (rendement choisi), `nutritionMeals.libraryRecipe` (`{ entryId, version }`, recette de la bibliothèque, référencée sans copie), `nutritionPlans.grocery` (liste enregistrée : lignes, cases cochées, empreinte des besoins, repas à compléter). Les champs du menu importé (`household.servingsServed`, `portions`, `leftoverServings`, `leftoverFor`, `leftoverFrom`) sont lus tels quels ; leurs modifications vivent dans la copie de travail `nutritionMeals`.
+- **Règles** : choix OF-01 à OF-13 (`DECISIONS-FONCTIONNELLES.md` § 3 sexies). Ma portion et mes valeurs ne dépendent jamais des portions familiales ; un repas « restants » n'ajoute rien à l'épicerie ; quantité inconnue ≠ 0 ; unités incompatibles jamais additionnées.
+- **Contrats** : `nutritionPlan` 1.0, `foodLibrary` 1.0, `weeklyReport` 1.9 et sauvegarde 1.4 inchangés. Un futur `nutritionPlan` 1.1 pourrait ajouter un rayon (`category`) aux ingrédients et la congélation aux recettes : proposition, non développée.
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |

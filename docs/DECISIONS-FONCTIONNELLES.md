@@ -6,6 +6,8 @@
 
 Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatrice) · **Remplacée**.
 
+> **Principe directeur de conception (PD-01, validé le 2026-12-21)** : *une donnée ne mérite d'être suivie que si elle contribue à une meilleure décision.* On privilégie systématiquement la réduction de la charge mentale, la simplicité de saisie, la valeur réelle des données, l'autonomie de l'utilisatrice, l'absence de culpabilisation et la réutilisation des informations déjà disponibles.
+
 ## 1. Développement et collaboration (validées le 2026-12-19)
 
 | N° | Décision | Statut | Suivi |
@@ -23,7 +25,7 @@ Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatric
 
 À ne pas développer avant l'incrément indiqué. Le détail d'implémentation n'est **pas** encore décidé, sauf mention contraire.
 
-**NUT-01 à NUT-03 sont implémentées** dans le bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`), en attente de la validation fonctionnelle de l'utilisatrice. Choix d'implémentation : § 3 ter.
+**NUT-04 à NUT-08 sont implémentées** dans la V1.2.4 (`1.2.4-rc.1`, bloc « Organisation familiale »), en attente de validation ; choix d'implémentation : § 3 sexies. **NUT-01 à NUT-03 sont implémentées** dans le bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`), en attente de la validation fonctionnelle de l'utilisatrice. Choix d'implémentation : § 3 ter.
 
 | N° | Décision | Incrément prévu |
 |---|---|---|
@@ -39,7 +41,7 @@ Statuts : **Validée** · **Proposition** (pas encore validée par l'utilisatric
 ### Propositions non validées (à confirmer avant leur incrément)
 
 - **P-NUT-A.** L'incrément de NUT-04 est déduit de la feuille de route (« épicerie » = V1.2.4). Si l'onglet « Recettes » doit arriver plus tôt, il faut le décider.
-- **P-NUT-B.** Le PDF de NUT-08 serait produit par l'impression du navigateur (« Imprimer › Enregistrer en PDF »), sans bibliothèque ni serveur, pour rester local-first.
+- **P-NUT-B** (appliquée en `1.2.4-rc.1`, à confirmer avec le bloc). Le PDF de NUT-08 serait produit par l'impression du navigateur (« Imprimer › Enregistrer en PDF »), sans bibliothèque ni serveur, pour rester local-first.
 - **P-NUT-C.** Une confirmation rétroactive (NUT-03) serait possible sur les 7 derniers jours. La limite exacte est à décider.
 
 ## 2 bis. Navigation (orientation validée le 2026-12-19, implémentée dans `1.2.1-rc.1`)
@@ -188,6 +190,58 @@ Constat (audit du 2026-12-20, `NUTRITION-ARCHITECTURE.md` § 4 quinquies) : sans
 
 Estimation de A : une version candidate, tests (`e2e-echanges`, `verify-formats`, bilans 1.5 à 1.9). **À valider par l'utilisatrice et ChatGPT avant tout développement.**
 
+## 3 quinquies. Suivi corporel simplifié (CORP-01 à CORP-08, validées le 2026-12-21, à réaliser en V1.2.7)
+
+L'utilisatrice simplifie le suivi corporel pour réduire sa charge mentale et recentrer l'application sur l'énergie, la santé, la récupération et la performance (principe PD-01). **Rien n'est développé avant la V1.2.7.**
+
+| N° | Décision | Incrément |
+|---|---|---|
+| CORP-01 | **Abandon du suivi détaillé.** La composition corporelle détaillée (pourcentage de gras, masse musculaire, masse osseuse, graisse viscérale, autres mesures) n'est plus une donnée à saisir régulièrement. | V1.2.7 |
+| CORP-02 | **Poids hebdomadaire** seulement, comme indicateur contextuel. Aucun objectif de poids obligatoire, aucune notation de réussite ou d'échec, aucune recommandation nutritionnelle automatique fondée uniquement sur le poids. | V1.2.7 |
+| CORP-03 | Moment de référence : le **dimanche matin, au réveil**. | V1.2.7 |
+| CORP-04 | Saisie et historique dans **Wellness**, section discrète « **Poids hebdomadaire** ». | V1.2.7 |
+| CORP-05 | **Carte de rappel dans Aujourd'hui le dimanche**, tant que la pesée n'est ni enregistrée ni ignorée. Actions : « Enregistrer mon poids », « Ignorer ». Aucune sollicitation quotidienne, aucune relance obligatoire, aucune notification push (rappel interne). | V1.2.7 |
+| CORP-06 | **Retirer Composition** de la navigation principale de Nutrition lors de la mise en œuvre du nouveau suivi. | V1.2.7 |
+| CORP-07 | **Préservation des données** : aucune donnée historique supprimée ; sauvegarde, restauration et lecture des anciennes données préservées ; pas de suppression prématurée des fonctions techniques existantes. | V1.2.7 et suivantes |
+| CORP-08 | **Connectivité** : l'intégration Renpho devient une priorité de la V1.3.x ; Apple Health reste une piste pertinente. | V1.3.x |
+
+### Analyse d'impacts (2026-12-21, sur la branche Nutrition `1.2.4-rc.1`)
+
+**État actuel.** Store `bodycomp` (`BodyCompEntry` : `date`, `weightKg`, `muscleMassKg`, `leanMassKg`, `bodyFatPct`, `bodyWaterPct`, `skeletalMusclePct`, `source` manuel ou CSV) ; écran Nutrition › Composition (`BodyCompView`, ex-Progression, P-NAV-A) avec saisie manuelle, import CSV (en-têtes RENPHO) et suppression ; démo fictive (`demo.ts`) ; option de bilan « Composition corporelle » (décochée par défaut) qui exporte `bodyComposition.entries` des 90 derniers jours (Markdown : première et dernière mesure). La Readiness, les tendances et la Nutrition ne lisent pas ces données.
+
+| Domaine | Impact | Proposition (à valider avant la V1.2.7) |
+|---|---|---|
+| **Navigation** | Nutrition passe de 3 sous-onglets (Journal · Menus · Composition) à 2 (Journal · Menus). Wellness gagne une section discrète « Poids hebdomadaire » ; Aujourd'hui gagne une carte le dimanche. | P-CORP-A : « Poids hebdomadaire » en bas de **Wellness › Corps & Soins** (4ᵉ pastille ou section repliée), pas de nouvel onglet. La carte du dimanche suit le modèle de la carte « Bilan hebdomadaire prêt ». |
+| **Données** | Aucune donnée supprimée (CORP-07). Une pesée hebdomadaire = une `BodyCompEntry` avec `weightKg` seul (champs détaillés déjà facultatifs). L'état « ignorée » d'un dimanche doit être conservé. | P-CORP-B : pesée dans `bodycomp` (aucun nouveau store) ; « Ignorer » mémorisé dans le store `kv` existant (clé `weighIn:<dimanche>`), jamais comme une mesure. Les mesures détaillées restent lisibles dans un historique « Données historiques » (lecture seule, suppression possible comme aujourd'hui). |
+| **Bilans** | L'option « Composition corporelle » exporte aujourd'hui toutes les mesures. | P-CORP-C : renommer l'option « Poids hebdomadaire » et n'exporter que le poids des pesées (tendance sur 4 à 12 semaines), sans jugement ; évolution **additive** du bilan (`weeklyWeight`, bilan 1.10), `bodyComposition` conservé tant qu'on choisit d'exporter l'historique détaillé. Option toujours décochée par défaut (donnée sensible). |
+| **Contrats** | `weeklyReport` : voir ci-dessus. `program`, `adjustment`, `nutritionPlan`, `foodAnalysis*`, `foodLibrary` : aucun impact. | Le coach IA reçoit la consigne : poids = contexte, jamais base d'une recommandation nutritionnelle à lui seul (CORP-02). |
+| **Migrations** | Aucune migration IndexedDB nécessaire (base v9 inchangée) si P-CORP-B est retenue. | — |
+| **Sauvegardes** | `bodycomp` reste dans la sauvegarde ; les sauvegardes 1.0 à 1.4 restent acceptées ; restaurer d'anciennes mesures détaillées reste possible (CORP-07). La clé `kv` du rappel est déjà sauvegardée avec `kv`. | Sauvegarde inchangée (1.4) ou 1.5 seulement si un champ nouveau l'exige. |
+| **Import CSV RENPHO** | En production (Progression puis Nutrition › Composition). CORP-07 interdit une suppression prématurée ; CORP-08 reporte Renpho à la V1.3.x. | P-CORP-D : garder l'import CSV accessible depuis l'historique (« Importer des mesures »), en ne retenant que la date et le poids pour la pesée hebdomadaire ; les autres colonnes restent stockées comme aujourd'hui. |
+| **Démo** | La démo crée des mesures détaillées fictives. | Limiter la démo au poids (données fictives). |
+| **Tests** | `e2e-v121` (sous-onglet Composition), `e2e-persistance` (étape Composition), `screens-rc1` (libellé de l'option de bilan), `e2e-rc1`/`e2e-v11` (import CSV) seront adaptés ; nouvelle couverture : carte du dimanche (enregistrer, ignorer, aucune relance), historique, bilan, restauration d'anciennes mesures. | — |
+| **Risques** | Perte d'accès perçue aux anciennes mesures ; carte du dimanche vécue comme une pression. | Historique en lecture seule toujours accessible ; carte neutre, une seule fois, sans rappel ultérieur ni notification. |
+
+## 3 sexies. Choix d'implémentation de la V1.2.4 « Organisation familiale » (`1.2.4-rc.1`, à valider)
+
+Mandat du 2026-12-21. Choix pris de façon autonome (DEV-07), à confirmer lors de la validation du bloc.
+
+| N° | Choix | Raison |
+|---|---|---|
+| OF-01 | Nutrition › Menus a trois pastilles **Menu · Recettes · Épicerie** ; le Journal reste l'écran par défaut de Nutrition ; revenir sur Menus depuis un autre espace rouvre la pastille Menu. Composition reste en place jusqu'à la V1.2.7 (CORP-06). | NUT-04, mandat A. |
+| OF-02 | **Portions préparées** d'un repas = rendement choisi pour ce repas (`preparedServings`), sinon **portions servies + portions réservées**. Les portions servies sont celles du menu (`household.servingsServed`), sinon ma portion + celles des autres membres. Rien n'est demandé pour les autres membres. | Quantités réellement nécessaires, sans saisie obligatoire (mandat B, F). |
+| OF-03 | **Ma portion et mes valeurs ne dépendent jamais** du rendement ni des portions familiales ; modifier le rendement ou les restants ne change pas la révision du repas. Ces réglages restent possibles sur un repas déjà confirmé : la consommation (instantané) n'est jamais touchée. Remplacer un repas confirmé reste refusé. | Mandat B : macros et consommations confirmées préservées. |
+| OF-04 | **Restants** : un repas qui utilise des restants n'ajoute aucun ingrédient (ils sont comptés dans le repas d'origine). Son origine est modifiable (« Préparer plutôt ce repas », « Utiliser des restants »). Si le repas d'origine est retiré du menu, les ingrédients sont comptés pour le repas qui reste, avec un avertissement. | Mandat D : pas de double comptabilisation, utilisation modifiable. |
+| OF-05 | **Incohérences signalées, jamais bloquantes** : servies + réservées > préparées ; restants prévus > réservés ; restants utilisés avant la préparation ; restants d'une autre recette ; origine retirée. Icône discrète sur la ligne du menu. | Mandat D. |
+| OF-06 | **Remplacer** un repas par une recette du menu ou de **ma bibliothèque** (référence `libraryRecipe`, sans copie) ; ajouter au menu une recette de ma bibliothèque. Pastille Recettes : recettes du menu puis recettes de ma bibliothèque. | Réutilisation sans duplication (mandat C). |
+| OF-07 | Écran de recette : ingrédients recalculés selon les **portions à préparer**, instructions, temps, conservation, **congélation** (bibliothèque ; sinon « congél » dans le texte de conservation), valeurs **par portion** et **recette complète**. Depuis un repas, « Enregistrer N portions pour ce repas ». | Mandat C. |
+| OF-08 | Épicerie : tous les repas et collations **actifs** du menu (y compris passés et déjà confirmés) ; recettes × portions préparées ÷ rendement ; aliments d'un repas × portions servies ÷ portion d'origine ; repas sans ingrédients listés à part (« À prévoir vous-même »). | NUT-05. |
+| OF-09 | Consolidation : même nom normalisé (minuscules, sans accents ni parenthèses, singulier) **et** unités compatibles (g/kg/mg, ml/l/cl/dl, unités ; autres unités identiques). Unités incompatibles : **lignes séparées, signalées**, jamais additionnées (aucune conversion tasse ↔ g, NI-12). Quantité non précisée : « à préciser », jamais 0. | Mandat E. |
+| OF-10 | Rayons déduits du nom par **mots-clés** (Fruits et légumes, Viandes poissons et œufs, Produits laitiers, Boulangerie, Épicerie sèche et conserves, Épices et condiments, Surgelés, Autres). Arrondis pour les courses : 5 g ou 5 ml, kg et l au-delà de 1 000, unités arrondies au supérieur, fractions simples. | Lisibilité ; aucun nouveau champ de contrat. |
+| OF-11 | Liste **enregistrée avec le menu** (`grocery` dans `nutritionPlans`), une liste par menu ; **aucun inventaire permanent**. Désuète = besoins recalculés différents de ceux de la liste : bandeau, liste conservée. Actualisation manuelle : case conservée si même ingrédient et même quantité arrondie ; sinon décochée et marquée « modifié » ou « nouveau » ; ingrédients retirés listés. | NUT-06, NUT-07, mandat E. |
+| OF-12 | **Impression** : « Imprimer · PDF » ouvre l'impression du navigateur (Enregistrer en PDF), version imprimable sur deux colonnes par rayon ; « Copier » donne la liste en texte. | NUT-08, P-NUT-B ; local-first. |
+| OF-13 | **Aucun contrat JSON modifié** : `nutritionPlan` 1.0, `weeklyReport` 1.9, sauvegarde 1.4 inchangés ; nouveaux champs **facultatifs** dans les stores existants (`preparedServings`, `libraryRecipe` dans `nutritionMeals`, `grocery` dans `nutritionPlans`) ; base v9 inchangée, aucune migration. | Pas de nouveau contrat sans analyse d'impacts. |
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -207,6 +261,7 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-19 | **V1.1.5 publiée** (`main` `a3efc9a`) et validée par l’utilisatrice dans l’application publiée sur son iPhone (partie B). Étiquette `v1.1.5` autorisée ; intégration de la 1.1.5 dans la branche Nutrition autorisée. | Validée |
 | 2026-12-19 | Mandat « Nutrition quotidienne » (V1.2.0 + V1.2.1) reçu ; bloc développé en `1.2.1-rc.1` (NAV-01 à NAV-07, P-NAV-A à E, NUT-01 à NUT-03 ; choix NQ-01 à NQ-11). D-N1 remplacée par NAV-01. | Développé, validation fonctionnelle en attente |
 | 2026-12-20 | Mandat « Nutrition intelligente » (V1.2.2 AI Food Exchange + V1.2.3 Personal Food Library) reçu. Publication Nutrition reportée après les fêtes (cible : fin du bloc Organisation familiale, V1.2.4). V1.2.2 développée en `1.2.2-rc.1` (choix NI-01 à NI-10), V1.2.3 en `1.2.3-rc.1` (choix NI-11 à NI-20). Validation iPhone : BUG-NUT-001 (persistance) et GAP-NUT-001 (exportations introuvables), corrigés en `1.2.3-rc.2` (NI-21). | Développé, validation fonctionnelle en attente |
+| 2026-12-21 | Validation fonctionnelle de la `1.2.3-rc.4` sur iPhone par l'utilisatrice : fonctionnelle ; **bloc « Nutrition intelligente » approuvé pour poursuivre le développement** (pas de publication Nutrition sur `main`). Mandat **V1.2.4 « Organisation familiale »** reçu (choix OF-01 à OF-13, § 3 sexies). Décisions **CORP-01 à CORP-08** (§ 3 quinquies, V1.2.7), **principe directeur PD-01**, **feuille de route révisée** (V1.2.7 = simplification du suivi corporel et pesée hebdomadaire, remplace l'enrichissement de la composition corporelle). | Validée |
 | 2026-12-20 | Revue de ChatGPT : **DEC-01** (bilan 1.9, option A de P-NI-22), **DEC-02** (correctif de fuseau horaire des tests sur `main`), **DEC-03** (bilan 1.9 dans le bloc avant la V1.2.4), **DEC-04** (documentation, aperçu ; pas de V1.2.4 ni de publication Nutrition sans autorisation). | Validée |
 | 2026-12-20 | V1.1.6 intégrée à la branche Nutrition (`1.2.3-rc.3`). Audit des échanges nutritionnels : un manque (journal de la semaine sans programme), proposition **P-NI-22** soumise avec son analyse d'impacts, non développée. | En attente |
 | 2026-12-20 | Correctif `1.1.6-rc.1` (BUG-NUT-001, icône du dimanche) validé par l'utilisatrice sur son iPhone ; sauvegarde complète faite ; **publication de la V1.1.6 stable autorisée** (fusion dans `main`, étiquette `v1.1.6`), puis intégration de la 1.1.6 dans la branche Nutrition. | Validée |

@@ -87,7 +87,7 @@ function Routed() {
       case 'extraQuick': return <ExtraQuickScreen key={top.logId || 'new'} date={top.date} logId={top.logId} />;
       case 'extraEdit': return <ExtraEditScreen key={(top.logId || '') + (top.fromSessionId || '') + (top.fromLogId || '')} date={top.date} logId={top.logId} fromSessionId={top.fromSessionId} fromLogId={top.fromLogId} />;
       case 'extraDuplicate': return <ExtraDuplicateScreen date={top.date} />;
-      case 'nutritionRecipe': return <RecipeScreen planRecordId={top.planRecordId} recipeId={top.recipeId} />;
+      case 'nutritionRecipe': return <RecipeScreen key={(top.mealId || '') + (top.recipeId || top.libraryId || '')} planRecordId={top.planRecordId} recipeId={top.recipeId} libraryId={top.libraryId} mealId={top.mealId} />;
       case 'importNutrition': return <ImportNutritionScreen />;
       case 'nutritionAnalyses': return <AnalysesScreen key={(top.select || []).join(',')} select={top.select} />;
       case 'nutritionLibrary': return <LibraryScreen key={top.pick ? `pick:${top.pick.date}` : 'browse'} pick={top.pick} />;

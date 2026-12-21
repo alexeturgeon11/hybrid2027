@@ -96,6 +96,7 @@ ok('N6', 'Repas dans les bonnes journées', allRight && /Omelette/.test(tue) && 
 
 /* ============ N7. Recettes accessibles ============ */
 // Pastilles de recettes : grille de 2, sans flèche, icône Repas/Collation déduite des repas qui les utilisent.
+await pg.getByRole('tab', { name: 'Recettes', exact: true }).click(); await pg.waitForTimeout(150); // V1.2.4 : recettes dans la pastille Recettes
 const tile = pg.locator('[data-recipe="r-poulet-citron"]');
 await tile.scrollIntoViewIfNeeded();
 const tileInfo = await tile.evaluate((el) => ({ kinds: el.querySelector('[data-recipe-kinds]')?.getAttribute('data-recipe-kinds') || '', svgs: el.querySelectorAll('svg').length, w: el.getBoundingClientRect().width, gw: el.parentElement.getBoundingClientRect().width, text: el.innerText }));

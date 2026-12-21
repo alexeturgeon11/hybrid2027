@@ -231,7 +231,7 @@ ok('L11', 'Repas analysé : enregistrement proposé (jamais automatique), puis a
   '(rien n’est ajouté avant le choix de l’utilisatrice ; formulaire prérempli et modifiable ; plus de proposition une fois enregistré)');
 
 /* ============ L12. Recette d'un menu importé → bibliothèque, sans doublon ============ */
-await h.tab('Nutrition'); await h.sub('Menus'); await pg.locator('[data-recipe="r-poulet-citron"]').click(); await pg.waitForSelector('[data-recipe-screen]');
+await h.tab('Nutrition'); await h.sub('Menus'); await h.sub('Recettes'); await pg.locator('[data-recipe="r-poulet-citron"]').click(); await pg.waitForSelector('[data-recipe-screen]');
 await pg.locator('[data-recipe-to-library]').click(); await pg.waitForSelector('[data-recipe-in-library]');
 const n12 = (await lib()).length; const rEntry = (await lib()).find((e) => e.sourceRef?.endsWith(':r-poulet-citron'));
 const rMenu = example.plan.recipes.find((r) => r.id === 'r-poulet-citron');

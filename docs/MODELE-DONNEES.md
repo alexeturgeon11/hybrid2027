@@ -127,3 +127,16 @@ Règles :
 ## Bilans sans programme (bilan 1.9, `1.2.3-rc.4`)
 
 Store `reviews` inchangé (aucune migration). Un bilan de semaine civile, sans programme, a l'identifiant `calendar:<lundi>` (`programId` = '', `weekNumber` = 0) et le champ facultatif `weekStart` (lundi). Les bilans de programme gardent l'identifiant `<programId>:w<n>`. Les deux sont sauvegardés et restaurés comme avant (sauvegarde 1.4).
+
+## Organisation familiale (V1.2.4, `1.2.4-rc.1`)
+
+Aucune migration (base v9) ; champs **facultatifs** ajoutés aux stores existants, sauvegardés et restaurés tels quels (sauvegarde 1.4) :
+
+| Store | Champ | Sens |
+|---|---|---|
+| `nutritionMeals` | `preparedServings` | Portions préparées choisies pour ce repas (rendement). Absent = portions servies + réservées. N'influence jamais `personalServings` ni les valeurs personnelles. |
+| `nutritionMeals` | `libraryRecipe` | `{ entryId, version }` : recette de `foodLibrary` utilisée (ajout ou remplacement). |
+| `nutritionMeals` | `changes[].kind` | Nouveaux types : `replace`, `yield`, `household`, `leftover`. |
+| `nutritionPlans` | `grocery` | Liste d'épicerie du menu : `lines[]` (clé, nom, quantité en g, ml ou unités, affichage arrondi, rayon, sources, `checked`, `changed`), `incomplete[]`, `leftoverMeals`, `hash` des besoins, dates de création et d'actualisation. Une liste par menu ; pas d'inventaire. |
+
+Une version antérieure de l'application ignore ces champs sans erreur.

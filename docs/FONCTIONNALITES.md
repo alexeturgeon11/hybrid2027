@@ -114,6 +114,12 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Composition corporelle : saisie manuelle, import CSV (en-têtes RENPHO et français reconnus), moyennes mensuelles, avertissement sur les estimations par impédancemétrie
 - Références : VO2 max, compétitions, tests, physio, santé, marquage « sensible »
 
+**Nutrition › Menus : organisation familiale** (branche Nutrition, `1.2.4-rc.1`)
+- Pastilles **Menu · Recettes · Épicerie** ; le Journal reste l’écran par défaut
+- Fiche d’un repas : **préparation familiale** (portions préparées, servies, réservées) distincte de ma portion ; **restants** reliés au repas d’origine, utilisation modifiable ; incohérences signalées sans blocage ; **remplacer** par une recette du menu ou de ma bibliothèque
+- Recettes : ingrédients recalculés selon les portions à préparer, instructions, temps, conservation, congélation, valeurs par portion et recette complète ; recettes de ma bibliothèque planifiables
+- **Liste d’épicerie** : tous les repas et collations, quantités familiales, restants comptés une fois, consolidation, rayons, cases « déjà disponible ou acheté », liste conservée jusqu’à une actualisation manuelle, impression ou PDF, copie en texte ; aucun inventaire
+
 **Coaching**
 - Bilan hebdomadaire complet (séances, volume, durée, RPE prévu vs réel, énergie, sommeil, stress, charge mentale, récupération musculaire, douleurs, charges, course, HRV et FC au repos par rapport à votre référence, comparaison avec les 3 semaines précédentes, commentaires)
 - Génération automatique à l’ouverture de l’app à partir du dimanche (bilan provisoire en cours de semaine)

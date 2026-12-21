@@ -25,18 +25,24 @@ import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoE
 import { analysisQueue } from '../logic/foodAnalysis';
 import { RecentSheet, SaveToLibraryButton } from './NutritionLibrary';
 import { addMenuRecipe, libraryEntryForRecipe } from '../logic/foodLibrary';
+import { FamilyPrepCard, GroceryView, RecipesView, ReplaceEditor } from './NutritionFamily';
+import { libraryRecipes, preparationOf } from '../logic/family';
+export { RecipeScreen } from './NutritionFamily';
 
 /* ------------------------------ État de l'onglet ------------------------------ */
 
 export type NutritionSpace = 'journal' | 'menus' | 'body';
-let ns = { space: 'journal' as NutritionSpace, date: todayISO(), planId: undefined as string | undefined };
+/** V1.2.4 (NUT-04) : pastilles de Nutrition › Menus. */
+export type MenuPill = 'menu' | 'recipes' | 'grocery';
+const MENU_PILLS: [MenuPill, string][] = [['menu', 'Menu'], ['recipes', 'Recettes'], ['grocery', 'Épicerie']];
+let ns = { space: 'journal' as NutritionSpace, date: todayISO(), planId: undefined as string | undefined, menuView: 'menu' as MenuPill };
 const nl = new Set<() => void>(); let nrev = 0;
 const nemit = () => { nrev++; nl.forEach((f) => f()); };
 function useNS() { useSyncExternalStore((cb) => { nl.add(cb); return () => { nl.delete(cb); }; }, () => nrev); return ns; }
 const setNS = (p: Partial<typeof ns>) => { ns = { ...ns, ...p }; nemit(); };
 /** Ouvre l'onglet Nutrition sur un espace (raccourcis d'Aujourd'hui, de Coaching et de l'import). */
-export function openNutrition(space: NutritionSpace = 'journal', opts: { date?: ISODate; planId?: string } = {}) {
-  ns = { ...ns, space, date: opts.date || (space === 'journal' ? todayISO() : ns.date), planId: opts.planId ?? ns.planId }; nemit();
+export function openNutrition(space: NutritionSpace = 'journal', opts: { date?: ISODate; planId?: string; menuView?: MenuPill } = {}) {
+  ns = { ...ns, space, date: opts.date || (space === 'journal' ? todayISO() : ns.date), planId: opts.planId ?? ns.planId, menuView: opts.menuView || (space === 'menus' ? 'menu' : ns.menuView) }; nemit();
   resetTo('nutrition');
 }
 
@@ -114,15 +120,17 @@ function profileText(plan: NutritionPlanRecord | undefined, date: ISODate): stri
 }
 
 /** Ligne d'un repas dans le menu de la semaine (planification). */
-function MealRow({ m, plan, showDay }: { m: PlannedMealRecord; plan?: NutritionPlanRecord; showDay?: boolean }) {
+export function MealRow({ m, plan, showDay }: { m: PlannedMealRecord; plan?: NutritionPlanRecord; showDay?: boolean }) {
   const t = mealTotals(m);
+  const prep = preparationOf(m, plan);
+  const fam = prep.kind === 'prepared' && (m.household || m.preparedServings !== undefined) ? ` · préparé : ${fmtServings(prep.prepared)}` : '';
   return (
     <button className="meal-row" data-meal={m.id} data-meal-source={m.sourceMealId || ''} data-category={m.category} onClick={() => openMeal(m.id)}>
       <span className="meal-when">{m.time || '—'}</span>
       <span className="grow" style={{ minWidth: 0 }}>
         <span className="meal-cat">{categoryLabel(m.category)}{showDay ? ` · ${formatDayShort(m.date)}` : ''}</span>
         <b className="clamp2">{m.name}</b>
-        <span className="xs muted">{servingsText(m, plan)}{m.leftoverFrom ? ' · restants' : ''}{m.household?.servingsServed ? ' · repas familial' : ''}</span>
+        <span className="xs muted">{servingsText(m, plan)}{fam}{m.leftoverFrom ? ' · restants' : ''}{m.household?.servingsServed ? ' · repas familial' : ''}{prep.warnings.length ? <span data-row-warning title={prep.warnings[0]}> · <Icon name="warn" size={12} /></span> : null}</span>
       </span>
       <span className="meal-kcal num" data-meal-kcal={t.kcal.value ?? 'null'}>{t.kcal.value === null ? <span className="muted xs">kcal ?</span> : <>{Math.round(t.kcal.value)}<small> kcal{t.kcal.unknown ? '+?' : ''}</small></>}</span>
     </button>
@@ -134,7 +142,7 @@ function MealRow({ m, plan, showDay }: { m: PlannedMealRecord; plan?: NutritionP
 export function NutritionScreen() {
   const s = useNS();
   useData();
-  const pick = (space: NutritionSpace) => { setNS({ space }); window.scrollTo(0, 0); };
+  const pick = (space: NutritionSpace) => { setNS(space === 'menus' && s.space !== 'menus' ? { space, menuView: 'menu' } : { space }); window.scrollTo(0, 0); };
   return (
     <div className="screen" data-nutrition-screen data-nutrition-space={s.space}>
       <div className="topbar">
@@ -334,10 +342,29 @@ function JournalRow({ e, plan, loggable }: { e: ReturnType<typeof dayJournal>['e
 
 /* ------------------------------ Menus ------------------------------ */
 
+/** Menu affiché : choisi, sinon celui du jour, sinon le prochain, sinon le plus récent. */
+function shownPlan(planId?: string): NutritionPlanRecord | undefined {
+  const today = todayISO();
+  const plans = plansSorted();
+  const def = planId && plans.some((p) => p.id === planId) ? planId : (planForDate(today)?.id || plans.filter((p) => !p.supersededBy && planPhase(p, today) === 'upcoming').sort((a, b) => a.startDate.localeCompare(b.startDate))[0]?.id || plans[0]?.id);
+  return plans.find((p) => p.id === def) || plans[0];
+}
+
 function MenusSpace() {
   const data = useData();
+  const s = useNS();
   if (!data.nutritionPlans.length) return <NutritionEmpty />;
-  return <MenuView />;
+  const plan = shownPlan(s.planId);
+  return (
+    <div data-menu-view={s.menuView}>
+      <div className="seg mb12" role="tablist" aria-label="Menu, recettes et épicerie" data-menu-pills>
+        {MENU_PILLS.map(([k, l]) => <button key={k} role="tab" aria-selected={s.menuView === k} className={s.menuView === k ? 'on' : ''} data-menu-pill={k} onClick={() => { setNS({ menuView: k }); window.scrollTo(0, 0); }}>{l}</button>)}
+      </div>
+      {s.menuView === 'menu' && <MenuView />}
+      {s.menuView === 'recipes' && plan && <RecipesView plan={plan} />}
+      {s.menuView === 'grocery' && plan && <GroceryView plan={plan} />}
+    </div>
+  );
 }
 
 function MenuView() {
@@ -345,8 +372,8 @@ function MenuView() {
   const s = useNS();
   const today = todayISO();
   const plans = plansSorted();
-  const def = s.planId && plans.some((p) => p.id === s.planId) ? s.planId : (planForDate(today)?.id || plans.filter((p) => !p.supersededBy && planPhase(p, today) === 'upcoming').sort((a, b) => a.startDate.localeCompare(b.startDate))[0]?.id || plans[0]?.id);
-  const plan = data.nutritionPlans.find((p) => p.id === def) || plans[0];
+  const plan = shownPlan(s.planId);
+  void data;
   if (!plan) return null;
   const setPid = (id: string | undefined) => setNS({ planId: id });
   const phase = planPhase(plan, today);
@@ -393,32 +420,7 @@ function MenuView() {
         </div>
       )}
 
-      <div className="section" data-recipes>
-        <div className="section-title"><h3>Recettes du menu ({plan.content.recipes.length})</h3></div>
-        {plan.content.recipes.length ? (
-          <div className="recipe-grid">
-            {plan.content.recipes.map((r) => {
-              const kinds = recipeKinds(meals.filter((m) => m.recipeId === r.id).map((m) => m.category));
-              const time = [r.prepMin, r.cookMin].some((x) => typeof x === 'number') ? `${(r.prepMin || 0) + (r.cookMin || 0)} min` : null;
-              return (
-                <button key={r.id} className="recipe-tile" data-recipe={r.id} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, recipeId: r.id })}>
-                  {kinds.length > 0 && (
-                    <span className="recipe-kinds" data-recipe-kinds={kinds.join(' ')}>
-                      {kinds.map((k) => <span key={k} title={k === 'meal' ? 'Repas' : 'Collation'} aria-label={k === 'meal' ? 'Repas' : 'Collation'}><Icon name={k === 'meal' ? 'meal' : 'apple'} /></span>)}
-                    </span>
-                  )}
-                  <b className="recipe-name">{r.name}</b>
-                  <span className="recipe-meta xs muted">
-                    {time && <span>{time}</span>}
-                    <span>{fmtServings(r.servings)} portion{r.servings > 1 ? 's' : ''}</span>
-                    <span>{fmtValue(r.perServing.kcal, 'kcal')} / portion</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : <div className="card tight"><p className="small muted">Ce menu ne contient pas de recette.</p></div>}
-      </div>
+      <button className="btn sm block ghost mt12" data-goto-recipes onClick={() => setNS({ menuView: 'recipes' })}><Icon name="list" /> Recettes du menu ({plan.content.recipes.length}) ›</button>
 
       <div className="section" data-plan-list>
         <div className="section-title"><h3>Tous les menus</h3></div>
@@ -456,13 +458,13 @@ function MenuView() {
 type SheetState =
   | { kind: 'meal'; id: string }
   | { kind: 'log'; draft: MealConsumptionRecord; isNew: boolean }
-  | { kind: 'add'; planRecordId: string; date: ISODate }
+  | { kind: 'add'; planRecordId: string; date: ISODate; libraryId?: string }
   | { kind: 'spontaneous'; date: ISODate; photoFirst?: boolean }
   | { kind: 'choice'; date: ISODate }
   | { kind: 'recent'; date: ISODate };
 let sheetSet: ((s: SheetState | null) => void) | null = null;
 export function openMeal(id: string) { sheetSet?.({ kind: 'meal', id }); }
-export function openAdd(planRecordId: string, date: ISODate) { sheetSet?.({ kind: 'add', planRecordId, date }); }
+export function openAdd(planRecordId: string, date: ISODate, libraryId?: string) { sheetSet?.({ kind: 'add', planRecordId, date, libraryId }); }
 function openSpontaneous(date: ISODate, photoFirst = false) { sheetSet?.({ kind: 'spontaneous', date, photoFirst }); }
 /** Ajout rapide (V1.2.3) : bibliothèque, repas récent, description libre ou photo. */
 function openAddChoice(date: ISODate) { sheetSet?.({ kind: 'choice', date }); }
@@ -478,7 +480,7 @@ export function MealSheetHost() {
   const close = () => set(null);
   if (s.kind === 'meal') return <MealSheet id={s.id} onClose={close} />;
   if (s.kind === 'log') return <LogSheet initial={s.draft} isNew={s.isNew} onClose={close} />;
-  if (s.kind === 'add') return <AddMealSheet planRecordId={s.planRecordId} date={s.date} onClose={close} />;
+  if (s.kind === 'add') return <AddMealSheet planRecordId={s.planRecordId} date={s.date} libraryId={s.libraryId} onClose={close} />;
   if (s.kind === 'choice') return <AddChoiceSheet date={s.date} onClose={close} onPick={(k) => {
     if (k === 'library') { close(); go({ name: 'nutritionLibrary', pick: { date: s.date } }); }
     else if (k === 'recent') set({ kind: 'recent', date: s.date });
@@ -512,7 +514,7 @@ function AddChoiceSheet({ date, onClose, onPick }: { date: ISODate; onClose: () 
 function MealSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const data = useData();
   const m = data.nutritionMeals.find((x) => x.id === id);
-  const [mode, setMode] = useState<'detail' | 'move' | 'swap' | 'portion'>('detail');
+  const [mode, setMode] = useState<'detail' | 'move' | 'swap' | 'portion' | 'replace'>('detail');
   const [servings, setServ] = useState<number>(m?.personalServings ?? 1);
   const [moveDate, setMoveDate] = useState<ISODate | undefined>(m?.date);
   const [moveCat, setMoveCat] = useState<MealCategory | undefined>(m?.category);
@@ -573,10 +575,11 @@ function MealSheet({ id, onClose }: { id: string; onClose: () => void }) {
               <PortionBreakdown m={m} plan={plan} recipe={r} leftoverTargets={leftoverTargets} />
               {leftoverSource && <p className="small muted mt8" data-leftover-from>Restants du repas « {leftoverSource.name} » ({formatDayShort(leftoverSource.date)}).</p>}
             </div>
+            <FamilyPrepCard m={m} plan={plan} />
             {(m.items || []).length > 0 && (
               <div className="card tight mt12"><div className="small bold mb8">Aliments</div>{m.items!.map((it, i) => <p key={i} className="small">• {it.name}{typeof it.quantity === 'number' ? ` — ${it.quantity}${it.unit ? ` ${it.unit}` : ''}` : ''} <span className="muted">({fmtValue(it.values.kcal, 'kcal')})</span></p>)}</div>
             )}
-            {r && <button className="btn block mt12" data-open-recipe onClick={() => { onClose(); go({ name: 'nutritionRecipe', planRecordId: m.planRecordId, recipeId: r.id }); }}><Icon name="list" /> Voir la recette</button>}
+            {(r || m.libraryRecipe) && <button className="btn block mt12" data-open-recipe onClick={() => { onClose(); go(r ? { name: 'nutritionRecipe', planRecordId: m.planRecordId, recipeId: r.id, mealId: m.id } : { name: 'nutritionRecipe', planRecordId: m.planRecordId, libraryId: m.libraryRecipe!.entryId, mealId: m.id }); }}><Icon name="list" /> Voir la recette</button>}
             {m.notes && <p className="small muted mt12">{m.notes}</p>}
             <details className="mt12" data-planning open={!loggable}>
               <summary className="small bold" style={{ color: 'var(--sage-d)' }}>Modifier la planification ›</summary>
@@ -586,8 +589,9 @@ function MealSheet({ id, onClose }: { id: string; onClose: () => void }) {
                   <button className="btn sm" disabled={locked} onClick={() => setMode('portion')}><Icon name="edit" /> Portion prévue</button>
                   <button className="btn sm" disabled={locked} onClick={() => setMode('move')}><Icon name="calendar" /> Déplacer</button>
                   <button className="btn sm" disabled={locked} onClick={() => setMode('swap')}><Icon name="swap" /> Interchanger</button>
+                  <button className="btn sm" disabled={locked} data-open-replace onClick={() => setMode('replace')}><Icon name="edit" /> Remplacer</button>
                   <button className="btn sm" disabled={locked || !dates.includes(addDays(m.date, 1))} onClick={() => run(() => postponeMeal(m.id), 'Repas reporté au lendemain')}><Icon name="history" /> Reporter</button>
-                  <button className="btn sm danger" disabled={locked} style={{ gridColumn: 'span 2' }} onClick={() => run(async () => { await removeMeal(m.id); }, 'Repas retiré du menu')}><Icon name="trash" /> Retirer du menu</button>
+                  <button className="btn sm danger" disabled={locked} onClick={() => run(async () => { await removeMeal(m.id); }, 'Repas retiré du menu')}><Icon name="trash" /> Retirer du menu</button>
                 </div>
               ) : <button className="btn block mt8" onClick={() => run(() => restoreMeal(m.id), 'Repas rétabli')}>Rétablir dans le menu</button>}
             </details>
@@ -620,6 +624,8 @@ function MealSheet({ id, onClose }: { id: string; onClose: () => void }) {
           </div>
         )}
 
+        {mode === 'replace' && <ReplaceEditor m={m} plan={plan} onDone={() => setMode('detail')} />}
+
         {mode === 'swap' && (
           <div className="card tight mt12" data-swap-editor>
             <div className="small bold mb8">Interchanger avec…</div>
@@ -639,6 +645,8 @@ function MealSheet({ id, onClose }: { id: string; onClose: () => void }) {
 /** Répartition explicite des portions d'un repas (moi, autres membres, restants). */
 function PortionBreakdown({ m, plan, recipe, leftoverTargets }: { m: PlannedMealRecord; plan?: NutritionPlanRecord; recipe?: Recipe; leftoverTargets: PlannedMealRecord[] }) {
   const mine = m.personalServings ?? 1;
+  const prep = preparationOf(m, plan);
+  const made = prep.kind === 'prepared' ? prep.prepared : recipe?.servings ?? 0;
   const others = m.household?.portions || [];
   const left = m.household?.leftoverServings;
   return (
@@ -648,7 +656,7 @@ function PortionBreakdown({ m, plan, recipe, leftoverTargets }: { m: PlannedMeal
           <tr data-personal-servings={mine}><th>Moi</th><td><b>{fmtServings(mine)}</b> portion{mine > 1 ? 's' : ''}{m.originalServings !== undefined && m.originalServings !== m.personalServings ? <span className="muted xs"> (menu : {fmtServings(m.originalServings)})</span> : null}</td></tr>
           {others.map((p) => <tr key={p.memberId} data-member-portion={p.memberId}><th>{memberLabel(plan, p.memberId)}</th><td>{fmtServings(p.servings)} portion{p.servings > 1 ? 's' : ''}</td></tr>)}
           {left !== undefined && <tr data-leftover-servings><th>Restants</th><td>{fmtServings(left)} portion{left > 1 ? 's' : ''}{leftoverTargets.length ? <span className="muted xs"> → {leftoverTargets.map((x) => `${categoryLabel(x.category)} du ${formatDayShort(x.date)}`).join(', ')}</span> : null}</td></tr>}
-          {recipe && <tr className="total"><th>Recette</th><td>{fmtServings(recipe.servings)} portion{recipe.servings > 1 ? 's' : ''} préparée{recipe.servings > 1 ? 's' : ''}{recipe.totalQuantity ? <span className="muted xs"> ({recipe.totalQuantity.amount} {recipe.totalQuantity.unit})</span> : null}</td></tr>}
+          {recipe && prep.kind !== 'leftover' && <tr className="total" data-prepared-row={made}><th>Recette</th><td>{fmtServings(made)} portion{made > 1 ? 's' : ''} préparée{made > 1 ? 's' : ''}{made !== recipe.servings ? <span className="muted xs"> (rendement d’origine : {fmtServings(recipe.servings)})</span> : recipe.totalQuantity ? <span className="muted xs"> ({recipe.totalQuantity.amount} {recipe.totalQuantity.unit})</span> : null}</td></tr>}
         </tbody>
       </table>
       {m.household?.servingsServed !== undefined && <p className="xs muted mt8" data-household-served>Repas familial : {fmtServings(m.household.servingsServed)} portion{m.household.servingsServed > 1 ? 's' : ''} servie{m.household.servingsServed > 1 ? 's' : ''}.</p>}
@@ -847,10 +855,11 @@ function valuesSourceText(m: PlannedMealRecord): string {
   return `${src ? NUTRITION_SOURCE_LABELS[src] : 'Provenance inconnue'} · ${basis}. Valeurs estimées, pas observées.`;
 }
 
-function AddMealSheet({ planRecordId, date, onClose }: { planRecordId: string; date: ISODate; onClose: () => void }) {
+function AddMealSheet({ planRecordId, date, libraryId, onClose }: { planRecordId: string; date: ISODate; libraryId?: string; onClose: () => void }) {
   const data = useData();
   const plan = data.nutritionPlans.find((p) => p.id === planRecordId);
-  const [recipeId, setRecipeId] = useState<string>('');
+  const [recipeId, setRecipeId] = useState<string>(libraryId ? `lib:${libraryId}` : '');
+  const lib = libraryRecipes();
   const [name, setName] = useState('');
   const [cat, setCat] = useState<MealCategory>('snack_pm');
   const [time, setTime] = useState('');
@@ -861,8 +870,8 @@ function AddMealSheet({ planRecordId, date, onClose }: { planRecordId: string; d
     <Sheet title="Ajouter un repas prévu" onClose={onClose}>
       <div data-add-meal>
         <div className="field"><label>Journée</label><select value={d} onChange={(e: any) => setD(e.target.value)}>{activeDatesOf(plan).map((x) => <option key={x} value={x}>{formatDayShort(x)}</option>)}</select></div>
-        <div className="field"><label>Recette du menu (réutiliser)</label>
-          <select value={recipeId} data-add-recipe onChange={(e: any) => setRecipeId(e.target.value)}><option value="">— Aucune (nom libre) —</option>{plan.content.recipes.map((r: Recipe) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+        <div className="field"><label>Recette (menu ou ma bibliothèque)</label>
+          <select value={recipeId} data-add-recipe onChange={(e: any) => setRecipeId(e.target.value)}><option value="">— Aucune (nom libre) —</option><optgroup label="Recettes du menu">{plan.content.recipes.map((r: Recipe) => <option key={r.id} value={r.id}>{r.name}</option>)}</optgroup>{lib.length > 0 && <optgroup label="Ma bibliothèque">{lib.map((e) => <option key={e.id} value={`lib:${e.id}`}>{e.name}</option>)}</optgroup>}</select>
         </div>
         {!recipeId && <div className="field"><label>Nom du repas</label><input value={name} data-add-name onChange={(e: any) => setName(e.target.value)} placeholder="ex. Yogourt grec et petits fruits" /></div>}
         <div className="grid2 mt12">
@@ -872,7 +881,7 @@ function AddMealSheet({ planRecordId, date, onClose }: { planRecordId: string; d
         <div className="field"><label>Ma portion</label><input type="number" inputMode="decimal" step="0.25" min="0.05" value={serv} onChange={(e: any) => setServ(Number(e.target.value))} /></div>
         {!recipeId && <p className="xs muted mt8">Sans recette, les valeurs restent « non renseignées » (rien n’est inventé).</p>}
         <div className="btn-row mt16"><button className="btn" onClick={onClose}>Annuler</button><button className="btn primary" data-confirm-add onClick={async () => {
-          try { await addMeal(planRecordId, { date: d, category: cat, time: time || undefined, name, recipeId: recipeId || undefined, servings: serv }); toast('Repas ajouté au menu'); onClose(); } catch (e: any) { toast(e.message); }
+          try { const isLib = recipeId.startsWith('lib:'); await addMeal(planRecordId, { date: d, category: cat, time: time || undefined, name, recipeId: !isLib && recipeId ? recipeId : undefined, libraryId: isLib ? recipeId.slice(4) : undefined, servings: serv }); toast('Repas ajouté au menu'); onClose(); } catch (e: any) { toast(e.message); }
         }}>Ajouter</button></div>
       </div>
     </Sheet>
@@ -883,63 +892,22 @@ function AddMealSheet({ planRecordId, date, onClose }: { planRecordId: string; d
 
 /** Repas ou collation, déduit des repas prévus qui utilisent la recette (une recette n'a pas de type en soi). */
 const SNACK_CATEGORIES: MealCategory[] = ['snack_am', 'snack_pm', 'snack_evening', 'pre_workout', 'during_workout'];
-function recipeKinds(cats: MealCategory[]): ('meal' | 'snack')[] {
+export function recipeKinds(cats: MealCategory[]): ('meal' | 'snack')[] {
   const out: ('meal' | 'snack')[] = [];
   if (cats.some((c) => !SNACK_CATEGORIES.includes(c))) out.push('meal');
   if (cats.some((c) => SNACK_CATEGORIES.includes(c))) out.push('snack');
   return out;
 }
 
-export function RecipeScreen({ planRecordId, recipeId }: { planRecordId: string; recipeId: string }) {
-  const data = useData();
-  const plan = data.nutritionPlans.find((p) => p.id === planRecordId);
-  const r = recipeOf(plan, recipeId);
-  if (!plan || !r) return <div className="screen full"><TopBar title="Recette" onBack={back} /><Banner kind="warn">Recette introuvable.</Banner></div>;
-  const uses = mealsOfPlan(plan.id).filter((m) => m.recipeId === r.id);
-  return (
-    <div className="screen full" data-recipe-screen={r.id}>
-      <TopBar title="Recette" onBack={back} />
-      <h1 style={{ fontSize: 24 }}>{r.name}</h1>
-      {r.description && <p className="muted mt8">{r.description}</p>}
-      <div className="card tight mt12">
-        <div className="grid3">
-          <div className="stat"><div className="v" data-recipe-servings={r.servings}>{fmtServings(r.servings)}</div><div className="l">portions préparées</div></div>
-          <div className="stat"><div className="v">{typeof r.prepMin === 'number' ? r.prepMin : '—'}<small>min</small></div><div className="l">préparation</div></div>
-          <div className="stat"><div className="v">{typeof r.cookMin === 'number' ? r.cookMin : '—'}<small>min</small></div><div className="l">cuisson</div></div>
-        </div>
-        {r.totalQuantity && <p className="xs muted mt8">Quantité totale : {r.totalQuantity.amount} {r.totalQuantity.unit}</p>}
-      </div>
-      <div className="section"><div className="section-title"><h3>Valeurs par portion</h3></div>
-        <div className="card tight" data-recipe-per-serving>
-          <MacroGrid totals={valuesToTotals(r.perServing)} />
-          <p className="xs muted mt8">{NUTRITION_SOURCE_LABELS[r.perServing.source]} · valeurs estimées.</p>
-          {r.total && <p className="xs muted mt8" data-recipe-total>Recette entière : {fmtValue(r.total.kcal, 'kcal')} · P {fmtValue(r.total.proteinG, 'g')} · G {fmtValue(r.total.carbsG, 'g')} · L {fmtValue(r.total.fatG, 'g')}</p>}
-        </div>
-      </div>
-      <div className="section"><div className="section-title"><h3>Ingrédients ({r.ingredients.length})</h3></div>
-        <div className="card tight">{r.ingredients.map((g, i) => <p key={i} className="small" style={{ padding: '3px 0' }}>• {typeof g.quantity === 'number' ? <b>{String(g.quantity).replace('.', ',')}{g.unit ? ` ${g.unit}` : ''} </b> : null}{g.name}{g.note ? <span className="muted"> ({g.note})</span> : null}</p>)}{!r.ingredients.length && <p className="small muted">Non précisés.</p>}</div>
-      </div>
-      <div className="section"><div className="section-title"><h3>Préparation</h3></div>
-        <div className="card tight">{r.instructions.length ? <ol className="small" style={{ paddingLeft: 18, margin: 0 }}>{r.instructions.map((s, i) => <li key={i} style={{ padding: '3px 0' }}>{s}</li>)}</ol> : <p className="small muted">Non précisée.</p>}</div>
-      </div>
-      {r.storage && <div className="section"><div className="section-title"><h3>Conservation et restants</h3></div><div className="card tight small">{r.storage}</div></div>}
-      <RecipeLibraryLink plan={plan} r={r} />
-      <div className="section"><div className="section-title"><h3>Repas prévus avec cette recette ({uses.length})</h3></div>
-        <div className="card tight">{uses.length ? uses.map((m) => <MealRow key={m.id} m={m} plan={plan} showDay />) : <p className="small muted">Aucun repas ne l’utilise actuellement.</p>}</div>
-      </div>
-    </div>
-  );
-}
-
 /** Recette d'un menu → bibliothèque personnelle (jamais automatique ; sans doublon). */
-function RecipeLibraryLink({ plan, r }: { plan: NutritionPlanRecord; r: Recipe }) {
+export function RecipeLibraryLink({ plan, r }: { plan: NutritionPlanRecord; r: Recipe }) {
   useData();
   const ex = libraryEntryForRecipe(plan, r);
   if (ex) return <button className="btn sm block ghost mt12" data-recipe-in-library={ex.id} onClick={() => go({ name: 'libraryEntry', id: ex.id })}><Icon name="book" /> Dans ma bibliothèque ›</button>;
   return <button className="btn sm block mt12" data-recipe-to-library onClick={async () => { try { await addMenuRecipe(plan, r); toast('Recette ajoutée à ma bibliothèque'); } catch (e: any) { toast(e.message); } }}><Icon name="book" /> Ajouter à ma bibliothèque</button>;
 }
 
-function valuesToTotals(v: Recipe['perServing']): Totals {
+export function valuesToTotals(v: Recipe['perServing']): Totals {
   return mealTotals({ mealValues: v, personalServings: 1, originalServings: 1 });
 }
 

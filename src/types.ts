@@ -780,8 +780,43 @@ export interface NutritionPlanRecord {
   /** Plan entièrement remplacé par une version plus récente (conservé dans l'historique). */
   supersededBy?: string;
   history?: { at: ISODateTime; change: string }[];
+  /** V1.2.4 : liste d'épicerie du menu, conservée telle quelle jusqu'à une actualisation manuelle (pas d'inventaire permanent). */
+  grocery?: GroceryList;
   isDemo?: boolean;
   updatedAt: ISODateTime;
+}
+
+/* ----------------------------- Organisation familiale (v1.2.4) ----------------------------- */
+
+export type GroceryCategory = 'produce' | 'protein' | 'dairy' | 'bakery' | 'pantry' | 'spices' | 'frozen' | 'other';
+export const GROCERY_CATEGORIES: GroceryCategory[] = ['produce', 'protein', 'dairy', 'bakery', 'pantry', 'spices', 'frozen', 'other'];
+export const GROCERY_CATEGORY_LABELS: Record<GroceryCategory, string> = {
+  produce: 'Fruits et légumes', protein: 'Viandes, poissons et œufs', dairy: 'Produits laitiers', bakery: 'Boulangerie',
+  pantry: 'Épicerie sèche et conserves', spices: 'Épices et condiments', frozen: 'Surgelés', other: 'Autres',
+};
+/** Ligne de la liste d'épicerie : un ingrédient consolidé (même nom, unités compatibles). quantity null = quantité non précisée (jamais 0). */
+export interface GroceryLine {
+  key: string;                   // nom normalisé + famille d'unités
+  name: string;
+  quantity: number | null;       // dans l'unité de base de la famille (g, ml, unité) ou l'unité d'origine
+  unit?: string;
+  family: 'mass' | 'volume' | 'count' | 'other' | 'none';
+  display: string;               // quantité arrondie pour les courses (« 1,05 kg », « 3 unités »)
+  unknownQty?: number;           // nombre de recettes où la quantité n'est pas précisée
+  mixedUnits?: boolean;          // même ingrédient dans des unités incompatibles : lignes séparées
+  category: GroceryCategory;
+  sources: string[];             // recettes ou repas d'origine
+  checked?: boolean;             // déjà disponible ou acheté
+  changed?: 'new' | 'quantity';  // depuis la dernière actualisation
+}
+export interface GroceryList {
+  generatedAt: ISODateTime;
+  refreshedAt?: ISODateTime;
+  hash: string;                  // empreinte des besoins au moment de la génération (détection d'une liste désuète)
+  lines: GroceryLine[];
+  incomplete: { mealId: string; name: string; date: ISODate }[]; // repas sans ingrédients connus
+  leftoverMeals: number;         // repas couverts par des restants (ingrédients non comptés deux fois)
+  removedOnRefresh?: string[];
 }
 
 /** États prévus d'un repas (seul « planned » est utilisé en V1.2.0 ; les autres arrivent avec le journal V1.2.1). */
@@ -811,9 +846,13 @@ export interface PlannedMealRecord {
   leftoverFrom?: string;
   notes?: string;
   removed?: boolean;             // retiré du menu (conservé pour l'historique, rétablissable)
+  /** V1.2.4 : portions préparées pour la famille (rendement choisi). Absent = portions servies + réservées. Ne change jamais la portion personnelle ni ses valeurs. */
+  preparedServings?: number;
+  /** V1.2.4 : recette de la bibliothèque personnelle utilisée par ce repas (ajout ou remplacement). */
+  libraryRecipe?: { entryId: string; version: number };
   status: MealLogStatus;         // toujours « planned » : la consommation réelle vit dans nutritionLogs (V1.2.1)
   revision: number;              // incrémenté à chaque modification (futures analyses IA : détection de version)
-  changes: { at: ISODateTime; kind: 'move' | 'swap' | 'portion' | 'add' | 'remove' | 'restore' | 'postpone'; detail: string }[];
+  changes: { at: ISODateTime; kind: 'move' | 'swap' | 'portion' | 'add' | 'remove' | 'restore' | 'postpone' | 'replace' | 'yield' | 'household' | 'leftover'; detail: string }[];
   isDemo?: boolean;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;

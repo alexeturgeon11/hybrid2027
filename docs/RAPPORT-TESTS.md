@@ -1,5 +1,19 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 00000000. Organisation familiale (`1.2.4-rc.1`, 2026-12-21)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **22/24 étapes, 451/453 vérifications** : toutes les étapes Nutrition et familiales réussies ; 2 échecs **préexistants, liés à la date** (V1.1.2 n° 14, V1.1.4 n° 13), reproduits à l’identique avec la `1.2.3-rc.4` le 2026-12-21 (lundi) alors qu’ils passaient le 2026-12-20 : les données de démonstration tirées selon la date placent le « jour sans saisie » avant la restriction fictive. Aucun lien avec la V1.2.4 ; correctif de test proposé à part |
+| **WebKit**, `npm run test:webkit` | en cours au moment du commit ; résultat ajouté au commit suivant |
+| CI GitHub (Chromium) | résultat ajouté au commit suivant |
+| `npm run typecheck` | OK |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 13 |
+
+- `test-famille.ts` (**33/33**, logique, données en mémoire) : rendement et portions familiales (ma portion et sa révision inchangées), quantités recalculées (règle de trois, quantité inconnue conservée), valeurs par portion et recette complète, restants comptés une fois (4 repas de restants, recette en lot), incohérences signalées sans blocage (restants > réservés, servies + réservées > préparées, restants avant la préparation, origine retirée), utilisation des restants modifiable, consolidation (g/kg, ml/l, pluriels, parenthèses), **unités incompatibles** séparées et signalées, quantité non précisée ≠ 0, arrondis, rayons, liste enregistrée et désuète, **actualisation avec cases conservées**, ingrédients retirés, remplacement refusé sur un repas confirmé (consommation intacte), recettes de la bibliothèque, **sauvegarde et restauration**.
+- `e2e-v124.mjs` (**16/16**, interface, iPhone émulé) : F1 navigation (Journal par défaut, pastilles) ; F2 recettes (ingrédients, instructions, temps, conservation, congélation, portions ajustables, par portion ≠ complète) ; F3 portions familiales et rendement depuis un repas ; F4 restants (préparé ↔ restants) ; F5 incohérence non bloquante ; F6 remplacement, repas confirmé protégé ; F7 épicerie (rayons, consolidation, restants, aucun débordement horizontal) ; F8 cases cochées après rechargement ; F9 liste désuète, actualisation, cases conservées ; F10 **impression** (feuille d'impression seule, rayons, cases ; PDF sous Chromium) ; F11 copie texte ; F12 recettes de la bibliothèque planifiées sans doublon ; F13 sauvegarde 1.4 et restauration à l'identique ; F14 non-régression entraînement, Wellness, Journal ; F15 **passage depuis la 1.2.3-rc.4** (base v9, données identiques) ; F16 aucun envoi extérieur, aucune erreur.
+- Ajustements de tests existants (navigation seulement, couverture inchangée) : `e2e-v120` N7 et `e2e-v123` ouvrent les recettes depuis la pastille Recettes.
+
 ## 0000000. Bilan hebdomadaire 1.9 avec ou sans programme (`1.2.3-rc.4`, 2026-12-20)
 
 | Environnement | Résultat |

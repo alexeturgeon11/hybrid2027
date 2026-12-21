@@ -256,21 +256,23 @@ export async function restoreMeal(id: string) {
 }
 
 /** Ajoute un repas au menu, à partir d'une recette du menu (réutilisation) ou d'un simple nom (valeurs inconnues). */
-export async function addMeal(planRecordId: string, input: { date: ISODate; category: MealCategory; time?: string; name?: string; recipeId?: string; servings?: number; notes?: string }): Promise<PlannedMealRecord> {
+export async function addMeal(planRecordId: string, input: { date: ISODate; category: MealCategory; time?: string; name?: string; recipeId?: string; libraryId?: string; servings?: number; notes?: string }): Promise<PlannedMealRecord> {
   const p = getState().nutritionPlans.find((x) => x.id === planRecordId);
   if (!p) throw new Error('Menu introuvable.');
   if (!activeDatesOf(p).includes(input.date)) throw new Error('Cette journée ne fait pas partie du menu.');
   const r = recipeOf(p, input.recipeId);
-  const name = (input.name || '').trim() || r?.name;
+  const lib = !r && input.libraryId ? getState().foodLibrary.find((e) => e.id === input.libraryId && e.type === 'recipe') : undefined;
+  if (input.libraryId && !r && !lib) throw new Error('Recette de la bibliothèque introuvable.');
+  const name = (input.name || '').trim() || r?.name || lib?.name;
   if (!name) throw new Error('Indiquez un nom ou choisissez une recette.');
   const servings = isNum(input.servings) && input.servings > 0 ? round2(input.servings) : 1;
   const at = new Date().toISOString();
   const rec: PlannedMealRecord = {
     id: uid('meal'), planRecordId, origin: 'added', plannedDate: input.date, date: input.date, category: input.category,
     ...(input.time ? { time: input.time } : {}), order: nextOrder(planRecordId, input.date), name,
-    ...(r ? { recipeId: r.id, recipePerServing: { ...r.perServing }, personalServings: servings, originalServings: servings } : { personalServings: servings, originalServings: servings }),
+    ...(r ? { recipeId: r.id, recipePerServing: { ...r.perServing }, personalServings: servings, originalServings: servings } : lib ? { libraryRecipe: { entryId: lib.id, version: lib.version }, recipePerServing: { ...lib.values }, personalServings: servings, originalServings: servings } : { personalServings: servings, originalServings: servings }),
     ...(input.notes ? { notes: input.notes } : {}),
-    status: 'planned', revision: 1, changes: [{ at, kind: 'add', detail: r ? `Ajouté à partir de la recette « ${r.name} »` : 'Ajouté manuellement (valeurs non renseignées)' }],
+    status: 'planned', revision: 1, changes: [{ at, kind: 'add', detail: r ? `Ajouté à partir de la recette « ${r.name} »` : lib ? `Ajouté à partir de ma bibliothèque (« ${lib.name} »)` : 'Ajouté manuellement (valeurs non renseignées)' }],
     ...(p.isDemo ? { isDemo: true } : {}), createdAt: at, updatedAt: at,
   };
   await write([{ store: 'nutritionMeals', put: [rec] }]);

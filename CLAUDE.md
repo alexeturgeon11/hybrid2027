@@ -3,6 +3,8 @@
 > **Point d'entrée permanent du projet**, pour Claude Code, ChatGPT et l'utilisatrice. Mis à jour le 2026-12-20.
 > **GitHub est la source de vérité** (décision DEV-05) : ce qui n'est pas dans le dépôt n'est pas une référence.
 
+> **Principe directeur de conception (PD-01, validé le 2026-12-21)** : *une donnée ne mérite d'être suivie que si elle contribue à une meilleure décision.* On privilégie systématiquement la réduction de la charge mentale, la simplicité de saisie, la valeur réelle des données, l'autonomie de l'utilisatrice, l'absence de culpabilisation et la réutilisation des informations déjà disponibles.
+
 ## C'est quoi l'application
 
 HYBRID 2027 est une **application web de suivi d'entraînement hybride** (force, haltérophilie, gymnastique, course, intervalles, HYROX…). Elle suit aussi la **récupération** (Wellness) et propose un **coaching adaptatif** semaine après semaine. La **Nutrition** est en développement (V1.2.x).
@@ -97,7 +99,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 - Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
 - Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
 - Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
-- Blocs en cours : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3), développés, validation fonctionnelle en attente. **Ne pas commencer la V1.2.4 avant la validation du bloc.** Publication Nutrition reportée après les fêtes. Détail : `docs/ROADMAP.md`.
+- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, validation en attente. **Ne pas commencer la V1.2.5 ni publier Nutrition sur `main` sans autorisation.** Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
 
 ### Les quatre états d'une version
 
@@ -138,7 +140,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition quotidienne et Nutrition intelligente, `1.2.3-rc.4` (bilan 1.9) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
+- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition, `1.2.4-rc.1` (organisation familiale ; bilan 1.9) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.

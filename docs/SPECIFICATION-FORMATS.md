@@ -473,6 +473,9 @@ Valeurs (`values`, `perServing`, `total`) : `{ kcal, proteinG, carbsG, fatG, fib
 ### 13.3 Tolérances de l'application
 Bloc ```json collé, guillemets typographiques ; catégories et profils en français (« souper », « collation AM », « repos », « force »…) ; provenance « ChatGPT » → `ai_estimate` ; nombres en texte (`"420 kcal"`) ; heure « 7h30 » ; `id` de repas absent → généré (signalé). Refus : format d'un autre contrat, `schemaVersion` 2.x, `plan.id` absent, dates invalides, période > 31 jours, journée hors période ou en double, identifiants en double, recette référencée absente, valeur négative ou non numérique.
 
+### 13.3 bis Utilisation familiale (application 1.2.4)
+Le contrat 1.0 ne change pas. L'application lit `recipes[].servings` (rendement), `ingredients[]` (quantité et unité, facultatives), `storage`, `household.servingsServed`, `portions`, `leftoverServings`, `leftoverFor` et `leftoverFrom` pour la préparation familiale et la liste d'épicerie. Pour une épicerie juste, le coach indique les quantités d'ingrédients **pour le rendement de la recette**, avec des unités simples (g, kg, ml, l, unités ; sinon tasse, c. à soupe…), et relie les restants (`leftoverFrom`) à leur repas d'origine. Les rayons sont déduits du nom de l'ingrédient.
+
 ### 13.4 Import
 Vérification → aperçu (période, journées, repas et collations, recettes, repas familiaux et restants, données manquantes, chevauchements) → confirmation explicite. **Atomique** (une transaction) ; un fichier invalide ne crée rien ; un réimport identique ne crée aucun doublon. Chevauchement avec un autre menu : « le nouveau s'applique » ou « garder l'ancien » sur les jours communs ; rien n'est écrasé et les jours cédés sont rendus si le menu prioritaire est supprimé. Tous les repas importés sont **prévus** : aucune consommation n'est créée.
 

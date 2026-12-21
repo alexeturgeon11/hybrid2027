@@ -27,6 +27,7 @@ extract(join(root, 'tests/fixtures/build-1.1.5-rc.4.zip')); // V1.2.0 : RC4 tell
 extract(join(root, 'tests/fixtures/build-1.1.5.zip')); // V1.2.1 : V1.1.5 stable publiée sur main (base v5), pour la migration v5 → v7
 extract(join(root, 'tests/fixtures/build-1.2.1-rc.1.zip')); // V1.2.2 : 1.2.1-rc.1 (base v7, journal), pour la migration v7 → v8
 extract(join(root, 'tests/fixtures/build-1.2.2-rc.1.zip')); // V1.2.3 : 1.2.2-rc.1 (base v8, photos), pour la migration v8 → v9
+extract(join(root, 'tests/fixtures/build-1.2.3-rc.4.zip')); // V1.2.4 : 1.2.3-rc.4 (base v9, bilan 1.9), passage sans migration
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -53,6 +54,8 @@ steps.push(
   { id: 'v1.2.3', label: 'V1.2.3 — Bibliothèque alimentaire personnelle (aliments, produits, recettes, repas habituels, import groupé, portions, historique, sauvegarde 1.4, migration depuis la 1.2.2-rc.1)', cmd: `node scripts/e2e-v123.mjs "${B('1.2.2-rc.1')}"` },
   { id: 'persistance', label: 'Persistance IndexedDB (BUG-NUT-001 : connexion fermée par le navigateur, échec et nouvelle tentative, arrière-plan, deux pages, rechargement ; 12 types de données)', cmd: 'node scripts/e2e-persistance.mjs' },
   { id: 'echanges', label: 'Échanges nutritionnels sans programme d’entraînement (import du menu et de la bibliothèque, export des repas à analyser, import des résultats, contrats JSON, persistance)', cmd: 'node scripts/e2e-echanges.mjs' },
+  { id: 'famille-logic', label: 'Organisation familiale : logique (rendement, quantités, restants, double comptabilisation, consolidation, unités, actualisation, cases cochées, sauvegarde)', cmd: 'npx tsx scripts/test-famille.ts' },
+  { id: 'v1.2.4', label: 'V1.2.4 — Organisation familiale (pastilles Menu · Recettes · Épicerie, portions familiales, restants, remplacement, épicerie, impression, persistance, sauvegarde, passage depuis la 1.2.3-rc.4)', cmd: `node scripts/e2e-v124.mjs "${B('1.2.3-rc.4')}"` },
   { id: 'bilan19', label: 'Bilan hebdomadaire 1.9 (sans programme : semaine vide, Wellness seul, entraînement spontané, Nutrition seule sans menu, combiné, semaine sans données ; avec programme ; compatibilité 1.5 à 1.8)', cmd: 'node scripts/e2e-bilan19.mjs' },
 );
 const out = [];
