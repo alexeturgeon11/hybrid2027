@@ -63,7 +63,17 @@ export interface DataState {
 
 type Row = Record<string, any>;
 
+/* Connexion IndexedDB (correctif BUG-NUT-001, 1.1.6-rc.1).
+ * Avant : une seule connexion ouverte au démarrage, jamais rouverte. Quand le navigateur la ferme
+ * (iOS : app en arrière-plan, sélecteur de photos, visionneuse Claude ; autre onglet qui met la base à niveau),
+ * chaque écriture échouait (« The database connection is closing ») et rien n'était enregistré.
+ * Maintenant : la connexion est surveillée (close, versionchange), rouverte à la demande, et une transaction
+ * refusée pour cause de connexion fermée est rejouée (au plus 2 fois). Les écritures sont idempotentes
+ * (put/delete par clé, clear + put), et une transaction annulée n'a rien écrit : la reprise est sûre.
+ * La base n'est jamais supprimée ni réinitialisée. */
 let db: IDBDatabase | null = null;
+let opening: Promise<IDBDatabase> | null = null;
+let persistent = false; // vrai dès qu'IndexedDB a été ouverte une fois
 export let storageMode: 'indexeddb' | 'memory' = 'memory';
 export let storageError: string | undefined;
 
@@ -98,16 +108,72 @@ function openDB(): Promise<IDBDatabase> {
         if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, { keyPath });
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error || new Error('Ouverture IndexedDB impossible'));
-    req.onblocked = () => reject(new Error('IndexedDB bloquée par un autre onglet'));
+    let settled = false;
+    // Bloquée : une autre page garde une ancienne connexion. On attend qu'elle la libère (versionchange) avant d'abandonner.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    req.onblocked = () => { if (!timer) timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error('Base de données bloquée par une autre page de l’application encore ouverte : fermez-la puis rechargez.')); } }, 10000); };
+    req.onsuccess = () => { if (timer) clearTimeout(timer); if (settled) { req.result.close(); return; } settled = true; resolve(req.result); };
+    req.onerror = () => {
+      if (timer) clearTimeout(timer); if (settled) return; settled = true;
+      const e = req.error;
+      reject(e?.name === 'VersionError' ? new Error('Cette page est une version plus ancienne que vos données : rechargez l’application pour obtenir la dernière version.') : (e || new Error('Ouverture IndexedDB impossible')));
+    };
   });
 }
 
+function adopt(d: IDBDatabase) {
+  db = d;
+  // Une autre page (nouvelle version) veut mettre la base à niveau : on libère la connexion ; elle sera rouverte à la prochaine opération.
+  d.onversionchange = () => { try { d.close(); } catch { /* déjà fermée */ } if (db === d) db = null; };
+  // Fermeture imposée par le navigateur (iOS) : on oublie la connexion.
+  (d as any).onclose = () => { if (db === d) db = null; };
+}
+
+function forget(d: IDBDatabase) { if (db === d) { db = null; try { d.close(); } catch { /* déjà fermée */ } } }
+
+/** Connexion ouverte (rouverte si le navigateur l'a fermée) ; null en mode mémoire. */
+async function connection(): Promise<IDBDatabase | null> {
+  if (!persistent) return null;
+  if (db) return db;
+  if (!opening) opening = openDB().then((d) => { adopt(d); return d; }).finally(() => { opening = null; });
+  return opening;
+}
+
+/** Erreurs dues à une connexion fermée ou perdue (et non aux données) : on rouvre et on rejoue. */
+function isConnectionError(e: any): boolean {
+  if (!e) return true; // transaction annulée sans erreur : connexion perdue
+  const n = e.name || '';
+  return n === 'InvalidStateError' || n === 'UnknownError' || n === 'AbortError' || n === 'TransactionInactiveError' || /closing|closed|connection|server/i.test(e.message || '');
+}
+
+async function withRetry<T>(run: (d: IDBDatabase) => Promise<T>, empty: T): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    const d = await connection();
+    if (!d) return empty;
+    try { return await run(d); } catch (e: any) {
+      if (!isConnectionError(e)) throw e;
+      forget(d);
+      if (attempt >= 2) throw new Error(`Enregistrement impossible : la connexion à la base locale a été perdue (${e?.message || 'transaction annulée'}). Rien n’a été modifié ; vos saisies restent à l’écran. Réessayez, ou rechargez l’application.`);
+    }
+  }
+}
+
+/** Au retour au premier plan, vérifier la connexion (iOS peut l'avoir fermée pendant la suspension). */
+function checkOnResume() {
+  const d = db; if (!d) return;
+  try { d.transaction('kv', 'readonly'); } catch { forget(d); }
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkOnResume(); });
+  addEventListener('pageshow', checkOnResume);
+}
+
 function readAll(store: StoreName): Promise<Row[]> {
+  return withRetry((d) => readOnce(d, store), [] as Row[]);
+}
+function readOnce(d: IDBDatabase, store: StoreName): Promise<Row[]> {
   return new Promise((resolve, reject) => {
-    if (!db) { resolve([]); return; }
-    const tx = db.transaction(store, 'readonly');
+    const tx = d.transaction(store, 'readonly');
     const req = tx.objectStore(store).getAll();
     req.onsuccess = () => resolve(req.result as Row[]);
     req.onerror = () => reject(req.error);
@@ -116,7 +182,8 @@ function readAll(store: StoreName): Promise<Row[]> {
 
 export async function initDB(): Promise<void> {
   try {
-    db = await openDB();
+    adopt(await openDB());
+    persistent = true;
     storageMode = 'indexeddb';
     const [programs, versions, logs, recovery, bodycomp, references, reviews, recoveryDefs, recoveryLogs, symptomEpisodes, symptomObservations, careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions, readiness, kv] = await Promise.all(
       (Object.keys(STORES) as StoreName[]).map(readAll),
@@ -141,7 +208,7 @@ export async function initDB(): Promise<void> {
     const s = kv.find((r) => r.key === 'settings');
     if (s) state.settings = { ...state.settings, ...s.value, rules: { ...DEFAULT_RULES, ...(s.value?.rules || {}) } };
   } catch (e: any) {
-    db = null;
+    db = null; persistent = false;
     storageMode = 'memory';
     storageError = e?.message || String(e);
   }
@@ -153,11 +220,14 @@ export async function initDB(): Promise<void> {
 type ArrayStore = Exclude<StoreName, 'kv'>;
 const keyOf = (store: StoreName) => STORES[store];
 
-function txWrite(ops: { store: StoreName; put?: Row[]; del?: string[]; clear?: boolean }[]): Promise<void> {
+type TxOp = { store: StoreName; put?: Row[]; del?: string[]; clear?: boolean };
+function txWrite(ops: TxOp[]): Promise<void> {
+  return withRetry((d) => txOnce(d, ops), undefined);
+}
+function txOnce(d: IDBDatabase, ops: TxOp[]): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (!db) { resolve(); return; }
     const names = Array.from(new Set(ops.map((o) => o.store)));
-    const tx = db.transaction(names, 'readwrite');
+    const tx = d.transaction(names, 'readwrite');
     for (const op of ops) {
       const os = tx.objectStore(op.store);
       if (op.clear) os.clear();
@@ -166,7 +236,7 @@ function txWrite(ops: { store: StoreName; put?: Row[]; del?: string[]; clear?: b
     }
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error('Transaction annulée'));
+    tx.onabort = () => reject(tx.error || null);
   });
 }
 
@@ -200,8 +270,10 @@ export const put = (store: ArrayStore, ...rows: Row[]) => write([{ store, put: r
 export const del = (store: ArrayStore, ...keys: string[]) => write([{ store, del: keys }]);
 
 export async function saveSettings(patch: Partial<Settings>): Promise<void> {
-  state.settings = { ...state.settings, ...patch };
-  await txWrite([{ store: 'kv', put: [{ key: 'settings', value: structuredCloneSafe(state.settings) }] }]);
+  // L'état n'est modifié qu'une fois l'écriture confirmée (comme write()).
+  const next = { ...state.settings, ...patch };
+  await txWrite([{ store: 'kv', put: [{ key: 'settings', value: structuredCloneSafe(next) }] }]);
+  state.settings = next;
   emit();
 }
 

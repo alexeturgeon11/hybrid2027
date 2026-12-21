@@ -44,6 +44,15 @@ ReadinessSnapshot.date ↔ données du jour (calculé, jamais saisi)
 
 Les liens vont toujours **de la donnée dérivée vers la source**. Une suppression ne se propage jamais silencieusement. Supprimer une consultation retire l'activité qu'elle a créée et détache ses prescriptions et restrictions ; supprimer une activité liée détache la consultation.
 
+## Connexion à la base (correctif BUG-NUT-001, `1.1.6-rc.1`, même code que la branche Nutrition `1.2.3-rc.2`)
+
+Toutes les écritures passent par `src/db.ts` (`write`, `put`, `del`, `saveSettings`, `replaceAll`), en une transaction atomique.
+- **Avant** : une seule connexion IndexedDB, ouverte au démarrage et gardée en mémoire, sans gestion de `close` ni de `versionchange`. Quand le navigateur la fermait (iOS : app en arrière-plan, sélecteur de photos ou appareil photo, visionneuse Claude ; autre page qui met la base à niveau), **chaque** écriture suivante échouait avec « The database connection is closing », jusqu'au rechargement de l'app. L'état affiché n'était pas modifié (l'écriture est confirmée avant la mise à jour de l'écran), mais rien n'était enregistré.
+- **Maintenant** : la connexion est surveillée (`onclose`, `onversionchange` : on la libère pour laisser une autre page mettre la base à niveau), vérifiée au retour au premier plan (`visibilitychange`, `pageshow`) et **rouverte à la demande**. Une transaction refusée ou annulée pour cause de connexion fermée est **rejouée** (2 reprises au plus) : elle n'a rien écrit, et les opérations sont idempotentes (écriture ou suppression par clé, vidage puis écriture). Une erreur de données (quota, clé invalide) n'est pas rejouée.
+- Ouverture bloquée par une ancienne page : attente de 10 s avant d'abandonner (avant : abandon immédiat, l'app passait en mode mémoire). Page plus ancienne que la base (`VersionError`) : message « rechargez l'application ».
+- En cas d'échec définitif : message « Enregistrement impossible… Rien n'a été modifié ; vos saisies restent à l'écran », la fenêtre de saisie reste ouverte et l'on peut réessayer, sans doublon. Les échecs non interceptés par un écran (enregistrement automatique d'un check-in, mesure) sont aussi affichés (`main.tsx`). `saveSettings` ne modifie plus l'état avant la confirmation de l'écriture.
+- Aucune suppression ni réinitialisation automatique de la base ; migrations et version de base (v5) inchangées.
+
 ## Données sensibles
 
 - **Cycle** : `cycleDay`, `periodStart`, `flow`, `cyclePhase`, `pmsSymptoms`, `cycleOtherSymptoms`. Exportés uniquement si « Cycle menstruel » est coché.

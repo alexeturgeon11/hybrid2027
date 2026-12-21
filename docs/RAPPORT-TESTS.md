@@ -1,4 +1,18 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5 et le correctif 1.1.6-rc.1
+
+## 00. Correctif `1.1.6-rc.1` : persistance IndexedDB (BUG-NUT-001) et icône du dimanche (2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **16/16 étapes, 214/214 vérifications** |
+| **WebKit**, `npm run test:webkit` | **16/16 étapes, 214/214 vérifications** |
+| Vrai iPhone | **Fait le 2026-12-20** sur l'aperçu : fonctionnel (`VALIDATION-MANUELLE.md` partie C) |
+| Version stable `1.1.6` (même code, numéro changé), 2026-12-20 | Chromium **16/16 étapes, 214/214** ; WebKit **16/16, 214/214** |
+
+- **Reproduction** : `e2e-persistance.mjs` ferme réellement les connexions IndexedDB de la page avant chaque enregistrement, comme iOS. Sur la build **1.1.5 publiée**, il échoue dès P1 en WebKit (« The database connection is closing », rien n'est conservé) ; sur la 1.1.6-rc.1, il passe **10/10** en Chromium et WebKit.
+- Couverture : programme (démo), entraînement en saisie rapide, check-in Wellness (enregistrement automatique), consultation, mesure corporelle ; panne persistante : message clair, saisie conservée, nouvelle tentative sans doublon ; retours d'arrière-plan et 12 changements d'onglet ; deux pages ouvertes ; relecture après rechargement ; aucune erreur inattendue.
+- Exécuté un dimanche : `e2e-v112` et `e2e-v113` passent grâce au correctif de l'icône (les versions anciennes qu'ils migrent gardent le défaut : clic direct sur les onglets).
+- Exécution avec `TZ=America/Toronto` (même fuseau que les navigateurs).
 
 ## 0. RC5 (`1.1.5-rc.5`) : correctif « sauna » et WebKit (2026-12-19)
 
