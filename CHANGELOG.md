@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.2.4-rc.2 — stabilisation de la V1.2.4 (retour de validation manuelle)
+Retour du 2026-12-21 ; choix OF-16 à OF-18. **Non publié.**
+- **BUG-OF-001** : le bouton d'impression ne faisait rien sur l'iPhone (l'aperçu Claude refuse `window.print`). Nouveau bouton **« PDF »** : vrai fichier PDF écrit par l'app, sans dépendance ni réseau (`src/logic/pdf.ts`), remis par la feuille de partage iOS (Safari, app installée), en téléchargement ailleurs, ou par la capacité « téléchargements » dans l'aperçu Claude (`src/logic/fileSave.ts`). « Copier » est conservé ; l'impression du navigateur devient un lien secondaire.
+- **BUG-OF-002** : repas du menu de démonstration introuvables après réouverture, menu « En cours ». Non reproduit dans l'app (menu et repas écrits dans une seule transaction, conservés après fermeture complète dans Chromium et WebKit) ; cause la plus probable : le stockage non garanti de l'aperçu Claude. Correctifs : bannière « repas introuvables » (Menu, Journal) et **« Rétablir les repas »**, non destructif (seuls les repas absents sont recréés depuis le menu original) ; un réimport identique rétablit de même au lieu de ne rien faire ; « Charger la démo pour cette semaine » quand la démo date d'une autre semaine.
+- **OF-16** : fiche d'une recette du menu → « Déjà dans ma bibliothèque » (même source, identifiant ou nom), aucun doublon ; parcours d'import global de la bibliothèque personnelle confirmé (fichier personnel, hors dépôt).
+- Tests : nouvelle étape `e2e-v124-stabilisation.mjs` (8 vérifications) ; **tests dépendants de la date corrigés** : `e2e-v114` n° 13 (restriction fictive couvrant le premier jour sans saisie) et `e2e-v112` n° 14 (observations attendues seulement dans la semaine du bilan). Correctifs de tests seulement, l'application n'était pas en cause.
+- Contrats JSON, base (v9), sauvegarde (1.4) et migrations **inchangés**.
+
 ## 1.2.4-rc.1 — Organisation familiale (V1.2.4)
 Mandat du 2026-12-21 ; choix OF-01 à OF-13. **Non publié.**
 - **Nutrition › Menus : pastilles Menu · Recettes · Épicerie** (NUT-04). Le Journal reste l'écran par défaut.

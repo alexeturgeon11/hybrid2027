@@ -18,8 +18,8 @@ import {
 } from '../logic/nutrition';
 import { STATUS_SHORT, addSpontaneous, analysisStatus, canLog, isAnalyzable, confirmDay, confirmMeal, dayJournal, draftFor, getLog, logForMeal, logTotals, markNotEaten, saveLog, unconfirm } from '../logic/nutritionLog';
 import { parseJSONText } from '../logic/importProgram';
-import { NutritionParseResult, OverlapStrategy, analyzeNutritionImport, applyNutritionImport, parseNutritionPlan } from '../logic/importNutrition';
-import { loadNutritionDemo } from '../logic/nutritionDemo';
+import { NutritionParseResult, OverlapStrategy, analyzeNutritionImport, applyNutritionImport, missingMeals, parseNutritionPlan, restoreMissingMeals } from '../logic/importNutrition';
+import { DEMO_NUTRITION_PLAN_ID, loadNutritionDemo } from '../logic/nutritionDemo';
 import { BodyCompView } from './Progress';
 import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoEditFor } from './NutritionAnalysis';
 import { analysisQueue } from '../logic/foodAnalysis';
@@ -209,6 +209,7 @@ function JournalView({ date }: { date: ISODate }) {
   return (
     <div data-journal={date} data-nutrition-day={date}>
       <DateNav date={date} />
+      {plan && <MissingMealsBanner plan={plan} date={date} />}
       {plan && (
         <div className="row wrap mt8" style={{ gap: 6 }} data-day-plan={plan.id}>
           <span className="xs muted">Menu <b style={{ color: 'var(--ink-2)' }}>{plan.name}</b></span>
@@ -367,6 +368,26 @@ function MenusSpace() {
   );
 }
 
+/**
+ * BUG-OF-002 : le menu est là mais des repas importés sont introuvables sur l'appareil.
+ * Récupération non destructive depuis le contenu original du menu : seuls les repas absents sont recréés.
+ */
+function MissingMealsBanner({ plan, date }: { plan: NutritionPlanRecord; date?: ISODate }) {
+  useData();
+  const [busy, setBusy] = useState(false);
+  const all = missingMeals(plan);
+  const miss = date ? all.filter((m) => m.date === date) : all;
+  if (!miss.length) return null;
+  return (
+    <div className="mt8" data-plan-missing={all.length}>
+      <Banner kind="warn">
+        {date ? `${miss.length} repas de ce jour` : `${all.length} repas de ce menu`} {miss.length > 1 ? 'sont introuvables' : 'est introuvable'} sur cet appareil. Le menu importé est intact : ces repas peuvent être rétablis tels qu’ils étaient prévus. Vos repas modifiés et votre journal ne changent pas.
+        <button className="btn sm primary block mt8" data-restore-meals disabled={busy} onClick={async () => { setBusy(true); try { const n = await restoreMissingMeals(plan.id); toast(`${n} repas rétabli${n > 1 ? 's' : ''}`); } catch (e: any) { toast(e.message); } setBusy(false); }}>Rétablir {all.length > 1 ? `les ${all.length} repas` : 'le repas'}</button>
+      </Banner>
+    </div>
+  );
+}
+
 function MenuView() {
   const data = useData();
   const s = useNS();
@@ -396,7 +417,11 @@ function MenuView() {
         {phase === 'upcoming' && !plan.supersededBy && <div className="mt8"><Banner>Menu à venir : il s’appliquera à partir du {formatDayShort(plan.startDate)}.</Banner></div>}
         {(plan.supersededBy || active.length < 7 && active.length < (plan.content.days.length || 7)) && <p className="xs muted mt8" data-plan-yield>{plan.supersededBy ? 'Ce menu a été remplacé par une version plus récente ; il reste consultable.' : `${(plan.yields || []).reduce((a, y) => a + y.dates.length, 0)} jour(s) assuré(s) par un autre menu.`}</p>}
         <p className="xs muted mt8">Valeurs <b>prévues</b>. Ce que vous mangez réellement se note dans le Journal.</p>
+        {plan.planId === DEMO_NUTRITION_PLAN_ID && phase !== 'current' && !plans.some((p) => p.planId === DEMO_NUTRITION_PLAN_ID && !p.supersededBy && planPhase(p, today) === 'current') && (
+          <button className="btn sm mt8" data-reload-demo onClick={async () => { try { const r = await loadNutritionDemo(); setPid(r.id); toast('Menu de démonstration chargé pour cette semaine (fictif)'); } catch (e: any) { toast(e.message); } }}>Charger la démo pour cette semaine</button>
+        )}
       </div>
+      <MissingMealsBanner plan={plan} />
 
       {active.map((d) => {
         const list = meals.filter((m) => m.date === d).sort((a, b) => (a.time && b.time ? a.time.localeCompare(b.time) : 0) || MEAL_CATEGORIES.indexOf(a.category) - MEAL_CATEGORIES.indexOf(b.category) || a.order - b.order);
@@ -903,8 +928,13 @@ export function recipeKinds(cats: MealCategory[]): ('meal' | 'snack')[] {
 export function RecipeLibraryLink({ plan, r }: { plan: NutritionPlanRecord; r: Recipe }) {
   useData();
   const ex = libraryEntryForRecipe(plan, r);
-  if (ex) return <button className="btn sm block ghost mt12" data-recipe-in-library={ex.id} onClick={() => go({ name: 'libraryEntry', id: ex.id })}><Icon name="book" /> Dans ma bibliothèque ›</button>;
-  return <button className="btn sm block mt12" data-recipe-to-library onClick={async () => { try { await addMenuRecipe(plan, r); toast('Recette ajoutée à ma bibliothèque'); } catch (e: any) { toast(e.message); } }}><Icon name="book" /> Ajouter à ma bibliothèque</button>;
+  if (ex) return (
+    <div className="card tight mt12 row between" style={{ gap: 8 }} data-recipe-library-state="present">
+      <span className="small"><Icon name="check" /> <b>Déjà dans ma bibliothèque</b>{ex.name !== r.name ? ` (« ${ex.name} »)` : ''}</span>
+      <button className="btn sm ghost" data-recipe-in-library={ex.id} onClick={() => go({ name: 'libraryEntry', id: ex.id })}>Voir ›</button>
+    </div>
+  );
+  return <button className="btn sm block mt12" data-recipe-to-library onClick={async () => { try { const before = libraryEntryForRecipe(plan, r); await addMenuRecipe(plan, r); toast(before ? 'Déjà dans ma bibliothèque : rien n’a été dupliqué' : 'Recette ajoutée à ma bibliothèque'); } catch (e: any) { toast(e.message); } }}><Icon name="book" /> Ajouter à ma bibliothèque</button>;
 }
 
 export function valuesToTotals(v: Recipe['perServing']): Totals {
@@ -966,7 +996,7 @@ export function ImportNutritionScreen() {
           </div>
           {res.warnings.length > 0 && <Banner kind="warn"><b>{res.warnings.length} remarque(s)</b><ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{res.warnings.slice(0, 8).map((w) => <li key={w}>{w}</li>)}</ul></Banner>}
           {an.duplicate ? (
-            <div data-import-duplicate><Banner kind="ok">Ce menu est déjà importé à l’identique (« {an.duplicate.name} », importé le {new Date(an.duplicate.importedAt).toLocaleDateString('fr-CA')}). Aucun doublon ne sera créé.</Banner>
+            <div data-import-duplicate>{missingMeals(an.duplicate).length > 0 && <div className="mb8" data-import-restore={missingMeals(an.duplicate).length}><Banner kind="warn">{missingMeals(an.duplicate).length} repas de ce menu sont introuvables sur l’appareil : « Rétablir les repas » les recrée tels qu’importés, sans doublon.</Banner><button className="btn primary block mt8" data-import-restore-btn onClick={async () => { try { const n = await restoreMissingMeals(an.duplicate!.id, 'Réimport à l’identique : repas manquants rétablis'); toast(`${n} repas rétabli${n > 1 ? 's' : ''}`); openNutrition('menus', { planId: an.duplicate!.id }); } catch (e: any) { toast(e.message); } }}>Rétablir les repas</button></div>}<Banner kind="ok">Ce menu est déjà importé à l’identique (« {an.duplicate.name} », importé le {new Date(an.duplicate.importedAt).toLocaleDateString('fr-CA')}). Aucun doublon ne sera créé.</Banner>
               <button className="btn block mt12" onClick={() => openNutrition('menus', { planId: an.duplicate!.id })}>Voir ce menu</button></div>
           ) : (
             <>

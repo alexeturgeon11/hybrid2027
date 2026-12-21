@@ -259,8 +259,14 @@ export const canSaveToLibrary = (l: MealConsumptionRecord) => (l.status === 'eat
 
 /** Recette d'un menu importé → recette de la bibliothèque (identifiant stable dérivé de la recette du coach). */
 export const menuRecipeRef = (plan: Pick<NutritionPlanRecord, 'planId'>, r: Pick<Recipe, 'id'>) => `menu:${plan.planId}:${r.id}`;
-export function libraryEntryForRecipe(plan: Pick<NutritionPlanRecord, 'planId'>, r: Pick<Recipe, 'id'>) {
-  return getState().foodLibrary.find((e) => e.sourceRef === menuRecipeRef(plan, r) || e.id === r.id && e.type === 'recipe');
+/**
+ * Recette du menu déjà présente dans la bibliothèque (OF-16) : même source, même identifiant,
+ * ou recette personnelle du même nom (ex. importée avec « Ma bibliothèque alimentaire »). Jamais de doublon.
+ */
+export function libraryEntryForRecipe(plan: Pick<NutritionPlanRecord, 'planId'>, r: Pick<Recipe, 'id'> & { name?: string }) {
+  const lib = getState().foodLibrary;
+  return lib.find((e) => e.sourceRef === menuRecipeRef(plan, r) || e.id === r.id && e.type === 'recipe')
+    || (r.name ? lib.find((e) => e.type === 'recipe' && fold(e.name) === fold(r.name!)) : undefined);
 }
 export async function addMenuRecipe(plan: NutritionPlanRecord, r: Recipe, personalServings?: number) {
   const ex = libraryEntryForRecipe(plan, r);

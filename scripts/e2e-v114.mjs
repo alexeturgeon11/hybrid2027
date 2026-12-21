@@ -50,7 +50,7 @@ const seededComps = [comp(rx1, day(-3), 'done'), comp(rx1, day(-2), 'partial', 1
 await idbPut('rehabPrescriptions', [rx1, rx2, rx3]);
 await idbPut('rehabVersions', [ver(rx1, 1, day(-10)), ver(rx1, 2, day(-1), { reps: 12 }), ver(rx2, 1, day(-10)), ver(rx3, 1, day(-10))]);
 await idbPut('rehabCompletions', seededComps);
-await idbPut('restrictions', [{ id: 'rst-test', description: 'Limiter la course', startDate: day(-30), activityTypes: ['run'], adaptations: 'Vélo à la place', status: 'active', history: [{ date: day(-30), change: 'Créée' }], createdAt: now, updatedAt: now }]);
+await idbPut('restrictions', [{ id: 'rst-test', description: 'Limiter la course', startDate: day(-120), activityTypes: ['run'], adaptations: 'Vélo à la place', status: 'active', history: [{ date: day(-120), change: 'Créée' }], createdAt: now, updatedAt: now }]);
 await idbPut('symptomEpisodes', [{ id: 'ep-old', regionId: 'calf-l', type: 'pain', status: 'resolved', startDate: day(-60), resolvedDate: day(-50), createdAt: now, updatedAt: now }]);
 await idbPut('symptomObservations', [{ id: 'ob-old', episodeId: 'ep-old', date: day(-60), intensity: 5, createdAt: now, updatedAt: now }]);
 const before = Object.fromEntries(await Promise.all(['logs', 'recovery', 'recoveryLogs', 'symptomEpisodes', 'symptomObservations', 'rehabPrescriptions', 'rehabCompletions', 'restrictions', 'programs', 'versions'].map(async (s) => [s, (await idb(s)).length])));
@@ -100,7 +100,8 @@ const painMissing = await pg.locator('[data-component=pain]').innerText();
 const cov2 = Number((await pg.locator('[aria-label^="Couverture"]').getAttribute('aria-label')).match(/(\d+) %/)[1]);
 // Jour sans aucune saisie : non calculable
 const recs = new Set((await idb('recovery')).map((r) => r.date));
-let k = 1; while (recs.has(day(-k)) || recs.has(day(-k - 1))) k++;
+// Restriction fictive depuis J-120 : le premier jour sans saisie (J-31 certains jours, selon la démo tirée au hasard) reste dans sa période.
+let k = 1; while ((recs.has(day(-k)) || recs.has(day(-k - 1))) && k < 110) k++;
 for (let i = 0; i < k; i++) { await pg.getByRole('button', { name: 'Jour précédent' }).click(); await pg.waitForTimeout(60); }
 const emptyDay = await pg.locator('[data-readiness]').getAttribute('data-readiness');
 const emptyRestr = await pg.locator('[data-restrictions-apart]').count();

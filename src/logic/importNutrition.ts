@@ -333,7 +333,8 @@ export async function applyNutritionImport(parsed: NutritionParseResult, opts: {
   if (!parsed.ok || !parsed.content || !parsed.hash) throw new Error('Menu invalide : rien n’a été importé.');
   const c = parsed.content;
   const an = analyzeNutritionImport(c, parsed.hash);
-  if (an.duplicate) return an.duplicate;
+  // Réimport à l'identique : rien n'est dupliqué ; les repas manquants éventuels sont rétablis (BUG-OF-002).
+  if (an.duplicate) { await restoreMissingMeals(an.duplicate.id, 'Réimport à l’identique : repas manquants rétablis'); return getState().nutritionPlans.find((p) => p.id === an.duplicate!.id)!; }
   const strategy: OverlapStrategy = opts.strategy || 'replace';
   const at = new Date().toISOString();
   const seq = Math.max(0, ...getState().nutritionPlans.filter((p) => p.planId === c.id).map((p) => p.importSeq)) + 1;
@@ -353,6 +354,14 @@ export async function applyNutritionImport(parsed: NutritionParseResult, opts: {
   } else {
     for (const x of an.conflicts) others.push({ ...x.record, yields: [...(x.record.yields || []), { to: id, dates: x.dates, at }], updatedAt: at, history: [...(x.record.history || []), { at, change: `${x.dates.length} jour(s) remplacés par le menu « ${c.name} »` }] });
   }
+  const meals = mealsFromContent(rec, at);
+  await write([{ store: 'nutritionPlans', put: [rec, ...others] }, { store: 'nutritionMeals', put: meals }]);
+  return rec;
+}
+
+/** Repas prévus d'un menu, tels qu'à l'import, reconstruits depuis son contenu original (immuable). */
+export function mealsFromContent(rec: NutritionPlanRecord, at = new Date().toISOString()): PlannedMealRecord[] {
+  const c = rec.content; const id = rec.id;
   const meals: PlannedMealRecord[] = [];
   for (const d of c.days) d.meals.forEach((m, i) => {
     const r = c.recipes.find((x) => x.id === m.recipeId);
@@ -363,9 +372,32 @@ export async function applyNutritionImport(parsed: NutritionParseResult, opts: {
       ...(r ? { recipeId: r.id, recipePerServing: { ...r.perServing } } : {}), personalServings: servings, originalServings: servings,
       ...(m.items ? { items: m.items } : {}), ...(m.values ? { mealValues: m.values } : {}), ...(m.household ? { household: m.household } : {}),
       ...(m.leftoverFrom ? { leftoverFrom: m.leftoverFrom } : {}), ...(m.notes ? { notes: m.notes } : {}),
-      status: 'planned', revision: 1, changes: [], ...(opts.isDemo ? { isDemo: true } : {}), createdAt: at, updatedAt: at,
+      status: 'planned', revision: 1, changes: [], ...(rec.isDemo ? { isDemo: true } : {}), createdAt: at, updatedAt: at,
     });
   });
-  await write([{ store: 'nutritionPlans', put: [rec, ...others] }, { store: 'nutritionMeals', put: meals }]);
-  return rec;
+  return meals;
+}
+
+/** BUG-OF-002 : repas du menu importé introuvables sur l'appareil (un repas retiré, déplacé ou modifié compte comme présent). */
+export function missingMeals(rec: NutritionPlanRecord): PlannedMealRecord[] {
+  if (rec.supersededBy) return [];
+  const have = new Set(getState().nutritionMeals.filter((m) => m.planRecordId === rec.id).map((m) => m.id));
+  return mealsFromContent(rec).filter((m) => !have.has(m.id));
+}
+
+/**
+ * Récupération non destructive : recrée UNIQUEMENT les repas manquants, à partir du contenu original du menu.
+ * Les repas présents (modifiés, déplacés, retirés, confirmés) et le journal ne sont jamais touchés.
+ */
+export async function restoreMissingMeals(planRecordId: string, why = 'Repas manquants rétablis à partir du menu importé'): Promise<number> {
+  const rec = getState().nutritionPlans.find((p) => p.id === planRecordId);
+  if (!rec) throw new Error('Menu introuvable.');
+  const miss = missingMeals(rec);
+  if (!miss.length) return 0;
+  const at = new Date().toISOString();
+  await write([
+    { store: 'nutritionMeals', put: miss },
+    { store: 'nutritionPlans', put: [{ ...rec, updatedAt: at, history: [...(rec.history || []), { at, change: `${why} (${miss.length})` }] }] },
+  ]);
+  return miss.length;
 }

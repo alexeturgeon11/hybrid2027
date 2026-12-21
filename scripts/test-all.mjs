@@ -56,6 +56,7 @@ steps.push(
   { id: 'echanges', label: 'Échanges nutritionnels sans programme d’entraînement (import du menu et de la bibliothèque, export des repas à analyser, import des résultats, contrats JSON, persistance)', cmd: 'node scripts/e2e-echanges.mjs' },
   { id: 'famille-logic', label: 'Organisation familiale : logique (rendement, quantités, restants, double comptabilisation, consolidation, unités, actualisation, cases cochées, sauvegarde)', cmd: 'npx tsx scripts/test-famille.ts' },
   { id: 'v1.2.4', label: 'V1.2.4 — Organisation familiale (pastilles Menu · Recettes · Épicerie, portions familiales, restants, remplacement, épicerie, impression, persistance, sauvegarde, passage depuis la 1.2.3-rc.4)', cmd: `node scripts/e2e-v124.mjs "${B('1.2.3-rc.4')}"` },
+  { id: 'v1.2.4-stab', label: 'V1.2.4 — Stabilisation (menu après fermeture et réouverture, réimport identique, récupération non destructive des repas, bibliothèque personnelle globale, recette déjà présente, PDF de l’épicerie sur téléphone)', cmd: 'node scripts/e2e-v124-stabilisation.mjs' },
   { id: 'bilan19', label: 'Bilan hebdomadaire 1.9 (sans programme : semaine vide, Wellness seul, entraînement spontané, Nutrition seule sans menu, combiné, semaine sans données ; avec programme ; compatibilité 1.5 à 1.8)', cmd: 'node scripts/e2e-bilan19.mjs' },
 );
 const out = [];

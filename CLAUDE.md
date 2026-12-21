@@ -99,7 +99,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 - Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
 - Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
 - Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
-- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, validation en attente. **Ne pas commencer la V1.2.5 ni publier Nutrition sur `main` sans autorisation.** Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
+- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` après le retour de validation du 2026-12-21, validation en attente. **Ne pas commencer la V1.2.5 ni publier Nutrition sur `main` sans autorisation.** Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
 
 ### Les quatre états d'une version
 
@@ -140,7 +140,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition, `1.2.4-rc.1` (organisation familiale ; bilan 1.9) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
+- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition, `1.2.4-rc.2` (organisation familiale, stabilisation ; bilan 1.9) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.

@@ -4,7 +4,9 @@
  * Principe : réduire la charge mentale. Rien n'est obligatoire pour les autres membres du foyer ; ma portion et mes valeurs
  * ne changent jamais quand les portions familiales changent ; une incohérence est signalée, jamais bloquante.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { groceryPdf, groceryPdfName } from '../logic/pdf';
+import { inClaudePreview, prepareFileSave, saveFile } from '../logic/fileSave';
 import { createPortal } from 'react-dom';
 import { Banner, Icon, TopBar, toast, useData } from '../ui/kit';
 import { back, go } from '../nav';
@@ -265,6 +267,8 @@ export function RecipeScreen({ planRecordId, recipeId, libraryId, mealId }: { pl
 
 export function GroceryView({ plan }: { plan: NutritionPlanRecord }) {
   useData();
+  useEffect(() => { prepareFileSave(); }, []);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const g = plan.grocery;
   const stale = g ? isStale(plan) : false;
   if (!g) {
@@ -297,9 +301,19 @@ export function GroceryView({ plan }: { plan: NutritionPlanRecord }) {
         <span className="small"><b>{done}</b> / {g.lines.length} coché{done > 1 ? 's' : ''}</span>
         <span className="row" style={{ gap: 6 }}>
           <button className="btn sm" data-grocery-copy onClick={() => run(async () => { await navigator.clipboard.writeText(text); }, 'Liste copiée')}><Icon name="copy" /> Copier</button>
-          <button className="btn sm" data-grocery-print-btn onClick={() => { try { window.print(); } catch { toast('Impression indisponible ici : utilisez « Copier ».'); } }}><Icon name="download" /> Imprimer · PDF</button>
+          <button className="btn sm" data-grocery-pdf disabled={pdfBusy} onClick={async () => {
+            setPdfBusy(true);
+            try {
+              const bytes = groceryPdf(plan, plan.grocery!);
+              const r = await saveFile(bytes, groceryPdfName(plan), 'application/pdf', `Épicerie — ${plan.name}`);
+              if (r === 'saved' || r === 'downloaded') toast('PDF de la liste prêt');
+              else if (r === 'shared') toast('PDF partagé');
+            } catch (e: any) { toast(`PDF impossible ici : ${e.message} Utilisez « Copier ».`); }
+            setPdfBusy(false);
+          }}><Icon name="download" /> PDF</button>
         </span>
       </div>
+      {!inClaudePreview() && <p className="xs muted mt8" style={{ textAlign: 'right' }}><button className="small bold" style={{ color: 'var(--sage-d)', minHeight: 36 }} data-grocery-print-btn onClick={() => { try { window.print(); } catch { toast('Impression indisponible ici : utilisez « PDF » ou « Copier ».'); } }}>Imprimer avec le navigateur</button></p>}
       {g.removedOnRefresh?.length ? <p className="xs muted mt8" data-grocery-removed>Retirés à la dernière actualisation : {g.removedOnRefresh.join(', ')}.</p> : null}
       {GROCERY_CATEGORIES.map((c) => {
         const ls = g.lines.filter((l) => l.category === c);

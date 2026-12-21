@@ -108,6 +108,25 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
+## 14. Stabilisation de la V1.2.4 (`1.2.4-rc.2`), environ 15 minutes
+Retour de validation du 2026-12-21. **Faites d'abord une sauvegarde complète** (⚙︎ › Sauvegarde complète). Les étapes A et B se font de préférence dans l'**app installée** et dans **Safari** sur l'iPhone ; l'aperçu Claude ne garantit pas la conservation des données (voir DECISIONS, analyse BUG-OF-002).
+
+**A. PDF de l'épicerie (BUG-OF-001)**
+- [ ] Nutrition › Menus › Épicerie › « PDF » : la feuille de partage s'ouvre avec un fichier « epicerie-….pdf » ; « Enregistrer dans Fichiers », puis ouvrez-le depuis Fichiers : rayons, quantités, cases cochées et accents lisibles.
+- [ ] Depuis la même feuille : « Imprimer » ou AirDrop/Mail fonctionnent ; « Annuler » ne fait rien d'autre.
+- [ ] Dans l'aperçu Claude : « PDF » demande la confirmation d'enregistrement du fichier (ou ne fait rien si l'aperçu ne le permet pas) ; « Copier » fonctionne toujours. Le lien « Imprimer avec le navigateur » n'y apparaît pas.
+
+**B. Menu après fermeture complète (BUG-OF-002)**
+- [ ] Chargez le menu de démonstration (ou importez votre menu), fermez complètement l'app (balayer vers le haut), rouvrez : Menu et Journal du jour montrent tous les repas.
+- [ ] Réimportez le même fichier de menu : « déjà importé à l'identique », aucun deuxième menu.
+- [ ] Si un bandeau « … repas sont introuvables sur cet appareil » apparaît : « Rétablir les repas » les fait revenir ; vos repas modifiés et votre journal restent tels quels. Notez dans quel environnement c'est arrivé (aperçu, Safari, app installée).
+
+**C. Bibliothèque personnelle (OF-16)**
+- [ ] Nutrition › bibliothèque › Importer › votre fichier complet : toutes les entrées en une seule opération ; elles apparaissent dans la bibliothèque et dans Menus › Recettes.
+- [ ] Réimportez le même fichier : toutes les lignes « inchangées », rien n'est ajouté.
+- [ ] Une recette du menu qui existe dans votre bibliothèque (même nom) : la fiche affiche « Déjà dans ma bibliothèque » et « Voir ». Une autre : « Ajouter à ma bibliothèque », puis l'état change ; aucun doublon dans la bibliothèque.
+- [ ] Planifiez une recette de votre bibliothèque dans le menu ; elle apparaît dans la liste d'épicerie.
+
 ## 13. Organisation familiale (`1.2.4-rc.1`), environ 15 minutes
 Dans l'aperçu (⚙︎ › Charger la démo, puis Nutrition › Menus, ou votre propre menu importé).
 - [ ] Nutrition s'ouvre sur le **Journal** ; Menus affiche les pastilles **Menu · Recettes · Épicerie**.
@@ -118,7 +137,7 @@ Dans l'aperçu (⚙︎ › Charger la démo, puis Nutrition › Menus, ou votre 
 - [ ] Remplacer un repas futur par une autre recette ; un repas déjà confirmé ne peut pas être remplacé.
 - [ ] Épicerie › « Créer la liste » : rayons, quantités lisibles, rien en double pour les restants ; cochez 3 articles, fermez et rouvrez l'app : ils restent cochés.
 - [ ] Modifiez une portion dans le menu : la liste signale qu'elle est peut-être désuète ; « Actualiser » garde cochés les articles inchangés.
-- [ ] « Imprimer · PDF » sur l'iPhone (dans l'app installée et dans Safari) : la feuille d'impression ne montre que la liste. Si l'impression ne s'ouvre pas, « Copier » fonctionne. *(Dans l'aperçu Claude, l'impression peut être bloquée.)*
+- [ ] « Imprimer · PDF » sur l'iPhone (dans l'app installée et dans Safari) : la feuille d'impression ne montre que la liste. Si l'impression ne s'ouvre pas, « Copier » fonctionne. *(Dans l'aperçu Claude, l'impression peut être bloquée.)* *Remplacé en `1.2.4-rc.2` : voir § 14.*
 - [ ] Avec **votre propre bibliothèque** (import depuis Nutrition › bibliothèque › importer) : l'import prend quelques secondes au plus ; Recettes › recherche « poulet », puis catégorie « Souper » ; planifiez une recette qui en utilise une autre : l’épicerie liste les ingrédients de la sous-recette, jamais « N portions ».
 - [ ] Journal, Wellness, entraînement : comme avant.
 
