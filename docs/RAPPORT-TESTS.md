@@ -5,7 +5,8 @@
 | Environnement | Résultat |
 |---|---|
 | **Chromium**, `npm test` | **22/22 étapes, 404/404 vérifications** |
-| **WebKit**, `npm run test:webkit` | en cours au moment du commit ; résultat ajouté au commit suivant |
+| **WebKit**, `npm run test:webkit` | **22/22 étapes, 404/404 vérifications** |
+| CI GitHub (Chromium), commit `37e1c87` | **Succès** |
 | `npm run typecheck` | OK |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 12 |
 
