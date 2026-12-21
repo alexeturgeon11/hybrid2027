@@ -9,7 +9,7 @@ Retour de validation manuelle : BUG-OF-001, BUG-OF-002, OF-16 et les deux tests 
 | **Chromium**, `npm test` | **26/26 étapes, 463/463 vérifications** (aucun échec) |
 | **WebKit**, `npm run test:webkit` | **26/26 étapes, 463/463 vérifications** (aucun échec) |
 | `npm run typecheck` | OK |
-| CI GitHub (Chromium) | voir le rapport de fin d'incrément |
+| CI GitHub (Chromium), commit `5fca59b` | **Réussie** (toutes les étapes, aucun échec) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 14 |
 
 - Nouvelle étape `e2e-v124-stabilisation.mjs` (**8/8** sous Chromium et WebKit, iPhone émulé, profils persistants) : S1 menu de démonstration après **fermeture complète et réouverture** (34 repas en base, dans le Menu et dans le Journal du jour) ; S2 démo **incomplète** (6 repas retirés de la base) → bannière dans le Menu et le Journal, « Rétablir » recrée seulement ces repas, un repas modifié et le journal restent inchangés ; S3 menu réel importé, fermeture et réouverture ; S4 **réimport identique** : reconnu, aucun second menu, repas manquants rétablis ; S5 **bibliothèque personnelle fictive** : import global en une opération, réimport sans doublon, complément et mise à jour par version ; S6 recette du menu déjà présente (même nom) → « Déjà dans ma bibliothèque », autre recette ajoutée une seule fois ; S7 **PDF de l'épicerie** : feuille de partage simulée (nom, type `application/pdf`, en-tête et fin valides) puis téléchargement (table xref exacte, accents encodés, fichier ASCII, bouton de 40 px, aucun débordement) ; S8 aucune erreur, aucune requête externe.
