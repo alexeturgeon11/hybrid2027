@@ -5,7 +5,8 @@
 | Environnement | Résultat |
 |---|---|
 | **Chromium**, `npm test` | **22/22 étapes, 393/393 vérifications** |
-| **WebKit**, `npm run test:webkit` | en cours au moment du commit de fusion ; résultat ajouté au commit suivant |
+| **WebKit**, `npm run test:webkit` | **22/22 étapes, 393/393 vérifications** |
+| CI GitHub (Chromium), commit `2edba6d` | **Succès** |
 | `npm run typecheck` | OK |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 11 |
 
@@ -82,6 +83,7 @@ Nouvelles étapes et couverture du § 11 du mandat :
 - Couverture : programme (démo), entraînement en saisie rapide, check-in Wellness (enregistrement automatique), consultation, mesure corporelle ; panne persistante : message clair, saisie conservée, nouvelle tentative sans doublon ; retours d'arrière-plan et 12 changements d'onglet ; deux pages ouvertes ; relecture après rechargement ; aucune erreur inattendue.
 - Exécuté un dimanche : `e2e-v112` et `e2e-v113` passent grâce au correctif de l'icône (les versions anciennes qu'ils migrent gardent le défaut : clic direct sur les onglets).
 - Exécution avec `TZ=America/Toronto` (même fuseau que les navigateurs).
+- **CI GitHub du commit `07cb7c9` (1.1.6 stable) en échec, sans défaut de l'application** : exécutée le 2026-12-20 à 20 h 30 (Toronto), soit lundi en UTC. `main` n'a pas encore le réglage `TZ=America/Toronto` de `scripts/test-all.mjs` (présent sur la branche Nutrition depuis `9395c0d`) : Node calcule « aujourd'hui » un jour trop tard. Reproduit en local avec `TZ=UTC` : 6 suites date-dépendantes échouent (V1.0, V1.1.1 à V1.1.4, RC1), la persistance passe ; avec `TZ=America/Toronto`, 16/16. Le réglage arrivera sur `main` avec la fusion Nutrition, ou plus tôt sur autorisation.
 
 ## 0. RC5 (`1.1.5-rc.5`) : correctif « sauna » et WebKit (2026-12-19)
 
