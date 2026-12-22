@@ -7,7 +7,7 @@
 | **Chromium** | **26/26 étapes, 465/465 vérifications** (aucun échec) |
 | **WebKit** | **26/26 étapes, 465/465 vérifications** (aucun échec) |
 | `npm run typecheck` | OK |
-| CI GitHub (Chromium) | à consigner après le push |
+| CI GitHub (Chromium), commit `254ff50` | **Réussie** (toutes les étapes, aucun échec) |
 | Vrai iPhone | Validation manuelle de la V1.2.4 globalement concluante (utilisatrice, 2026-12-21) ; **rendu de la rc.3 à valider** : `VALIDATION-MANUELLE-V1.2.0.md` § 15 |
 
 - Étapes de `test-all.mjs` exécutées une fois par moteur, plusieurs à la fois (compilation faite une seule fois pour les deux moteurs).
