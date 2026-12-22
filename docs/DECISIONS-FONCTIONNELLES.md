@@ -266,9 +266,11 @@ Conclusion : un PDF écrit par l'app est le seul moyen fiable dans les trois con
 - **Défauts réels corrigés** même sans reproduction : (1) aucun moyen de récupérer un menu incomplet ; (2) un réimport identique était reconnu comme doublon **sans rien rétablir** ; (3) « Charger un menu de démonstration » n'était offert que sans aucun menu. D'où OF-18.
 - **Menu réel importé** : même comportement vérifié (fermeture et réouverture, réimport identique, récupération) : `e2e-v124-stabilisation.mjs`.
 
-## 3 septies. Choix d'implémentation de la V1.2.5 « J'ai faim » (`1.2.5-rc.1`, à valider)
+## 3 septies. Choix d'implémentation de la V1.2.5 « J'ai faim » (`1.2.5-rc.1`, approuvés sur le plan fonctionnel le 2026-12-22)
 
-Le mandat du 2026-12-21 fixe les exigences. Ces choix de développement restent **à confirmer par l'utilisatrice**.
+Le mandat du 2026-12-21 fixe les exigences. **JF-01 à JF-12 approuvés le 2026-12-22** (revue de ChatGPT), sous réserve de la validation manuelle sur iPhone.
+
+**Point à vérifier, JF-10 (accès au journal depuis Aujourd'hui).** Constat du 2026-12-22 : la carte Nutrition ouvre le journal du jour en un toucher, sur toute sa largeur (test J18 de `e2e-v121`). Depuis JF-10, le mot « journal » n'y figure plus quand un menu est actif : la carte affiche « 1/4 repas confirmé » et une flèche. Sans menu ni repas noté, seul l'onglet Nutrition mène au journal. À l'utilisatrice de dire sur l'iPhone si c'est assez clair ; aucun changement de code avant son avis.
 
 | N° | Choix |
 |---|---|
@@ -310,7 +312,7 @@ L'explication interne à WebKit est déduite de ces mesures ; son code n'a pas �
 
 **Corrections** : `FilePick` (`src/ui/kit.tsx`), passage unique des imports de fichiers texte ; `txOnce` (`src/db.ts`), annulation explicite de la transaction ; message de restauration (`Settings.tsx`) ; message des photos (`photos.ts`). Aucun délai allongé, aucune nouvelle tentative automatique.
 
-**Limites** : WebKit pour Windows n'est pas Safari sur iPhone ; le défaut de date n'a pas été observé sur un iPhone et ne peut pas y être exclu depuis ce poste. S'il s'y produisait, l'app l'indiquerait et permettrait de reprendre. Les pannes et lenteurs de lecture sont simulées dans `e2e-import.mjs`. **La production 1.1.6 contient le même code.** La restauration partielle y a été reproduite (build publiée, données fictives, Chromium et WebKit) ; les défauts de lecture y sont constatés dans le code. Cas rare : il faut une sauvegarde dont un identifiant est présent mais invalide (les identifiants absents sont déjà écartés). Correctif de production : **décision à prendre**.
+**Limites** : WebKit pour Windows n'est pas Safari sur iPhone ; le défaut de date n'a pas été observé sur un iPhone et ne peut pas y être exclu depuis ce poste. S'il s'y produisait, l'app l'indiquerait et permettrait de reprendre. Les pannes et lenteurs de lecture sont simulées dans `e2e-import.mjs`. **La production 1.1.6 contient le même code.** La restauration partielle y a été reproduite (build publiée, données fictives, Chromium et WebKit) ; les défauts de lecture y sont constatés dans le code. Cas rare : il faut une sauvegarde dont un identifiant est présent mais invalide (les identifiants absents sont déjà écartés). Correctif de production **décidé le 2026-12-22** : `1.1.7-rc.1`, branche `correctif/v1.1.7-importations`, non publiée. Son test `e2e-v117` passe aussi sur la build `1.2.5-rc.2` (10/10).
 
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
@@ -340,3 +342,6 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-21 | **Stratégie confirmée** : feuille de route initiale maintenue (V1.2.5 J'ai faim, V1.2.6 Hydratation et suppléments, V1.2.7 Pesée hebdomadaire simplifiée, V1.2.8 Intelligence nutritionnelle, V1.2.9 Consolidation générale). **Publication stable de Nutrition après la consolidation de la V1.2.9**, pas avant ; la V1.2.5 attend le prochain mandat fonctionnel. | Validée |
 | 2026-12-21 | Mandat **V1.2.5 « J'ai faim »** reçu ; développé en `1.2.5-rc.1` (choix JF-01 à JF-12). | Développé, validation fonctionnelle en attente |
 | 2026-12-22 | Mandat de stabilisation de la V1.2.5 : documentation, ajustement de la pastille, commit, push et CI autorisés sur la branche Nutrition ; enquête **BUG-IMPORT-001** (§ 3 octies). Corrigé en `1.2.5-rc.2`. Pas de V1.2.6 avant la revue de ChatGPT et la validation de l'utilisatrice ; publication maintenue après la V1.2.9. | Revue et validation en attente |
+| 2026-12-22 | Revue de ChatGPT de la `1.2.5-rc.2` **concluante** : tests, CI et enquête BUG-IMPORT-001 satisfaisants ; **JF-01 à JF-12 approuvés** sous réserve de la validation manuelle sur iPhone (JF-10 : vérifier l'accès au journal). | Validée ; validation iPhone en attente |
+| 2026-12-22 | **Correctif de production V1.1.7** (BUG-IMPORT-001) préparé maintenant, sans attendre la V1.2.9, sur une branche indépendante créée à partir de la 1.1.6 publiée, sans fonctionnalité Nutrition. **Aucune publication dans `main` sans autorisation explicite.** Après sa publication : intégration dans la branche Nutrition et contrôle de cohérence. | Validée ; `1.1.7-rc.1` à valider |
+| 2026-12-22 | **V1.2.6 Hydratation et suppléments** : commence après la validation manuelle de la `1.2.5-rc.2` **et** la réception de son mandat. Publication stable de Nutrition toujours prévue après la V1.2.9. | Validée |

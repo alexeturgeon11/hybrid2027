@@ -122,6 +122,7 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 ## 16. « J'ai faim » (`1.2.5-rc.1` et suivantes), environ 10 minutes
 
 - [ ] Aujourd'hui : la pastille « J'ai faim » est lisible et le plan de match reste facile à lire.
+- [ ] **JF-10** : depuis Aujourd'hui, trouvez votre journal alimentaire sans aide. La carte Nutrition (« 1/4 repas confirmé › ») l'ouvre en un toucher. Est-ce évident, ou faut-il y écrire « Journal » ?
 - [ ] Nutrition › Journal : la même pastille ouvre la même feuille ; elle est absente des autres jours.
 - [ ] Les suggestions (trois au plus) conviennent au moment de la journée ; le temps n'est affiché que s'il est connu.
 - [ ] Avec un menu actif : le prochain repas prévu est affiché.
