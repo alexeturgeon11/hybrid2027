@@ -1,5 +1,22 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 000000000000. Fiabilité des importations : BUG-IMPORT-001 (`1.2.5-rc.2`, 2026-12-22)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **28/28 étapes, 516/516 vérifications** (aucun échec) |
+| **WebKit** | **28/28 étapes, 516/516 vérifications** (aucun échec) |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium) | À consigner après le push |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 16 et § 17 |
+
+- Suites exécutées dans une copie temporaire du dépôt, en trois lots parallèles par moteur. Seul un texte de diagnostic de `e2e-import.mjs` a changé ensuite ; l'application est restée la même.
+- **Stabilité, exécutions indépendantes** : `e2e-import` 6/6 (WebKit) et 3/3 (Chromium) sur le build officiel ; `e2e-v120` 4/4 et `e2e-v125` 5/5 (WebKit, copie temporaire). Avant : `e2e-v120` échouait 2 fois sur 3, `e2e-v125` aussi.
+- **Nouvelle étape `e2e-import.mjs`** (10 vérifications) : pour le programme, l'ajustement, le menu, la bibliothèque, les résultats d'analyse et la restauration : fichier valide, annulation, fichier tronqué, réimport, choix rapprochés, lecture impossible puis reprise, six imports successifs, aucune écriture avant confirmation ; confirmation après fermeture forcée des connexions IndexedDB (sauf analyses et restauration) ; fermeture complète et réouverture ; restauration refusée par la base ; CSV et photo ; 320 px. Pannes et lenteurs de lecture simulées. **La build `1.2.5-rc.1` échoue à 9 vérifications sur 10** (Chromium).
+- **Cause de l'intermittence** : date des fichiers de test et WebKit pour Windows ; mesures et pistes écartées dans `DECISIONS-FONCTIONNELLES.md` § 3 octies.
+- **Production 1.1.6** (build publiée, en local, données fictives) : restauration partielle reproduite avec une sauvegarde abîmée, sous Chromium et WebKit.
+- **V1.1.1** : l'arrêt pendant la restauration d'un fichier du dépôt correspond à la même cause. L'échec isolé du critère 1 (check-in) **n'a pas été reproduit** en 8 passages WebKit sous charge ; cause non établie.
+
 ## 00000000000. « J'ai faim » (`1.2.5-rc.1`, 2026-12-21)
 
 | Environnement | Résultat |
@@ -7,13 +24,13 @@
 | **Chromium** | **27/27 étapes, 506/506 vérifications** (aucun échec) |
 | **WebKit** | **24/27 étapes** ; 497 vérifications réussies sur 498 exécutées. Trois étapes en échec : voir plus bas |
 | `npm run typecheck` | OK |
-| CI GitHub (Chromium) | À consigner après le push |
+| CI GitHub (Chromium), commit `8cdd2f8` | **Réussie** ([exécution 51122861328](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51122861328)) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 16 |
 
 - Suites exécutées dans une copie temporaire du dépôt, en trois lots parallèles par moteur (six à la fois), avant un ajustement d'un pixel de la marge de la pastille. Relancé ensuite sur le **build officiel** : `e2e-v125` 12/12 (Chromium et WebKit), `e2e-v121` 23/23 et `e2e-v124` 16/16 (Chromium).
 - Nouvelles étapes : `test-faim.ts` (29/29 ; 123 entrées fictives : 0,4 ms par calcul) et `e2e-v125.mjs` (12 vérifications).
 - **Échecs WebKit** :
-  - **V1.2.0 (N3) et V1.2.5 (J8)** : l'import d'un fichier échoue par intermittence (`NotFoundError: The object can not be found here.` dans la console de V1.2.0, ou aperçu d'import jamais affiché). **Préexistant** : `e2e-v120`, relancé trois fois par version, échoue 2 fois sur 3 sur la `1.2.4-rc.3` comme sur la `1.2.5-rc.1`. `e2e-v125` : 12/12 une fois sur trois, arrêt à J8 les deux autres fois (J1 à J7 réussis) ; 12/12 aussi lors d'un passage antérieur. Cause non établie (outil de test ou application) ; l'effet sur un vrai iPhone est à vérifier.
+  - **V1.2.0 (N3) et V1.2.5 (J8)** : l'import d'un fichier échoue par intermittence (`NotFoundError: The object can not be found here.` dans la console de V1.2.0, ou aperçu d'import jamais affiché). **Préexistant** : `e2e-v120`, relancé trois fois par version, échoue 2 fois sur 3 sur la `1.2.4-rc.3` comme sur la `1.2.5-rc.1`. `e2e-v125` : 12/12 une fois sur trois, arrêt à J8 les deux autres fois (J1 à J7 réussis) ; 12/12 aussi lors d'un passage antérieur. Cause établie depuis : section `1.2.5-rc.2` ci-dessus.
   - **V1.1.1** : arrêt après 15 vérifications réussies (attente expirée), pendant les lots parallèles. Relancé trois fois ensuite : 18/18 chaque fois. Un autre essai, pendant les lots, avait échoué au critère 1 (check-in). Cause non établie.
 
 ## 0000000000. Finalisation de la V1.2.4 : BUG-UI-001 (`1.2.4-rc.3`, 2026-12-21)

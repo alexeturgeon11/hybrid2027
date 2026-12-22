@@ -136,6 +136,8 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 **PWA**
 - Installable depuis Safari (manifeste, icônes, plein écran), hors ligne via service worker (en HTTPS)
 
+**Importations de fichiers** (branche Nutrition, `1.2.5-rc.2`) : fichier illisible signalé et réessayable, dernier fichier choisi retenu, restauration refusée sans perte des données actuelles
+
 **« J'ai faim »** (branche Nutrition, `1.2.5-rc.1`)
 - Pastille dans Aujourd'hui et dans le Journal du jour : jusqu'à trois suggestions selon l'heure, le menu du jour, la bibliothèque, les favoris et le temps de préparation connu ; prochain repas prévu affiché
 - Autres suggestions et recherche dans la bibliothèque ; consulter n'enregistre rien, la portion se confirme explicitement, un repas prévu n'est jamais compté deux fois

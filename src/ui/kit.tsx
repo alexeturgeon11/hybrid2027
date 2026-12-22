@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getRevision, getState, subscribe } from '../db';
 import type { DataState } from '../db';
 
@@ -294,14 +294,37 @@ export function readFileText(file: File): Promise<string> {
   return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || '')); fr.onerror = () => rej(fr.error); fr.readAsText(file); });
 }
 
-export function FilePick({ accept, onText, label = 'Choisir un fichier', icon = 'upload' }: { accept: string; onText: (t: string, name: string) => void; label?: string; icon?: string }) {
+/**
+ * Choix d'un fichier texte : point de passage de tous les imports (BUG-IMPORT-001).
+ *  • onStart : un nouveau fichier est choisi → l'écran efface l'aperçu précédent, pour ne jamais confirmer un autre fichier que celui choisi ;
+ *  • lecture impossible (fichier déplacé, modifié, non téléchargé…) → message, et le même fichier peut être choisi de nouveau ;
+ *  • deux choix rapprochés → seul le dernier compte. Une annulation ne change rien.
+ */
+export function FilePick({ accept, onText, onStart, label = 'Choisir un fichier', icon = 'upload' }: { accept: string; onText: (t: string, name: string) => void; onStart: () => void; label?: string; icon?: string }) {
+  const last = useRef(0);
+  const [err, setErr] = useState<string | null>(null);
+  const pick = async (input: HTMLInputElement) => {
+    const f = input.files?.[0]; if (!f) return;
+    const n = ++last.current;
+    setErr(null); onStart();
+    let text: string;
+    try { text = await readFileText(f); } catch {
+      if (n !== last.current) return;
+      input.value = '';
+      setErr(`Impossible de lire « ${f.name} ». Le fichier a peut-être été déplacé ou modifié, ou n’est pas encore téléchargé sur l’appareil. Rien n’a été importé : choisissez-le de nouveau.`);
+      return;
+    }
+    if (n !== last.current) return;
+    input.value = '';
+    onText(text, f.name);
+  };
   return (
-    <label className="btn block" style={{ cursor: 'pointer' }}>
-      <Icon name={icon} /> {label}
-      <input type="file" accept={accept} style={{ display: 'none' }} onChange={async (e: any) => {
-        const f = e.target.files?.[0]; if (!f) return;
-        onText(await readFileText(f), f.name); e.target.value = '';
-      }} />
-    </label>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <label className="btn block" style={{ cursor: 'pointer' }}>
+        <Icon name={icon} /> {label}
+        <input type="file" accept={accept} style={{ display: 'none' }} onChange={(e: any) => { void pick(e.target); }} />
+      </label>
+      {err && <div className="mt8" role="alert" data-file-error><Banner kind="err">{err}</Banner></div>}
+    </div>
   );
 }

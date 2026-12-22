@@ -67,7 +67,7 @@ export function SettingsScreen() {
             <button className="btn sm block mt8" data-backup-nophotos onClick={async () => { downloadText(`hybrid2027-sauvegarde-sans-photos-${todayISO()}.json`, JSON.stringify(buildBackup({ photos: false }), null, 2), 'application/json'); await saveSettings({ lastBackupAt: new Date().toISOString() }); toast('Sauvegarde sans photos téléchargée'); }}><Icon name="download" /> Sauvegarde sans photos (plus légère)</button>
           </>
         )}
-        <div className="mt8"><FilePick accept=".json,application/json" label="Restaurer une sauvegarde" onText={(t) => { try { setRestore(checkBackup(JSON.parse(t))); } catch { setRestore({ ok: false, error: 'Fichier JSON illisible.' }); } }} /></div>
+        <div className="mt8"><FilePick accept=".json,application/json" label="Restaurer une sauvegarde" onStart={() => setRestore(null)} onText={(t) => { try { setRestore(checkBackup(JSON.parse(t))); } catch { setRestore({ ok: false, error: 'Fichier JSON illisible.' }); } }} /></div>
         {restore && (
           <div className="mt12">
             {!restore.ok ? <Banner kind="err">{restore.error}</Banner> : (
@@ -76,7 +76,8 @@ export function SettingsScreen() {
                 {!!restore.warnings?.length && <div className="mt8" data-restore-warnings><Banner kind="warn">Contrôle d’intégrité :<br />{restore.warnings.map((w) => <span key={w}>• {w}<br /></span>)}</Banner></div>}
                 <button className="btn danger block mt8" onClick={async () => {
                   if (!(await confirmDialog('Remplacer toutes les données ?', 'Les données actuelles de cet appareil seront remplacées par la sauvegarde. Conseil : téléchargez d’abord une sauvegarde de l’état actuel.', { ok: 'Restaurer', danger: true }))) return;
-                  await restoreBackup(restore.data!); setRestore(null); toast('Données restaurées'); resetTo('today');
+                  try { await restoreBackup(restore.data!); } catch (e: any) { toast(`Restauration impossible : ${e?.message || 'erreur inconnue'} Vos données actuelles sont inchangées.`); return; }
+                  setRestore(null); toast('Données restaurées'); resetTo('today');
                 }}>Restaurer (remplace les données actuelles)</button>
               </>
             )}

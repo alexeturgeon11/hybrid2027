@@ -991,7 +991,7 @@ export function ImportNutritionScreen() {
       <TopBar title="Importer un menu" onBack={back} />
       <p className="muted small">Fichier JSON préparé par votre coach IA (format <span className="code">hybrid2027.nutritionPlan</span>). Le fichier est vérifié et présenté avant tout enregistrement ; rien n’est modifié tant que vous n’avez pas confirmé.</p>
       <div className="stack mt12">
-        <FilePick accept=".json,application/json,text/plain" label="Choisir un fichier JSON" onText={(t, n) => { setText(t); setFileName(n); validate(t); }} />
+        <FilePick accept=".json,application/json,text/plain" label="Choisir un fichier JSON" onStart={() => { setText(''); setFileName(undefined); setRes(null); setParseErr(null); }} onText={(t, n) => { setText(t); setFileName(n); validate(t); }} />
         <textarea className="code" placeholder='{ "format": "hybrid2027.nutritionPlan", "schemaVersion": "1.0", "plan": { … } }' value={text} onChange={(e: any) => { setText(e.target.value); setFileName(undefined); }} />
         <button className="btn sm primary" disabled={!text.trim()} onClick={() => validate()}>Vérifier</button>
       </div>

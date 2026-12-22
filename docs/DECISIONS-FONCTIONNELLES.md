@@ -285,6 +285,33 @@ Le mandat du 2026-12-21 fixe les exigences. Ces choix de développement restent 
 | JF-11 | Dans le Journal, la pastille n'apparaît que pour le **jour courant**. |
 | JF-12 | Aucun magasin, champ, contrat JSON ni migration ajouté. |
 
+## 3 octies. Analyse BUG-IMPORT-001 : importations intermittentes sous WebKit (2026-12-22, corrigé en `1.2.5-rc.2`)
+
+**Symptôme** : sous WebKit, l'aperçu d'un import n'apparaissait parfois jamais (`NotFoundError: The object can not be found here.`).
+
+**Cause de l'intermittence : WebKit pour Windows, avec certains fichiers de test.** Avant chaque lecture, WebKit vérifie que la date du fichier n'a pas changé. Sous Windows, cette date est arrondie de façon instable quand elle tombe sur une seconde pile : la même date est lue tantôt …000, tantôt …999, et la lecture est refusée. Les copies du dépôt faites par `tar` ou `git archive` ont toutes des secondes pile.
+
+| Preuve (page nue, sans l'application) | Lectures échouées |
+|---|---|
+| WebKit, même fichier daté de …,000 s | 841 sur 2 120 (40 %) ; deux dates différentes rapportées pour le même fichier |
+| WebKit, daté de …,250, …,500 ou …,999 s | 0 sur 2 120 dans chaque cas |
+| Chromium, daté de …,000 s | 0 sur 27 840 |
+
+L'explication interne à WebKit est déduite de ces mesures ; son code n'a pas été examiné.
+
+| Piste du mandat | Conclusion |
+|---|---|
+| Scénario de test | **En cause** : la date des fichiers de test déclenche le défaut de WebKit pour Windows. |
+| Sélecteur de fichiers | Pas à l'origine de l'intermittence, mais **défaut réel** : après un échec, le champ n'était pas vidé. |
+| Lecture asynchrone | **Défaut réel** : l'échec de lecture n'était pas traité (aucun message, aperçu précédent encore affiché et confirmable). |
+| Connexions IndexedDB | Hors de cause : l'échec se produit sans base. Import confirmé avec succès après fermeture forcée des connexions. |
+| Concurrence | **Défaut réel**, distinct : deux choix rapprochés, le premier pouvait remplacer le second. |
+| Logique d'importation | Hors de cause pour l'intermittence. **Défaut réel découvert** dans la restauration : un enregistrement refusé par la base laissait valider une restauration **partielle** (sections déjà traitées remplacées, section refusée vidée, reste inchangé), sans message. |
+
+**Corrections** : `FilePick` (`src/ui/kit.tsx`), passage unique des imports de fichiers texte ; `txOnce` (`src/db.ts`), annulation explicite de la transaction ; message de restauration (`Settings.tsx`) ; message des photos (`photos.ts`). Aucun délai allongé, aucune nouvelle tentative automatique.
+
+**Limites** : WebKit pour Windows n'est pas Safari sur iPhone ; le défaut de date n'a pas été observé sur un iPhone et ne peut pas y être exclu depuis ce poste. S'il s'y produisait, l'app l'indiquerait et permettrait de reprendre. Les pannes et lenteurs de lecture sont simulées dans `e2e-import.mjs`. **La production 1.1.6 contient le même code.** La restauration partielle y a été reproduite (build publiée, données fictives, Chromium et WebKit) ; les défauts de lecture y sont constatés dans le code. Cas rare : il faut une sauvegarde dont un identifiant est présent mais invalide (les identifiants absents sont déjà écartés). Correctif de production : **décision à prendre**.
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -312,3 +339,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-21 | Validation manuelle de la V1.2.4 sur iPhone par l'utilisatrice : **globalement concluante**. Dernière correction visuelle demandée (BUG-UI-001, OF-19), faite en `1.2.4-rc.3`. | Validation visuelle en attente |
 | 2026-12-21 | **Stratégie confirmée** : feuille de route initiale maintenue (V1.2.5 J'ai faim, V1.2.6 Hydratation et suppléments, V1.2.7 Pesée hebdomadaire simplifiée, V1.2.8 Intelligence nutritionnelle, V1.2.9 Consolidation générale). **Publication stable de Nutrition après la consolidation de la V1.2.9**, pas avant ; la V1.2.5 attend le prochain mandat fonctionnel. | Validée |
 | 2026-12-21 | Mandat **V1.2.5 « J'ai faim »** reçu ; développé en `1.2.5-rc.1` (choix JF-01 à JF-12). | Développé, validation fonctionnelle en attente |
+| 2026-12-22 | Mandat de stabilisation de la V1.2.5 : documentation, ajustement de la pastille, commit, push et CI autorisés sur la branche Nutrition ; enquête **BUG-IMPORT-001** (§ 3 octies). Corrigé en `1.2.5-rc.2`. Pas de V1.2.6 avant la revue de ChatGPT et la validation de l'utilisatrice ; publication maintenue après la V1.2.9. | Revue et validation en attente |

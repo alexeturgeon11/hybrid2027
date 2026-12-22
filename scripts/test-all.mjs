@@ -59,6 +59,7 @@ steps.push(
   { id: 'v1.2.4-stab', label: 'V1.2.4 — Stabilisation (menu après fermeture et réouverture, réimport identique, récupération non destructive des repas, bibliothèque personnelle globale, recette déjà présente, PDF de l’épicerie sur téléphone)', cmd: 'node scripts/e2e-v124-stabilisation.mjs' },
   { id: 'faim-logic', label: '« J’ai faim » : logique (plages horaires, priorités, favoris, menu du jour, archivées, temps inconnus, déterminisme, aucun doublon, aucune écriture)', cmd: 'npx tsx scripts/test-faim.ts' },
   { id: 'v1.2.5', label: 'V1.2.5 — « J’ai faim » (accès, moments, sans menu, bibliothèque vide, favoris, archivées, portion, confirmation sans doublon, fermeture sans enregistrement, rendu mobile, hors ligne)', cmd: 'node scripts/e2e-v125.mjs' },
+  { id: 'import', label: 'BUG-IMPORT-001 — Importation de fichiers (programme, ajustement, menu, bibliothèque, analyses, restauration, CSV, photo : annulation, fichier invalide, réimport, lecture impossible, choix rapprochés, réouverture)', cmd: 'node scripts/e2e-import.mjs' },
   { id: 'bilan19', label: 'Bilan hebdomadaire 1.9 (sans programme : semaine vide, Wellness seul, entraînement spontané, Nutrition seule sans menu, combiné, semaine sans données ; avec programme ; compatibilité 1.5 à 1.8)', cmd: 'node scripts/e2e-bilan19.mjs' },
 );
 const out = [];

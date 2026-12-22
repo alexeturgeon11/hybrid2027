@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.2.5-rc.2 — fiabilité des importations (BUG-IMPORT-001)
+Mandat de stabilisation du 2026-12-22. **Non publié.** Analyse complète : `docs/DECISIONS-FONCTIONNELLES.md` § 3 octies.
+- **Import d'un fichier illisible** : l'app ne disait rien, gardait l'aperçu du fichier précédent à l'écran et pouvait ignorer un nouveau choix du même fichier. Elle affiche maintenant un message, retire l'ancien aperçu et accepte de nouveau le fichier. Corrigé une seule fois, dans `FilePick` (programme, ajustement, menu, bibliothèque, analyses, restauration, CSV).
+- **Deux fichiers choisis coup sur coup** : seul le dernier compte. Avant, une lecture lente du premier pouvait remplacer le second.
+- **Restauration d'une sauvegarde abîmée** : un enregistrement refusé par la base (identifiant invalide) laissait valider une **restauration partielle** : les sections déjà traitées étaient remplacées, celle de l'enregistrement refusé était vidée, le reste gardait les anciennes données. L'écriture est maintenant annulée en entier et un message l'indique (`src/db.ts`).
+- Photo de repas illisible : message en français.
+- **Échec intermittent des tests WebKit** : défaut de WebKit pour Windows avec les fichiers datés d'une seconde pile ; date des fichiers de test ajustée (`scripts/_engine.mjs`), sans délai ni nouvelle tentative.
+- Tests : nouvelle étape `e2e-import.mjs` (10 vérifications).
+- Contrats JSON, base (v9), sauvegarde (1.4) et migrations **inchangés**.
+
 ## 1.2.5-rc.1 — « J'ai faim » (V1.2.5)
 Mandat du 2026-12-21 ; choix JF-01 à JF-12. **Non publié.**
 - **Pastille « J'ai faim »** dans Aujourd'hui (en-tête Nutrition) et dans Nutrition › Journal (jour courant). Les deux ouvrent la même feuille ; les cinq onglets ne changent pas.

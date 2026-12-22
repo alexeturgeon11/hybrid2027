@@ -277,7 +277,7 @@ function ResultImport() {
       <div className="card tight">
         <p className="xs muted">Fichier ou texte JSON au format <span className="code">hybrid2027.foodAnalysisResult</span>. Il est vérifié et présenté avant toute modification.</p>
         <div className="stack mt8">
-          <FilePick accept=".json,application/json,text/plain" label="Choisir le fichier de réponse" onText={(t) => { setText(t); check(t); }} />
+          <FilePick accept=".json,application/json,text/plain" label="Choisir le fichier de réponse" onStart={() => { setText(''); setParsed(null); setErr(null); setDone(null); }} onText={(t) => { setText(t); check(t); }} />
           <textarea className="code" data-result-text placeholder='{ "format": "hybrid2027.foodAnalysisResult", … }' value={text} onChange={(e: any) => setText(e.target.value)} />
           <button className="btn sm primary" data-check-result disabled={!text.trim()} onClick={() => check()}>Vérifier</button>
         </div>

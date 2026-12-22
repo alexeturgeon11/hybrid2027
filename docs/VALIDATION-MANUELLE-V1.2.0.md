@@ -108,7 +108,18 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
-## 16. « J'ai faim » (`1.2.5-rc.1`), environ 10 minutes
+## 17. Importations (`1.2.5-rc.2`, BUG-IMPORT-001), environ 10 minutes
+
+> Dans l'**aperçu** seulement, avec des données de test. L'essai de restauration remplace les données présentes.
+
+- [ ] Importer un menu depuis Fichiers : l'aperçu s'affiche à chaque essai. Recommencer cinq fois de suite, sans confirmer.
+- [ ] Ouvrir le sélecteur de fichiers, puis annuler : rien ne change.
+- [ ] Choisir un fichier qui n'est pas un menu (une photo renommée ou un autre JSON) : refus expliqué, l'aperçu précédent disparaît.
+- [ ] Choisir ensuite le bon fichier : l'aperçu revient. Confirmer, fermer, rouvrir : le menu est là.
+- [ ] Si un message « Impossible de lire… » apparaît avec un fichier normal : noter l'emplacement du fichier (iCloud, sur l'iPhone, autre app) et l'heure.
+- [ ] Mêmes essais avec un programme, un ajustement, la bibliothèque, une réponse d'analyse et une sauvegarde.
+
+## 16. « J'ai faim » (`1.2.5-rc.1` et suivantes), environ 10 minutes
 
 - [ ] Aujourd'hui : la pastille « J'ai faim » est lisible et le plan de match reste facile à lire.
 - [ ] Nutrition › Journal : la même pastille ouvre la même feuille ; elle est absente des autres jours.

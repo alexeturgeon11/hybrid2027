@@ -362,7 +362,7 @@ export function LibraryImportScreen() {
       <TopBar title="Importer dans la bibliothèque" onBack={back} />
       <p className="xs muted">Fichier ou texte JSON au format <span className="code">hybrid2027.foodLibrary</span> (aliments, produits, recettes, repas habituels). Il est vérifié et présenté avant toute modification.</p>
       <div className="stack mt8">
-        <FilePick accept=".json,application/json,text/plain" label="Choisir un fichier" onText={(t) => { setText(t); check(t); }} />
+        <FilePick accept=".json,application/json,text/plain" label="Choisir un fichier" onStart={() => { setText(''); setP(null); setErr(null); setDone(null); }} onText={(t) => { setText(t); check(t); }} />
         <textarea className="code" data-lib-import-text placeholder='{ "format": "hybrid2027.foodLibrary", … }' value={text} onChange={(e: any) => setText(e.target.value)} />
         <button className="btn sm primary" data-lib-check disabled={!text.trim()} onClick={() => check()}>Vérifier</button>
       </div>

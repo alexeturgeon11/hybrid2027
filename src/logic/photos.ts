@@ -36,7 +36,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Image illisible (format non pris en charge).')); im.src = src; });
 }
 function readDataUrl(file: Blob): Promise<string> {
-  return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || '')); fr.onerror = () => rej(fr.error || new Error('Lecture impossible')); fr.readAsDataURL(file); });
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || '')); fr.onerror = () => rej(new Error('Impossible de lire cette photo. Choisissez-la de nouveau.')); fr.readAsDataURL(file); });
 }
 
 /** Lit une image choisie ou photographiée et la réduit (aucun envoi réseau). */
