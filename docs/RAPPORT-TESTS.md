@@ -7,7 +7,7 @@
 | **Chromium** | **28/28 étapes, 516/516 vérifications** (aucun échec) |
 | **WebKit** | **28/28 étapes, 516/516 vérifications** (aucun échec) |
 | `npm run typecheck` | OK |
-| CI GitHub (Chromium) | À consigner après le push |
+| CI GitHub (Chromium), commit `8bc8ab6` | **Réussie** ([exécution 51129653123](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51129653123)) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 16 et § 17 |
 
 - Suites exécutées dans une copie temporaire du dépôt, en trois lots parallèles par moteur. Seul un texte de diagnostic de `e2e-import.mjs` a changé ensuite ; l'application est restée la même.
