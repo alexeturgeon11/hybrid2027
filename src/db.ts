@@ -228,11 +228,17 @@ function txOnce(d: IDBDatabase, ops: TxOp[]): Promise<void> {
   return new Promise((resolve, reject) => {
     const names = Array.from(new Set(ops.map((o) => o.store)));
     const tx = d.transaction(names, 'readwrite');
-    for (const op of ops) {
-      const os = tx.objectStore(op.store);
-      if (op.clear) os.clear();
-      op.del?.forEach((k) => os.delete(k));
-      op.put?.forEach((r) => os.put(r));
+    try {
+      for (const op of ops) {
+        const os = tx.objectStore(op.store);
+        if (op.clear) os.clear();
+        op.del?.forEach((k) => os.delete(k));
+        op.put?.forEach((r) => os.put(r));
+      }
+    } catch (e) {
+      // Enregistrement refusé (ex. identifiant invalide) : sans annulation explicite, les clear() déjà demandés seraient validés.
+      try { tx.abort(); } catch { /* déjà terminée */ }
+      reject(e); return;
     }
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);

@@ -117,7 +117,7 @@ export function ImportAdjustScreen() {
       <TopBar title="Programmation ajustée" onBack={back} />
       <p className="small muted">Collez la réponse JSON de votre coach IA (format <span className="code">hybrid2027.adjustment</span>, ou un programme complet). Vous verrez toutes les différences avant de confirmer.</p>
       <div className="stack mt12">
-        <FilePick accept=".json,application/json,text/plain" label="Importer un fichier JSON" onText={(t) => { setText(t); analyse(t); }} />
+        <FilePick accept=".json,application/json,text/plain" label="Importer un fichier JSON" onStart={() => { setText(''); setRes(null); setErr(null); }} onText={(t) => { setText(t); analyse(t); }} />
         <textarea className="code" placeholder='{ "format": "hybrid2027.adjustment", … }' value={text} onChange={(e: any) => setText(e.target.value)} />
         <button className="btn primary block" disabled={!text.trim()} onClick={() => analyse()}>Analyser</button>
       </div>

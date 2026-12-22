@@ -239,7 +239,7 @@ function Body() {
       )}
       <div className="btn-row mt12">
         <button className="btn" onClick={() => setAdd(true)}><Icon name="plus" /> Saisie</button>
-        <FilePick accept=".csv,text/csv,text/plain" label="Import CSV" onText={(t) => setCsv(parseBodyCompCSV(t))} />
+        <FilePick accept=".csv,text/csv,text/plain" label="Import CSV" onStart={() => setCsv(null)} onText={(t) => setCsv(parseBodyCompCSV(t))} />
       </div>
       <details className="card tight mt12">
         <summary className="row between"><span className="bold small">{entries.length} mesure(s)</span><Icon name="chev" size={16} /></summary>

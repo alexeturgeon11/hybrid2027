@@ -146,6 +146,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
+- **Correctif V1.1.7** (BUG-IMPORT-001, mandat du 2026-12-22) : `1.1.7-rc.1` sur la branche `correctif/v1.1.7-importations`, à partir de la 1.1.6. Restauration atomique, lectures de fichiers fiables. **Non publiée** ; plan : `docs/PUBLICATION-GITHUB.md` § 5 ter.
 - **V1.1.6 stable** : publiée le 2026-12-20 (étiquette `v1.1.6`, branche `correctif/v1.1.6-persistance`) : persistance IndexedDB (BUG-NUT-001 : « The database connection is closing ») et icône du dimanche. Aperçu validé par l'utilisatrice sur son iPhone.
 - **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
 - **Bloc Nutrition quotidienne** : attendre le mandat fonctionnel consolidé de ChatGPT avant tout développement.

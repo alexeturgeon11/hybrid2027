@@ -265,7 +265,7 @@ export function ImportProgramScreen() {
       <TopBar title="Importer un programme" onBack={back} />
       <p className="muted small">Collez le JSON généré par votre coach IA (format <span className="code">hybrid2027.program</span>) ou importez un fichier. Rien n’est enregistré avant votre confirmation.</p>
       <div className="stack mt12">
-        <FilePick accept=".json,application/json,text/plain" label="Importer un fichier JSON" onText={(t) => { setText(t); validate(t); }} />
+        <FilePick accept=".json,application/json,text/plain" label="Importer un fichier JSON" onStart={() => { setText(''); setRes(null); setParseErr(null); }} onText={(t) => { setText(t); validate(t); }} />
         <textarea className="code" placeholder='{ "format": "hybrid2027.program", "schemaVersion": "1.0", "program": { … } }' value={text} onChange={(e: any) => setText(e.target.value)} />
         <div className="btn-row">
           <button className="btn sm" onClick={() => { const t = JSON.stringify(buildProgramJSON({ weeks: 12, startDate: nextMonday(), id: 'hybrid2027-exemple-12s', name: 'Exemple — Hybrid 12 semaines' }), null, 2); setText(t); validate(t); }}>Exemple 12 semaines</button>

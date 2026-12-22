@@ -90,6 +90,18 @@ Branche à publier : `integration/v1.1.5`. Elle regroupe `documentation/consolid
 
 **5. Après la publication** (chacune sur demande) : supprimer les branches fusionnées (`documentation/consolidation-2026-12`, `correctif/v1.1.5-sauna`, `integration/v1.1.5`) ; intégrer `main` dans la branche Nutrition et relancer ses tests. La V1.2.1 ne commence pas sans autorisation.
 
+## 5 ter. Plan de publication de la V1.1.7 stable
+
+Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67`, application 1.1.6). **Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.**
+
+1. **Validation** de l'aperçu `1.1.7-rc.1` par l'utilisatrice (`VALIDATION-MANUELLE.md`, partie D) et revue de ChatGPT.
+2. **Version stable** (Claude, sur la branche) : version `1.1.7` sans autre changement de code, build, `deploy:root`, suites Chromium et WebKit, typecheck, CI.
+3. **Sauvegarde complète** par l'utilisatrice dans l'application actuelle, enregistrée dans Fichiers.
+4. **Publication, après le « oui »** : vérifier que `main` est toujours à `2aeff67` ; `git merge --no-ff` ; push ; vérifier que le `sw.js` en ligne contient `hybrid2027-1.1.7-`.
+5. **Vérification sur l'iPhone** (environ 10 minutes de cache, ne jamais supprimer l'icône), puis étiquette `v1.1.7` avec l'accord de l'utilisatrice.
+6. **Retour arrière**, avec autorisation : `git revert -m 1 <commit de fusion>` et push. Sans risque pour les données : base v5 et formats inchangés, la 1.1.6 relit tout ce que la 1.1.7 a écrit.
+7. **Intégration dans la branche Nutrition**, sur demande : fusionner `main`. Les mêmes corrections y sont déjà (`1.2.5-rc.2`). Conflits attendus : `package.json`, `scripts/test-all.mjs` (garder les deux listes d'étapes), `Settings.tsx` (garder « Sauvegarde sans photos » de Nutrition et le message persistant de la 1.1.7), la documentation, et `index.html` / `sw.js` (à reconstruire). Relancer ensuite toutes les suites.
+
 ## 6. Points de vigilance
 
 - **Icône de l'écran d'accueil :** ne jamais la supprimer sans sauvegarde. La supprimer peut effacer les données associées.

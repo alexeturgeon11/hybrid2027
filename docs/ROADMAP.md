@@ -9,6 +9,7 @@
 |---|---|---|
 | **V1.1.5** | Stabilisation Training & Wellness. **Aucun changement de navigation** (NAV-07) | ✅ **Publiée le 2026-12-19** (`main`, commit `a3efc9a`, étiquette `v1.1.5`). Validée par l’utilisatrice dans l’application publiée sur son iPhone. |
 | **V1.1.6** | Correctif de persistance IndexedDB (BUG-NUT-001) et icône du dimanche. Aucun changement de format ni de base | ✅ **Publiée le 2026-12-20** (`main`, étiquette `v1.1.6`). Aperçu validé par l'utilisatrice sur son iPhone. |
+| **V1.1.7** | Correctif des importations et de la restauration (BUG-IMPORT-001) : restauration annulée en entier en cas d'erreur, fichiers illisibles signalés, dernier fichier choisi retenu. Aucun changement de format ni de base, aucune fonctionnalité Nutrition | **Développement terminé, validation technique faite** (`1.1.7-rc.1`, branche `correctif/v1.1.7-importations`, mandat du 2026-12-22). Validation de l'utilisatrice en attente. **Non publiée.** |
 | **V1.2.0** | Fondation et planification Nutrition — **bloc « Nutrition quotidienne »** | `1.2.0-rc.*` sur la branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.5. **Pas en production.** Validation fonctionnelle regroupée avec la V1.2.1 (DEV-07). |
 | V1.2.1 | Journal alimentaire et intégration de la Nutrition au bilan hebdomadaire. **Nouvelle navigation** : Nutrition remplace Progression comme onglet (NAV-01 à NAV-07, P-NAV-A à P-NAV-E). La composition corporelle existante est déplacée telle quelle dans Nutrition, import CSV compris | Non commencé — **bloc « Nutrition quotidienne »**, avec la V1.2.0. Démarre seulement avec le mandat fonctionnel consolidé du bloc. Analyse d’impacts de la navigation approuvée le 2026-12-19. |
 | V1.2.2 | AI Food Exchange : descriptions, photos et échanges JSON | Non commencé |
@@ -45,6 +46,7 @@ Les versions de la feuille de route sont regroupées en **blocs fonctionnels**.
 |---|---|---|
 | Stabilisation Training & Wellness | V1.1.5 | ✅ Publié le 2026-12-19 |
 | Correctif de persistance | V1.1.6 | ✅ Publié le 2026-12-20 |
+| Correctif des importations et de la restauration | V1.1.7 | `1.1.7-rc.1` prête à valider, non publiée |
 | **Nutrition quotidienne** (prochain, prioritaire) | V1.2.0 + V1.2.1, nouvelle navigation comprise (NAV-01 à 07, P-NAV-A à E) | En attente du mandat consolidé. **Pas de développement avant.** |
 | Blocs suivants | V1.2.2 → V1.3.x | À définir |
 

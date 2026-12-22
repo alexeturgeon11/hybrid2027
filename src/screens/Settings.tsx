@@ -15,6 +15,7 @@ export function SettingsScreen() {
   const data = useData();
   const [info, setInfo] = useState<{ persisted?: boolean; usage?: number; quota?: number }>({});
   const [restore, setRestore] = useState<BackupCheck | null>(null);
+  const [restoreErr, setRestoreErr] = useState<string | null>(null);
   const [rules, setRules] = useState<RecoveryRules>(data.settings.rules);
   useEffect(() => { void storageInfo().then(setInfo); }, []);
   const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone);
@@ -60,7 +61,7 @@ export function SettingsScreen() {
         <p className="small">{lastBackup ? `Dernière sauvegarde : ${new Date(lastBackup).toLocaleString('fr-CA')}` : 'Aucune sauvegarde effectuée.'}</p>
         {(daysSince === null || daysSince > 7) && <div className="mt8"><Banner kind="warn">Pensez à sauvegarder vos données régulièrement.</Banner></div>}
         <button className="btn primary block mt12" onClick={async () => { downloadText(`hybrid2027-sauvegarde-${todayISO()}.json`, JSON.stringify(buildBackup(), null, 2), 'application/json'); await saveSettings({ lastBackupAt: new Date().toISOString() }); toast('Sauvegarde téléchargée'); }}><Icon name="download" /> Sauvegarde complète (JSON)</button>
-        <div className="mt8"><FilePick accept=".json,application/json" label="Restaurer une sauvegarde" onText={(t) => { try { setRestore(checkBackup(JSON.parse(t))); } catch { setRestore({ ok: false, error: 'Fichier JSON illisible.' }); } }} /></div>
+        <div className="mt8"><FilePick accept=".json,application/json" label="Restaurer une sauvegarde" onStart={() => { setRestore(null); setRestoreErr(null); }} onText={(t) => { try { setRestore(checkBackup(JSON.parse(t))); } catch { setRestore({ ok: false, error: 'Fichier JSON illisible.' }); } }} /></div>
         {restore && (
           <div className="mt12">
             {!restore.ok ? <Banner kind="err">{restore.error}</Banner> : (
@@ -69,8 +70,10 @@ export function SettingsScreen() {
                 {!!restore.warnings?.length && <div className="mt8" data-restore-warnings><Banner kind="warn">Contrôle d’intégrité :<br />{restore.warnings.map((w) => <span key={w}>• {w}<br /></span>)}</Banner></div>}
                 <button className="btn danger block mt8" onClick={async () => {
                   if (!(await confirmDialog('Remplacer toutes les données ?', 'Les données actuelles de cet appareil seront remplacées par la sauvegarde. Conseil : téléchargez d’abord une sauvegarde de l’état actuel.', { ok: 'Restaurer', danger: true }))) return;
-                  await restoreBackup(restore.data!); setRestore(null); toast('Données restaurées'); resetTo('today');
+                  try { await restoreBackup(restore.data!); } catch (e: any) { setRestoreErr(e?.name === 'DataError' ? 'un enregistrement de cette sauvegarde a un identifiant invalide.' : e?.message || 'erreur inconnue'); return; }
+                  setRestore(null); setRestoreErr(null); toast('Données restaurées'); resetTo('today');
                 }}>Restaurer (remplace les données actuelles)</button>
+                {restoreErr && <div className="mt8" role="alert" data-restore-error style={{ overflowWrap: 'anywhere' }}><Banner kind="err"><b>Restauration impossible.</b> Vos données actuelles sont inchangées. Réessayez, ou choisissez une autre sauvegarde.<br /><span className="xs">Détail : {restoreErr}</span></Banner></div>}
               </>
             )}
           </div>

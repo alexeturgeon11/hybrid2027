@@ -1,5 +1,22 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5 et le correctif 1.1.6-rc.1
 
+## 000. Correctif `1.1.7-rc.1` : importations et restauration (BUG-IMPORT-001) (2026-12-22)
+
+| Environnement | Résultat |
+|---|---|
+| TypeScript (`npm run typecheck`) | OK |
+| **Chromium**, étapes de `npm test` | **17/17 étapes, 224/224 vérifications** |
+| **WebKit**, étapes de `npm run test:webkit` | **17/17 étapes, 224/224 vérifications** |
+| CI GitHub Actions | Voir l'exécution du dernier commit de la branche |
+| Vrai iPhone | **Pas encore fait** (`VALIDATION-MANUELLE.md` partie D) |
+
+- **Exécution** : étapes réparties en lots parallèles dans des copies temporaires, sur la build livrée. L'étape V1.1.2 a d'abord échoué sur sa vérification 14 (18/19) dans les deux moteurs ; elle a été relancée seule, avec V1.1.4, après la correction du test décrite plus bas : 19/19 et 22/22.
+- **Nouveau test `e2e-v117.mjs`** (10 vérifications) : les quatre écrans d'importation (valide, annulé, tronqué, illisible, réimporté, choix rapprochés, 5 sélections successives, rien d'écrit avant la confirmation) ; aller-retour d'une sauvegarde à l'identique ; **identifiant invalide dans chacune des 17 sections**, avec comparaison complète de la base avant, après et après rechargement ; transaction interrompue par le navigateur, puis reprise ; fichiers vides, binaires, coupés ou d'un autre format ; ancienne sauvegarde 1.0 ; fermeture complète et réouverture ; messages à 320 px. Répété 3 fois de plus sous WebKit : 3/3.
+- **Reproduction sur la 1.1.6 publiée** (données fictives) : **3/10**. Restauration partielle confirmée, sans message ; fichier illisible non signalé ; choix rapprochés dans le mauvais ordre. Une transaction interrompue par le navigateur n'y modifiait déjà rien, mais aucun message ne restait à l'écran.
+- **Cohérence avec la Nutrition** : le même test passe **10/10** sur la build `1.2.5-rc.2`.
+- **Test V1.1.2 n° 14** : il échouait le lundi et le mardi, y compris avec la 1.1.6 publiée, car il cherchait dans le bilan des observations de la semaine précédente. Correction de test reprise de la branche Nutrition (nombre exact d'observations attendu dans la semaine), comme pour V1.1.4 n° 13. L'application n'est pas en cause.
+- **Limites** : lectures refusées ou lentes et transactions interrompues sont simulées. WebKit pour Windows n'est pas Safari sur iPhone.
+
 ## 00. Correctif `1.1.6-rc.1` : persistance IndexedDB (BUG-NUT-001) et icône du dimanche (2026-12-20)
 
 | Environnement | Résultat |

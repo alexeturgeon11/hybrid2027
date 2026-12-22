@@ -43,6 +43,7 @@ steps.push(
   { id: 'rc4', label: 'RC4 — entraînements supplémentaires (18 tests d’acceptation + défaut reproduit et migration directe depuis la production 1.1.0)', cmd: `node scripts/e2e-rc4.mjs "${B('1.1.0')}"` },
   { id: 'sauna', label: '1.1.5-rc.5 — régression « sauna » (détails saisis rapidement, fermeture immédiate, suppression pendant une saisie)', cmd: 'node scripts/e2e-v115-sauna.mjs' },
   { id: 'persistance', label: '1.1.6-rc.1 — persistance IndexedDB (connexion fermée par le navigateur, échec et nouvelle tentative, arrière-plan, deux pages, rechargement)', cmd: 'node scripts/e2e-persistance.mjs' },
+  { id: 'v1.1.7', label: '1.1.7-rc.1 — importations et restauration (fichier tronqué, illisible, choix rapprochés, identifiant invalide dans chaque section, transaction interrompue, ancienne sauvegarde, réouverture)', cmd: 'node scripts/e2e-v117.mjs' },
 );
 const out = [];
 for (const s of steps) {

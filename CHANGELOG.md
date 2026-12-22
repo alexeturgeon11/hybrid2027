@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.1.7-rc.1 — correctif des importations et de la restauration (BUG-IMPORT-001)
+Mandat du 2026-12-22. Branche `correctif/v1.1.7-importations`, créée à partir de `main` (1.1.6). **Non publiée** : publication seulement sur autorisation de l'utilisatrice. Aucune fonctionnalité Nutrition.
+- **Défaut corrigé (perte de données possible, cas rare)** : restaurer une sauvegarde dont un enregistrement a un identifiant invalide validait une **restauration partielle**, sans message. Les sections déjà traitées étaient remplacées, celle de l'enregistrement refusé était vidée, le reste gardait les anciennes données. La transaction est maintenant annulée en entier (`src/db.ts`, toutes les écritures en profitent) et un message reste à l'écran : « Restauration impossible. Vos données actuelles sont inchangées. » On peut réessayer ou choisir une autre sauvegarde.
+- **Fichier illisible** (déplacé, modifié, pas encore téléchargé) : l'app ne disait rien et gardait l'aperçu du fichier précédent, encore confirmable. Elle affiche un message, retire cet aperçu et accepte de nouveau le même fichier.
+- **Deux fichiers choisis coup sur coup** : seul le dernier compte. Avant, une lecture lente du premier pouvait remplacer le second.
+- Les trois corrections de lecture sont faites une seule fois, dans `FilePick` (`src/ui/kit.tsx`), utilisé par le programme, l'ajustement, la restauration et le CSV de composition.
+- Tests : nouvelle étape `e2e-v117.mjs` (10 vérifications) ; dates des fichiers de test ajustées pour WebKit sous Windows (`scripts/_engine.mjs`).
+- Contrats JSON (programme 1.0, ajustement 1.0, bilan 1.6, sauvegarde 1.0), base IndexedDB (v5) et migrations **inchangés**.
+
 ## 1.1.6 — correctif de persistance IndexedDB, version stable (publiée le 2026-12-20, étiquette `v1.1.6`)
 Version stable = la `1.1.6-rc.1` **sans aucun changement fonctionnel**. Seuls le numéro de version (donc la constante `CACHE` du service worker) et la documentation changent.
 - Aperçu `1.1.6-rc.1` validé par l'utilisatrice sur son iPhone le 2026-12-20 (`VALIDATION-MANUELLE.md` partie C) : tout fonctionne. Sauvegarde complète faite par l'utilisatrice avant la publication.
