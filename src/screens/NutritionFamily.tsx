@@ -23,6 +23,26 @@ import { MacroGrid, MealRow, RecipeLibraryLink, openAdd, recipeKinds, valuesToTo
 
 /* ------------------------------ Petits composants ------------------------------ */
 
+/**
+ * Pastille de recette ou de repas (grille de 2) : même modèle dans Recettes, Remplacer et Interchanger.
+ * Toute la pastille est le bouton ; `kinds` = petites icônes repas / collation, facultatives.
+ */
+export function RecipeTile({ name, meta, kinds = [], onClick, ...attrs }: { name: string; meta: any; kinds?: string[]; onClick: () => void; [data: `data-${string}`]: any }) {
+  return (
+    <button className="recipe-tile" onClick={onClick} {...attrs}>
+      {kinds.length > 0 && (
+        <span className="recipe-kinds" data-recipe-kinds={kinds.join(' ')}>
+          {kinds.map((k) => <span key={k} title={k === 'meal' ? 'Repas' : 'Collation'} aria-label={k === 'meal' ? 'Repas' : 'Collation'}><Icon name={k === 'meal' ? 'meal' : 'apple'} /></span>)}
+        </span>
+      )}
+      <b className="recipe-name">{name}</b>
+      <span className="recipe-meta xs muted">{meta}</span>
+    </button>
+  );
+}
+const portionsText = (n: number) => `${fmtServings(n)} portion${n > 1 ? 's' : ''}`;
+const kcalPerPortion = (k: any) => `${fmtValue(typeof k === 'number' ? Math.round(k) : k, 'kcal')} / portion`;
+
 /** Compteur de portions familiales (pas de ½), enregistré à chaque toucher. */
 function Count({ value, onChange, label, step = 0.5, min = 0, attr }: { value: number; onChange: (n: number) => void; label: string; step?: number; min?: number; attr: string }) {
   const set = (n: number) => onChange(Math.max(min, Math.round(n * 100) / 100));
@@ -99,12 +119,12 @@ export function ReplaceEditor({ m, plan, onDone }: { m: PlannedMealRecord; plan?
   const lib = libraryRecipes().filter((e) => e.id !== m.libraryRecipe?.entryId);
   const pick = (by: { recipeId?: string; libraryId?: string }) => run(async () => { await replaceMealRecipe(m.id, by); onDone(); }, 'Repas remplacé');
   return (
-    <div className="card tight mt12" data-replace-editor>
+    <div className="mt12" data-replace-editor>
       <div className="small bold mb8">Remplacer par…</div>
       {menu.length > 0 && <div className="xs muted bold mb8">Recettes du menu</div>}
-      {menu.map((r) => <button key={r.id} className="list-item" data-replace-with={`menu:${r.id}`} onClick={() => pick({ recipeId: r.id })}><span className="grow"><b>{r.name}</b><div className="xs muted">{fmtValue(r.perServing.kcal, 'kcal')} / portion</div></span><Icon name="swap" /></button>)}
+      {menu.length > 0 && <div className="recipe-grid">{menu.map((r) => <RecipeTile key={r.id} data-replace-with={`menu:${r.id}`} name={r.name} onClick={() => pick({ recipeId: r.id })} meta={<><span>{portionsText(r.servings)}</span><span>{kcalPerPortion(r.perServing.kcal)}</span></>} />)}</div>}
       {lib.length > 0 && <div className="xs muted bold mb8 mt12">Ma bibliothèque</div>}
-      {lib.map((e) => <button key={e.id} className="list-item" data-replace-with={`lib:${e.id}`} onClick={() => pick({ libraryId: e.id })}><span className="grow"><b>{e.name}</b><div className="xs muted">{fmtValue(typeof e.values.kcal === 'number' ? Math.round(e.values.kcal) : e.values.kcal, 'kcal')} / portion</div></span><Icon name="swap" /></button>)}
+      {lib.length > 0 && <div className="recipe-grid">{lib.map((e) => <RecipeTile key={e.id} data-replace-with={`lib:${e.id}`} name={e.name} onClick={() => pick({ libraryId: e.id })} meta={<><span>{portionsText(e.recipe!.servings)}</span><span>{kcalPerPortion(e.values.kcal)}</span></>} />)}</div>}
       {!menu.length && !lib.length && <p className="small muted">Aucune autre recette disponible.</p>}
       <p className="xs muted mt8">Ma portion est conservée ; les valeurs prévues deviennent celles de la nouvelle recette.</p>
       <button className="btn sm mt12" onClick={onDone}>Annuler</button>
@@ -141,20 +161,12 @@ export function RecipesView({ plan }: { plan: NutritionPlanRecord }) {
               const time = [r.prepMin, r.cookMin].some((x) => typeof x === 'number') ? `${(r.prepMin || 0) + (r.cookMin || 0)} min` : null;
               const left = uses.filter((m) => m.leftoverFrom).length;
               return (
-                <button key={r.id} className="recipe-tile" data-recipe={r.id} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, recipeId: r.id })}>
-                  {kinds.length > 0 && (
-                    <span className="recipe-kinds" data-recipe-kinds={kinds.join(' ')}>
-                      {kinds.map((k) => <span key={k} title={k === 'meal' ? 'Repas' : 'Collation'} aria-label={k === 'meal' ? 'Repas' : 'Collation'}><Icon name={k === 'meal' ? 'meal' : 'apple'} /></span>)}
-                    </span>
-                  )}
-                  <b className="recipe-name">{r.name}</b>
-                  <span className="recipe-meta xs muted">
+                <RecipeTile key={r.id} data-recipe={r.id} name={r.name} kinds={kinds} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, recipeId: r.id })} meta={<>
                     {time && <span>{time}</span>}
-                    <span>{fmtServings(r.servings)} portion{r.servings > 1 ? 's' : ''}</span>
+                    <span>{portionsText(r.servings)}</span>
                     <span>{fmtValue(r.perServing.kcal, 'kcal')} / portion</span>
                     {(uses.length > 0 || left > 0 || v.freezer) && <span data-recipe-badges>{[uses.length ? `${uses.length} repas` : '', left ? `${left} en restants` : '', v.freezer ? 'se congèle' : ''].filter(Boolean).join(' · ')}</span>}
-                  </span>
-                </button>
+                  </>} />
               );
             })}
           </div>
@@ -171,10 +183,8 @@ export function RecipesView({ plan }: { plan: NutritionPlanRecord }) {
         {lib.length ? (
           <div className="recipe-grid">
             {lib.map((e) => (
-              <button key={e.id} className="recipe-tile" data-lib-recipe={e.id} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, libraryId: e.id })}>
-                <b className="recipe-name">{e.name}</b>
-                <span className="recipe-meta xs muted"><span>{fmtServings(e.recipe!.servings)} portion{e.recipe!.servings > 1 ? 's' : ''}</span><span>{fmtValue(typeof e.values.kcal === 'number' ? Math.round(e.values.kcal) : e.values.kcal, 'kcal')} / portion</span>{e.recipe!.freezer && <span>se congèle</span>}</span>
-              </button>
+              <RecipeTile key={e.id} data-lib-recipe={e.id} name={e.name} onClick={() => go({ name: 'nutritionRecipe', planRecordId: plan.id, libraryId: e.id })}
+                meta={<><span>{portionsText(e.recipe!.servings)}</span><span>{kcalPerPortion(e.values.kcal)}</span>{e.recipe!.freezer && <span>se congèle</span>}</>} />
             ))}
           </div>
         ) : all.length ? <div className="card tight" data-lib-recipe-none><p className="small muted">Aucune recette ne correspond.</p></div> : <div className="card tight"><p className="small muted">Les recettes de votre bibliothèque apparaîtront ici. Depuis une recette du menu : « Ajouter à ma bibliothèque ».</p></div>}

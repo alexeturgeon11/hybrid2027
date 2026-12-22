@@ -141,7 +141,7 @@ Pris de façon autonome (DEV-07 : décisions techniques mineures), à confirmer 
 
 ## 3 quater. Choix d'implémentation du bloc « Nutrition intelligente » (V1.2.2 + V1.2.3, à valider)
 
-Mandat du 2026-12-20 (ChatGPT, validé par l'utilisatrice). Choix pris de façon autonome (DEV-07), à confirmer lors de la validation de fin de bloc. Publication reportée après les fêtes (cible : fin du bloc Organisation familiale, V1.2.4).
+Mandat du 2026-12-20 (ChatGPT, validé par l'utilisatrice). Choix pris de façon autonome (DEV-07), à confirmer lors de la validation de fin de bloc. Publication reportée après les fêtes (cible d’alors : fin du bloc Organisation familiale, V1.2.4 ; **remplacée le 2026-12-21 : après la consolidation de la V1.2.9**).
 
 | N° | Choix | Raison |
 |---|---|---|
@@ -222,7 +222,7 @@ L'utilisatrice simplifie le suivi corporel pour réduire sa charge mentale et re
 | **Tests** | `e2e-v121` (sous-onglet Composition), `e2e-persistance` (étape Composition), `screens-rc1` (libellé de l'option de bilan), `e2e-rc1`/`e2e-v11` (import CSV) seront adaptés ; nouvelle couverture : carte du dimanche (enregistrer, ignorer, aucune relance), historique, bilan, restauration d'anciennes mesures. | — |
 | **Risques** | Perte d'accès perçue aux anciennes mesures ; carte du dimanche vécue comme une pression. | Historique en lecture seule toujours accessible ; carte neutre, une seule fois, sans rappel ultérieur ni notification. |
 
-## 3 sexies. Choix d'implémentation de la V1.2.4 « Organisation familiale » (`1.2.4-rc.1` et `1.2.4-rc.2`, à valider)
+## 3 sexies. Choix d'implémentation de la V1.2.4 « Organisation familiale » (`1.2.4-rc.1` à `1.2.4-rc.3`)
 
 Mandat du 2026-12-21. Choix pris de façon autonome (DEV-07), à confirmer lors de la validation du bloc.
 
@@ -246,6 +246,7 @@ Mandat du 2026-12-21. Choix pris de façon autonome (DEV-07), à confirmer lors 
 | OF-16 | **Bibliothèque personnelle complète** (retour de validation du 2026-12-21) : elle reste un **fichier personnel importable** (`hybrid2027.foodLibrary` 1.0), jamais intégré au code, à la démo ni au dépôt. Import global en une opération depuis l'iPhone (Nutrition › Ma bibliothèque › Importer) ; réimport sans doublon (lignes « inchangées ») ; compléments et mises à jour selon la version des entrées. Fiche d'une recette du menu : **« Déjà dans ma bibliothèque »** (avec « Voir ») quand la recette y est déjà (même source, même identifiant ou **même nom**, accents et majuscules ignorés), sans bouton d'ajout ; sinon « Ajouter à ma bibliothèque », qui ne crée jamais de doublon. | Demande explicite ; même nom = même recette pour l'utilisatrice (sa bibliothèque contient ses versions des recettes) |
 | OF-17 | **PDF de l'épicerie généré sur l'appareil** (BUG-OF-001) : bouton « PDF » ; vrai fichier PDF (A4, rayons, cases cochées, accents français) écrit par l'app, **sans dépendance externe ni réseau** (`src/logic/pdf.ts`, environ 14 Ko pour 50 lignes). Remise : feuille de partage iOS (Enregistrer dans Fichiers, AirDrop, Mail, Imprimer) dans Safari et l'app installée ; téléchargement ailleurs ; dans l'aperçu Claude, capacité « téléchargements » de la page. « Copier » est conservé ; « Imprimer avec le navigateur » devient un lien secondaire, masqué dans l'aperçu Claude où l'impression est refusée. | Analyse d'impacts ci-dessous ; une bibliothèque PDF (jsPDF, ~350 Ko) aurait triplé la taille de l'app pour un document texte |
 | OF-18 | **Repas d'un menu introuvables** (BUG-OF-002) : quand des repas importés manquent sur l'appareil alors que le menu est là, une bannière l'indique (Menu et Journal du jour) avec **« Rétablir les repas »** : seuls les repas absents sont recréés à partir du **contenu original du menu** (immuable), avec une ligne dans l'historique. Les repas présents, modifiés, déplacés ou retirés et le journal ne sont jamais touchés ; aucune suppression, aucune réinitialisation. Un **réimport à l’identique** propose la même récupération (et le rechargement de la démo la même semaine l’applique). Un menu de démonstration d’une autre semaine offre « Charger la démo pour cette semaine ». | Demande explicite : récupération non destructive |
+| OF-19 | **Pastilles de sélection** (BUG-UI-001, `1.2.4-rc.3`) : choisir une recette ou un repas (Remplacer, Interchanger) utilise les mêmes pastilles que l'écran Recettes (`RecipeTile`) : nom, valeurs secondaires, date et moment pour l'interchange, aucune grande icône, toute la pastille sélectionnable. | Demande explicite de l'utilisatrice ; un seul modèle visuel à maintenir |
 
 ### Analyse BUG-OF-001 : impression et PDF sur iPhone (2026-12-21)
 
@@ -289,3 +290,5 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-20 | V1.1.6 intégrée à la branche Nutrition (`1.2.3-rc.3`). Audit des échanges nutritionnels : un manque (journal de la semaine sans programme), proposition **P-NI-22** soumise avec son analyse d'impacts, non développée. | En attente |
 | 2026-12-20 | Correctif `1.1.6-rc.1` (BUG-NUT-001, icône du dimanche) validé par l'utilisatrice sur son iPhone ; sauvegarde complète faite ; **publication de la V1.1.6 stable autorisée** (fusion dans `main`, étiquette `v1.1.6`), puis intégration de la 1.1.6 dans la branche Nutrition. | Validée |
 | 2026-12-21 | Retour de validation manuelle de la V1.2.4 : BUG-OF-001 (PDF sur iPhone), BUG-OF-002 (repas du menu de démonstration disparus), OF-16 (bibliothèque personnelle globale). Corrigés en `1.2.4-rc.2` (OF-16 à OF-18), avec les deux tests dépendants de la date. | À valider sur iPhone |
+| 2026-12-21 | Validation manuelle de la V1.2.4 sur iPhone par l'utilisatrice : **globalement concluante**. Dernière correction visuelle demandée (BUG-UI-001, OF-19), faite en `1.2.4-rc.3`. | Validation visuelle en attente |
+| 2026-12-21 | **Stratégie confirmée** : feuille de route initiale maintenue (V1.2.5 J'ai faim, V1.2.6 Hydratation et suppléments, V1.2.7 Pesée hebdomadaire simplifiée, V1.2.8 Intelligence nutritionnelle, V1.2.9 Consolidation générale). **Publication stable de Nutrition après la consolidation de la V1.2.9**, pas avant ; la V1.2.5 attend le prochain mandat fonctionnel. | Validée |

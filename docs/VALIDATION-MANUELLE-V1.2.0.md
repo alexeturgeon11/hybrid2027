@@ -108,6 +108,11 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
+## 15. Validation visuelle finale de la V1.2.4 (`1.2.4-rc.3`), environ 3 minutes
+- [ ] Nutrition › Menus › un repas à venir › Modifier la planification › **Remplacer** : pastilles sur deux colonnes, noms lisibles, portions et kcal, aucune grande icône ; toucher une pastille n'importe où remplace le repas.
+- [ ] Même chemin › **Interchanger** : chaque pastille montre le repas, sa date, son moment et ses kcal ; en toucher une échange les deux repas.
+- [ ] Recettes › une recette déjà dans votre bibliothèque : « Déjà dans ma bibliothèque » avec une petite coche et « Voir ».
+
 ## 14. Stabilisation de la V1.2.4 (`1.2.4-rc.2`), environ 15 minutes
 Retour de validation du 2026-12-21. **Faites d'abord une sauvegarde complète** (⚙︎ › Sauvegarde complète). Les étapes A et B se font de préférence dans l'**app installée** et dans **Safari** sur l'iPhone ; l'aperçu Claude ne garantit pas la conservation des données (voir DECISIONS, analyse BUG-OF-002).
 

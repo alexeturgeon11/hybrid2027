@@ -1,5 +1,19 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 0000000000. Finalisation de la V1.2.4 : BUG-UI-001 (`1.2.4-rc.3`, 2026-12-21)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **26/26 étapes, 465/465 vérifications** (aucun échec) |
+| **WebKit** | **26/26 étapes, 465/465 vérifications** (aucun échec) |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium) | à consigner après le push |
+| Vrai iPhone | Validation manuelle de la V1.2.4 globalement concluante (utilisatrice, 2026-12-21) ; **rendu de la rc.3 à valider** : `VALIDATION-MANUELLE-V1.2.0.md` § 15 |
+
+- Étapes de `test-all.mjs` exécutées une fois par moteur, plusieurs à la fois (compilation faite une seule fois pour les deux moteurs).
+- `e2e-v124-stabilisation.mjs` (**10/10**) : S9 Remplacer et Interchanger à 390 et 320 px (pastilles de même largeur, 157 px de haut au plus, texte non coupé, aucun débordement, kcal, date et moment présents, toucher le coin d'une pastille interchange bien les deux repas) ; S10 aucune icône de plus de 48 px sur 12 écrans et sélecteurs. **Les deux échouent sur la `1.2.4-rc.2`** (icônes de 306 px ; carte « Déjà dans ma bibliothèque »).
+- Recherche dans tout le code des icônes sans taille ni règle CSS : trois endroits (Remplacer, Interchanger, « Déjà dans ma bibliothèque »), tous corrigés.
+
 ## 000000000. Stabilisation de la V1.2.4 (`1.2.4-rc.2`, 2026-12-21)
 
 Retour de validation manuelle : BUG-OF-001, BUG-OF-002, OF-16 et les deux tests dépendants de la date.

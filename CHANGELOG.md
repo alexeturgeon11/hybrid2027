@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.2.4-rc.3 — finalisation de la V1.2.4 (BUG-UI-001)
+Retour du 2026-12-21 : validation manuelle sur iPhone globalement concluante, une correction visuelle demandée. **Non publié.**
+- **BUG-UI-001** : dans « Modifier la planification », « Remplacer » et « Interchanger » affichaient des icônes géantes qui écrasaient le texte. Les deux utilisent maintenant les **pastilles de recettes** (composant commun `RecipeTile`, aussi utilisé par Recettes) : nom, portions et kcal par portion pour le remplacement ; date, moment et kcal pour l'interchange. Toute la pastille est sélectionnable. Logique métier inchangée.
+- **Même défaut trouvé et corrigé** sur la fiche d'une recette, carte « Déjà dans ma bibliothèque » (introduit en `1.2.4-rc.2`). Cause commune : une icône sans taille s'étirait à la largeur disponible ; le composant `Icon` a maintenant une taille par défaut de 20 px, que les règles existantes remplacent.
+- Tests : `e2e-v124-stabilisation.mjs` passe à 10 vérifications (pastilles à 390 et 320 px ; recherche d'icônes disproportionnées sur les autres écrans et sélecteurs).
+- Contrats JSON, base (v9), sauvegarde (1.4) et migrations **inchangés**.
+
 ## 1.2.4-rc.2 — stabilisation de la V1.2.4 (retour de validation manuelle)
 Retour du 2026-12-21 ; choix OF-16 à OF-18. **Non publié.**
 - **BUG-OF-001** : le bouton d'impression ne faisait rien sur l'iPhone (l'aperçu Claude refuse `window.print`). Nouveau bouton **« PDF »** : vrai fichier PDF écrit par l'app, sans dépendance ni réseau (`src/logic/pdf.ts`), remis par la feuille de partage iOS (Safari, app installée), en téléchargement ailleurs, ou par la capacité « téléchargements » dans l'aperçu Claude (`src/logic/fileSave.ts`). « Copier » est conservé ; l'impression du navigateur devient un lien secondaire.

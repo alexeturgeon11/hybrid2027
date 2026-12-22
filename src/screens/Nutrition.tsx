@@ -25,7 +25,7 @@ import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoE
 import { analysisQueue } from '../logic/foodAnalysis';
 import { RecentSheet, SaveToLibraryButton } from './NutritionLibrary';
 import { addMenuRecipe, libraryEntryForRecipe } from '../logic/foodLibrary';
-import { FamilyPrepCard, GroceryView, RecipesView, ReplaceEditor } from './NutritionFamily';
+import { FamilyPrepCard, GroceryView, RecipeTile, RecipesView, ReplaceEditor } from './NutritionFamily';
 import { libraryRecipes, preparationOf } from '../logic/family';
 export { RecipeScreen } from './NutritionFamily';
 
@@ -652,13 +652,12 @@ function MealSheet({ id, onClose }: { id: string; onClose: () => void }) {
         {mode === 'replace' && <ReplaceEditor m={m} plan={plan} onDone={() => setMode('detail')} />}
 
         {mode === 'swap' && (
-          <div className="card tight mt12" data-swap-editor>
+          <div className="mt12" data-swap-editor>
             <div className="small bold mb8">Interchanger avec…</div>
-            {mealsOfPlan(m.planRecordId).filter((x) => x.id !== m.id && !isLocked(x)).map((x) => (
-              <button key={x.id} className="list-item" data-swap-with={x.id} data-swap-source={x.sourceMealId || ''} onClick={() => run(() => swapMeals(m.id, x.id), 'Repas interchangés')}>
-                <span className="grow"><b>{x.name}</b><div className="xs muted">{formatDayShort(x.date)} · {categoryLabel(x.category)}{x.time ? ` · ${x.time}` : ''}</div></span><Icon name="swap" />
-              </button>
-            ))}
+            <div className="recipe-grid">{mealsOfPlan(m.planRecordId).filter((x) => x.id !== m.id && !isLocked(x)).map((x) => (
+              <RecipeTile key={x.id} data-swap-with={x.id} data-swap-source={x.sourceMealId || ''} name={x.name} onClick={() => run(() => swapMeals(m.id, x.id), 'Repas interchangés')}
+                meta={<><span>{formatDayShort(x.date)}</span><span>{categoryLabel(x.category)}{x.time ? ` · ${x.time}` : ''}</span><span>{fmtTotal(mealTotals(x).kcal, 'kcal')}</span></>} />
+            ))}</div>
             <button className="btn sm mt12" onClick={() => setMode('detail')}>Annuler</button>
           </div>
         )}
@@ -930,7 +929,7 @@ export function RecipeLibraryLink({ plan, r }: { plan: NutritionPlanRecord; r: R
   const ex = libraryEntryForRecipe(plan, r);
   if (ex) return (
     <div className="card tight mt12 row between" style={{ gap: 8 }} data-recipe-library-state="present">
-      <span className="small"><Icon name="check" /> <b>Déjà dans ma bibliothèque</b>{ex.name !== r.name ? ` (« ${ex.name} »)` : ''}</span>
+      <span className="small row" style={{ gap: 8 }}><Icon name="check" size={18} /><span><b>Déjà dans ma bibliothèque</b>{ex.name !== r.name ? ` (« ${ex.name} »)` : ''}</span></span>
       <button className="btn sm ghost" data-recipe-in-library={ex.id} onClick={() => go({ name: 'libraryEntry', id: ex.id })}>Voir ›</button>
     </div>
   );

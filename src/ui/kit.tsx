@@ -75,9 +75,10 @@ const P: Record<string, string> = {
   bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7.5c0-1.4 1-1.8 1-3.2M12 7.5c0-1.4 1-1.8 1-3.2M16 7.5c0-1.4 1-1.8 1-3.2',
 };
 
+/** Sans `size` ni règle CSS du conteneur, une icône mesure 20 px : les attributs width/height cèdent à toute règle CSS (BUG-UI-001). */
 export function Icon({ name, size }: { name: keyof typeof P | string; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={size ? { width: size, height: size } : undefined} aria-hidden="true">
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={size ? { width: size, height: size } : undefined} aria-hidden="true">
       <path d={P[name] || P.info} />
     </svg>
   );

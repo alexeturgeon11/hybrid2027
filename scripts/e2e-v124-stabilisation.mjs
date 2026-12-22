@@ -5,6 +5,7 @@
  *  - OF-16 : import global d'une bibliothèque personnelle (fichier FICTIF), sans doublon au réimport, enrichissement,
  *    mise à jour par version ; recette du menu déjà présente → état explicite, aucun doublon ;
  *  - BUG-OF-001 : PDF de l'épicerie généré sur l'appareil, remis par la feuille de partage (téléphone) ou en téléchargement.
+ *  - BUG-UI-001 (`1.2.4-rc.3`) : Remplacer et Interchanger en pastilles de recettes, aucune icône disproportionnée.
  *   node scripts/build.mjs && node scripts/e2e-v124-stabilisation.mjs
  * Chromium par défaut, WebKit avec PW_ENGINE=webkit. Émulation iPhone, chemin GitHub Pages /hybrid2027/.
  * Horloge fixée au mercredi 6 janvier 2027, 12 h 30 (Toronto) : la démo et le menu exemple couvrent la semaine du 4 janvier.
@@ -202,6 +203,48 @@ const ascii = [...pdf].every((b) => b < 128);
 ok('S7', 'PDF de l’épicerie généré sur l’appareil : partage iPhone ou téléchargement, fichier valide et accentué', (!coarse || (shared && /^epicerie-2027-01-04-.+\.pdf$/.test(shared.name) && shared.type === 'application/pdf' && shared.head.startsWith('%PDF-') && shared.tail.includes('%%EOF'))) && /^epicerie-2027-01-04-.+\.pdf$/.test(dl.suggestedFilename()) && okStruct && ascii && pdf.length > 2000 && box && box.height >= 32 && overflow <= 0,
   `(${coarse ? `partage : ${shared?.name}, ${shared?.type}, ${Math.round((shared?.size || 0) / 1024)} Ko` : 'écran non tactile : partage non proposé'} ; téléchargement : ${dl.suggestedFilename()}, ${Math.round(pdf.length / 1024)} Ko, table xref exacte ; bouton ${Math.round(box?.height || 0)} px)`);
 await pg.screenshot({ path: join(shots, `v124s-epicerie${SFX}.png`) });
+
+/* ============ S9. BUG-UI-001 : Remplacer et Interchanger en pastilles de recettes ============ */
+const openPlanning = async (id) => { await menus(h, 'Menu'); await pg.locator(`[data-meal="${id}"]`).first().click(); await pg.waitForSelector('[data-meal-sheet]'); await pg.locator('[data-planning]').evaluate((d) => { d.open = true; }); };
+/** Mesures d'un sélecteur : pastilles uniformes et compactes, texte entier, aucune grande icône, aucun débordement. */
+const measure = (sel) => pg.evaluate((sel) => {
+  const box = document.querySelector(sel); const t = [...box.querySelectorAll('button.recipe-tile')]; const r = t.map((e) => e.getBoundingClientRect());
+  return { n: t.length, others: box.querySelectorAll('.list-item').length, widths: new Set(r.map((x) => Math.round(x.width))).size, minW: Math.min(...r.map((x) => x.width)), maxH: Math.max(...r.map((x) => x.height)),
+    icon: Math.max(0, ...[...box.querySelectorAll('svg')].map((s) => s.getBoundingClientRect().width)), clipped: t.filter((e) => e.scrollWidth > e.clientWidth + 1 || !e.querySelector('.recipe-name')?.textContent.trim()).length,
+    nameW: Math.min(...t.map((e) => e.querySelector('.recipe-name').getBoundingClientRect().width)), metas: t.map((e) => e.querySelector('.recipe-meta').innerText.replace(/\s+/g, ' ')), sheet: box.closest('.sheet').scrollWidth - box.closest('.sheet').clientWidth };
+}, sel).catch((e) => ({ n: 0, metas: [], erreur: e.message.split('\n')[0] }));
+const good = (x, w) => x.n >= 5 && x.others === 0 && x.widths === 1 && x.minW >= w && x.maxH <= 180 && x.icon <= 24 && x.clipped === 0 && x.sheet <= 0;
+const A9 = `${EX}:d6-din`; const views = {};
+for (const w of [390, 320]) {
+  await pg.setViewportSize({ width: w, height: 844 }); await openPlanning(A9);
+  await pg.locator('[data-open-replace]').click(); await pg.waitForSelector('[data-replace-editor]'); views[`r${w}`] = await measure('[data-replace-editor]'); await pg.screenshot({ path: join(shots, `v124s-remplacer-${w}${SFX}.png`) });
+  await pg.locator('[data-replace-editor]').getByRole('button', { name: 'Annuler' }).click(); await pg.locator('[data-planning]').evaluate((d) => { d.open = true; });
+  await pg.getByRole('button', { name: 'Interchanger' }).click(); await pg.waitForSelector('[data-swap-editor]'); views[`s${w}`] = await measure('[data-swap-editor]'); await pg.screenshot({ path: join(shots, `v124s-interchanger-${w}${SFX}.png`) });
+  if (w === 390) { await pg.locator('.sheet').getByRole('button', { name: 'Fermer' }).first().click(); await pg.waitForTimeout(200); }
+}
+await pg.setViewportSize({ width: 390, height: 844 });
+// Toute la pastille est sélectionnable : toucher son coin inférieur droit interchange les repas
+const before9 = await mealsOf(h, EX); const a0 = before9.find((m) => m.id === A9); const b0 = before9.find((m) => !m.removed && m.date !== a0.date && m.category !== a0.category);
+const tile = pg.locator(`[data-swap-with="${b0.id}"]`); await tile.scrollIntoViewIfNeeded(); const tb = await tile.boundingBox(); await tile.click({ position: { x: tb.width - 8, y: tb.height - 8 } }); await pg.waitForTimeout(300);
+const after9 = await mealsOf(h, EX); const a1 = after9.find((m) => m.id === A9); const b1 = after9.find((m) => m.id === b0.id);
+const swapped = a1.date === b0.date && a1.category === b0.category && b1.date === a0.date && b1.category === a0.category;
+ok('S9', 'Remplacer et Interchanger : pastilles de recettes uniformes, lisibles, entièrement sélectionnables, sans grande icône (390 et 320 px)',
+  good(views.r390, 160) && good(views.s390, 160) && good(views.r320, 125) && good(views.s320, 125) && views.r390.metas.every((t) => /kcal/.test(t)) && views.s390.metas.every((t) => /janv\./.test(t) && /\d\d:\d\d|Déjeuner|Dîner|Souper|Collation|entraînement/.test(t)) && swapped,
+  `(${['r390', 's390', 'r320', 's320'].map((k) => `${k} : ${views[k].n} pastilles, hauteur max. ${Math.round(views[k].maxH || 0)} px, icône max. ${Math.round(views[k].icon || 0)} px`).join(' ; ')} ; ex. « ${views.s390.metas[0]} » ; coin touché → ${swapped ? 'repas interchangés' : 'ÉCHEC'})`);
+
+/* ============ S10. Aucune icône disproportionnée dans les écrans et les autres sélecteurs ============ */
+const big = []; const scan = async (name) => { await pg.waitForTimeout(150); const n = await pg.evaluate(() => [...document.querySelectorAll('svg[viewBox="0 0 24 24"]')].filter((s) => { const r = s.getBoundingClientRect(); return r.width > 48 || r.height > 48; }).length); scanned++; if (n) big.push(`${name} (${n})`); };
+let scanned = 0;
+const closeSheets = async () => { for (let i = 0; i < 3 && await pg.locator('.sheet').count(); i++) { await pg.locator('.sheet').last().getByRole('button', { name: 'Fermer' }).first().click(); await pg.waitForTimeout(200); } };
+await closeSheets();
+for (const t of ['Aujourd’hui', 'Programme', 'Wellness', 'Coaching', 'Nutrition']) { await h.tab(t); await scan(t); }
+await h.sub('Composition'); await scan('Composition');
+for (const p of ['Menu', 'Recettes', 'Épicerie']) { await menus(h, p); await scan(p); }
+await menus(h, 'Recettes'); await pg.locator('[data-recipe="r-saumon-quinoa"]').click(); await pg.waitForSelector('[data-recipe-library-state="present"]'); await scan('Recette déjà présente'); await h.back();
+await menus(h, 'Menu'); const lo = after9.find((m) => m.leftoverFrom && !m.removed);
+if (lo) { await openPlanning(lo.id); if (await pg.locator('[data-leftover-choose-open]').count()) { await pg.locator('[data-leftover-choose-open]').click(); await scan('Choix des restants'); } await closeSheets(); }
+await h.tab('Nutrition'); await pg.locator('[data-open-library]').click(); await pg.waitForSelector('[data-library-screen="browse"]'); await scan('Ma bibliothèque'); await h.back();
+ok('S10', 'Autres écrans et sélecteurs : aucune icône disproportionnée', big.length === 0 && scanned >= 11, big.length ? `(${big.join(', ')})` : `(${scanned} écrans vérifiés)`);
 
 ok('S8', 'Aucune erreur, aucune requête externe', errs.length === 0 && external.length === 0, errs.length || external.length ? `(${[...errs, ...external].slice(0, 3).join(' | ')})` : '');
 await ctx.close(); srv.close();
