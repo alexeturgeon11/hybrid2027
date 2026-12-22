@@ -178,6 +178,13 @@ Raccourci depuis Nutrition ajouté en `1.2.3-rc.4` (« Envoyer ma semaine au coa
 - **Règles** : choix OF-01 à OF-13 (`DECISIONS-FONCTIONNELLES.md` § 3 sexies). Ma portion et mes valeurs ne dépendent jamais des portions familiales ; un repas « restants » n'ajoute rien à l'épicerie ; quantité inconnue ≠ 0 ; unités incompatibles jamais additionnées.
 - **Contrats** : `nutritionPlan` 1.0, `foodLibrary` 1.0, `weeklyReport` 1.9 et sauvegarde 1.4 inchangés. Un futur `nutritionPlan` 1.1 pourrait ajouter un rayon (`category`) aux ingrédients et la congélation aux recettes : proposition, non développée.
 
+## 4 septies. « J'ai faim » (V1.2.5, `1.2.5-rc.1`, base v9 inchangée)
+
+- **Calcul** : `src/logic/hungry.ts`. `suggest()` est une fonction pure et déterministe (heure, repas prévus, bibliothèque, déjà noté aujourd'hui) ; `hungryNow()` lui fournit l'état de l'app. Règles : JF-01 à JF-07.
+- **Écran** : `src/screens/NutritionHungry.tsx` (`HungryPill`, `HungrySheet`), ouvert depuis Aujourd'hui et le Journal ; pastilles `RecipeTile`.
+- **Enregistrement** : aucun chemin nouveau. Repas prévu → confirmation du repas ; entrée de bibliothèque → `logFromLibrary` (instantané).
+- **Données** : lecture seule ; aucun magasin, champ, contrat ni migration.
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |

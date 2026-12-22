@@ -23,8 +23,8 @@ export type Route =
   | { name: 'importNutrition' }
   | { name: 'nutritionAnalyses'; select?: string[] }
   // V1.2.3 : bibliothèque alimentaire personnelle
-  | { name: 'nutritionLibrary'; pick?: { date: string; category?: import('./types').MealCategory } }
-  | { name: 'libraryEntry'; id: string }
+  | { name: 'nutritionLibrary'; pick?: { date: string; category?: import('./types').MealCategory; preferPlanned?: boolean } } // preferPlanned (V1.2.5) : un plat prévu aujourd'hui se confirme au menu
+  | { name: 'libraryEntry'; id: string; category?: import('./types').MealCategory }
   | { name: 'libraryEdit'; id?: string; fromLog?: string }
   | { name: 'libraryImport' };
 

@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.2.5-rc.1 — « J'ai faim » (V1.2.5)
+Mandat du 2026-12-21 ; choix JF-01 à JF-12. **Non publié.**
+- **Pastille « J'ai faim »** dans Aujourd'hui (en-tête Nutrition) et dans Nutrition › Journal (jour courant). Les deux ouvrent la même feuille ; les cinq onglets ne changent pas.
+- **Jusqu'à trois suggestions**, tirées du menu du jour et de la bibliothèque, selon l'heure locale, la catégorie, le repas prévu, les favoris et le temps de préparation connu. Le prochain repas prévu est affiché pour information ; « Voir d'autres suggestions » et la recherche donnent accès au reste. Ce sont des priorités, jamais des restrictions.
+- **Rien n'est inventé ni enregistré sans confirmation** : consulter ne crée rien ; une entrée de la bibliothèque passe par l'ajout rapide (portion ajustable, instantané), un repas prévu par sa confirmation habituelle, sans doublon. Le menu n'est jamais modifié.
+- Aucun seuil calorique, aucun message culpabilisant, aucune donnée de faim conservée ; calcul local et déterministe (`src/logic/hungry.ts`), hors ligne.
+- Tests : `test-faim.ts` (29 vérifications de logique), `e2e-v125.mjs` (12 vérifications d'interface).
+- Contrats JSON, base (v9), sauvegarde (1.4) et migrations **inchangés**.
+
 ## 1.2.4-rc.3 — finalisation de la V1.2.4 (BUG-UI-001)
 Retour du 2026-12-21 : validation manuelle sur iPhone globalement concluante, une correction visuelle demandée. **Non publié.**
 - **BUG-UI-001** : dans « Modifier la planification », « Remplacer » et « Interchanger » affichaient des icônes géantes qui écrasaient le texte. Les deux utilisent maintenant les **pastilles de recettes** (composant commun `RecipeTile`, aussi utilisé par Recettes) : nom, portions et kcal par portion pour le remplacement ; date, moment et kcal pour l'interchange. Toute la pastille est sélectionnable. Logique métier inchangée.

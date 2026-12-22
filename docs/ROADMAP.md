@@ -18,8 +18,8 @@
 | V1.2.2 | AI Food Exchange : descriptions, photos et échanges JSON — **bloc « Nutrition intelligente »** | **Développement terminé, validation technique faite** (`1.2.2-rc.1`, mandat du 2026-12-20). Validation fonctionnelle regroupée avec la V1.2.3. Choix : `DECISIONS-FONCTIONNELLES.md` § 3 quater (NI-01 à NI-10). |
 | V1.2.3 | Personal Food Library (bibliothèque d'aliments personnelle) — **bloc « Nutrition intelligente »** | **Développement terminé, validation technique faite** (`1.2.3-rc.1`, puis `1.2.3-rc.3` : correctif de persistance et intégration de la V1.1.6 ; `1.2.3-rc.4` : **bilan 1.9** avec ou sans programme, DEC-01 et DEC-03). **Validée fonctionnellement par l'utilisatrice sur iPhone le 2026-12-21** (bloc approuvé pour poursuivre ; non publié). Choix : NI-11 à NI-20. |
 | V1.2.4 | **Organisation familiale** : pastilles Menu · Recettes · Épicerie, portions familiales et rendement, recettes, restants, liste d'épicerie (NUT-04 à NUT-08) | **Développement terminé, validation technique faite** (`1.2.4-rc.1`, mandat du 2026-12-21 ; stabilisation `1.2.4-rc.2`, puis `1.2.4-rc.3` : BUG-UI-001). Validation manuelle sur iPhone **globalement concluante** le 2026-12-21 ; validation visuelle de la `rc.3` en attente. Choix : OF-01 à OF-19. |
-| V1.2.5 | « J'ai faim » | Non commencé (attend le prochain mandat fonctionnel) |
-| V1.2.6 | Hydratation et suppléments | Non commencé |
+| V1.2.5 | **« J'ai faim »** : jusqu'à trois suggestions selon l'heure, le menu du jour, la bibliothèque, les favoris et le temps de préparation connu | **Développement terminé** (`1.2.5-rc.1`, mandat du 2026-12-21) ; tests : `RAPPORT-TESTS.md`. Validation fonctionnelle en attente, non publié. Choix : JF-01 à JF-12. |
+| V1.2.6 | Hydratation et suppléments | Non commencé (attend un nouveau mandat) |
 | V1.2.7 | **Simplification du suivi corporel et pesée hebdomadaire** (CORP-01 à CORP-07) : poids du dimanche matin dans Wellness, carte de rappel le dimanche, retrait de Composition de Nutrition, anciennes données conservées. *Remplace l'ancien périmètre « enrichissement de la composition corporelle ».* Analyse d'impacts : `DECISIONS-FONCTIONNELLES.md` § 3 quinquies | Non commencé (à ne pas développer avant son tour) |
 | V1.2.8 | Intelligence nutritionnelle, avec la consolidation des analyses croisées Sport, Wellness et Nutrition (NAV-07) | Non commencé |
 | V1.2.9 | Consolidation générale de Nutrition, puis **publication stable de Nutrition** sur `main` (après autorisation explicite) | Non commencé |
@@ -51,8 +51,9 @@ Les versions de la feuille de route sont regroupées en **blocs fonctionnels**.
 | Correctif de persistance | V1.1.6 | ✅ Publié le 2026-12-20 |
 | **Nutrition quotidienne** (prochain, prioritaire) | V1.2.0 + V1.2.1, nouvelle navigation comprise (NAV-01 à 07, P-NAV-A à E) | Mandat reçu le 2026-12-19. Développé en `1.2.1-rc.1` ; **validation fonctionnelle de fin de bloc en attente** (`VALIDATION-MANUELLE-V1.2.0.md`). |
 | **Nutrition intelligente** | V1.2.2 + V1.2.3 | Développé jusqu'en `1.2.3-rc.4` (bilan 1.9). **Validé par l'utilisatrice sur iPhone le 2026-12-21**, approuvé pour poursuivre ; non publié. |
-| **Organisation familiale** | V1.2.4 | Mandat reçu le 2026-12-21. Développé en `1.2.4-rc.1`, stabilisé en `1.2.4-rc.2` (BUG-OF-001, BUG-OF-002, OF-16) puis `1.2.4-rc.3` (BUG-UI-001). Validation manuelle globalement concluante le 2026-12-21 ; reste la validation visuelle de la `rc.3` (`VALIDATION-MANUELLE-V1.2.0.md` § 15). **Pas de publication de Nutrition sur `main` avant la fin de la V1.2.9 ; pas de V1.2.5 sans mandat.** |
-| Blocs suivants | V1.2.5 « J'ai faim » → V1.2.9 consolidation ; V1.3.x connectivité | À définir |
+| **Organisation familiale** | V1.2.4 | Mandat reçu le 2026-12-21. Développé en `1.2.4-rc.1`, stabilisé en `1.2.4-rc.2` (BUG-OF-001, BUG-OF-002, OF-16) puis `1.2.4-rc.3` (BUG-UI-001). Validation manuelle globalement concluante le 2026-12-21 ; reste la validation visuelle de la `rc.3` (`VALIDATION-MANUELLE-V1.2.0.md` § 15). **Pas de publication de Nutrition sur `main` avant la fin de la V1.2.9.** |
+| **« J'ai faim »** | V1.2.5 | Mandat reçu le 2026-12-21. Développé en `1.2.5-rc.1`. Reste la validation fonctionnelle (`VALIDATION-MANUELLE-V1.2.0.md` § 16). **Pas de V1.2.6 sans nouveau mandat.** |
+| Blocs suivants | V1.2.6 → V1.2.9 consolidation ; V1.3.x connectivité | À définir |
 
 ## États d'une version
 

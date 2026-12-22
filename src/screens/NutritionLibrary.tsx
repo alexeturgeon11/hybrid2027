@@ -15,6 +15,8 @@ import { MEAL_CATEGORIES, MEAL_CATEGORY_LABELS, NUTRITION_SOURCE_LABELS } from '
 import { parseJSONText } from '../logic/importProgram';
 
 import { canLog } from '../logic/nutritionLog';
+import { plannedMealFor } from '../logic/hungry';
+import { openMeal } from './Nutrition';
 import {
   EntryDraft, ImportLine, LibraryParse, PRECISION_LABELS, SOURCE_SHORT, TYPE_LABELS, UNITS, applyFoodLibrary, byId, canSaveToLibrary, describeQuantity, draftFromLog,
   emptyValues, knownValues, logFromLibrary, logFromRecent, parseFoodLibrary, recentMeals, saveEntry, searchLibrary, setArchived, setFavorite, valuesFor,
@@ -29,7 +31,7 @@ const macroLine = (v: NutritionValues) => `${fv(v.kcal, 'kcal')} · P ${fv(v.pro
 const refLabel = (e: Pick<FoodLibraryEntry, 'reference'>) => e.reference.label || `${fmtN(e.reference.quantity)} ${e.reference.unit}`;
 
 /** Choix en attente : la bibliothèque ouverte depuis « Ajouter un repas » ajoute l'entrée touchée au journal. */
-export interface LibraryPick { date: ISODate; category?: MealCategory }
+export interface LibraryPick { date: ISODate; category?: MealCategory; preferPlanned?: boolean }
 
 /* ------------------------------ Liste ------------------------------ */
 
@@ -38,6 +40,8 @@ export function LibraryScreen({ pick }: { pick?: LibraryPick }) {
   const [q, setQ] = useState('');
   const [f, setF] = useState<LibraryEntryType | 'fav' | 'archived' | ''>('');
   const [use, setUse] = useState<FoodLibraryEntry | null>(null);
+  /** Depuis « J'ai faim » : un plat prévu aujourd'hui et non noté s'ouvre comme repas prévu (aucun doublon). */
+  const choose = (e: FoodLibraryEntry) => { const m = pick?.preferPlanned ? plannedMealFor(e.id, pick.date) : undefined; if (m) { back(); openMeal(m.id); } else setUse(e); };
   const list = searchLibrary(q, { type: f || undefined });
   const total = searchLibrary('').length;
   const filters: [typeof f, string][] = [['', 'Tout'], ['fav', 'Favoris'], ['food', 'Aliments'], ['product', 'Produits'], ['recipe', 'Recettes'], ['meal', 'Repas'], ['archived', 'Archivés']];
@@ -50,7 +54,7 @@ export function LibraryScreen({ pick }: { pick?: LibraryPick }) {
         {filters.filter(([k]) => !(pick && k === 'archived')).map(([k, l]) => <button key={k || 'all'} role="tab" aria-selected={f === k} className={`toggle-chip${f === k ? ' on' : ''}`} data-lib-filter={k || 'all'} onClick={() => setF(k)}>{l}</button>)}
       </div>
       <div className="card tight mt12" data-lib-list={list.length}>
-        {list.map((e) => <EntryRow key={e.id} e={e} onOpen={() => (pick ? setUse(e) : go({ name: 'libraryEntry', id: e.id }))} />)}
+        {list.map((e) => <EntryRow key={e.id} e={e} onOpen={() => (pick ? choose(e) : go({ name: 'libraryEntry', id: e.id }))} />)}
         {!list.length && (
           <div className="empty" style={{ padding: '18px 8px' }} data-lib-empty>
             <Icon name="book" />
@@ -87,7 +91,7 @@ function EntryRow({ e, onOpen }: { e: FoodLibraryEntry; onOpen: () => void }) {
 
 /* ------------------------------ Ajout au journal ------------------------------ */
 
-export function UseEntrySheet({ e, pick, onClose, onDone }: { e: FoodLibraryEntry; pick: LibraryPick; onClose: () => void; onDone: () => void }) {
+export function UseEntrySheet({ e, pick, onClose, onDone, onOpenEntry }: { e: FoodLibraryEntry; pick: LibraryPick; onClose: () => void; onDone: () => void; onOpenEntry?: () => void }) {
   const def = e.recipe?.personalServings ?? e.portions[0]?.quantity ?? e.reference.quantity;
   const [qty, setQty] = useState<number>(def);
   const [txt, setTxt] = useState(fmtN(def));
@@ -100,6 +104,7 @@ export function UseEntrySheet({ e, pick, onClose, onDone }: { e: FoodLibraryEntr
     <Sheet title={e.name} onClose={onClose}>
       <div data-use-entry={e.id}>
         <p className="xs muted">{[e.brand, TYPE_LABELS[e.type]].filter(Boolean).join(' · ')} · valeurs pour {refLabel(e)}</p>
+        {onOpenEntry && <button className="btn sm block mt12" data-use-open-entry onClick={onOpenEntry}><Icon name="list" /> {e.type === 'recipe' ? 'Voir la recette' : 'Voir la fiche'}</button>}
         {e.portions.length > 0 && <div className="row wrap mt12" style={{ gap: 6 }}>{e.portions.map((p) => <button key={p.label} className={`toggle-chip${Math.abs(p.quantity - qty) < 1e-6 ? ' on' : ''}`} data-use-portion={p.quantity} onClick={() => setN(p.quantity)}>{p.label}</button>)}</div>}
         <div className="field"><label>Quantité ({e.reference.unit})</label><input inputMode="decimal" data-use-qty value={txt} onChange={(ev: any) => { setTxt(ev.target.value); const n = Number(String(ev.target.value).replace(',', '.')); if (n > 0 && isFinite(n)) setQty(n); }} /></div>
         <div className="grid2 mt12">
@@ -159,7 +164,7 @@ export function SaveToLibraryButton({ log }: { log: MealConsumptionRecord }) {
 
 /* ------------------------------ Fiche ------------------------------ */
 
-export function LibraryEntryScreen({ id }: { id: string }) {
+export function LibraryEntryScreen({ id, category }: { id: string; category?: MealCategory }) {
   useData();
   const e = byId(id);
   const [use, setUse] = useState(false);
@@ -218,7 +223,7 @@ export function LibraryEntryScreen({ id }: { id: string }) {
         <button className="btn sm block ghost" data-lib-archive={e.archived ? 'restore' : 'archive'} onClick={async () => { await setArchived(e.id, !e.archived); toast(e.archived ? 'Entrée restaurée' : 'Entrée archivée'); }}>{e.archived ? 'Restaurer dans la bibliothèque' : 'Archiver (sans rien supprimer)'}</button>
       </div>
       <details className="mt12"><summary className="xs muted">Historique ({e.history.length})</summary>{e.history.map((h, i) => <p key={i} className="xs muted">{formatDayShort(h.at.slice(0, 10))} · v{h.version} · {h.detail}</p>)}{e.importedFrom && <p className="xs muted">Importée{e.importedFrom.source ? ` de « ${e.importedFrom.source} »` : ''}{e.importedVersion ? ` (version du coach ${e.importedVersion})` : ''}.</p>}</details>
-      {use && <UseEntrySheet e={e} pick={{ date: today }} onClose={() => setUse(false)} onDone={() => setUse(false)} />}
+      {use && <UseEntrySheet e={e} pick={{ date: today, category }} onClose={() => setUse(false)} onDone={() => setUse(false)} />}
     </div>
   );
 }

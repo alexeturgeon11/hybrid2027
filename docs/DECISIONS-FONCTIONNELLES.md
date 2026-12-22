@@ -266,6 +266,25 @@ Conclusion : un PDF écrit par l'app est le seul moyen fiable dans les trois con
 - **Défauts réels corrigés** même sans reproduction : (1) aucun moyen de récupérer un menu incomplet ; (2) un réimport identique était reconnu comme doublon **sans rien rétablir** ; (3) « Charger un menu de démonstration » n'était offert que sans aucun menu. D'où OF-18.
 - **Menu réel importé** : même comportement vérifié (fermeture et réouverture, réimport identique, récupération) : `e2e-v124-stabilisation.mjs`.
 
+## 3 septies. Choix d'implémentation de la V1.2.5 « J'ai faim » (`1.2.5-rc.1`, à valider)
+
+Le mandat du 2026-12-21 fixe les exigences. Ces choix de développement restent **à confirmer par l'utilisatrice**.
+
+| N° | Choix |
+|---|---|
+| JF-01 | **Plages horaires** du mandat, début inclus et fin exclue (10 h 00 = collation). Entre 19 h 30 et 5 h, aucun moment n'est priorisé : repas et collations sont proposés ensemble. |
+| JF-02 | **Ordre explicable par points** : moment correspondant, repas prévu, favori, temps de préparation connu (15 min, puis 30 min) ; une entrée déjà notée aujourd'hui recule. Rien n'est exclu à cause de l'heure. |
+| JF-03 | **Moment d'une entrée** déduit de sa catégorie et de ses étiquettes. Moment inconnu : l'entrée reste proposée, avec une priorité plus basse. |
+| JF-04 | **À égalité**, l'ordre varie d'un jour à l'autre, mais reste identique dans une même journée. |
+| JF-05 | Aliments, produits et préparations de base : suggérés seulement s'ils sont **favoris, déjà utilisés ou classés** dans un moment. Toujours accessibles par la recherche. |
+| JF-06 | Un plat prévu aujourd'hui et présent dans la bibliothèque **apparaît une seule fois** et ouvre le repas prévu, aussi depuis la recherche lancée par « J'ai faim ». |
+| JF-07 | Seul le **menu d'aujourd'hui** compte. |
+| JF-08 | Pastilles communes (`RecipeTile`) : nom et temps de préparation s'il est connu, **sans kcal** ; les valeurs restent dans la fiche. |
+| JF-09 | Sélection : ajout rapide existant (portion, catégorie, accès à la fiche), confirmation explicite ; « Annuler » revient aux suggestions. |
+| JF-10 | Dans Aujourd'hui, la pastille **remplace le lien « journal du jour »** de l'en-tête Nutrition. Elle est affichée seule si seule la bibliothèque a des entrées, et absente si la Nutrition n'est pas utilisée. |
+| JF-11 | Dans le Journal, la pastille n'apparaît que pour le **jour courant**. |
+| JF-12 | Aucun magasin, champ, contrat JSON ni migration ajouté. |
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -292,3 +311,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-21 | Retour de validation manuelle de la V1.2.4 : BUG-OF-001 (PDF sur iPhone), BUG-OF-002 (repas du menu de démonstration disparus), OF-16 (bibliothèque personnelle globale). Corrigés en `1.2.4-rc.2` (OF-16 à OF-18), avec les deux tests dépendants de la date. | À valider sur iPhone |
 | 2026-12-21 | Validation manuelle de la V1.2.4 sur iPhone par l'utilisatrice : **globalement concluante**. Dernière correction visuelle demandée (BUG-UI-001, OF-19), faite en `1.2.4-rc.3`. | Validation visuelle en attente |
 | 2026-12-21 | **Stratégie confirmée** : feuille de route initiale maintenue (V1.2.5 J'ai faim, V1.2.6 Hydratation et suppléments, V1.2.7 Pesée hebdomadaire simplifiée, V1.2.8 Intelligence nutritionnelle, V1.2.9 Consolidation générale). **Publication stable de Nutrition après la consolidation de la V1.2.9**, pas avant ; la V1.2.5 attend le prochain mandat fonctionnel. | Validée |
+| 2026-12-21 | Mandat **V1.2.5 « J'ai faim »** reçu ; développé en `1.2.5-rc.1` (choix JF-01 à JF-12). | Développé, validation fonctionnelle en attente |

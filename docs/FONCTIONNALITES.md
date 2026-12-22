@@ -136,6 +136,11 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 **PWA**
 - Installable depuis Safari (manifeste, icônes, plein écran), hors ligne via service worker (en HTTPS)
 
+**« J'ai faim »** (branche Nutrition, `1.2.5-rc.1`)
+- Pastille dans Aujourd'hui et dans le Journal du jour : jusqu'à trois suggestions selon l'heure, le menu du jour, la bibliothèque, les favoris et le temps de préparation connu ; prochain repas prévu affiché
+- Autres suggestions et recherche dans la bibliothèque ; consulter n'enregistre rien, la portion se confirme explicitement, un repas prévu n'est jamais compté deux fois
+- Calcul local, hors ligne ; aucune donnée de faim conservée
+
 ### Soins & Réhabilitation (v1.1.3)
 - Consultations (7 types, saisie rapide ou détaillée, à venir / réalisées, filtres), liées à une seule activité de récupération.
 - Prescriptions versionnées, 7 fréquences, statuts, réalisation en un toucher ou détaillée ; affichage dans Aujourd'hui, le détail des séances et la semaine du programme ; exclues des statistiques sportives.

@@ -108,6 +108,19 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
+## 16. « J'ai faim » (`1.2.5-rc.1`), environ 10 minutes
+
+- [ ] Aujourd'hui : la pastille « J'ai faim » est lisible et le plan de match reste facile à lire.
+- [ ] Nutrition › Journal : la même pastille ouvre la même feuille ; elle est absente des autres jours.
+- [ ] Les suggestions (trois au plus) conviennent au moment de la journée ; le temps n'est affiché que s'il est connu.
+- [ ] Avec un menu actif : le prochain repas prévu est affiché.
+- [ ] « Voir d'autres suggestions » et la recherche donnent accès au reste de la bibliothèque.
+- [ ] Ouvrir une suggestion, puis fermer : rien n'est ajouté au Journal.
+- [ ] Ajuster la portion et confirmer : une seule consommation, avec la bonne portion.
+- [ ] Choisir un repas prévu et le confirmer : il est confirmé une seule fois et le menu ne change pas.
+- [ ] En mode avion (application installée seulement, pas l'aperçu) : les suggestions fonctionnent.
+- [ ] Choix JF-01 à JF-12 relus (`DECISIONS-FONCTIONNELLES.md` § 3 septies).
+
 ## 15. Validation visuelle finale de la V1.2.4 (`1.2.4-rc.3`), environ 3 minutes
 - [ ] Nutrition › Menus › un repas à venir › Modifier la planification › **Remplacer** : pastilles sur deux colonnes, noms lisibles, portions et kcal, aucune grande icône ; toucher une pastille n'importe où remplace le repas.
 - [ ] Même chemin › **Interchanger** : chaque pastille montre le repas, sa date, son moment et ses kcal ; en toucher une échange les deux repas.

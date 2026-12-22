@@ -91,7 +91,7 @@ function Routed() {
       case 'importNutrition': return <ImportNutritionScreen />;
       case 'nutritionAnalyses': return <AnalysesScreen key={(top.select || []).join(',')} select={top.select} />;
       case 'nutritionLibrary': return <LibraryScreen key={top.pick ? `pick:${top.pick.date}` : 'browse'} pick={top.pick} />;
-      case 'libraryEntry': return <LibraryEntryScreen key={top.id} id={top.id} />;
+      case 'libraryEntry': return <LibraryEntryScreen key={top.id} id={top.id} category={top.category} />;
       case 'libraryEdit': return <LibraryEditScreen key={(top.id || '') + (top.fromLog || '')} id={top.id} fromLog={top.fromLog} />;
       case 'libraryImport': return <LibraryImportScreen />;
     }

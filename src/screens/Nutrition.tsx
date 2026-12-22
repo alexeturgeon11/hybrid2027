@@ -23,8 +23,10 @@ import { DEMO_NUTRITION_PLAN_ID, loadNutritionDemo } from '../logic/nutritionDem
 import { BodyCompView } from './Progress';
 import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoEditFor } from './NutritionAnalysis';
 import { analysisQueue } from '../logic/foodAnalysis';
-import { RecentSheet, SaveToLibraryButton } from './NutritionLibrary';
-import { addMenuRecipe, libraryEntryForRecipe } from '../logic/foodLibrary';
+import { RecentSheet, SaveToLibraryButton, UseEntrySheet } from './NutritionLibrary';
+import { HungryPill, HungrySheet } from './NutritionHungry';
+import { defaultCategory } from '../logic/hungry';
+import { addMenuRecipe, byId, libraryEntryForRecipe } from '../logic/foodLibrary';
 import { FamilyPrepCard, GroceryView, RecipeTile, RecipesView, ReplaceEditor } from './NutritionFamily';
 import { libraryRecipes, preparationOf } from '../logic/family';
 export { RecipeScreen } from './NutritionFamily';
@@ -227,12 +229,14 @@ function JournalView({ date }: { date: ISODate }) {
               <button className="btn sm" onClick={() => go({ name: 'importNutrition' })}><Icon name="upload" /> Importer un menu</button>
               {loggable && <button className="btn sm" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas</button>}
             </div>
+            {date === today && <div className="mt12"><HungryPill onOpen={openHungry} /></div>}
           </div>
           <AnalysesLink />
         </>) : (
           <div className="mt12">
             <NutritionEmpty />
             {loggable && <button className="btn block mt12" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas</button>}
+            {date === today && <div className="mt12"><HungryPill onOpen={openHungry} /></div>}
             <AnalysesLink />
           </div>
         )
@@ -247,7 +251,10 @@ function JournalView({ date }: { date: ISODate }) {
           {loggable && (
             <div className="stack mt12">
               {c.notLogged > 0 && <button className="btn primary block" data-confirm-day disabled={busy} onClick={allDay}><Icon name="check" /> Tout mangé comme prévu</button>}
-              <button className="btn sm block ghost" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas hors menu</button>
+              <div className="quick-row">
+                <button className="btn sm ghost" data-add-meal onClick={() => openAddChoice(date)}><Icon name="plus" /> Ajouter un repas hors menu</button>
+                {date === today && <HungryPill onOpen={openHungry} />}
+              </div>
             </div>
           )}
           {!loggable && <p className="xs muted mt8">Journée à venir : les repas pourront être confirmés le jour venu.</p>}
@@ -486,13 +493,17 @@ type SheetState =
   | { kind: 'add'; planRecordId: string; date: ISODate; libraryId?: string }
   | { kind: 'spontaneous'; date: ISODate; photoFirst?: boolean }
   | { kind: 'choice'; date: ISODate }
-  | { kind: 'recent'; date: ISODate };
+  | { kind: 'recent'; date: ISODate }
+  | { kind: 'hungry'; shown?: number }
+  | { kind: 'hungryUse'; entryId: string; shown?: number };
 let sheetSet: ((s: SheetState | null) => void) | null = null;
 export function openMeal(id: string) { sheetSet?.({ kind: 'meal', id }); }
 export function openAdd(planRecordId: string, date: ISODate, libraryId?: string) { sheetSet?.({ kind: 'add', planRecordId, date, libraryId }); }
 function openSpontaneous(date: ISODate, photoFirst = false) { sheetSet?.({ kind: 'spontaneous', date, photoFirst }); }
 /** Ajout rapide (V1.2.3) : bibliothèque, repas récent, description libre ou photo. */
 function openAddChoice(date: ISODate) { sheetSet?.({ kind: 'choice', date }); }
+/** « J'ai faim » (V1.2.5) : même feuille depuis Aujourd'hui et le Journal. */
+function openHungry() { sheetSet?.({ kind: 'hungry' }); }
 /** Correction d'une consommation (ou création avec options : portion différente, remplacement, ajout). */
 function openLog(log: MealConsumptionRecord, _m?: PlannedMealRecord, isNew = false) { sheetSet?.({ kind: 'log', draft: JSON.parse(JSON.stringify(log)), isNew }); }
 /** Demande d'analyse individuelle : ouvre l'écran Analyses avec ce repas sélectionné et la demande prête. */
@@ -512,6 +523,13 @@ export function MealSheetHost() {
     else set({ kind: 'spontaneous', date: s.date, photoFirst: k === 'photo' });
   }} />;
   if (s.kind === 'recent') return <RecentSheet date={s.date} onClose={close} />;
+  if (s.kind === 'hungry') return <HungrySheet shown={s.shown} onClose={close} onShow={(shown) => set({ kind: 'hungry', shown })} onOther={() => set({ kind: 'choice', date: todayISO() })}
+    onPick={(x) => set(x.kind === 'planned' ? { kind: 'meal', id: x.meal.id } : { kind: 'hungryUse', entryId: x.entry.id, shown: s.shown })} />;
+  if (s.kind === 'hungryUse') {
+    const e = byId(s.entryId); if (!e) return null;
+    const category = defaultCategory(new Date(), e);
+    return <UseEntrySheet e={e} pick={{ date: todayISO(), category }} onClose={() => set({ kind: 'hungry', shown: s.shown })} onDone={close} onOpenEntry={() => { close(); go({ name: 'libraryEntry', id: e.id, category }); }} />;
+  }
   return <SpontaneousSheet key={s.photoFirst ? 'photo' : 'text'} date={s.date} photoFirst={s.photoFirst} onClose={close} />;
 }
 
@@ -1024,17 +1042,19 @@ export function ImportNutritionScreen() {
 
 /** Accès compact dans Aujourd'hui : prochain repas, état des confirmations, ouverture du journal. Le journal n'y est pas dupliqué. */
 export function TodayNutritionLine({ today }: { today: ISODate }) {
-  useData();
+  const data = useData();
   const j = dayJournal(today);
   const { plan } = mealsOn(today);
-  if (!plan && !j.entries.length) return null;
+  const hasDay = !!plan || j.entries.length > 0;
+  // sans menu ni repas noté : seulement la pastille, si la bibliothèque permet des suggestions
+  if (!hasDay && !data.foodLibrary.some((e) => !e.archived)) return null;
   const open = j.entries.filter((e) => e.kind === 'planned' && !e.log).map((e) => (e as any).meal as PlannedMealRecord);
   const nx = nextMeal(open);
   const c = j.counts;
   return (
     <div className="section tsec" data-today-section="nutrition">
-      <div className="section-title"><h3>Nutrition</h3><span className="xs muted">journal du jour</span></div>
-      <button className="card tight" style={{ width: '100%', textAlign: 'left' }} data-today-nutrition onClick={() => openNutrition('journal', { date: today })}>
+      <div className="section-title with-pill"><h3>Nutrition</h3><HungryPill onOpen={openHungry} /></div>
+      {hasDay && <button className="card tight" style={{ width: '100%', textAlign: 'left' }} data-today-nutrition onClick={() => openNutrition('journal', { date: today })}>
         <div className="row" style={{ gap: 10 }}>
           <Icon name="bowl" size={22} />
           <div className="grow small" style={{ minWidth: 0 }}>
@@ -1044,7 +1064,7 @@ export function TodayNutritionLine({ today }: { today: ISODate }) {
           </div>
           <Icon name="chev" size={16} />
         </div>
-      </button>
+      </button>}
     </div>
   );
 }

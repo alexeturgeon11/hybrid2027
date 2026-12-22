@@ -91,7 +91,7 @@ export function computedValues(e: Pick<FoodLibraryEntry, 'type' | 'components' |
 
 /* ------------------------------ Lecture ------------------------------ */
 
-const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').toLowerCase().trim();
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').toLowerCase().trim();
 export const sameKey = (e: Pick<FoodLibraryEntry, 'name' | 'brand' | 'type'>) => `${e.type}|${fold(e.name)}|${fold(e.brand || '')}`;
 
 export function searchLibrary(q: string, opts: { type?: LibraryEntryType | 'fav' | 'archived' } = {}): FoodLibraryEntry[] {

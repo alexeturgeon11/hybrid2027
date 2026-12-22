@@ -1,5 +1,21 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 00000000000. « J'ai faim » (`1.2.5-rc.1`, 2026-12-21)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **27/27 étapes, 506/506 vérifications** (aucun échec) |
+| **WebKit** | **24/27 étapes** ; 497 vérifications réussies sur 498 exécutées. Trois étapes en échec : voir plus bas |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium) | À consigner après le push |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 16 |
+
+- Suites exécutées dans une copie temporaire du dépôt, en trois lots parallèles par moteur (six à la fois), avant un ajustement d'un pixel de la marge de la pastille. Relancé ensuite sur le **build officiel** : `e2e-v125` 12/12 (Chromium et WebKit), `e2e-v121` 23/23 et `e2e-v124` 16/16 (Chromium).
+- Nouvelles étapes : `test-faim.ts` (29/29 ; 123 entrées fictives : 0,4 ms par calcul) et `e2e-v125.mjs` (12 vérifications).
+- **Échecs WebKit** :
+  - **V1.2.0 (N3) et V1.2.5 (J8)** : l'import d'un fichier échoue par intermittence (`NotFoundError: The object can not be found here.` dans la console de V1.2.0, ou aperçu d'import jamais affiché). **Préexistant** : `e2e-v120`, relancé trois fois par version, échoue 2 fois sur 3 sur la `1.2.4-rc.3` comme sur la `1.2.5-rc.1`. `e2e-v125` : 12/12 une fois sur trois, arrêt à J8 les deux autres fois (J1 à J7 réussis) ; 12/12 aussi lors d'un passage antérieur. Cause non établie (outil de test ou application) ; l'effet sur un vrai iPhone est à vérifier.
+  - **V1.1.1** : arrêt après 15 vérifications réussies (attente expirée), pendant les lots parallèles. Relancé trois fois ensuite : 18/18 chaque fois. Un autre essai, pendant les lots, avait échoué au critère 1 (check-in). Cause non établie.
+
 ## 0000000000. Finalisation de la V1.2.4 : BUG-UI-001 (`1.2.4-rc.3`, 2026-12-21)
 
 | Environnement | Résultat |

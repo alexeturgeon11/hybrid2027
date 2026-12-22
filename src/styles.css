@@ -202,6 +202,15 @@ a { color: var(--sage-d); }
 .recipe-kinds { position: absolute; top: 10px; right: 10px; display: flex; gap: 3px; color: var(--sage-d); }
 .recipe-kinds svg { width: 17px; height: 17px; display: block; }
 .recipe-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; line-height: 1.35; }
+/* « J'ai faim » (V1.2.5) : pastille compacte ; zone tactile de 44 px sans hauteur ajoutée dans l'en-tête d'Aujourd'hui */
+.hungry-pill { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 99px; background: var(--card); border: 1px solid var(--sage); color: var(--sage-d); font-size: 13.5px; font-weight: 650; white-space: nowrap; flex: none; }
+.hungry-pill::after { content: ''; position: absolute; inset: -4px 0; }
+.hungry-pill:active { background: var(--sage-l); }
+.hungry-pill:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+.section-title.with-pill { align-items: center; }
+.section-title.with-pill .hungry-pill { margin: -6px 0 -1px; }
+.quick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.quick-row > .btn { flex: 1 1 auto; }
 
 /* Mode entraînement */
 .wk-header { position: sticky; top: 0; z-index: 30; background: rgba(244, 242, 237, .95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); margin: calc(-1 * (var(--safe-t) + 14px)) -18px 12px; padding: calc(var(--safe-t) + 8px) 14px 10px; }
