@@ -1,6 +1,6 @@
 # Publication sur GitHub Pages
 
-> **Document actif**, mis à jour le 2026-12-19. Depuis le 2026-12-18, Claude Code fait les commits et les pushes avec git. L'ancienne procédure de téléversement par le navigateur est dans l'historique git de ce fichier, au commit `6c3d512`.
+> **Document actif**, mis à jour le 2026-12-23. Depuis le 2026-12-18, Claude Code fait les commits et les pushes avec git. L'ancienne procédure de téléversement par le navigateur est dans l'historique git de ce fichier, au commit `6c3d512`.
 
 Dépôt : `alexeturgeon11/hybrid2027`. Adresse de l'application : `https://alexeturgeon11.github.io/hybrid2027/`.
 
@@ -61,7 +61,7 @@ Recommandation : **A** tant que rien de personnel n'entre dans le dépôt, ou **
 
 **Après la fusion :**
 1. Faire une sauvegarde complète dans la version en ligne.
-2. `git revert` du commit de fusion sur `main`, avec autorisation. Pages republie alors l'ancienne version.
+2. `git revert` du commit de fusion sur `main`, avec autorisation. Pages republie alors l'ancienne version. **Pas pour la V1.2 : voir § 5 quater, étape 7.**
 3. **Précaution IndexedDB.** Si la nouvelle version a fait monter la base, par exemple de v5 à v6 avec la Nutrition, l'ancienne app ne peut plus l'ouvrir. Elle démarre en « mode mémoire » avec un bandeau rouge et **n'efface rien** (test RC1 n° R15). Pour retrouver ses données dans l'ancienne version, il faut effacer les données du site, puis restaurer une sauvegarde faite **avant** la mise à jour, et les saisies faites depuis seraient perdues. Sauf défaut bloquant, il vaut mieux garder la nouvelle version et corriger.
 
 ## 5 bis. Procédure de publication de la V1.1.5 stable
@@ -101,6 +101,36 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 5. **Vérification sur l'iPhone** (environ 10 minutes de cache, ne jamais supprimer l'icône), puis étiquette `v1.1.7` avec l'accord de l'utilisatrice.
 6. **Retour arrière**, avec autorisation : `git revert -m 1 <commit de fusion>` et push. Sans risque pour les données : base v5 et formats inchangés, la 1.1.6 relit tout ce que la 1.1.7 a écrit.
 7. **Intégration dans la branche Nutrition**, sur demande : fusionner `main`. Les mêmes corrections y sont déjà (`1.2.5-rc.2`). Conflits attendus : `package.json`, `scripts/test-all.mjs` (garder les deux listes d'étapes), `Settings.tsx` (garder « Sauvegarde sans photos » de Nutrition et le message persistant de la 1.1.7), la documentation, et `index.html` / `sw.js` (à reconstruire). Relancer ensuite toutes les suites.
+
+## 5 quater. Plan de publication de la V1.2 stable (Nutrition)
+
+**Préparé, non exécuté.** Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.
+
+- Version finale proposée : **`1.2.9`**. Candidate actuelle : `1.2.9-rc.1`, branche `amelioration/nutrition-v1.2.0`.
+- `main` au 2026-12-23 : `c8e5a56` (1.1.7). Elle est entièrement contenue dans la branche : fusion sans conflit.
+
+**Conditions préalables** : parcours `VALIDATION-MANUELLE-V1.2.0.md` § 22 réussi ; revue de ChatGPT ; validations résiduelles acceptées ; autorisation explicite.
+
+1. **Version stable** (Claude, sur la branche) : `package.json` à `1.2.9`, statuts de la documentation, build, `deploy:root`. Aucun autre changement de code. Suites Chromium et WebKit complètes et CI réussies sur ce commit exact.
+2. **Sauvegarde complète** (utilisatrice, juste avant) dans l'app 1.1.7, ouverte depuis l'icône ; fichier vérifié dans Fichiers. À garder au moins un mois.
+3. **Dernier contrôle** (Claude) : `git fetch` ; `main` toujours à `c8e5a56`. Sinon, s'arrêter.
+4. **Publication** : `git merge --no-ff` dans `main`, puis push. En ligne en 1 à 2 minutes.
+5. **Vérification immédiate** (Claude) : le `sw.js` en ligne contient `hybrid2027-1.2.9-` et l'`index.html` en ligne est identique à celui du commit.
+6. **Vérification sur l'iPhone** (utilisatrice, 5 minutes, après 10 minutes de cache ; **ne jamais supprimer l'icône**) : ⚙︎ affiche 1.2.9 ; dernières séances, check-ins et programme présents ; onglet Nutrition ouvert ; ajouter de l'eau, fermer, rouvrir ; faire une **nouvelle sauvegarde** (format 1.5).
+7. **En cas de problème** (ne rien effacer, le signaler) :
+
+| Situation | Réponse |
+|---|---|
+| L'ancienne version s'affiche encore | Fermer l'app, attendre 10 minutes, rouvrir. Rien à faire de plus. |
+| Défaut limité | Garder la 1.2.9 et publier un correctif `1.2.10`. **Réponse normale.** |
+| App inutilisable | **Version de secours** : à partir de `c8e5a56`, changer seulement `DB_VERSION` de 5 à 10 dans `src/db.ts` et la version (`1.2.10-secours`), rebuild, tests, publication avec autorisation. Training & Wellness reviennent avec toutes les données, y compris celles saisies en 1.2.9 ; Nutrition est masquée mais conservée. Scénario testé (`e2e-migration.mjs` M7 et M8). |
+| Données absentes ou abîmées | Restaurer la sauvegarde de l'étape 2 ou 6 dans la version en ligne. |
+
+**À ne pas faire :** un `git revert` seul. Il remettrait en ligne la 1.1.7 d'origine, incapable de lire la base v10 : écran vide et bandeau rouge. Rien ne serait effacé, mais une saisie faite dans cet état serait perdue.
+
+**Limites du retour arrière** : la base ne redescend jamais de v10 à v5. Dans la version de secours, Nutrition n'est pas visible et ses données ne figurent pas dans les sauvegardes faites depuis cette version.
+
+**Étiquettes** (chacune demande un accord explicite) : `v1.2.9` sur le commit de fusion, après l'étape 6. `v1.1.7` sur `c8e5a56`, **toujours en attente d'autorisation** ; la poser avant la publication donnerait un point de retour clair. Les versions candidates n'ont pas d'étiquette.
 
 ## 6. Points de vigilance
 

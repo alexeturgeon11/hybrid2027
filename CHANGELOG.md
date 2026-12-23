@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.2.9-rc.1 — Consolidation finale et préparation à la publication (V1.2.9)
+Mandat du 2026-12-23. **Candidate, non publiée.** Aucune nouvelle fonctionnalité, aucun changement de format, de base (v10) ni de sauvegarde (1.5). Constats et choix CF-01 à CF-08 : `docs/DECISIONS-FONCTIONNELLES.md` § 3 terdecies.
+- **Ajustement du coach** : si le coach envoie une semaine sans sa liste de séances (par exemple une note seulement), les séances de cette semaine sont conservées. Avant, l'app proposait de les retirer.
+- **Menu et bibliothèque** : certains fichiers mal formés arrêtaient la lecture sans message utile. Ils sont maintenant refusés avec l'endroit de l'erreur. Une portion d'un membre du foyer non précisée est signalée.
+- **Ouverture de l'app** : une page d'erreur passagère du serveur (404, 503) n'est plus enregistrée à la place de l'app ; la dernière version enregistrée s'ouvre.
+- **Petits iPhone (320 px)** : les feuilles de consultation, de prescription et de restriction ne débordent plus.
+- **Accessibilité** : les boutons « corbeille » sans texte ont un nom pour VoiceOver.
+- **Migration** depuis la 1.1.7 réellement publiée vérifiée enregistrement par enregistrement, avec interruption, retour arrière et version de secours.
+- Tests : `e2e-migration.mjs`, `test-contrats.ts` ; `e2e-ajustement.mjs` A14. Exemple fictif `examples/exemple-ajustement-demo.json` pour la validation manuelle.
+
 ## 1.2.8-rc.3 — Ajustement du coach impossible à appliquer (BUG-ADJUST-001)
 Signalé par l'utilisatrice sur iPhone le 2026-12-23. **Validé par l'utilisatrice le 2026-12-23, V1.2.8 clôturée ; non publié.** Cause et choix AJ-01 à AJ-05 **approuvés** : `docs/DECISIONS-FONCTIONNELLES.md` § 3 duodecies.
 - **Cause** : toucher « Commencer » ou « Commencer plus tôt » enregistre aussitôt la séance, même si rien n'y est saisi. Elle était alors protégée ; l'ajustement était ignoré et le bouton restait gris, sans explication.

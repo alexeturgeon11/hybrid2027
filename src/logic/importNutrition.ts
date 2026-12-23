@@ -103,7 +103,7 @@ export function parseNutritionPlan(data: any): NutritionParseResult {
   // Valeurs nutritionnelles : null = inconnu (jamais 0), négatif = erreur
   const values = (v: any, where: string, required = false): NutritionValues | undefined => {
     if (v === undefined || v === null) { if (required) return { kcal: null, proteinG: null, carbsG: null, fatG: null, source: 'unknown' }; return undefined; }
-    if (typeof v !== 'object' || Array.isArray(v)) { errors.push(`${where} : valeurs nutritionnelles invalides (objet attendu).`); return undefined; }
+    if (typeof v !== 'object' || Array.isArray(v)) { errors.push(`${where} : valeurs nutritionnelles invalides (objet attendu).`); return required ? { kcal: null, proteinG: null, carbsG: null, fatG: null, source: 'unknown' } : undefined; }
     const pick = (keys: string[], label: string): number | null | undefined => {
       for (const k of keys) {
         if (!(k in v)) continue;
@@ -208,7 +208,8 @@ export function parseNutritionPlan(data: any): NutritionParseResult {
     const meals: PlanMeal[] = [];
     if (d.meals !== undefined && !Array.isArray(d.meals)) errors.push(`${wd} : « meals » doit être une liste.`);
     for (const [mi, m] of (Array.isArray(d.meals) ? d.meals : []).entries()) {
-      let mid = str(m?.id);
+      if (!m || typeof m !== 'object') { errors.push(`${wd}, repas n° ${mi + 1} : objet attendu.`); continue; }
+      let mid = str(m.id);
       if (!mid) { mid = `${date}-${mi + 1}`; warnings.push(`${wd}, repas n° ${mi + 1} : identifiant absent, « ${mid} » généré (fournir un id stable est recommandé).`); }
       const wm = `Repas « ${mid} »`;
       if (mealIds.has(mid)) { errors.push(`${wm} : identifiant en double dans le menu.`); continue; }
@@ -241,6 +242,7 @@ export function parseNutritionPlan(data: any): NutritionParseResult {
         const ss = pos(h.servingsServed, 'portions servies'); if (ss !== undefined) household.servingsServed = ss;
         const lo = pos(h.leftoverServings, 'portions de restants'); if (lo !== undefined) household.leftoverServings = lo;
         if (Array.isArray(h.portions)) household.portions = h.portions.map((x: any) => ({ memberId: str(x?.memberId) || '?', servings: pos(x?.servings, 'portion d’un membre') ?? 0 }));
+        if (Array.isArray(h.portions) && h.portions.some((x: any) => x?.servings === undefined || x?.servings === null)) warnings.push(`${wm} : portion d’un membre du foyer non précisée, comptée 0.`);
         household.portions?.forEach((x) => { if (!members.some((mm) => mm.id === x.memberId)) warnings.push(`${wm} : membre « ${x.memberId} » absent de plan.household.members.`); });
         const lf = Array.isArray(h.leftoverFor) ? strList(h.leftoverFor) : str(h.leftoverFor) ? [str(h.leftoverFor)!] : [];
         if (lf.length) household.leftoverFor = lf;

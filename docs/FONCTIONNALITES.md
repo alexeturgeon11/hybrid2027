@@ -1,4 +1,8 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.8-rc.3` ; production : V1.1.7)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.9-rc.1` ; production : V1.1.7)
+
+### Consolidation finale (`1.2.9-rc.1`, même branche, candidate à la publication)
+- Aucune nouvelle fonctionnalité. Fichiers mal formés refusés avec un message, séances conservées si le coach les omet, app protégée d'une page d'erreur du serveur, feuilles de soins ajustées aux petits iPhone.
+- Mise à niveau depuis la 1.1.7 publiée vérifiée sans perte (`MIGRATIONS.md`).
 
 ### Bilan consolidé et coaching intégré (`1.2.8-rc.3`, même branche, validé le 2026-12-23, non publié)
 - Bilan **1.12** : tableau de 28 jours qui relie séances, charge, sommeil, énergie, repas notés, apports et eau, dans le JSON **et** dans le rapport à copier.

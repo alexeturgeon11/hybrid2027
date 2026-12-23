@@ -43,6 +43,8 @@ Sauvegarde sur l'ancien appareil ou à l'ancienne adresse → ouverture de l'app
 
 ## Revenir à la version précédente (retour arrière)
 
+> **De la V1.2 vers la 1.1.7** : n'effacez rien. Claude peut publier une **version de secours** de la 1.1.7 qui lit la base actuelle : vos séances et votre Wellness s'ouvrent normalement, et Nutrition reste conservée pour plus tard (`PUBLICATION-GITHUB.md` § 5 quater). Les étapes 2 et 3 ci-dessous sont le dernier recours. **Si l'app affiche « Stockage persistant indisponible », n'y saisissez rien** : vos données sont intactes, mais une nouvelle saisie serait perdue.
+
 1. Faites une sauvegarde dans la version actuelle. Elle reste restaurable par la nouvelle version, pas forcément par l'ancienne.
 2. Republiez l'ancienne version (`PUBLICATION-GITHUB.md` › Retour arrière).
 3. Une ancienne version **ne peut pas ouvrir** une base mise à niveau par une version plus récente : elle démarre alors en mode mémoire, sans rien effacer. Pour retrouver vos données dans l'ancienne version, il faut supprimer les données du site, puis restaurer **une sauvegarde faite avec l'ancienne version, avant la mise à jour**. Les données saisies depuis la mise à jour seront perdues dans ce cas.

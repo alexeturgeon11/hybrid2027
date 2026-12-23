@@ -186,6 +186,7 @@ L'importateur accepte, sans erreur : un bloc de code ```` ```json ```` collé te
 Comportement :
 - Chaque semaine fournie **remplace entièrement** la semaine de même `number`. Si elle n'existe pas, elle est **ajoutée** à la phase `phaseId` (ou à la dernière phase).
 - `id` de semaine omis → l'id existant est conservé. De même pour `label`, `notes` et `isDeload` depuis la `1.2.8-rc.3` ; pour les effacer : `null`, `""` ou `false`.
+- `sessions` omis (depuis la `1.2.9-rc.1`) → les séances actuelles de la semaine sont conservées, avec un avertissement. Un tableau vide `[]` retire les séances non commencées. Le schéma demande toujours `sessions` : renvoyer la liste complète reste la règle.
 - `changes[].target` (id de séance, de bloc, d'exercice ou de semaine) sert à dire si la modification est appliquée ou ignorée. Sans cible reconnue, elle est affichée dans « Autres remarques du coach ».
 - Les séances déjà enregistrées (en cours, complétées, modifiées, sautées) sont **protégées** : leurs modifications sont ignorées et signalées. Pour prévoir autre chose le même jour, donner à la nouvelle séance un nouvel `id`.
 - Les identifiants de séance doivent rester uniques dans tout le programme après application (sinon **erreur**).

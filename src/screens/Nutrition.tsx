@@ -845,7 +845,7 @@ function LogSheet({ initial, isNew, onClose }: { initial: MealConsumptionRecord;
         {d.status !== 'not_eaten' && <div className="card tight mt12" data-log-preview><div className="small bold mb8">Valeurs notées</div><MacroGrid totals={preview} word={{}} /></div>}
 
         <div className="btn-row mt16">
-          {!isNew && <button className="btn danger" data-delete-log onClick={async () => { if (!(await confirmDialog(planned ? 'Annuler cette consommation ?' : 'Supprimer ce repas hors menu ?', planned ? 'Le repas redeviendra « non renseigné ».' : undefined, { ok: planned ? 'Annuler la consommation' : 'Supprimer', danger: true }))) return; await unconfirm(d.id); toast(planned ? 'Confirmation annulée' : 'Repas supprimé'); onClose(); }}><Icon name="trash" /></button>}
+          {!isNew && <button className="btn danger" data-delete-log aria-label={planned ? 'Annuler cette consommation' : 'Supprimer ce repas'} onClick={async () => { if (!(await confirmDialog(planned ? 'Annuler cette consommation ?' : 'Supprimer ce repas hors menu ?', planned ? 'Le repas redeviendra « non renseigné ».' : undefined, { ok: planned ? 'Annuler la consommation' : 'Supprimer', danger: true }))) return; await unconfirm(d.id); toast(planned ? 'Confirmation annulée' : 'Repas supprimé'); onClose(); }}><Icon name="trash" /></button>}
           <button className="btn" onClick={onClose}>Annuler</button>
           <button className="btn primary" data-save-log disabled={busy} onClick={save}>Enregistrer</button>
         </div>

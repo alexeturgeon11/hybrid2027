@@ -413,7 +413,7 @@ export function ProgramsScreen() {
               <p className="small muted">{v ? `${formatShort(v.content.startDate)} → ${v.content.endDate ? formatShort(v.content.endDate) : '—'} · v${p.activeVersion}` : ''}</p>
               <div className="btn-row mt12">
                 {p.id !== act?.id && <button className="btn sm" onClick={async () => { await saveSettings({ activeProgramId: p.id }); toast('Programme activé'); }}>Activer</button>}
-                <button className="btn sm danger" onClick={async () => {
+                <button className="btn sm danger" aria-label={`Supprimer « ${p.name} »`} onClick={async () => {
                   if (!(await confirmDialog(`Supprimer « ${p.name} » ?`, 'Le programme et ses versions seront supprimés. Les résultats des séances sont conservés dans l’historique.', { ok: 'Supprimer', danger: true }))) return;
                   await deleteProgram(p.id, false); toast('Programme supprimé');
                 }}><Icon name="trash" /></button>
@@ -561,7 +561,7 @@ export function SessionEditorFields({ s, setS, extra = false }: { s: Session; se
 
       {s.blocks.map((b, bi) => (
         <div key={b.id} className="card mt16">
-          <div className="row between"><h3>Bloc {bi + 1}</h3><button className="btn sm danger" onClick={() => upd({ blocks: s.blocks.filter((_, i) => i !== bi) })}><Icon name="trash" /></button></div>
+          <div className="row between"><h3>Bloc {bi + 1}</h3><button className="btn sm danger" aria-label={`Supprimer le bloc ${bi + 1}`} onClick={() => upd({ blocks: s.blocks.filter((_, i) => i !== bi) })}><Icon name="trash" /></button></div>
           <TextField label="Nom du bloc" value={b.name} onChange={(v) => updBlock(bi, { name: v })} />
           <div className="field"><label>Format</label><select value={b.format} onChange={(e: any) => updBlock(bi, { format: e.target.value })}>{FORMATS.map((f) => <option key={f} value={f}>{BLOCK_FORMAT_LABELS[f]}</option>)}</select></div>
           <div className="grid3">

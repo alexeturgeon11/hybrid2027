@@ -55,6 +55,7 @@ export function parseAdjustment(data: any, current: ProgramContent, currentVersi
 
   const proposed = cloneContent(current);
   const ctx = newCtx();
+  const noSessions = new Set<number>();
   const startMonday = mondayOf(current.startDate);
   for (const raw of (Array.isArray(data.weeks) ? data.weeks : [])) {
     const n = Number(raw?.number);
@@ -66,6 +67,8 @@ export function parseAdjustment(data: any, current: ProgramContent, currentVersi
       const i = ph.weeks.findIndex((x) => x.number === n);
       if (i >= 0) {
         if (!raw.id) w.id = ph.weeks[i].id; // conserve l'id stable de la semaine
+        // Séances absentes de la réponse : conservées ; seule une liste vide explicite les retire
+        if (raw.sessions === undefined || raw.sessions === null) { w.sessions = ph.weeks[i].sessions; noSessions.add(n); }
         // Ajustement partiel : une métadonnée absente de la réponse est conservée (null, '' ou false l'efface)
         for (const k of ['label', 'notes', 'isDeload'] as const) if (raw[k] === undefined && ph.weeks[i][k] !== undefined) (w as any)[k] = ph.weeks[i][k];
         ph.weeks[i] = w; placed = true; break;
@@ -78,7 +81,8 @@ export function parseAdjustment(data: any, current: ProgramContent, currentVersi
     }
   }
   errors.push(...ctx.errors);
-  warnings.push(...ctx.warnings.filter((w) => !/identifiant\(s\) manquant/.test(w)));
+  warnings.push(...ctx.warnings.filter((w) => !/identifiant\(s\) manquant/.test(w) && ![...noSessions].some((n) => w === `Semaine ${n} : aucune séance.`)));
+  noSessions.forEach((n) => warnings.push(`Semaine ${n} : liste des séances absente de la réponse, séances actuelles conservées.`));
   if (ctx.generatedIds) warnings.push(`${ctx.generatedIds} identifiant(s) absent(s) dans l’ajustement : générés automatiquement.`);
 
   const pu = data.programUpdates;

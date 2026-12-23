@@ -456,6 +456,34 @@ Les deux scripts sont des étapes permanentes de `scripts/test-all.mjs` (`ajuste
 
 **Limites.** Le classement des raisons dépend de `changes[].target` : une cible absente ou inconnue va dans « Autres remarques ». Si une raison vise une séance partiellement changée, elle est dite appliquée même si le coach y décrit un détail qu'il n'a pas mis dans le JSON. Une séance ouverte sans saisie peut rester protégée si une autre séance a, depuis, changé les valeurs proposées par défaut : prudence voulue.
 
+## 3 terdecies. Consolidation finale (V1.2.9, mandat du 2026-12-23)
+
+Mandat : stabiliser, protéger les données et préparer la publication, sans nouvelle fonctionnalité. **Aucune publication sur `main` autorisée à ce stade.**
+
+### Audit préalable (sur `30f1b76`, avant toute modification)
+
+- `main` = `c8e5a56` (1.1.7), inchangée. Elle est **entièrement contenue** dans la branche Nutrition : la V1.1.6 et la V1.1.7 sont intégrées et la fusion est sans conflit.
+- La 1.1.7 servie par GitHub Pages est identique, octet pour octet, au fichier de `main`. C'est elle qui sert aux tests de migration.
+- **Anomalie bloquante : aucune.** Les anomalies mineures trouvées sont corrigées ci-dessous.
+- Aucune donnée personnelle, aucun courriel et aucun secret dans les fichiers suivis (recherche automatique ; exemples et fixtures fictifs).
+
+### Constats et choix techniques
+
+| N° | Constat ou choix | Gravité | Suite |
+|---|---|---|---|
+| CF-01 | Ajustement contenant une semaine **sans** `sessions` : l'app proposait de retirer toutes ses séances non commencées (visible dans la comparaison, jamais automatique). | Mineure | Corrigé : séances conservées et avertissement. Une liste vide explicite (`[]`) vide toujours la semaine. Même principe que AJ-05. |
+| CF-02 | Menu ou bibliothèque mal formés (valeurs en nombre au lieu d'un objet, repas `null`, libellé de portion non textuel) : la lecture s'arrêtait sur une erreur interne. Rien n'était écrit. | Mineure | Corrigé : refus avec message. |
+| CF-03 | Portion d'un membre du foyer absente du menu : lue comme 0 sans le dire. | Mineure | Avertissement à l'import. Aucun effet sur les valeurs personnelles. |
+| CF-04 | Service worker : une page d'erreur du serveur pouvait remplacer l'app en cache. Présent aussi en 1.1.7. | Mineure | Corrigé. |
+| CF-05 | À 320 px, un champ de date élargissait de 54 px les feuilles de soins. Présent aussi en 1.1.7. | Mineure | Corrigé. |
+| CF-06 | Quatre boutons « corbeille » sans nom accessible. | Mineure | Corrigé. |
+| CF-07 | **Un `git revert` après la publication est un mauvais secours** : la 1.1.7 ne lit pas la base v10 et démarre avec un écran vide, où une nouvelle saisie serait perdue à la fermeture. | Plan | Secours retenu : la 1.1.7 avec le numéro de base porté à 10 (`PUBLICATION-GITHUB.md` § 5 quater), testée sans perte. |
+| CF-08 | Version stable proposée : **`1.2.9`**, sans autre changement de code que le numéro. | À approuver | — |
+
+### Validations résiduelles
+
+Regroupées dans `VALIDATION-MANUELLE-V1.2.0.md` § 22. Le rappel de pesée un **vrai dimanche** reste **non réalisé** tant qu'il n'a pas été vu ; on ne change pas la date de l'iPhone pour le contourner.
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -463,6 +491,9 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | N° | Amélioration | Origine | Statut |
 |---|---|---|---|
 | AF-01 | Indicateur **« Restauration en cours… »** pendant une restauration (et éventuellement pendant le chargement de la démo). Sur Safari, une restauration complète prend environ 3 s sans indication à l'écran ; l'app affiche « Données restaurées » seulement à la fin. | Tests WebKit de la RC5 (`RAPPORT-TESTS.md` § 0) | Consignée le 2026-12-19. **Ne pas implémenter maintenant.** |
+| AF-02 | Agrandir le petit bouton « Détails » des activités favorites (26 px ; l'appui long fait déjà la même chose). | Audit V1.2.9 | Consignée le 2026-12-23. Non bloquant. |
+| AF-03 | Réimporter un ancien menu déjà remplacé : l'app répond « déjà importé » sans proposer de le réactiver. | Audit V1.2.9 | Consignée le 2026-12-23. Contournement : donner un nouvel identifiant au menu. |
+| AF-04 | Bloquer la saisie quand l'app est en mode mémoire (page plus ancienne que les données), au lieu d'un simple bandeau. | Audit V1.2.9 (CF-07) | Consignée le 2026-12-23. |
 
 ## 4. Historique
 
@@ -496,3 +527,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-23 | Revue de ChatGPT de la `1.2.8-rc.1` **favorable** : approbation recommandée de IN-01 à IN-05 et IN-07 à IN-12 ; **IN-06 ajusté** à la demande de l'utilisatrice (entraînement, repos prévu, activité indéterminée), développé en `1.2.8-rc.2`. Statuts des versions précédentes vérifiés dans la feuille de route. Pas de V1.2.9 ni de publication sur `main` avant la validation fonctionnelle finale de la V1.2.8. | Validée ; IN-01 à IN-12 approuvés le 2026-12-23 |
 | 2026-12-23 | **BUG-ADJUST-001** signalé par l'utilisatrice sur iPhone (programmation ajustée impossible à appliquer) ; corrigé en `1.2.8-rc.3` (§ 3 duodecies, AJ-01 à AJ-05). Aucune V1.2.9 ni publication sur `main` avant sa validation. | Validée ; correction approuvée le 2026-12-23 |
 | 2026-12-23 | **V1.2.8 approuvée et clôturée** : importation et application des ajustements vérifiées par l'utilisatrice sur son iPhone ; **IN-01 à IN-12 et AJ-01 à AJ-05 approuvés** ; protection des séances enregistrées validée, même à une date future. « Annuler le démarrage » non validé manuellement : à garder dans les régressions de la V1.2.9, avec la persistance des ajustements. **La V1.2.9 attend le mandat de consolidation finale de ChatGPT.** Aucune publication sur `main` pour le moment. | Validée |
+| 2026-12-23 | Mandat **V1.2.9 « Consolidation finale et préparation à la publication »** (§ 3 terdecies). Développé en `1.2.9-rc.1`. Aucune fusion ni publication autorisée ; étiquette `v1.1.7` toujours en attente d'autorisation ; V1.3.x non commencée. | Validée ; `1.2.9-rc.1` à valider |

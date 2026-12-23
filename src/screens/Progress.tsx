@@ -235,7 +235,7 @@ export function References({ scope }: { scope: 'sport' | 'health' }) {
           <TextField label="Note" multiline value={edit.note} onChange={(v) => setEdit({ ...edit, note: v })} />
           <label className="row mt12" style={{ gap: 12 }}><input type="checkbox" checked={edit.sensitive} onChange={(e: any) => setEdit({ ...edit, sensitive: e.target.checked })} style={{ width: 22, height: 22 }} /><span>Donnée sensible (exclue des exports par défaut)</span></label>
           <div className="btn-row mt16">
-            {data.references.some((r) => r.id === edit.id) && <button className="btn danger" onClick={async () => { if (await confirmDialog('Supprimer cette référence ?', undefined, { danger: true, ok: 'Supprimer' })) { await del('references', edit.id); setEdit(null); } }}><Icon name="trash" /></button>}
+            {data.references.some((r) => r.id === edit.id) && <button className="btn danger" aria-label="Supprimer la référence" onClick={async () => { if (await confirmDialog('Supprimer cette référence ?', undefined, { danger: true, ok: 'Supprimer' })) { await del('references', edit.id); setEdit(null); } }}><Icon name="trash" /></button>}
             <button className="btn primary" disabled={!edit.title.trim()} onClick={async () => { await put('references', edit); toast('Référence enregistrée'); setEdit(null); }}>Enregistrer</button>
           </div>
         </Sheet>

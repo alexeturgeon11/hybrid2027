@@ -29,6 +29,7 @@ let bad = false;
 const chk = (f: string, s: string) => { const ok = ajv.validate(s, j(f)); console.log(`${ok ? "✅" : "❌"} schéma  ${f} → ${s}`); if (!ok) { bad = true; console.log(ajv.errors); } };
 chk('exemple-programme-1-semaine.json', 'program.schema.json');
 chk('exemple-ajustement-semaine-2.json', 'adjustment.schema.json');
+chk('exemple-ajustement-demo.json', 'adjustment.schema.json'); // V1.2.9 : à importer avec la démo pour la validation manuelle
 chk('program-12-semaines.json', 'program.schema.json');
 chk('adjustment-semaine-2.json', 'adjustment.schema.json');
 chk('weekly-report-exemple.json', 'weekly-report.schema.json');

@@ -1,4 +1,4 @@
-# Migrations — de la V1.0 à la V1.2.1
+# Migrations — de la V1.0 à la V1.2.9
 
 ## Principe
 
@@ -23,6 +23,7 @@
 | **1.2.6-rc.1** | **v10** | `hydrationLogs`, `supplements`, `supplementLogs` ; `settings.hydration` facultatif ; sauvegarde 1.5 | aucune. Migration directe depuis v1 à v9 |
 | **1.2.7-rc.1** | v10 (inchangée) | aucun store ; champs facultatifs `weekly` (bodycomp) et `settings.weighIn` ; sauvegarde 1.5 inchangée | aucune : les mesures existantes, sans `weekly`, deviennent les données historiques |
 | **1.2.8-rc.1** à **rc.3** | v10 (inchangée) | aucun ; sauvegarde 1.5 inchangée. Seul le bilan exporté change (1.12) | aucune |
+| **1.2.9-rc.1** | v10 (inchangée) | aucun ; sauvegarde 1.5 et bilan 1.12 inchangés | aucune |
 
 **Retour arrière depuis la 1.2.1** (limites). La base v7 ne s'ouvre ni avec la 1.1.5 (v5) ni avec la 1.2.0 (v6) : ces versions passent en mode mémoire sans rien écrire. Pour revenir à la 1.1.5 : sauvegarde depuis la 1.2.1, suppression des données du site (ou réinstallation), installation de la 1.1.5, restauration de la sauvegarde. La 1.1.5 restaure Training et Wellness et **ignore** menus et journal (sections inconnues) ; une sauvegarde 1.2 restaurée dans une 1.2.0 perd le journal. Ces données ne sont reprises qu'en revenant à la 1.2.1 avec la même sauvegarde.
 
@@ -30,11 +31,24 @@
 
 Une version plus ancienne de l'application ne peut pas ouvrir une base d'une version plus récente : le navigateur refuse, et l'application passe en mode mémoire sans rien écrire. Pour revenir en arrière, il faut restaurer une sauvegarde (voir `SAUVEGARDE-RESTAURATION.md`).
 
-## Production actuelle
+## Production actuelle : de la 1.1.7 (v5) à la V1.2 (v10)
 
-Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) publie la **version 1.1.0** (build `1.1.0-mxmd7sup`, base v1). Les versions 1.1.1 à 1.1.4 n'ont pas été publiées. La mise à jour vers la RC4 (puis la 1.1.5) fait donc passer la base de **v1 à v5** en une seule fois, sans perte et sans installer de version intermédiaire. Ce chemin est testé avec le fichier exact publié :
-- test RC1 n° R1 : toutes les données identiques ;
-- test RC4 n° M1 : données comportant une séance redatée par l'ancien contournement, conservée et signalée ; ajout d'un entraînement supplémentaire possible tout de suite.
+`main` publie la **1.1.7** (`c8e5a56`, base **v5**). La V1.2 fait passer la base de v5 à v10 en une fois : 8 familles Nutrition sont ajoutées, vides, et rien d'existant n'est réécrit.
+
+Vérifié avec la build publiée et des données fictives dans les 17 familles (séances faites, modifiées, sautées, en cours et supplémentaires, check-ins, symptômes, consultations, prescriptions, restrictions, récupération, références, mesures, versions du programme, préférences) :
+
+| Situation | Résultat |
+|---|---|
+| Mise à niveau normale | Chaque enregistrement identique, aucun en trop, préférences conservées |
+| Mise à niveau **interrompue** | La base reste en v5, intacte ; elle se met à niveau à l'ouverture suivante |
+| Ancienne page 1.1.7 encore ouverte | Mise à niveau non bloquée, rien de perdu |
+| Retour à la 1.1.7 telle quelle | La 1.1.7 **ne peut pas lire** la base v10 : bandeau « Stockage persistant indisponible » et écran vide, mais **rien n'est effacé**. Une saisie faite dans cet état serait perdue |
+| **Version de secours** (1.1.7, numéro de base 10) | S'ouvre normalement avec tout Training & Wellness ; Nutrition masquée, mais conservée et retrouvée ensuite |
+| Sauvegarde 1.5 restaurée dans la 1.1.7 | Training & Wellness repris en entier ; Nutrition **ignorée** (gardez le fichier) |
+
+Une seule chose peut changer d'elle-même : les questions d'un bilan **sans aucune réponse** sont recalculées à l'ouverture de Coaching, comme en 1.1.7.
+
+*Historique : la production était en 1.1.0 (base v1) jusqu'au 2026-12-18 ; ce chemin reste testé (RC1 R1, RC4 M1).*
 
 ## Sauvegardes
 
@@ -66,6 +80,8 @@ Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) p
 | sauvegarde 1.4 | courante (1.5) | `e2e-v126.mjs` H15 |
 | 1.2.6-rc.2 (v10) et 1.1.5 stable (v5) | 1.2.7 (v10) | `e2e-v127.mjs` W20 et W21 (`tests/fixtures/build-1.2.6-rc.2.zip`) |
 | 1.2.7-rc.1 (v10) | 1.2.8 (v10) | `e2e-v128.mjs` C13 (`tests/fixtures/build-1.2.7-rc.1.zip`) |
+| **1.1.7 publiée (v5)** | **courante (v10)** | `e2e-migration.mjs` M1 à M9 (`tests/fixtures/build-1.1.7.zip`, identique au fichier servi en ligne) |
+| 1.2.1-rc.1, 1.2.2-rc.1, 1.2.3-rc.4, 1.2.5-rc.2, 1.2.6-rc.2, 1.2.7-rc.1 | courante (v10) | `e2e-migration.mjs` M11 |
 | sauvegardes 1.0 à 1.4 avec mesures corporelles | 1.2.7 | `test-poids.ts`, `e2e-v127.mjs` W17 |
 | sauvegardes 1.1 et 1.2 | 1.2.1 | `e2e-v121.mjs` J17 |
 | sauvegarde 1.0 | courante | `e2e-v111` à `e2e-v114` (restauration de `tests/fixtures/sauvegarde-v1.0-demo.json`) |

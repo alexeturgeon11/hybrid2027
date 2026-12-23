@@ -1,3 +1,43 @@
+# Parcours final unique — V1.2.9 (`1.2.9-rc.1`)
+
+## 22. Validation avant publication, environ 15 à 20 minutes
+
+**Ce parcours suffit.** Il regroupe les validations encore ouvertes ; les sections suivantes sont l'historique détaillé. À faire dans l'**aperçu** sur l'iPhone, avec des **données fictives**. Votre vraie application n'est pas touchée. Idéalement du **mercredi au dimanche** (la démo a alors une séance réalisée lundi et une séance à venir jeudi).
+
+**Préparation (2 min)**
+- [ ] ⚙︎ : la version affichée est **1.2.9-rc.1**. Si des données fictives sont déjà là, « Supprimer » les données fictives. Puis **Charger la démo**.
+- [ ] Copier le contenu de `examples/exemple-ajustement-demo.json` (fictif) pour la partie C.
+
+**A. Nutrition quotidienne, V1.2.0 et V1.2.1 (4 min)**
+- [ ] Nutrition › **Menus** : la semaine s'affiche ; ouvrir un repas, puis revenir en arrière.
+- [ ] Nutrition › **Journal** : cocher un repas ; il est confirmé. Le toucher de nouveau : annulé.
+- [ ] Ouvrir un autre repas › autre portion (½) : le consommé suit, le prévu ne change pas.
+- [ ] Saisir une valeur avec une **virgule** (par exemple 12,5) : elle est acceptée.
+- [ ] Passer par les cinq onglets et revenir : rien n'est perdu.
+
+**B. Organisation familiale, V1.2.4 (2 min)**
+- [ ] Un repas à venir › Modifier la planification › **Remplacer** : pastilles lisibles sur deux colonnes, aucune icône géante ; en choisir une.
+- [ ] Même chemin › **Interchanger** : les deux repas sont échangés.
+
+**C. Coaching, V1.2.8 (6 min)**
+- [ ] Programme › semaine 3 › séance de **jeudi** › Commencer (« Saisir après coup » si jeudi est passé) › « Passer » le check-in, puis **Quitter sans rien saisir**.
+- [ ] Coaching › **Importer ma programmation ajustée** › coller l'exemple › **Analyser**. **Lundi** est protégée (déjà réalisée) ; **jeudi** aussi, avec « **Annuler le démarrage** ».
+- [ ] Toucher « Annuler le démarrage » et confirmer : jeudi redevient modifiable, lundi reste protégée.
+- [ ] **Accepter** : une version 2 est créée ; jeudi devient « Récupération active », lundi n'a pas changé.
+- [ ] Ouvrir la nouvelle séance de jeudi, valider la série, quitter, puis coller le même exemple › Analyser : aucun « Annuler le démarrage » n'est offert, car la séance contient une saisie. Le bouton gris est normal : l'ajustement est déjà appliqué.
+- [ ] Fermer complètement, rouvrir : la version 2 et la série validée sont toujours là.
+
+**D. Pesée, V1.2.7 (2 min)**
+- [ ] Wellness › Corps & Soins › Poids : noter un poids avec une virgule, fermer, rouvrir : il est là. Le supprimer.
+- [ ] **Un vrai dimanche seulement** : la carte de rappel apparaît sur Aujourd'hui ; « Ignorer » la masque, même après réouverture. **Non réalisé** tant que ce n'est pas un dimanche. Ne pas changer la date de l'iPhone. Non bloquant.
+
+**E. Coup d'œil général (2 min)**
+- [ ] Aujourd'hui, Programme, Nutrition, Wellness, Coaching, ⚙︎ : textes lisibles, rien ne dépasse à droite, le retour ramène où l'on était.
+
+**Résultat** : ☐ tout est conforme ☐ écart (étape + capture d'écran). *Le mode avion et la mise à jour se vérifient seulement dans l'app installée, après la publication (`PUBLICATION-GITHUB.md` § 5 quater, étape 6).*
+
+---
+
 # Validation manuelle — bloc « Nutrition quotidienne » (V1.2.0 + V1.2.1, `1.2.1-rc.1`)
 
 Une seule validation pour le bloc (DEV-07) : d'abord sur l'**aperçu**, puis sur l'**iPhone** (app installée sur l'écran d'accueil). Durée : 20 à 30 minutes.

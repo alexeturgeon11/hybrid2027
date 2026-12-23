@@ -1,0 +1,1011 @@
+{
+  "format": "hybrid2027.adjustment",
+  "schemaVersion": "1.0",
+  "programId": "demo-hybrid-4s",
+  "basedOnVersion": 1,
+  "summary": "EXEMPLE FICTIF pour la validation manuelle avec la démo : semaine 3 allégée, première séance de la semaine 4 ajustée.",
+  "weeks": [
+    {
+      "id": "w3",
+      "number": 3,
+      "sessions": [
+        {
+          "id": "w3-mon",
+          "name": "Endurance & Stability (version du coach)",
+          "blocks": [
+            {
+              "id": "w3-mon-b1",
+              "name": "Course Zone 2",
+              "format": "zone2",
+              "exercises": [
+                {
+                  "id": "w3-mon-run",
+                  "name": "Run Zone 2",
+                  "sets": [
+                    {
+                      "id": "w3-mon-run-s1",
+                      "distanceM": 5600,
+                      "durationSec": 2100,
+                      "pace": "6:15-6:45/km",
+                      "targetHR": "Z2 (135-150)"
+                    }
+                  ],
+                  "category": "run"
+                }
+              ],
+              "instructions": "Allure conversationnelle, respiration nasale si possible."
+            },
+            {
+              "id": "w3-mon-b2",
+              "name": "Circuit tronc",
+              "format": "rounds",
+              "exercises": [
+                {
+                  "id": "w3-mon-deadbug",
+                  "name": "Dead bug",
+                  "sets": [
+                    {
+                      "id": "w3-mon-deadbug-s1",
+                      "reps": 10
+                    },
+                    {
+                      "id": "w3-mon-deadbug-s2",
+                      "reps": 10
+                    },
+                    {
+                      "id": "w3-mon-deadbug-s3",
+                      "reps": 10
+                    }
+                  ],
+                  "category": "core",
+                  "tempo": "lent",
+                  "notes": "Bas du dos plaqué au sol"
+                },
+                {
+                  "id": "w3-mon-sideplank",
+                  "name": "Side plank",
+                  "sets": [
+                    {
+                      "id": "w3-mon-sideplank-s1",
+                      "durationSec": 40
+                    },
+                    {
+                      "id": "w3-mon-sideplank-s2",
+                      "durationSec": 40
+                    },
+                    {
+                      "id": "w3-mon-sideplank-s3",
+                      "durationSec": 40
+                    }
+                  ],
+                  "category": "core",
+                  "notes": "Chaque côté"
+                },
+                {
+                  "id": "w3-mon-pallof",
+                  "name": "Pallof press",
+                  "sets": [
+                    {
+                      "id": "w3-mon-pallof-s1",
+                      "reps": 12,
+                      "loadText": "Élastique moyen"
+                    },
+                    {
+                      "id": "w3-mon-pallof-s2",
+                      "reps": 12,
+                      "loadText": "Élastique moyen"
+                    },
+                    {
+                      "id": "w3-mon-pallof-s3",
+                      "reps": 12,
+                      "loadText": "Élastique moyen"
+                    }
+                  ],
+                  "category": "core"
+                },
+                {
+                  "id": "w3-mon-copenhagen",
+                  "name": "Copenhagen plank",
+                  "sets": [
+                    {
+                      "id": "w3-mon-copenhagen-s1",
+                      "durationSec": 20
+                    },
+                    {
+                      "id": "w3-mon-copenhagen-s2",
+                      "durationSec": 20
+                    },
+                    {
+                      "id": "w3-mon-copenhagen-s3",
+                      "durationSec": 20
+                    }
+                  ],
+                  "category": "core",
+                  "alternative": "Copenhagen genou fléchi"
+                }
+              ],
+              "rounds": 3,
+              "instructions": "Contrôle, qualité de mouvement, 30 s de transition."
+            },
+            {
+              "id": "w3-mon-b3",
+              "name": "Mobilité",
+              "format": "mobility",
+              "exercises": [
+                {
+                  "id": "w3-mon-mob",
+                  "name": "Mobilité hanches & thoracique",
+                  "sets": [
+                    {
+                      "id": "w3-mon-mob-s1",
+                      "durationSec": 480
+                    }
+                  ],
+                  "category": "mobility",
+                  "notes": "90/90, couch stretch, open books"
+                }
+              ]
+            }
+          ],
+          "day": 1,
+          "type": "Endurance & Stability",
+          "objective": "Développer la base aérobie et la stabilité du tronc",
+          "estimatedDurationMin": 60,
+          "targetRPE": 5,
+          "warmup": [
+            "5 min marche rapide ou course très facile",
+            "Leg swings, hip openers, ankle rocks — 2 min"
+          ],
+          "cooldown": [
+            "Respiration 4-6 : 2 min"
+          ]
+        },
+        {
+          "id": "w3-tue",
+          "name": "Strength & Power",
+          "blocks": [
+            {
+              "id": "w3-tue-b1",
+              "name": "Puissance",
+              "format": "olympic",
+              "exercises": [
+                {
+                  "id": "w3-tue-clean",
+                  "name": "Power clean",
+                  "sets": [
+                    {
+                      "id": "w3-tue-clean-s1",
+                      "reps": 3,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-clean-s2",
+                      "reps": 3,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-clean-s3",
+                      "reps": 3,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-clean-s4",
+                      "reps": 3,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-clean-s5",
+                      "reps": 3,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    }
+                  ],
+                  "category": "olympic",
+                  "restSec": 90,
+                  "targetRPE": 7
+                }
+              ],
+              "instructions": "Vitesse avant la charge."
+            },
+            {
+              "id": "w3-tue-b2",
+              "name": "Force bas du corps",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w3-tue-squat",
+                  "name": "Back squat",
+                  "sets": [
+                    {
+                      "id": "w3-tue-squat-s1",
+                      "reps": 5,
+                      "load": 65,
+                      "targetRPE": 8,
+                      "restSec": 150
+                    },
+                    {
+                      "id": "w3-tue-squat-s2",
+                      "reps": 5,
+                      "load": 65,
+                      "targetRPE": 8,
+                      "restSec": 150
+                    },
+                    {
+                      "id": "w3-tue-squat-s3",
+                      "reps": 5,
+                      "load": 65,
+                      "targetRPE": 8,
+                      "restSec": 150
+                    },
+                    {
+                      "id": "w3-tue-squat-s4",
+                      "reps": 5,
+                      "load": 65,
+                      "targetRPE": 8,
+                      "restSec": 150
+                    }
+                  ],
+                  "category": "strength",
+                  "tempo": "30X1",
+                  "restSec": 150,
+                  "targetRPE": 8
+                }
+              ]
+            },
+            {
+              "id": "w3-tue-b3",
+              "name": "Force haut du corps (superset)",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w3-tue-press",
+                  "name": "Strict press",
+                  "sets": [
+                    {
+                      "id": "w3-tue-press-s1",
+                      "reps": 6,
+                      "load": 32.5,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w3-tue-press-s2",
+                      "reps": 6,
+                      "load": 32.5,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w3-tue-press-s3",
+                      "reps": 6,
+                      "load": 32.5,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w3-tue-press-s4",
+                      "reps": 6,
+                      "load": 32.5,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    }
+                  ],
+                  "category": "strength",
+                  "restSec": 60,
+                  "targetRPE": 8
+                },
+                {
+                  "id": "w3-tue-pullup",
+                  "name": "Pull-ups",
+                  "sets": [
+                    {
+                      "id": "w3-tue-pullup-s1",
+                      "reps": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-pullup-s2",
+                      "reps": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-pullup-s3",
+                      "reps": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-pullup-s4",
+                      "reps": 7,
+                      "restSec": 90
+                    }
+                  ],
+                  "category": "gymnastics",
+                  "notes": "Strict",
+                  "alternative": "Pull-ups avec élastique",
+                  "restSec": 90
+                }
+              ],
+              "instructions": "Alterner A1 et A2."
+            },
+            {
+              "id": "w3-tue-b4",
+              "name": "Accessoires",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w3-tue-rdl",
+                  "name": "Romanian deadlift",
+                  "sets": [
+                    {
+                      "id": "w3-tue-rdl-s1",
+                      "reps": 10,
+                      "load": 55,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-rdl-s2",
+                      "reps": 10,
+                      "load": 55,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w3-tue-rdl-s3",
+                      "reps": 10,
+                      "load": 55,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    }
+                  ],
+                  "category": "strength",
+                  "restSec": 90,
+                  "targetRPE": 7
+                },
+                {
+                  "id": "w3-tue-dbrow",
+                  "name": "DB row",
+                  "sets": [
+                    {
+                      "id": "w3-tue-dbrow-s1",
+                      "reps": 10,
+                      "load": 16,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w3-tue-dbrow-s2",
+                      "reps": 10,
+                      "load": 16,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w3-tue-dbrow-s3",
+                      "reps": 10,
+                      "load": 16,
+                      "restSec": 60
+                    }
+                  ],
+                  "category": "accessory",
+                  "restSec": 60
+                }
+              ]
+            }
+          ],
+          "day": 2,
+          "type": "Strength & Power",
+          "objective": "Force générale, haut du corps et puissance",
+          "estimatedDurationMin": 70,
+          "targetRPE": 8,
+          "warmup": [
+            "Rameur 5 min progressif",
+            "Barbell complex à vide : 2 tours"
+          ],
+          "cooldown": [
+            "Étirements dorsaux et ischios 5 min"
+          ]
+        },
+        {
+          "id": "w3-thu",
+          "day": 4,
+          "name": "Récupération active (ajustement fictif)",
+          "type": "Récupération",
+          "objective": "Bouger sans fatigue",
+          "estimatedDurationMin": 30,
+          "targetRPE": 3,
+          "blocks": [
+            {
+              "id": "w3-demo-r1",
+              "name": "Mouvement doux",
+              "format": "recovery",
+              "durationMin": 30,
+              "exercises": [
+                {
+                  "id": "w3-demo-marche",
+                  "name": "Marche facile",
+                  "category": "other",
+                  "sets": 1,
+                  "durationSec": 1800
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "label": "Semaine 3"
+    },
+    {
+      "id": "w4",
+      "number": 4,
+      "sessions": [
+        {
+          "id": "w4-mon",
+          "name": "Endurance & Stability (ajustée)",
+          "blocks": [
+            {
+              "id": "w4-mon-b1",
+              "name": "Course Zone 2",
+              "format": "zone2",
+              "exercises": [
+                {
+                  "id": "w4-mon-run",
+                  "name": "Run Zone 2",
+                  "sets": [
+                    {
+                      "id": "w4-mon-run-s1",
+                      "distanceM": 3200,
+                      "durationSec": 1200,
+                      "pace": "6:15-6:45/km",
+                      "targetHR": "Z2 (135-150)"
+                    }
+                  ],
+                  "category": "run"
+                }
+              ],
+              "instructions": "Allure conversationnelle, respiration nasale si possible."
+            },
+            {
+              "id": "w4-mon-b2",
+              "name": "Circuit tronc",
+              "format": "rounds",
+              "exercises": [
+                {
+                  "id": "w4-mon-deadbug",
+                  "name": "Dead bug",
+                  "sets": [
+                    {
+                      "id": "w4-mon-deadbug-s1",
+                      "reps": 10
+                    },
+                    {
+                      "id": "w4-mon-deadbug-s2",
+                      "reps": 10
+                    }
+                  ],
+                  "category": "core",
+                  "tempo": "lent",
+                  "notes": "Bas du dos plaqué au sol"
+                },
+                {
+                  "id": "w4-mon-sideplank",
+                  "name": "Side plank",
+                  "sets": [
+                    {
+                      "id": "w4-mon-sideplank-s1",
+                      "durationSec": 30
+                    },
+                    {
+                      "id": "w4-mon-sideplank-s2",
+                      "durationSec": 30
+                    }
+                  ],
+                  "category": "core",
+                  "notes": "Chaque côté"
+                },
+                {
+                  "id": "w4-mon-pallof",
+                  "name": "Pallof press",
+                  "sets": [
+                    {
+                      "id": "w4-mon-pallof-s1",
+                      "reps": 12,
+                      "loadText": "Élastique moyen"
+                    },
+                    {
+                      "id": "w4-mon-pallof-s2",
+                      "reps": 12,
+                      "loadText": "Élastique moyen"
+                    }
+                  ],
+                  "category": "core"
+                },
+                {
+                  "id": "w4-mon-copenhagen",
+                  "name": "Copenhagen plank",
+                  "sets": [
+                    {
+                      "id": "w4-mon-copenhagen-s1",
+                      "durationSec": 20
+                    },
+                    {
+                      "id": "w4-mon-copenhagen-s2",
+                      "durationSec": 20
+                    }
+                  ],
+                  "category": "core",
+                  "alternative": "Copenhagen genou fléchi"
+                }
+              ],
+              "rounds": 2,
+              "instructions": "Contrôle, qualité de mouvement, 30 s de transition."
+            },
+            {
+              "id": "w4-mon-b3",
+              "name": "Mobilité",
+              "format": "mobility",
+              "exercises": [
+                {
+                  "id": "w4-mon-mob",
+                  "name": "Mobilité hanches & thoracique",
+                  "sets": [
+                    {
+                      "id": "w4-mon-mob-s1",
+                      "durationSec": 480
+                    }
+                  ],
+                  "category": "mobility",
+                  "notes": "90/90, couch stretch, open books"
+                }
+              ]
+            }
+          ],
+          "day": 1,
+          "type": "Endurance & Stability",
+          "objective": "Développer la base aérobie et la stabilité du tronc",
+          "estimatedDurationMin": 60,
+          "targetRPE": 6,
+          "warmup": [
+            "5 min marche rapide ou course très facile",
+            "Leg swings, hip openers, ankle rocks — 2 min"
+          ],
+          "cooldown": [
+            "Respiration 4-6 : 2 min"
+          ]
+        },
+        {
+          "id": "w4-tue",
+          "name": "Strength & Power",
+          "blocks": [
+            {
+              "id": "w4-tue-b1",
+              "name": "Puissance",
+              "format": "olympic",
+              "exercises": [
+                {
+                  "id": "w4-tue-clean",
+                  "name": "Power clean",
+                  "sets": [
+                    {
+                      "id": "w4-tue-clean-s1",
+                      "reps": 3,
+                      "load": 35,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-clean-s2",
+                      "reps": 3,
+                      "load": 35,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-clean-s3",
+                      "reps": 3,
+                      "load": 35,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-clean-s4",
+                      "reps": 3,
+                      "load": 35,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    }
+                  ],
+                  "category": "olympic",
+                  "restSec": 90,
+                  "targetRPE": 7
+                }
+              ],
+              "instructions": "Vitesse avant la charge."
+            },
+            {
+              "id": "w4-tue-b2",
+              "name": "Force bas du corps",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w4-tue-squat",
+                  "name": "Back squat",
+                  "sets": [
+                    {
+                      "id": "w4-tue-squat-s1",
+                      "reps": 5,
+                      "load": 50,
+                      "targetRPE": 6,
+                      "restSec": 150
+                    },
+                    {
+                      "id": "w4-tue-squat-s2",
+                      "reps": 5,
+                      "load": 50,
+                      "targetRPE": 6,
+                      "restSec": 150
+                    },
+                    {
+                      "id": "w4-tue-squat-s3",
+                      "reps": 5,
+                      "load": 50,
+                      "targetRPE": 6,
+                      "restSec": 150
+                    }
+                  ],
+                  "category": "strength",
+                  "tempo": "30X1",
+                  "restSec": 150,
+                  "targetRPE": 6
+                }
+              ]
+            },
+            {
+              "id": "w4-tue-b3",
+              "name": "Force haut du corps (superset)",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w4-tue-press",
+                  "name": "Strict press",
+                  "sets": [
+                    {
+                      "id": "w4-tue-press-s1",
+                      "reps": 6,
+                      "load": 25,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w4-tue-press-s2",
+                      "reps": 6,
+                      "load": 25,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w4-tue-press-s3",
+                      "reps": 6,
+                      "load": 25,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w4-tue-press-s4",
+                      "reps": 6,
+                      "load": 25,
+                      "targetRPE": 8,
+                      "restSec": 60
+                    }
+                  ],
+                  "category": "strength",
+                  "restSec": 60,
+                  "targetRPE": 8
+                },
+                {
+                  "id": "w4-tue-pullup",
+                  "name": "Pull-ups",
+                  "sets": [
+                    {
+                      "id": "w4-tue-pullup-s1",
+                      "reps": 4,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-pullup-s2",
+                      "reps": 4,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-pullup-s3",
+                      "reps": 4,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-pullup-s4",
+                      "reps": 4,
+                      "restSec": 90
+                    }
+                  ],
+                  "category": "gymnastics",
+                  "notes": "Strict",
+                  "alternative": "Pull-ups avec élastique",
+                  "restSec": 90
+                }
+              ],
+              "instructions": "Alterner A1 et A2."
+            },
+            {
+              "id": "w4-tue-b4",
+              "name": "Accessoires",
+              "format": "strength",
+              "exercises": [
+                {
+                  "id": "w4-tue-rdl",
+                  "name": "Romanian deadlift",
+                  "sets": [
+                    {
+                      "id": "w4-tue-rdl-s1",
+                      "reps": 10,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-rdl-s2",
+                      "reps": 10,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-tue-rdl-s3",
+                      "reps": 10,
+                      "load": 42.5,
+                      "targetRPE": 7,
+                      "restSec": 90
+                    }
+                  ],
+                  "category": "strength",
+                  "restSec": 90,
+                  "targetRPE": 7
+                },
+                {
+                  "id": "w4-tue-dbrow",
+                  "name": "DB row",
+                  "sets": [
+                    {
+                      "id": "w4-tue-dbrow-s1",
+                      "reps": 10,
+                      "load": 16,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w4-tue-dbrow-s2",
+                      "reps": 10,
+                      "load": 16,
+                      "restSec": 60
+                    },
+                    {
+                      "id": "w4-tue-dbrow-s3",
+                      "reps": 10,
+                      "load": 16,
+                      "restSec": 60
+                    }
+                  ],
+                  "category": "accessory",
+                  "restSec": 60
+                }
+              ]
+            }
+          ],
+          "day": 2,
+          "type": "Strength & Power",
+          "objective": "Force générale, haut du corps et puissance",
+          "estimatedDurationMin": 70,
+          "targetRPE": 6,
+          "warmup": [
+            "Rameur 5 min progressif",
+            "Barbell complex à vide : 2 tours"
+          ],
+          "cooldown": [
+            "Étirements dorsaux et ischios 5 min"
+          ]
+        },
+        {
+          "id": "w4-thu",
+          "name": "Hybrid CrossFit",
+          "blocks": [
+            {
+              "id": "w4-thu-b1",
+              "name": "Gymnastique",
+              "format": "emom",
+              "exercises": [
+                {
+                  "id": "w4-thu-t2b",
+                  "name": "Toes-to-bar",
+                  "sets": [
+                    {
+                      "id": "w4-thu-t2b-s1",
+                      "reps": 6
+                    },
+                    {
+                      "id": "w4-thu-t2b-s2",
+                      "reps": 6
+                    },
+                    {
+                      "id": "w4-thu-t2b-s3",
+                      "reps": 6
+                    },
+                    {
+                      "id": "w4-thu-t2b-s4",
+                      "reps": 6
+                    }
+                  ],
+                  "category": "gymnastics",
+                  "alternative": "Hanging knee raises"
+                },
+                {
+                  "id": "w4-thu-hollow",
+                  "name": "Hollow hold",
+                  "sets": [
+                    {
+                      "id": "w4-thu-hollow-s1",
+                      "durationSec": 30
+                    },
+                    {
+                      "id": "w4-thu-hollow-s2",
+                      "durationSec": 30
+                    },
+                    {
+                      "id": "w4-thu-hollow-s3",
+                      "durationSec": 30
+                    },
+                    {
+                      "id": "w4-thu-hollow-s4",
+                      "durationSec": 30
+                    }
+                  ],
+                  "category": "core"
+                }
+              ],
+              "durationMin": 8,
+              "intervalSec": 60,
+              "instructions": "EMOM : minutes impaires T2B, minutes paires hollow hold."
+            },
+            {
+              "id": "w4-thu-b2",
+              "name": "Metcon hybride",
+              "format": "amrap",
+              "exercises": [
+                {
+                  "id": "w4-thu-wb",
+                  "name": "Wall balls",
+                  "sets": [
+                    {
+                      "id": "w4-thu-wb-s1",
+                      "reps": 15,
+                      "load": 6
+                    }
+                  ],
+                  "category": "hyrox"
+                },
+                {
+                  "id": "w4-thu-row",
+                  "name": "Row",
+                  "sets": [
+                    {
+                      "id": "w4-thu-row-s1",
+                      "distanceM": 250
+                    }
+                  ],
+                  "category": "erg"
+                },
+                {
+                  "id": "w4-thu-bbj",
+                  "name": "Burpee broad jumps",
+                  "sets": [
+                    {
+                      "id": "w4-thu-bbj-s1",
+                      "reps": 8
+                    }
+                  ],
+                  "category": "hyrox"
+                },
+                {
+                  "id": "w4-thu-farmer",
+                  "name": "Farmer carry",
+                  "sets": [
+                    {
+                      "id": "w4-thu-farmer-s1",
+                      "load": 24,
+                      "loadText": "2 × 24 kg",
+                      "distanceM": 50
+                    }
+                  ],
+                  "category": "hyrox"
+                }
+              ],
+              "durationMin": 12,
+              "instructions": "Allure soutenable, transitions rapides."
+            },
+            {
+              "id": "w4-thu-b3",
+              "name": "Sled",
+              "format": "hyrox",
+              "exercises": [
+                {
+                  "id": "w4-thu-sled",
+                  "name": "Sled push",
+                  "sets": [
+                    {
+                      "id": "w4-thu-sled-s1",
+                      "load": 80,
+                      "distanceM": 20,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-thu-sled-s2",
+                      "load": 80,
+                      "distanceM": 20,
+                      "restSec": 90
+                    },
+                    {
+                      "id": "w4-thu-sled-s3",
+                      "load": 80,
+                      "distanceM": 20,
+                      "restSec": 90
+                    }
+                  ],
+                  "category": "hyrox",
+                  "restSec": 90
+                }
+              ],
+              "instructions": "Poussée basse, pas courts."
+            }
+          ],
+          "day": 4,
+          "type": "Hybrid CrossFit",
+          "objective": "Gymnastique, conditioning et maintien HYROX",
+          "estimatedDurationMin": 65,
+          "targetRPE": 6,
+          "warmup": [
+            "SkiErg 4 min facile",
+            "Kip swings, scap pull-ups, air squats : 2 tours"
+          ],
+          "cooldown": [
+            "Marche 3 min",
+            "Étirements quadriceps et mollets"
+          ]
+        }
+      ],
+      "label": "Semaine de récupération",
+      "isDeload": true,
+      "notes": "Volume réduit d’environ 30 %, intensité modérée."
+    }
+  ],
+  "changes": [
+    {
+      "target": "w3-mon",
+      "change": "Séance de lundi renommée, RPE 5",
+      "reason": "Fictif : cette séance est déjà faite dans la démo, elle doit être protégée"
+    },
+    {
+      "target": "w3-thu",
+      "change": "Jeudi : récupération active de 30 min, RPE 3",
+      "reason": "Fictif : fatigue notée"
+    },
+    {
+      "target": "w4-mon",
+      "change": "Semaine 4, première séance : RPE 6",
+      "reason": "Fictif : reprise progressive"
+    }
+  ]
+}

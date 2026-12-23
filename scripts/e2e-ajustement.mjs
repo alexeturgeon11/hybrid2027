@@ -131,6 +131,11 @@ await today(); await pg.getByRole('button', { name: /^Commencer plus tôt/ }).cl
 const real = (await idb('logs')).find((l) => l.sessionId === 'w3-thu'); const w3b = clone(v5.content.phases[0].weeks[2]); w3b.sessions[2].targetRPE = 1; await send({ ...make(w3b, [{ target: 'w3-thu', change: 'Encore plus doux' }]), basedOnVersion: 5 }, 'commencee.json');
 ok('A12', 'Séance commencée avec une série cochée : protégée, aucun « Annuler le démarrage »', real?.exercises.some((e) => e.sets.some((s) => s.done)) && await accept().isDisabled() && !(await pg.getByRole('button', { name: 'Annuler le démarrage' }).count()) && /commencée/.test(await pg.locator('[data-protected-session=w3-thu]').innerText()) && (await idb('logs')).some((l) => l.id === real.id));
 for (const [w, h] of [[375, 667], [430, 932]]) { await pg.setViewportSize({ width: w, height: h }); await wait(); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push(`débordement ${w}`); }
+/* A14 (V1.2.9). À 320 px, les feuilles de soins ne débordent plus ; les boutons « corbeille » ont un nom */
+await pg.setViewportSize({ width: 320, height: 640 }); await today(); await pg.getByRole('button', { name: /Limiter temporairement la course/ }).first().click(); await pg.locator('.sheet').waitFor(); await wait(300);
+const wide = await pg.locator('.sheet').last().evaluate((e) => e.scrollWidth - e.clientWidth); const dates = await pg.locator('.sheet input[type=date]').count(); await pg.reload(); await pg.waitForSelector('.tabbar'); await tab('Programme'); await pg.getByRole('button', { name: 'Mes programmes' }).first().click(); await wait();
+const unnamed = await pg.locator('button').evaluateAll((l) => l.filter((b) => !(b.getAttribute('aria-label') || b.textContent || '').trim()).length);
+ok('A14', 'À 320 px : feuille de restriction sans débordement ; aucun bouton sans nom dans « Mes programmes »', dates >= 2 && wide <= 1 && unnamed === 0 && await pg.getByRole('button', { name: /^Supprimer «/ }).count() > 0, `(${wide} px, ${unnamed} sans nom)`);
 await ctx.close();
 ok('A13', 'Aucune requête externe, aucune erreur JavaScript, aucun débordement (375 et 430 px)', !external.length && !errs.length, `(${[...external, ...errs].slice(0, 3).join(' | ')})`);
 srv.close(); writeFileSync(join(shots, `ajustement${SFX}.json`), JSON.stringify(res, null, 2));

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `hybrid2027.program` | Coach → app (programme initial ou complet) | `schemas/program.schema.json` | `examples/program-12-semaines.json` |
 | `hybrid2027.weeklyReport` | App → coach (bilan) | `schemas/weekly-report.schema.json` | `examples/exemple-bilan-v1.6-supplementaires.json` (+ `.md`), bilan 1.6 actuel |
-| `hybrid2027.adjustment` | Coach → app (ajustement) | `schemas/adjustment.schema.json` | `examples/adjustment-semaine-2.json` (suit `program-12-semaines.json`) ; `examples/exemple-ajustement-semaine-2.json` (suit `exemple-programme-1-semaine.json`) |
+| `hybrid2027.adjustment` | Coach → app (ajustement) | `schemas/adjustment.schema.json` | `examples/exemple-ajustement-demo.json` (suit la démo de l'app) ; `examples/adjustment-semaine-2.json` (suit `program-12-semaines.json`) ; `examples/exemple-ajustement-semaine-2.json` (suit `exemple-programme-1-semaine.json`) |
 | `hybrid2027.nutritionPlan` | Coach → app (menu de la semaine, V1.2.0) | `schemas/nutrition-plan.schema.json` | `examples/exemple-menu-7-jours.json` |
 | `hybrid2027.backup` | Sauvegarde complète (schéma 1.1 depuis la V1.2.0) | interne (structure des stores) | produit par ⚙︎ → Sauvegarde |
 

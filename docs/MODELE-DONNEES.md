@@ -1,4 +1,4 @@
-# Modèle de données — V1.1 Training & Wellness (RC1)
+# Modèle de données — base v10 (branche Nutrition, V1.2) ; v5 en production (1.1.7)
 
 Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 10 depuis la V1.2.6 : eau et suppléments ; version 9 depuis la V1.2.3 : bibliothèque `foodLibrary` ; version 8 depuis la V1.2.2 : photos de repas `foodPhotos` ; version 7 depuis la V1.2.1 : journal alimentaire `nutritionLogs`). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
 

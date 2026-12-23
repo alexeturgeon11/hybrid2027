@@ -1,5 +1,30 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 0000000000000000000. Consolidation finale (`1.2.9-rc.1`, 2026-12-23)
+
+Suites exécutées sur le **build livré exact** (`1.2.9-rc.1-my0nr7uz`), étapes en parallèle, **sans aucune relance**.
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **40/40 étapes, 745/745 vérifications** |
+| **WebKit** | **40/40 étapes, 744/744 vérifications** (une de moins : presse-papiers non accessible) |
+| `npm run typecheck`, contrats JSON (schémas, exemples, validateurs) | OK |
+| CI GitHub (Chromium) | En attente au moment du commit |
+| Vrai iPhone | **Non fait** : parcours unique `VALIDATION-MANUELLE-V1.2.0.md` § 22 |
+
+**Nouvelles étapes**
+- `e2e-migration.mjs` (13 vérifications dans deux étapes) : départ de la 1.1.7 **identique au fichier servi en ligne**, 251 enregistrements fictifs dans les 17 familles ; mise à niveau, interruption, réouverture, cache, hors ligne, serveur en erreur, retour arrière, version de secours, sauvegardes croisées, deux pages ouvertes, six versions Nutrition intermédiaires. Détail : `MIGRATIONS.md`.
+- `test-contrats.ts` (15) : environ 15 000 fichiers abîmés sur les six formats importables ; aucun plantage, aucune donnée modifiée à la lecture ; absence ≠ zéro ; ajustement partiel.
+- `e2e-ajustement.mjs` A14 : feuille de restriction à 320 px et boutons nommés.
+
+**Exploration automatique des écrans** (hors suites, démo et application vide) : environ 1 700 touchers en Chromium à 320 px et 400 en WebKit à 390 px. Recherche de débordements, textes « undefined / NaN », boutons ou champs sans nom, icônes géantes, erreurs JavaScript et écrans sans retour. Les anomalies trouvées sont corrigées (CF-05, CF-06). L'exploration est limitée en temps : elle ne parcourt pas toutes les combinaisons.
+
+**Régressions demandées par le mandat** : « Annuler le démarrage » et protection (`e2e-ajustement` A2, A3, A12), ajustement partiel (A9), persistance (A5) ; Remplacer et Interchanger (`e2e-v124-stabilisation` S9) ; rappel de pesée (`e2e-v127` W3 à W8, horloge simulée).
+
+**Limite du banc d'essai trouvée** : sous Windows, WebKit n'active aucun service worker si le chemin du profil de test est trop long. C'est systématique, pas intermittent, et sans rapport avec l'application. Le nouveau test utilise un chemin court et exige que le service worker contrôle la page. Les anciens tests hors ligne utilisent des chemins sous la limite mesurée.
+
+**Non testé** : vrai iPhone, rappel un vrai dimanche, voix de VoiceOver, base réelle de l'utilisatrice (jamais demandée).
+
 ## 000000000000000000. Ajustement du coach, BUG-ADJUST-001 (`1.2.8-rc.3`, 2026-12-23)
 
 | Environnement | Résultat |

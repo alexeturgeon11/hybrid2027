@@ -1,4 +1,4 @@
-# HYBRID 2027 — Guide d’utilisation (V1.1 Training & Wellness)
+# HYBRID 2027 — Guide d’utilisation (V1.1 Training & Wellness, V1.2 Nutrition)
 
 ## Le cycle de la semaine
 

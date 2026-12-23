@@ -31,6 +31,7 @@ extract(join(root, 'tests/fixtures/build-1.2.3-rc.4.zip')); // V1.2.4 : 1.2.3-rc
 extract(join(root, 'tests/fixtures/build-1.2.5-rc.2.zip')); // V1.2.6 : 1.2.5-rc.2 (base v9), pour la migration v9 → v10
 extract(join(root, 'tests/fixtures/build-1.2.6-rc.2.zip')); // V1.2.7 : 1.2.6-rc.2 (base v10, bilan 1.10), passage sans migration
 extract(join(root, 'tests/fixtures/build-1.2.7-rc.1.zip')); // V1.2.8 : 1.2.7-rc.1 (base v10, bilan 1.11), passage sans migration
+extract(join(root, 'tests/fixtures/build-1.1.7.zip')); // V1.2.9 : 1.1.7 telle que publiée sur main (base v5), migration v5 → v10 et retour arrière
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -71,13 +72,16 @@ steps.push(
   { id: 'v1.2.8', label: 'V1.2.8 — Bilan consolidé et parcours Coaching (export, réponses du coach, mauvais fichier orienté, confirmation, sauvegarde, hors ligne, tailles d’iPhone, passage depuis la 1.2.7-rc.1)', cmd: `node scripts/e2e-v128.mjs "${B('1.2.7-rc.1')}"` },
   { id: 'ajustement-logic', label: 'BUG-ADJUST-001 — Ajustement : logique (séances protégées, séance ouverte sans saisie, raisons appliquées ou ignorées, métadonnées de semaine, ajustement identique, nouvelle version)', cmd: 'npx tsx scripts/test-ajustement.ts' },
   { id: 'ajustement', label: 'BUG-ADJUST-001 — Parcours réel (bilan S2, réponse JSON du coach, import par fichier et par collage, comparaison, acceptation, programme ajusté, réouverture)', cmd: 'node scripts/e2e-ajustement.mjs' },
+  { id: 'v1.2.9-contrats', label: 'V1.2.9 — Contrats JSON : fichiers abîmés, valeurs absentes, ajustement partiel (logique)', cmd: 'npx tsx scripts/test-contrats.ts' },
+  { id: 'v1.2.9-migration', label: 'V1.2.9 — Migration depuis la 1.1.7 publiée (conservation, interruption, cache, retour arrière, version de secours, sauvegardes)', cmd: `node scripts/e2e-migration.mjs "${fx}/builds"`, env: { MIG_PART: 'base', MIG_PORT: '5344' } },
+  { id: 'v1.2.9-versions', label: 'V1.2.9 — Deux pages ouvertes et versions Nutrition intermédiaires', cmd: `node scripts/e2e-migration.mjs "${fx}/builds"`, env: { MIG_PART: 'versions', MIG_PORT: '5345' } },
   { id: 'bilan19', label: 'Bilan hebdomadaire, depuis la 1.9 (sans programme : semaine vide, Wellness seul, entraînement spontané, Nutrition seule sans menu, combiné, semaine sans données ; avec programme ; compatibilité 1.5 à 1.9)', cmd: 'node scripts/e2e-bilan19.mjs' },
   { id: 'v1.1.7', label: '1.1.7 — importations et restauration (fichier tronqué, illisible, choix rapprochés, identifiant invalide dans chaque section, transaction interrompue, ancienne sauvegarde, réouverture)', cmd: 'node scripts/e2e-v117.mjs' },
 );
 const out = [];
 for (const s of steps) {
   const t0 = Date.now();
-  const r = spawnSync(s.cmd, { shell: true, encoding: 'utf8', env: { ...process.env, TZ: 'America/Toronto' } /* même fuseau que les navigateurs des tests (timezoneId) : sinon « aujourd’hui » diffère entre Node et l’app de 19 h à minuit sur un serveur en UTC */, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(s.cmd, { shell: true, encoding: 'utf8', env: { ...process.env, ...(s.env || {}), TZ: 'America/Toronto' } /* même fuseau que les navigateurs des tests (timezoneId) : sinon « aujourd’hui » diffère entre Node et l’app de 19 h à minuit sur un serveur en UTC */, maxBuffer: 64 * 1024 * 1024 });
   const txt = (r.stdout || '') + (r.stderr || '');
   const checks = txt.split('\n').filter((l) => /^(✅|❌)/.test(l)).map((l) => ({ pass: l.startsWith('✅'), line: l.slice(2).trim() }));
   const pass = r.status === 0 && !checks.some((c) => !c.pass);

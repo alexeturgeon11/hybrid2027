@@ -321,7 +321,7 @@ export function parseFoodLibrary(obj: any): LibraryParse {
     drafts.push({
       id: x.id, version: x.version ?? 1, type, name: typeof x.name === 'string' ? x.name : '', brand: typeof x.brand === 'string' ? x.brand : undefined, category: typeof x.category === 'string' ? x.category : undefined,
       tags: Array.isArray(x.tags) ? x.tags.filter((t: any) => typeof t === 'string') : undefined, reference: ref as any,
-      portions: Array.isArray(x.portions) ? x.portions.map((q: any) => ({ label: q?.label, quantity: q?.quantity })) : [],
+      portions: Array.isArray(x.portions) ? x.portions.map((q: any) => ({ label: typeof q?.label === 'string' ? q.label : '', quantity: q?.quantity })) : [],
       values, precision: x.values?.precision, notes: typeof x.notes === 'string' ? x.notes : undefined, favorite: x.favorite === true ? true : undefined,
       recipe: type === 'recipe' && r && typeof r === 'object' ? {
         servings: r.servings, personalServings: r.personalServings, totalQuantity: r.totalQuantity && typeof r.totalQuantity === 'object' ? r.totalQuantity : undefined,
