@@ -1,5 +1,13 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 00000000000000000000. Annuler un démarrage accidentel (`1.2.9-rc.2`, 2026-12-23)
+
+Suites complètes sur le **build livré exact** (`1.2.9-rc.2-my0qgvd8`), sans relance : **Chromium 40/40 étapes, 750/750 vérifications** ; **WebKit 40/40, 749/749**. Typecheck OK. CI GitHub du commit précédent `f1c210d` (exemples fictifs) : [réussie](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51456245111). CI de ce commit : en attente au moment du commit.
+
+`e2e-ajustement.mjs`, nouveaux points : A15 action visible et lisible de 320 à 430 px, police large comprise ; A16 confirmation, refus et échec d'enregistrement ; A17 état initial, données et statistiques identiques, aussi après réouverture ; A18 absente dès qu'une série est cochée ; A19 « Refaire » par erreur, réalisation précédente intacte. L'action dans l'import reste couverte par A2, A3 et A12.
+
+Pendant le développement, A15 a révélé un bouton « Reprendre » trop étroit à 320 px ; l'action a été déplacée sous le message, avant la livraison. **Vrai iPhone : à valider** (`VALIDATION-MANUELLE-V1.2.0.md` § 22, C0).
+
 ## 0000000000000000000. Consolidation finale (`1.2.9-rc.1`, 2026-12-23)
 
 Suites exécutées sur le **build livré exact** (`1.2.9-rc.1-my0nr7uz`), étapes en parallèle, **sans aucune relance**.

@@ -106,7 +106,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 **Préparé, non exécuté.** Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.
 
-- Version finale **approuvée** (CF-08, 2026-12-23) : **`1.2.9`**. Candidate actuelle : `1.2.9-rc.1`, branche `amelioration/nutrition-v1.2.0`.
+- Version finale **approuvée** (CF-08, 2026-12-23) : **`1.2.9`**. Candidate actuelle : `1.2.9-rc.2`, branche `amelioration/nutrition-v1.2.0`.
 - `main` au 2026-12-23 : `c8e5a56` (1.1.7). Elle est entièrement contenue dans la branche : fusion sans conflit.
 
 **Conditions préalables** : parcours `VALIDATION-MANUELLE-V1.2.0.md` § 22 réussi ; revue de ChatGPT (**favorable le 2026-12-23**, sous réserve de la validation sur iPhone) ; validations résiduelles acceptées ; autorisation explicite.

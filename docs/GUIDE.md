@@ -44,6 +44,7 @@ Les actions du jour d’abord, l’analyse ensuite. Dans l’ordre :
 - **✎ sur un exercice** : remplacer (alternative en un geste), ajouter/retirer une série, RPE de l’exercice, FC moyenne (course, ergo), commentaire.
 - **Score du bloc** (facultatif) : rounds AMRAP, temps For Time, etc. Un **minuteur facultatif** reste disponible pour les blocs EMOM, AMRAP, For Time et intervalles, si vous en avez envie.
 - **Quitter** : la flèche ← sauvegarde tout. La carte « Séance en cours » sur Aujourd’hui permet de reprendre plus tard.
+- **Séance ouverte par erreur** : tant que rien n’est saisi, sa fiche (onglet Programme) propose **Annuler le démarrage**. Elle retrouve son état d’avant.
 - **Terminer l’entraînement** (bouton toujours visible en bas) : si des séries ne sont pas cochées, une confirmation propose **Revenir à la séance** ou **Terminer tel quel**.
 - **Bilan de la séance** : date de réalisation, RPE global, énergie après, plaisir (1-5), douleur et localisation, sensations, durée réelle (à saisir vous-même, facultative), FC moyenne et maximale, commentaire, statut (Complété / Modifié, suggéré). **Enregistrer et terminer** ramène à l’accueil.
 - **Saisir après coup** : sur une séance passée non réalisée, le bouton enregistre une séance déjà faite ; la date de réalisation proposée est la date prévue.

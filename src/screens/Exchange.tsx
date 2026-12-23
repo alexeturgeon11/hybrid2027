@@ -11,9 +11,9 @@ import { historicalMeasures } from '../logic/weight';
 import { parseJSONText } from '../logic/importProgram';
 import { parseAdjustment, reviewAdjustment } from '../logic/adjust';
 import type { AdjustmentParse, ProtectedState, ReasonEffect } from '../logic/adjust';
-import { cancelEmptyStarts } from '../logic/workout';
 import { ensureCalendarReview, ensureReview } from './Coaching';
 import { exerciseSummary, resetProgramSpace } from './Program';
+import { confirmCancelStart } from './Today';
 import { formatShort, todayISO } from '../logic/dates';
 
 /* ------------------------------ Export ------------------------------ */
@@ -135,11 +135,7 @@ export function ImportAdjustScreen() {
     setBusy(false);
   };
 
-  const release = async (s: (typeof ignored)[number]) => {
-    const ok = await confirmDialog('Annuler le démarrage ?', `« ${s.name} » a été ouverte, mais rien n’y a été saisi. Elle redeviendra « à venir » et pourra être ajustée. Aucune séance réalisée n’est touchée.`, { ok: 'Annuler le démarrage' });
-    if (!ok) return;
-    try { toast(await cancelEmptyStarts(s.logIds) ? 'Séance de nouveau à venir' : 'Cette séance contient des données : elle reste protégée'); } catch (e: any) { toast(`Erreur : ${e.message}`); }
-  };
+  const release = (s: (typeof ignored)[number]) => confirmCancelStart(s.name, s.logIds, 'Elle redeviendra « à venir » et pourra être ajustée.');
 
   return (
     <div className="screen full">

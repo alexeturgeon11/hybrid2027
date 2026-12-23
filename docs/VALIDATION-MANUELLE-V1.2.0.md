@@ -1,11 +1,11 @@
-# Parcours final unique — V1.2.9 (`1.2.9-rc.1`)
+# Parcours final unique — V1.2.9 (`1.2.9-rc.2`)
 
 ## 22. Validation avant publication, environ 15 à 20 minutes
 
 **Ce parcours suffit.** Il regroupe les validations encore ouvertes ; les sections suivantes sont l'historique détaillé. À faire dans l'**aperçu** sur l'iPhone, avec des **données fictives**. Votre vraie application n'est pas touchée. Idéalement du **mercredi au dimanche** (dans la démo, les séances de lundi et mardi sont alors réalisées et celle de jeudi reste à faire).
 
 **Préparation (2 min)**
-- [ ] ⚙︎ : la version affichée est **1.2.9-rc.1**. Si des données fictives sont déjà là, « Supprimer » les données fictives. Puis **Charger la démo (fictive)**.
+- [ ] ⚙︎ : la version affichée est **1.2.9-rc.2**. Si des données fictives sont déjà là, « Supprimer » les données fictives. Puis **Charger la démo (fictive)**.
 - [ ] Onglet Nutrition › **Charger un menu de démonstration (fictif)** : la démo générale ne contient pas de menu.
 - [ ] Copier le contenu de `examples/exemple-ajustement-demo.json` (fictif) pour la partie C.
 
@@ -19,6 +19,11 @@
 **B. Organisation familiale, V1.2.4 (2 min)**
 - [ ] Un repas non coché › Modifier la planification › **Remplacer** : pastilles lisibles sur deux colonnes, aucune icône géante ; en choisir une.
 - [ ] Même chemin › **Interchanger** : les deux repas sont échangés.
+
+**C0. Démarrage accidentel, `1.2.9-rc.2` (2 min)**
+- [ ] Programme › semaine 3 › séance de **jeudi** › Commencer (« Saisir après coup » si jeudi est passé) › « Passer », puis **Quitter sans rien saisir** : la fiche est « En cours », avec « **Annuler le démarrage** » et « Reprendre ».
+- [ ] Annuler le démarrage › « Annuler » : rien ne change. Recommencer et confirmer : la séance retrouve son état d'avant.
+- [ ] Fermer complètement, rouvrir : la séance n'est plus « En cours ».
 
 **C. Coaching, V1.2.8 (6 min)**
 - [ ] Programme › semaine 3 › séance de **jeudi** › Commencer (« Saisir après coup » si jeudi est passé) › « Passer » le check-in, puis **Quitter sans rien saisir**.

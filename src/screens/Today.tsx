@@ -6,7 +6,7 @@ import { addDays, formatDayShort, formatLong, formatShort, isoDow, mondayOf, tod
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, hasDemoData, isWithinProgram, logFor, statusOf, deleteDemoData, weekStart } from '../logic/program';
 import { CATEGORY_LABEL, CONFIDENCE_LABEL, MIN_COVERAGE, computeReadiness } from '../logic/readiness';
 import { Gauge, openInsights, useReadinessSync } from './Insights';
-import { saveLog, startLog } from '../logic/workout';
+import { cancelEmptyStarts, saveLog, startLog } from '../logic/workout';
 import { loadDemo } from '../demo';
 import type { ProgramContent, Session, SessionStatus } from '../types';
 import { STATUS_LABELS } from '../types';
@@ -50,6 +50,13 @@ export async function startWorkout(sessionId: string) {
   const log = startLog(ver, sessionId);
   await saveLog(log);
   go({ name: 'workout', logId: log.id });
+}
+
+/** Annule un démarrage sans saisie après confirmation (AJ-02) : fiche de la séance et import d'un ajustement. La règle est revérifiée au moment d'écrire. */
+export async function confirmCancelStart(name: string, logIds: string[], after: string) {
+  const ok = await confirmDialog('Annuler le démarrage ?', `« ${name} » a été ouverte, mais rien n’y a été saisi. ${after} Aucune séance réalisée n’est touchée.`, { ok: 'Annuler le démarrage' });
+  if (!ok) return;
+  try { toast(await cancelEmptyStarts(logIds) ? 'Démarrage annulé' : 'Cette séance contient des données : elle reste protégée'); } catch (e: any) { toast(`Erreur : ${e.message}`); }
 }
 
 export function Onboarding() {

@@ -137,6 +137,34 @@ const wide = await pg.locator('.sheet').last().evaluate((e) => e.scrollWidth - e
 const unnamed = await pg.locator('button').evaluateAll((l) => l.filter((b) => !(b.getAttribute('aria-label') || b.textContent || '').trim()).length);
 ok('A14', 'À 320 px : feuille de restriction sans débordement ; aucun bouton sans nom dans « Mes programmes »', dates >= 2 && wide <= 1 && unnamed === 0 && await pg.getByRole('button', { name: /^Supprimer «/ }).count() > 0, `(${wide} px, ${unnamed} sans nom)`);
 await ctx.close();
+/* A15 à A20 (1.2.9-rc.2). Annuler un démarrage accidentel depuis la fiche de la séance, sans importer d'ajustement */
+await demo('fiche');
+const STORES = ['programs', 'versions', 'logs', 'recovery', 'bodycomp', 'symptomObservations', 'rehabCompletions', 'recoveryLogs', 'references'];
+const snapAll = async () => JSON.stringify(await Promise.all(STORES.map(async (s) => (await idb(s)).map((x) => JSON.stringify(x)).sort())));
+const fiche = async (day) => { await tab('Programme'); await wait(); await pg.getByRole('button', { name: day }).first().click(); await pg.locator('[data-session-add]').waitFor(); await wait(); };
+const bar = () => pg.locator('[data-cancel-start], .timer-bar button').allInnerTexts().then((l) => l.map((x) => x.trim()));
+const chip = () => pg.locator('.screen .chip').first().innerText();
+const cancelBtn = () => pg.locator('[data-cancel-start]');
+const begin = async (name, tick) => { await pg.locator('.timer-bar').getByRole('button', { name }).click(); if (name === 'Refaire') await sheet('Recommencer').click(); await pg.getByRole('button', { name: 'Passer', exact: true }).click(); await pg.locator('.wk-header').waitFor(); if (tick) { await pg.getByRole('button', { name: 'Valider la série 1' }).first().click(); await wait(400); } await pg.getByRole('button', { name: 'Quitter', exact: true }).click(); await wait(500); };
+const stats = async () => { await tab('Programme'); await wait(); return (await pg.locator('.screen').innerText()).replace(/\s+/g, ' '); };
+const before15 = await snapAll(); const stats15 = await stats(); await fiche(/^Jeu/); const bar0 = await bar(); const chip0 = await chip();
+await begin('Commencer'); if (!(await pg.locator('[data-session-add]').count())) await fiche(/^Jeu/);
+const bar1 = await bar(); const chip1 = await chip(); await pg.screenshot({ path: join(shots, `annuler-demarrage${SFX}.png`) });
+const over15 = []; for (const [w, h] of [[320, 568], [375, 667], [430, 932]]) for (const big of [0, 1]) { await pg.setViewportSize({ width: w, height: h }); const st = big ? await pg.addStyleTag({ content: 'body, button { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' }) : null; await wait(); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.timer-bar button, [data-cancel-start]')].some((b) => { const r = b.getBoundingClientRect(); return r.right > innerWidth || r.left < 0 || r.height < 44 || b.scrollWidth > b.clientWidth + 1; }))) over15.push([w, big]); if (w === 320 && !big) await pg.screenshot({ path: join(shots, `annuler-demarrage-320${SFX}.png`) }); if (st) await st.evaluate((e) => e.remove()); }
+await pg.setViewportSize({ width: 390, height: 844 });
+ok('A15', 'Fiche d’une séance ouverte sans saisie : « Annuler le démarrage » en plus de « Reprendre », lisible de 320 à 430 px', !bar0.includes('Annuler le démarrage') && bar1.join() === 'Annuler le démarrage,Reprendre' && /En cours/i.test(chip1) && !over15.length, `(${bar1.join(' | ')}) ${over15.length ? JSON.stringify(over15) : ''}`);
+await cancelBtn().click(); const ask = await pg.locator('.sheet').innerText(); await sheet('Annuler').click(); await wait(300); const kept = (await idb('logs')).some((l) => l.sessionId === 'w3-thu') && await cancelBtn().count() === 1;
+await pg.evaluate(() => { window.__failIDB = true; }); await cancelBtn().click(); await sheet('Annuler le démarrage').click(); await wait(500); await pg.evaluate(() => { window.__failIDB = false; }); const failKept = (await idb('logs')).some((l) => l.sessionId === 'w3-thu') && await cancelBtn().count() === 1;
+ok('A16', 'Confirmation demandée ; refus ou échec d’enregistrement : la séance reste « En cours »', /Annuler le démarrage \?/.test(ask) && /rien n’y a été saisi/.test(ask) && kept && failKept);
+await cancelBtn().click(); await sheet('Annuler le démarrage').click(); await wait(500); const bar2 = await bar(); const chip2 = await chip(); const edit2 = await pg.getByRole('button', { name: 'Modifier', exact: true }).count(); const same2 = await snapAll() === before15; const stats2 = await stats();
+await reopen('fiche'); const same3 = await snapAll() === before15; const stats3 = await stats(); await fiche(/^Jeu/); const bar3 = await bar();
+ok('A17', 'Démarrage annulé : séance à son état initial, aucune réalisation, statistiques et données identiques, aussi après fermeture et réouverture', bar2.join() === bar0.join() && bar3.join() === bar0.join() && chip2 === chip0 && edit2 === 1 && same2 && same3 && stats2 === stats15 && stats3 === stats15);
+await begin('Commencer', true); if (!(await pg.locator('[data-session-add]').count())) await fiche(/^Jeu/); const barTick = await bar(); await reopen('fiche'); await fiche(/^Jeu/); const barTick2 = await bar(); const thuLog = (await idb('logs')).find((l) => l.sessionId === 'w3-thu');
+ok('A18', 'Une série cochée : aucun « Annuler le démarrage » sur la fiche, saisie conservée après réouverture', barTick.join() === 'Reprendre' && barTick2.join() === 'Reprendre' && thuLog.exercises.some((e) => e.sets.some((s) => s.done)));
+await fiche(/^Lun/); const monBar = await bar(); const mon0 = await snapAll(); const nMon = (await idb('logs')).filter((l) => l.sessionId === 'w3-mon').length; await begin('Refaire'); if (!(await pg.locator('[data-session-add]').count())) await fiche(/^Lun/);
+const nMon1 = (await idb('logs')).filter((l) => l.sessionId === 'w3-mon').length; await cancelBtn().click(); const askMon = await pg.locator('.sheet').innerText(); await sheet('Annuler le démarrage').click(); await wait(500);
+ok('A19', 'Séance déjà réalisée, « Refaire » ouvert par erreur : seul le nouveau démarrage est retiré, la réalisation reste intacte', nMon === 1 && nMon1 === 2 && /réalisation précédente est conservée/.test(askMon) && (await bar()).join() === monBar.join() && await snapAll() === mon0);
+await ctx.close();
 ok('A13', 'Aucune requête externe, aucune erreur JavaScript, aucun débordement (375 et 430 px)', !external.length && !errs.length, `(${[...external, ...errs].slice(0, 3).join(' | ')})`);
 srv.close(); writeFileSync(join(shots, `ajustement${SFX}.json`), JSON.stringify(res, null, 2));
 const bad = res.filter((x) => !x.pass).length; console.log(`\n${res.length - bad}/${res.length} vérifications réussies (${engineName}).`); process.exit(bad ? 1 : 0);

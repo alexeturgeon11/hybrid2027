@@ -9,10 +9,10 @@ import {
 import { parseJSONText, summarize, validateProgram, ValidationResult } from '../logic/importProgram';
 import { diffPrograms } from '../logic/adjust';
 import { downloadText } from '../logic/export';
-import { skipSession } from '../logic/workout';
+import { isEmptyStart, skipSession } from '../logic/workout';
 import { buildProgramJSON } from '../demo';
 import { saveSettings, getState } from '../db';
-import { Onboarding, RehabSection, startWorkout } from './Today';
+import { Onboarding, RehabSection, confirmCancelStart, startWorkout } from './Today';
 import { ExerciseWarning, RehabWeekLine, RestrictionsBanner, setCareTab } from './Care';
 import { openWellness } from './Wellness';
 import { AddWorkoutButton, ExtraRowItem, SessionsHistory } from './Extra';
@@ -204,6 +204,8 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
   const st = statusOf(s.id, ver.programId);
   const log = logFor(s.id, ver.programId);
   const locked = lockedSessionIds(ver.programId).has(s.id);
+  const emptyStart = !!log && isEmptyStart(log); // V1.2.9 : ouverte par erreur, sans saisie
+  const again = emptyStart && getState().logs.some((l) => l.id !== log.id && l.programId === ver.programId && l.sessionId === s.id);
   return (
     <div className="screen full">
       <TopBar title={`Semaine ${f.week.number}`} onBack={back} right={!locked ? <button className="icon-btn" onClick={() => go({ name: 'editSession', sessionId })} aria-label="Modifier"><Icon name="edit" /></button> : undefined} />
@@ -215,7 +217,8 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
         <div className="card tight"><div className="stat"><div className="v">{s.targetRPE ?? '—'}</div><div className="l">RPE cible</div></div></div>
         <div className="card tight"><div className="stat"><div className="v">{s.blocks.reduce((a, b) => a + b.exercises.length, 0)}</div><div className="l">Exercices</div></div></div>
       </div>
-      {locked && <div className="mt12"><Banner>Séance enregistrée : elle est verrouillée et ne sera jamais modifiée par une nouvelle version du programme.</Banner></div>}
+      {locked && <div className="mt12"><Banner>{emptyStart ? 'Séance ouverte, sans aucune saisie. Vous pouvez la reprendre, ou annuler le démarrage si c’était une erreur.' : 'Séance enregistrée : elle est verrouillée et ne sera jamais modifiée par une nouvelle version du programme.'}</Banner></div>}
+      {emptyStart && <button className="btn block mt12" data-cancel-start onClick={() => confirmCancelStart(s.name, [log.id], again ? 'La réalisation précédente est conservée telle quelle.' : 'Elle retrouvera son état d’avant.')}>Annuler le démarrage</button>}
       {s.date && <div className="mt12"><RestrictionsBanner date={s.date} title="Restrictions actives ce jour" /></div>}
       <div className="mt16"><SessionPlan s={s} date={s.date || todayISO()} /></div>
       {s.date && <RehabSection date={s.date} restrictions={false} />}

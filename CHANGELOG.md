@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.2.9-rc.2 — Annuler un démarrage accidentel depuis la fiche de la séance (V1.2.9)
+Demande de l'utilisatrice pendant la validation sur iPhone, le 2026-12-23. **Candidate, non publiée.** Aucun changement de format, de base (v10) ni de sauvegarde (1.5).
+- **Fiche d'une séance « En cours » sans aucune saisie** : action secondaire « Annuler le démarrage », avec confirmation. « Reprendre » reste l'action principale.
+- Même règle que dans l'import d'un ajustement (AJ-02), qui garde aussi son bouton. Dès qu'une saisie existe, l'action n'est pas offerte.
+- La séance retrouve son état d'avant : aucune réalisation créée, statistiques inchangées. Si elle avait déjà été réalisée (« Refaire »), la réalisation précédente reste intacte.
+- Le message « Séance enregistrée : elle est verrouillée… » ne s'affiche plus pour une séance ouverte sans saisie.
+- Tests : `e2e-ajustement.mjs` A15 à A19, Chromium et WebKit.
+
 ## 1.2.9-rc.1 — Consolidation finale et préparation à la publication (V1.2.9)
 Mandat du 2026-12-23. **Candidate, non publiée.** Aucune nouvelle fonctionnalité, aucun changement de format, de base (v10) ni de sauvegarde (1.5). Constats et choix CF-01 à CF-08 : `docs/DECISIONS-FONCTIONNELLES.md` § 3 terdecies.
 - **Ajustement du coach** : si le coach envoie une semaine sans sa liste de séances (par exemple une note seulement), les séances de cette semaine sont conservées. Avant, l'app proposait de les retirer.
