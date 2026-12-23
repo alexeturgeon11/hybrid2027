@@ -92,7 +92,7 @@ Branche à publier : `integration/v1.1.5`. Elle regroupe `documentation/consolid
 
 ## 5 ter. Plan de publication de la V1.1.7 stable
 
-Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67`, application 1.1.6). **Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.**
+Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67`, application 1.1.6). **Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.** Autorisation donnée le 2026-12-22 (étapes 1 et 7 comprises) ; l'étiquette reste à autoriser.
 
 1. **Validation** de l'aperçu `1.1.7-rc.1` par l'utilisatrice (`VALIDATION-MANUELLE.md`, partie D) et revue de ChatGPT.
 2. **Version stable** (Claude, sur la branche) : version `1.1.7` sans autre changement de code, build, `deploy:root`, suites Chromium et WebKit, typecheck, CI.

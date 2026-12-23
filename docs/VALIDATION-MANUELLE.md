@@ -8,6 +8,8 @@ Le but est de vérifier sur **votre** iPhone, dans **Safari** et dans l'app inst
 
 ## D. Correctif `1.1.7-rc.1` : importations et restauration (BUG-IMPORT-001), environ 8 minutes
 
+> **Résultat consigné le 2026-12-22 :** validation manuelle sur iPhone concluante (utilisatrice). Publication de la V1.1.7 stable autorisée. Il reste la vérification rapide dans l'application installée, à la fin de cette partie.
+
 **Dans l'aperçu seulement**, avec la démo : la restauration remplace tout. Ne testez pas la restauration dans votre vraie application.
 - [ ] Enregistrez dans Fichiers la sauvegarde **fictive** `tests/fixtures/sauvegarde-v1.0-demo.json` (transmise avec l'aperçu, qui ne permet pas de télécharger une sauvegarde). **Ne la restaurez jamais dans votre vraie application.** Supprimez-la après la validation.
 - [ ] ⚙︎ › **Charger la démo** : « Démo chargée ».

@@ -8,7 +8,8 @@
 | **Chromium**, étapes de `npm test` | **17/17 étapes, 224/224 vérifications** |
 | **WebKit**, étapes de `npm run test:webkit` | **17/17 étapes, 224/224 vérifications** |
 | CI GitHub Actions | Voir l'exécution du dernier commit de la branche |
-| Vrai iPhone | **Pas encore fait** (`VALIDATION-MANUELLE.md` partie D) |
+| Vrai iPhone | **Fait** sur l'aperçu, concluant (utilisatrice, 2026-12-22 ; `VALIDATION-MANUELLE.md` partie D) |
+| Version stable `1.1.7` (même code, numéro changé), 2026-12-22 | Chromium **17/17 étapes, 224/224** ; WebKit **17/17, 224/224** (compilation faite une fois, étapes lancées en parallèle) ; `index.html` identique à la `1.1.7-rc.1`, hors numéro de version |
 
 - **Exécution** : étapes réparties en lots parallèles dans des copies temporaires, sur la build livrée. L'étape V1.1.2 a d'abord échoué sur sa vérification 14 (18/19) dans les deux moteurs ; elle a été relancée seule, avec V1.1.4, après la correction du test décrite plus bas : 19/19 et 22/22.
 - **Nouveau test `e2e-v117.mjs`** (10 vérifications) : les quatre écrans d'importation (valide, annulé, tronqué, illisible, réimporté, choix rapprochés, 5 sélections successives, rien d'écrit avant la confirmation) ; aller-retour d'une sauvegarde à l'identique ; **identifiant invalide dans chacune des 17 sections**, avec comparaison complète de la base avant, après et après rechargement ; transaction interrompue par le navigateur, puis reprise ; fichiers vides, binaires, coupés ou d'un autre format ; ancienne sauvegarde 1.0 ; fermeture complète et réouverture ; messages à 320 px. Répété 3 fois de plus sous WebKit : 3/3.

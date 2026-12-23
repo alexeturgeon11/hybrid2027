@@ -1,6 +1,6 @@
 {
   "name": "hybrid-2027",
-  "version": "1.1.7-rc.1",
+  "version": "1.1.7",
   "private": true,
   "description": "HYBRID 2027 — Training & Wellness : application personnelle locale (PWA) d'entraînement hybride, Wellness et coaching IA par JSON",
   "type": "module",
