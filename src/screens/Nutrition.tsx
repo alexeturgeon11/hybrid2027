@@ -6,7 +6,7 @@
  * Présentation non punitive : pas de « calories restantes », pas de rouge, pas de dépassement présenté comme un échec, aucune compensation.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Banner, FilePick, Icon, Seg, Sheet, TopBar, confirmDialog, toast, toastAction, useData } from '../ui/kit';
+import { Banner, FilePick, Icon, Seg, Sheet, TopBar, confirmDialog, toast, toastAction, useData, useToday } from '../ui/kit';
 import { back, go, resetTo } from '../nav';
 import { addDays, formatDayShort, formatLong, formatShort, todayISO } from '../logic/dates';
 import type { ConsumptionStatus, FoodItemPortion, ISODate, MealCategory, MealConsumptionRecord, NutritionPlanRecord, NutritionTarget, NutritionValues, PlannedMealRecord, Recipe } from '../types';
@@ -25,6 +25,7 @@ import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoE
 import { analysisQueue } from '../logic/foodAnalysis';
 import { RecentSheet, SaveToLibraryButton, UseEntrySheet } from './NutritionLibrary';
 import { HungryPill, HungrySheet } from './NutritionHungry';
+import { HydrationCard, SupplementsCard } from './DailyIntake';
 import { defaultCategory } from '../logic/hungry';
 import { addMenuRecipe, byId, libraryEntryForRecipe } from '../logic/foodLibrary';
 import { FamilyPrepCard, GroceryView, RecipeTile, RecipesView, ReplaceEditor } from './NutritionFamily';
@@ -143,6 +144,7 @@ export function MealRow({ m, plan, showDay }: { m: PlannedMealRecord; plan?: Nut
 
 export function NutritionScreen() {
   const s = useNS();
+  useToday(); // « Aujourd'hui » et « Hier » restent justes après minuit
   useData();
   const pick = (space: NutritionSpace) => { setNS(space === 'menus' && s.space !== 'menus' ? { space, menuView: 'menu' } : { space }); window.scrollTo(0, 0); };
   return (
@@ -273,6 +275,7 @@ function JournalView({ date }: { date: ISODate }) {
           </div>
         </>
       )}
+      {loggable && <div className="mt16" data-journal-intake><HydrationCard key={`eau-${date}`} date={date} /><SupplementsCard key={`supp-${date}`} date={date} setup /></div>}
     </div>
   );
 }

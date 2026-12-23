@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.2.6-rc.1 — Hydratation et suppléments (V1.2.6)
+Mandat du 2026-12-22 (HS-01 à HS-03) ; propositions P-HS-1 à P-HS-6 et choix HS-04 à HS-12 appliqués, à confirmer à la validation fonctionnelle. **Non publié.**
+- **Hydratation** : carte dans Aujourd'hui et au bas du Journal. Un toucher sur 250, 500 ou 750 ml enregistre l'ajout ; quantité libre, « Annuler » du dernier ajout, correction et suppression de chaque saisie. Les trois quantités se changent dans ⚙︎.
+- **Suppléments** : routine configurée une fois dans ⚙︎ (nom, quantité et unité facultatives), une case par supplément chaque jour. Ajouter, modifier, réordonner, archiver : les prises déjà confirmées ne changent jamais.
+- **Journées passées** consultables et modifiables dans Nutrition › Journal. Aucune saisie = « non renseigné » ; 0 ml = zéro réellement noté ; case non cochée = prise non confirmée.
+- **Enregistrement immédiat et fiable** : en cas d'échec, rien ne change à l'écran, la saisie est gardée et « Réessayer » l'enregistre sans doublon.
+- **Coaching** : une ligne de résumé de la semaine ; dans le bilan, deux options cochées par défaut, à exclure séparément.
+- L'app restée ouverte passe d'elle-même à la nouvelle journée (Aujourd'hui et Journal).
+- Aucune cible, aucun rappel, aucun conseil de dosage, aucun score d'adhérence. Aucune routine personnelle dans le code ni dans le dépôt.
+- **Contrats** : bilan **1.10** (texte : 1.10 vient après 1.9), sections facultatives `hydration` et `supplements` ; schéma 1.9 figé. Sauvegarde **1.5** ; 1.0 à 1.4 toujours acceptées, avec un avertissement si leur restauration effaçait l'eau ou les suppléments déjà notés. Base **v10** : trois stores ajoutés, aucune donnée existante modifiée.
+- Tests : `test-hydratation.ts` (28 vérifications de logique), `e2e-v126.mjs` (20 vérifications d'interface).
+
 ## 1.2.5-rc.2 — fiabilité des importations (BUG-IMPORT-001)
 Mandat de stabilisation du 2026-12-22. **Validée sur iPhone par l’utilisatrice le 2026-12-22, non publiée.** Analyse complète : `docs/DECISIONS-FONCTIONNELLES.md` § 3 octies.
 - **Import d'un fichier illisible** : l'app ne disait rien, gardait l'aperçu du fichier précédent à l'écran et pouvait ignorer un nouveau choix du même fichier. Elle affiche maintenant un message, retire l'ancien aperçu et accepte de nouveau le fichier. Corrigé une seule fois, dans `FilePick` (programme, ajustement, menu, bibliothèque, analyses, restauration, CSV).

@@ -1,6 +1,6 @@
 # Modèle de données — V1.1 Training & Wellness (RC1)
 
-Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 9 depuis la V1.2.3 : bibliothèque `foodLibrary` ; version 8 depuis la V1.2.2 : photos de repas `foodPhotos` ; version 7 depuis la V1.2.1 : journal alimentaire `nutritionLogs`). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
+Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 10 depuis la V1.2.6 : eau et suppléments ; version 9 depuis la V1.2.3 : bibliothèque `foodLibrary` ; version 8 depuis la V1.2.2 : photos de repas `foodPhotos` ; version 7 depuis la V1.2.1 : journal alimentaire `nutritionLogs`). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
 
 Conventions :
 - dates locales `AAAA-MM-JJ` ; horodatages ISO 8601 ;
@@ -34,7 +34,10 @@ Conventions :
 | `nutritionLogs` (`id` = `eat:<repas prévu>`, ou identifiant unique `eat…` hors menu) | `MealConsumptionRecord` | 1.2.1 | Consommation **réelle** (journal) : statut (mangé comme prévu, modifié, remplacé, pas mangé, hors menu), portion mangée, valeurs propres ou ajouts, « à analyser », **instantané figé** du repas prévu (`planned`), révision et historique. Jamais modifiée par un changement de menu. Depuis la 1.2.2 : `quantities` (texte), `photoIds`, `analysis` (statut `to_analyze`, `awaiting`, `analyzed`, `needs_info` ; demande, révision demandée, précisions, résultat appliqué avec hypothèses, incertitude, questions et provenance, `resultId` déjà appliqués). Depuis la 1.2.3 : `library` (instantané figé de l'entrée de bibliothèque utilisée : id, version, quantité, unité, valeurs de référence) et `reusedFrom` (repas récent repris) ; `extras[].libraryRef` |
 | `foodPhotos` (`id`) | `FoodPhotoRecord` | 1.2.2 | Photo d'un repas ou d'une étiquette, **réduite** (≤ 1280 px, JPEG) et stockée en data URL : `logId`, `kind` (`meal`, `label`), `ref` (nom de fichier cité dans une demande d'analyse), dimensions, taille. Jamais envoyée automatiquement ; supprimée avec son repas |
 | `foodLibrary` (`id` stable) | `FoodLibraryEntry` | 1.2.3 | Bibliothèque personnelle : `type` (aliment, produit, recette, repas habituel), nom, marque, catégorie, `reference` (quantité et unité des valeurs), `portions`, `values` (+ provenance), `precision`, `recipe` (modèle des recettes de menu + portion perso, congélation, restants, variantes), `components` (repas habituel), favori, **archivage**, `version`, `importedVersion`, `localEdit`, `origin`, `sourceRef`, historique. Jamais supprimée par l'app |
-| `kv` (`key`) | — | 1.0 | `settings` : réglages, règles des signaux de vigilance, favoris, préférences d'affichage |
+| `hydrationLogs` (`id`) | `HydrationLog` | 1.2.6 | Un ajout d'eau : `date` locale, `seq` (ordre dans la journée), `ml` (entier, 0 = zéro réel), `at` (heure, seulement le jour même) |
+| `supplements` (`id` stable) | `SupplementDef` | 1.2.6 | Routine : `name`, `quantity` et `unit` facultatifs, `order`, `archived`. Jamais supprimé par l'app |
+| `supplementLogs` (`supp:<date>:<id>`) | `SupplementLog` | 1.2.6 | Prise confirmée : copie de `name`, `quantity`, `unit` au moment de la confirmation (`null` = non précisé) |
+| `kv` (`key`) | — | 1.0 | `settings` : réglages (dont les trois quantités d'eau rapides, `hydration`), règles des signaux de vigilance, favoris, préférences d'affichage |
 
 ## Relations
 
@@ -56,7 +59,7 @@ Toutes les écritures passent par `src/db.ts` (`write`, `put`, `del`, `saveSetti
 - **Maintenant** : la connexion est surveillée (`onclose`, `onversionchange` : on la libère pour laisser une autre page mettre la base à niveau), vérifiée au retour au premier plan (`visibilitychange`, `pageshow`) et **rouverte à la demande**. Une transaction refusée ou annulée pour cause de connexion fermée est **rejouée** (2 reprises au plus) : elle n'a rien écrit, et les opérations sont idempotentes (écriture ou suppression par clé, vidage puis écriture). Une erreur de données (quota, clé invalide) n'est pas rejouée.
 - Ouverture bloquée par une ancienne page : attente de 10 s avant d'abandonner (avant : abandon immédiat, l'app passait en mode mémoire). Page plus ancienne que la base (`VersionError`) : message « rechargez l'application ».
 - En cas d'échec définitif : message « Enregistrement impossible… Rien n'a été modifié ; vos saisies restent à l'écran », la fenêtre de saisie reste ouverte et l'on peut réessayer, sans doublon. Les échecs non interceptés par un écran (enregistrement automatique d'un check-in, mesure) sont aussi affichés (`main.tsx`). `saveSettings` ne modifie plus l'état avant la confirmation de l'écriture.
-- Aucune suppression ni réinitialisation automatique de la base ; migrations et version de base (v9) inchangées.
+- Aucune suppression ni réinitialisation automatique de la base ; le correctif n'a changé ni les migrations ni la version de base (v9 à ce moment).
 
 ## Données sensibles
 

@@ -249,7 +249,7 @@ const full = await download(() => h.btn('Sauvegarde complète').click()); const 
 await pg.locator('input[type=file]').first().setInputFiles(full.path); await pg.waitForSelector('text=Restaurer (remplace');
 await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(500);
 const s1 = await snap();
-ok('F13', 'Sauvegarde 1.4 et restauration à l’identique (liste d’épicerie, cases, rendements, restants)', bk.schemaVersion === '1.4' && !!bk.data.nutritionPlans.find((p) => p.id === EX).grocery && s0 === s1, `(${bk.data.nutritionPlans.find((p) => p.id === EX).grocery.lines.length} lignes sauvegardées et restaurées)`);
+ok('F13', 'Sauvegarde et restauration à l’identique (liste d’épicerie, cases, rendements, restants)', bk.schemaVersion === '1.5' && !!bk.data.nutritionPlans.find((p) => p.id === EX).grocery && s0 === s1, `(${bk.data.nutritionPlans.find((p) => p.id === EX).grocery.lines.length} lignes sauvegardées et restaurées)`);
 
 /* ============ F14. Non-régression Training, Wellness et Nutrition ============ */
 const trainingAfter = JSON.stringify({ p: await h.idb('programs'), l: await h.idb('logs'), r: await h.idb('recovery'), rl: await h.idb('recoveryLogs') });
@@ -277,7 +277,7 @@ if (OLD && existsSync(join(OLD, 'index.html'))) {
   await HH.tab('Nutrition'); await HH.sub('Menus'); await HH.sub('Épicerie');
   const gen = await P.locator('[data-grocery-generate]').count();
   await c.ctx.close(); rmSync(p2, { recursive: true, force: true });
-  ok('F15', 'Passage depuis la 1.2.3-rc.4 : aucune migration (base v9), données identiques, épicerie disponible', m0.v === 9 && m1.v === 9 && !diff.length && gen === 1,
+  ok('F15', 'Passage depuis la 1.2.3-rc.4 : base v9 → v10, données identiques, épicerie disponible', m0.v === 9 && m1.v === 10 && !diff.length && gen === 1,
     `(v${m0.v} → v${m1.v} ; menus, journal, bibliothèque, entraînement et Wellness identiques${diff.length ? ' SAUF ' + diff.join(', ') : ''})`);
 } else ok('F15', 'Passage depuis la 1.2.3-rc.4', false, '(build 1.2.3-rc.4 absent)');
 

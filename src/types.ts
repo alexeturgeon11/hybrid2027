@@ -449,6 +449,7 @@ export interface Settings {
   onboarded?: boolean;
   recoveryPrefs?: RecoveryPreferences; // v1.1.1
   ui?: { symptomsCollapsed?: boolean }; // v1.1.3
+  hydration?: { quickMl: number[] };    // v1.2.6 : trois quantités d'eau rapides
 }
 
 /* ----------------------------- Body Map (v1.1.2) ----------------------------- */
@@ -1031,4 +1032,40 @@ export interface LibrarySnapshot {
   label: string;
   reference: { quantity: number; unit: string; label?: string };
   values: NutritionValues;                           // pour la quantité de référence, au moment de l'utilisation
+}
+
+/* ----------------------------- Hydratation et suppléments (v1.2.6) ----------------------------- */
+
+/** Un ajout d'eau. Le total d'une journée est la somme de ses ajouts ; aucune saisie = non renseigné (≠ 0). */
+export interface HydrationLog {
+  id: string;
+  date: ISODate;                 // date locale au moment de la saisie, jamais recalculée
+  ml: number;                    // entier, 0 à 5000 (0 = zéro réellement noté)
+  seq: number;                   // rang dans la journée (dernier ajout = le plus grand)
+  at?: string;                   // HH:MM, seulement pour un ajout fait le jour même
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/** Un supplément de la routine quotidienne (configuré par l'utilisatrice). */
+export interface SupplementDef {
+  id: string;
+  name: string;
+  quantity?: number;
+  unit?: string;                 // libre ou prédéfinie
+  order: number;
+  archived?: boolean;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/** Prise confirmée : copie du supplément au moment de la confirmation (id = supp:<date>:<supplément>). */
+export interface SupplementLog {
+  id: string;
+  date: ISODate;
+  supplementId: string;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  confirmedAt: ISODateTime;
 }

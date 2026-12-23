@@ -1,5 +1,21 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 0000000000000. Hydratation et suppléments (`1.2.6-rc.1`, 2026-12-22)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | 29/30 étapes, **566/567 vérifications** au passage complet ; l'étape en échec, corrigée, passe 19/19 |
+| **WebKit** | 29/30 étapes, **566/567 vérifications** au passage complet ; l'étape en échec, corrigée, passe 19/19 |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium) | Voir l'exécution du commit de la version |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 18 |
+
+- Suites exécutées dans deux copies temporaires du dépôt, en trois lots parallèles par moteur, sur le build officiel.
+- **L'échec** (`e2e-v112` n° 14) venait du test : il comparait les versions du bilan comme du texte, et « 1.10 » passe avant « 1.3 ». Il compare maintenant le nombre après le point ; seule cette étape a été relancée ensuite. L'application ne compare pas les versions de bilan.
+- **Nouvelles étapes** : `test-hydratation.ts` (28 vérifications de logique) et `e2e-v126.mjs` (20 vérifications : les 14 critères du mandat, plus minuit et changement d'heure, panne d'enregistrement et reprise, migrations depuis la 1.2.5-rc.2 et la 1.1.5).
+- **Assertions adaptées** à la base v10, au bilan 1.10 et à la sauvegarde 1.5, sans en retirer.
+- **Délai mesuré** entre le toucher et le nouveau total : 2 à 19 ms. Exception, une fois : au premier démarrage après un chargement de la démo ou une migration depuis une version sans Readiness, le total peut s'afficher après environ 1 s, le temps du premier calcul des journées de Readiness ; l'ajout est déjà enregistré.
+
 ## 000000000000. Fiabilité des importations : BUG-IMPORT-001 (`1.2.5-rc.2`, 2026-12-22)
 
 | Environnement | Résultat |

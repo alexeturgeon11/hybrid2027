@@ -1,6 +1,6 @@
 # Formats d’échange JSON — résumé et consigne pour le coach IA
 
-> Référence complète et à jour (bilan 1.6 en production ; 1.9 sur la branche Nutrition, rétrocompatible 1.5 à 1.8) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
+> Référence complète et à jour (bilan 1.6 en production ; 1.10 sur la branche Nutrition, rétrocompatible 1.5 à 1.9) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
 
 | Format | Sens | Schéma | Exemple |
 |---|---|---|---|
@@ -53,6 +53,8 @@ Réimporter un programme dont l’`id` existe déjà crée une **nouvelle versio
 Contient : contexte et objectifs, semaine analysée, résumé chiffré, programmation prévue, résultats réels (check-in, séries, scores, bilan après séance), récupération (moyennes, douleurs, indicateur avec raisons, relevés quotidiens), progression, comparaison avec les 3 semaines précédentes, questions et réponses, commentaires, modifications déjà effectuées, contraintes, programmation prévue pour la semaine suivante, format de réponse attendu. L’objet `included` indique les sections choisies. **`null` = non renseigné ; `0` = zéro réel.** Statut `missed` = séance passée sans enregistrement.
 
 **Bilan sans programme (1.9, branche Nutrition).** Sans programme d'entraînement actif, le bilan porte sur la semaine civile (lundi → dimanche) : `program` = null, aucune adhérence (champs listés dans `notApplicable`), et `modules` indique si Training, Wellness et Nutrition ont des données. Détails : `SPECIFICATION-FORMATS.md` § 14 bis.
+
+**Hydratation et suppléments (1.10, branche Nutrition).** Sections facultatives `hydration` et `supplements`. `totalMl` null = non renseigné, 0 = zéro réel ; une prise absente est « non confirmée ». Ni cible ni score d'adhérence. Détails : `SPECIFICATION-FORMATS.md` § 14 ter.
 
 **Entraînements supplémentaires (bilan 1.6).** Ce sont des séances ajoutées spontanément, hors programme. On les trouve dans `additionalSessions[]`, jamais dans `results[]`.
 - `summary.totals` donne les totaux réels (séances programmées + supplémentaires) et l'**adhérence**, qui porte sur les séances programmées seulement.

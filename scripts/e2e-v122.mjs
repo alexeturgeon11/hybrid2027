@@ -230,7 +230,7 @@ const an = rep.nutrition?.summary.analysis; const mb = rep.nutrition?.meals.find
 const mdp = await download(() => h.btn('Markdown', true).click()); const md = readFileSync(mdp.path, 'utf8');
 writeFileSync(join(shots, `v122-bilan${SFX}.json`), JSON.stringify(rep, null, 2)); writeFileSync(join(shots, `v122-bilan${SFX}.md`), md);
 await h.back();
-ok('K12', 'Bilan hebdomadaire 1.8 : consommations renseignées, analysées, en attente, estimées, couverture', /^1\.[89]$/.test(rep.schemaVersion) && repOk && an && an.analyzed === 3 && an.pending === 1 && an.toAnalyze === 1 && an.estimated >= 3 && an.withPhotos === 2 && an.coveragePct !== null && mb?.analysis.status === 'analyzed' && mb.analysis.uncertainty === 'medium' && mb.consumed.kcal.value === 680 && !!rep.training !== undefined && /Données nutritionnelles/.test(md),
+ok('K12', 'Bilan hebdomadaire 1.8 : consommations renseignées, analysées, en attente, estimées, couverture', Number(rep.schemaVersion.split('.')[1]) >= 8 && repOk && an && an.analyzed === 3 && an.pending === 1 && an.toAnalyze === 1 && an.estimated >= 3 && an.withPhotos === 2 && an.coveragePct !== null && mb?.analysis.status === 'analyzed' && mb.analysis.uncertainty === 'medium' && mb.consumed.kcal.value === 680 && !!rep.training !== undefined && /Données nutritionnelles/.test(md),
   `(schéma ${repOk ? 'valide' : 'INVALIDE : ' + repErr} ; ${an?.withValues}/${an?.eatenEntries} repas aux calories connues (${an?.coveragePct} %) ; analysés ${an?.analyzed}, en attente ${an?.pending}, estimés ${an?.estimated})`);
 
 /* ============ K13. Sauvegarde 1.3 avec photos, sauvegarde sans photos, restauration ============ */

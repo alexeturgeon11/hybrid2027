@@ -15,6 +15,8 @@ import { STATUS_LABELS } from '../types';
 import { Onboarding } from './Today';
 import { ExtraRowItem } from './Extra';
 import { openNutrition } from './Nutrition';
+import { hydrationReportJSON, supplementsReportJSON } from '../logic/intakeReport';
+import { fmtMl } from '../logic/intake';
 
 /** V1.2.0 — Import du menu hebdomadaire (hybrid2027.nutritionPlan) : disponible avec ou sans programme d'entraînement. */
 function NutritionCoachingCard() {
@@ -24,6 +26,23 @@ function NutritionCoachingCard() {
       <div className="section-title"><h3>Nutrition</h3>{data.nutritionPlans.length > 0 && <button className="small bold" style={{ color: 'var(--sage-d)' }} onClick={() => openNutrition('menus')}>Mes menus ›</button>}</div>
       <button className="btn block" style={{ minHeight: 56 }} onClick={() => go({ name: 'importNutrition' })}><Icon name="bowl" /> IMPORTER MON MENU DE LA SEMAINE</button>
       <p className="xs muted mt8">Menu préparé par votre coach IA (format hybrid2027.nutritionPlan). Il est vérifié et présenté avant tout enregistrement.</p>
+    </div>
+  );
+}
+
+/** V1.2.6 : eau et prises notées dans la semaine (absente si rien n'est noté). Aucun score, aucune cible. */
+function IntakeWeek({ m }: { m: WeekMetrics }) {
+  const h = hydrationReportJSON(m.start, m.end, todayISO()).summary;
+  const n = supplementsReportJSON(m.start, m.end, todayISO()).days.reduce((a, d) => a + d.confirmed.length, 0);
+  if (!h.daysDocumented && !n) return null;
+  return (
+    <div className="section" data-coaching-intake>
+      <div className="section-title"><h3>Hydratation et suppléments</h3></div>
+      <div className="card tight small">
+        {h.averageMlDocumentedDays !== null && <p data-intake-water>Eau : {fmtMl(h.averageMlDocumentedDays)} en moyenne sur {h.daysDocumented} journée{h.daysDocumented > 1 ? 's' : ''} documentée{h.daysDocumented > 1 ? 's' : ''}.</p>}
+        {n > 0 && <p data-intake-supps>Suppléments : {n} prise{n > 1 ? 's' : ''} confirmée{n > 1 ? 's' : ''}.</p>}
+        <p className="xs muted mt4">Inclus dans le bilan. Vous pouvez les exclure au moment de l’export.</p>
+      </div>
     </div>
   );
 }
@@ -191,6 +210,8 @@ export function CoachingScreen() {
         </div>
       )}
 
+      <IntakeWeek m={m} />
+
       <ReviewQuestions review={review} persist={ended} />
 
       <div className="stack mt24">
@@ -246,7 +267,7 @@ export function defaultCalendarWeek(): string {
   const t = todayISO(); const mon = mondayOf(t);
   if (isoDow(t) === 7) return mon;
   const prev = addDays(mon, -7); const md = modulesBlock(calendarWeekMetrics(prev), DEFAULT_EXPORT);
-  return [md.training, md.wellness, md.nutrition].some((x) => x.status === 'data') ? prev : mon;
+  return [md.training, md.wellness, md.nutrition, md.nutrition.hydration, md.nutrition.supplements].some((x) => x.status === 'data') ? prev : mon;
 }
 
 /** Récupère ou crée l'enregistrement de bilan d'une semaine civile (persisté si la semaine est terminée). */
@@ -299,6 +320,7 @@ function CalendarReview() {
           {m.extra.rows.length > 0 && <div className="mt8">{m.extra.rows.map((r) => <ExtraRowItem key={r.logId} l={r.log} showDate />)}</div>}
         </div>
       </div>
+      <IntakeWeek m={m} />
       <ReviewQuestions review={review} persist={ended} />
       <div className="stack mt24">
         <button className="btn primary block" style={{ minHeight: 60 }} data-export-calendar onClick={() => { void put('reviews', getState().reviews.find((r) => r.id === review.id) || review); go({ name: 'export', weekNumber: 0, weekStart: monday }); }}><Icon name="share" /> EXPORTER MON BILAN POUR MON COACH IA</button>

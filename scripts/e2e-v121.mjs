@@ -236,7 +236,7 @@ const dl2 = pg.waitForEvent('download'); await h.btn('JSON', true).click(); cons
 await pg.locator('label', { hasText: 'Nutrition (objectifs, repas prévus et consommés)' }).locator('input[type=checkbox]').check();
 await h.back();
 ok('J16', 'Bilan hebdomadaire JSON valide (1.7) avec Nutrition ; autorisation d’export respectée',
-  /^1\.[7-9]$/.test(rep.schemaVersion) && repOk && !!nd && nd.menus.length === 1 && wed?.consumed.kcal.value === Number(c12.v) && wed.planned.kcal.value === 1620 && wed.target.kcal === 2100 && wed.meals.spontaneous === 2 && wed.meals.pendingAnalysis === 1
+  Number(rep.schemaVersion.split('.')[1]) >= 7 && repOk && !!nd && nd.menus.length === 1 && wed?.consumed.kcal.value === Number(c12.v) && wed.planned.kcal.value === 1620 && wed.target.kcal === 2100 && wed.meals.spontaneous === 2 && wed.meals.pendingAnalysis === 1
   && tue?.meals.notEaten === 1 && tue.meals.replaced === 1 && tue.meals.notLogged === 3 && nd.meals.some((m) => m.status === 'replaced' && m.pendingAnalysis && m.replacedMeal) && nd.meals.some((m) => m.status === 'not_logged') && nd.days.find((x) => x.date === '2027-01-08').meals.upcoming > 0
   && nd.summary.completenessPct !== null && /section nutrition/.test(rep.coachInstruction) && (!dm || /## Nutrition/.test(md) && /À ANALYSER/.test(md)) && !('nutrition' in rep2) && rep2.included.nutrition === false,
   `(schéma 1.7 ${repOk ? 'valide' : 'INVALIDE : ' + ajvErr} ; mercredi : objectif 2100, prévu 1620, consommé ${wed?.consumed.kcal.value} ; mardi : 1 pas mangé, 1 remplacé, ${tue?.meals.notLogged} non renseignés ; complétude ${nd?.summary.completenessPct} % ; option décochée → section absente)`);

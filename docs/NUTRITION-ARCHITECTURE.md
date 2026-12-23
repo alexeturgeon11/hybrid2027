@@ -185,6 +185,13 @@ Raccourci depuis Nutrition ajouté en `1.2.3-rc.4` (« Envoyer ma semaine au coa
 - **Enregistrement** : aucun chemin nouveau. Repas prévu → confirmation du repas ; entrée de bibliothèque → `logFromLibrary` (instantané).
 - **Données** : lecture seule ; aucun magasin, champ, contrat ni migration.
 
+## 4 octies. Hydratation et suppléments (V1.2.6, `1.2.6-rc.1`, base v10)
+
+- **Logique** : `src/logic/intake.ts`. Écritures en file (touchers rapides sans perte ni doublon), identifiant fixé avant l'écriture pour qu'une reprise n'ajoute rien en double.
+- **Écran** : `src/screens/DailyIntake.tsx` (`HydrationCard`, `SupplementsCard`, réglages), le même dans Aujourd'hui et le Journal ; aucune copie de données.
+- **Bilan** : `src/logic/intakeReport.ts`, appelé par `export.ts`.
+- **Nouvelle journée** : `useToday()` (`src/ui/kit.tsx`) suit la date locale quand l'app reste ouverte ; une écriture prend toujours la date réelle du moment.
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |

@@ -78,7 +78,7 @@ function Routed() {
       case 'importProgram': return <ImportProgramScreen />;
       case 'importAdjust': return <ImportAdjustScreen />;
       case 'export': return <ExportScreen weekNumber={top.weekNumber} weekStart={top.weekStart} />;
-      case 'settings': return <SettingsScreen />;
+      case 'settings': return <SettingsScreen section={top.section} />;
       case 'versions': return <VersionsScreen />;
       case 'programs': return <ProgramsScreen />;
       case 'editSession': return <EditSessionScreen sessionId={top.sessionId} />;

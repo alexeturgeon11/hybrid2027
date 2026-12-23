@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Banner, Icon, Sheet, confirmDialog, toast, useData } from '../ui/kit';
+import { Banner, Icon, Sheet, confirmDialog, toast, useData, useToday } from '../ui/kit';
 import { go, setTab } from '../nav';
 import { storageMode } from '../db';
 import { addDays, formatDayShort, formatLong, formatShort, isoDow, mondayOf, todayISO } from '../logic/dates';
@@ -18,6 +18,7 @@ import { extrasInRange, extrasOn, isRealizedLog } from '../logic/extra';
 import { AddWorkoutButton, ExtraRowItem } from './Extra';
 import type { SessionLog } from '../types';
 import { TodayNutritionLine } from './Nutrition';
+import { HydrationCard, SupplementsCard } from './DailyIntake';
 
 /** Réhabilitation du jour + restrictions actives (affichées même sans séance prévue). */
 export function RehabSection({ date, restrictions = true }: { date: string; restrictions?: boolean }) {
@@ -300,7 +301,7 @@ export function TodayScreen() {
   const data = useData();
   const prog = activeProgram();
   const ver = activeContent();
-  const today = todayISO();
+  const today = useToday();
   const inProgress = data.logs.filter((l) => l.status === 'in_progress').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 
   const header = (
@@ -323,6 +324,7 @@ export function TodayScreen() {
   );
   const secondary = (
     <>
+      <div className="section tsec" data-today-section="intake"><HydrationCard date={today} live /><SupplementsCard date={today} live /></div>
       <TodayRestrictions today={today} />
       <RehabSection date={today} restrictions={false} />
       <ActiveSymptomsSection date={today} onLocate={() => openWellness('body', today)} />

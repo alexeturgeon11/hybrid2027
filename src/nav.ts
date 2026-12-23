@@ -9,7 +9,7 @@ export type Route =
   | { name: 'importProgram' }
   | { name: 'importAdjust' }
   | { name: 'export'; weekNumber: number; weekStart?: string } // weekStart : bilan 1.9 sans programme (semaine civile)
-  | { name: 'settings' }
+  | { name: 'settings'; section?: 'hydration' | 'supplements' }
   | { name: 'versions' }
   | { name: 'programs' }
   | { name: 'editSession'; sessionId: string }

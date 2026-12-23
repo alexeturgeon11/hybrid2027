@@ -1,4 +1,12 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.3-rc.1` ; production : V1.1.5)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.6-rc.1` ; production : V1.1.6)
+
+### Hydratation et suppléments (`1.2.6-rc.1`, même branche, non publié)
+- **Eau** : ajout en un toucher (trois quantités personnalisables), quantité libre, annulation, correction, suppression ; Aujourd'hui et Journal, journées passées comprises.
+- **Suppléments** : routine (nom, quantité et unité facultatives, ordre, archivage) et cases du jour ; les prises confirmées gardent leur nom et leur quantité d'origine.
+- « Non renseigné », zéro réel et prise non confirmée restent distincts, à l'écran comme dans le bilan.
+- Échec d'enregistrement : saisie gardée et « Réessayer » sans doublon.
+- Bilan **1.10** (deux options d'export), base **v10**, sauvegarde **1.5**.
+- Pas de cible, de rappel, d'inventaire ni de conseil de dosage.
 
 ### Bloc « Nutrition intelligente » (`1.2.3-rc.1`, même branche, non publié)
 - **Ajout rapide d'un repas hors menu** : Ma bibliothèque · Repas récent · Description libre · Photo.

@@ -34,7 +34,7 @@ const ajv = new Ajv({ allErrors: true, unknownFormats: 'ignore', logger: false }
 const sc = (f) => ({ ...JSON.parse(readFileSync('schemas/' + f, 'utf8')), $schema: 'http://json-schema.org/draft-07/schema#' });
 ajv.addSchema(sc('program.schema.json'), 'program.schema.json');
 ajv.addSchema(sc('weekly-report.schema.json'), 'wr19');
-for (const v of ['1.5', '1.6', '1.7', '1.8']) ajv.addSchema({ ...sc(`historique/weekly-report-${v}.schema.json`), $id: `wr${v}` }, `wr${v}`);
+for (const v of ['1.5', '1.6', '1.7', '1.8', '1.9']) ajv.addSchema({ ...sc(`historique/weekly-report-${v}.schema.json`), $id: `wr${v}` }, `wr${v}`);
 const valid = (doc, s = 'wr19') => { const r = ajv.validate(s, doc); return r ? '' : ajv.errorsText(ajv.errors).slice(0, 300); };
 const file = (name, obj) => { const p = join(tmpFiles, name); writeFileSync(p, typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2)); return p; };
 const menu = JSON.parse(readFileSync('examples/exemple-menu-7-jours.json', 'utf8'));
@@ -95,7 +95,7 @@ async function importMenu() {
 await fresh('vide'); await tab('Coaching');
 const cal1 = await pg.locator('[data-calendar-review]').getAttribute('data-calendar-review').catch(() => null);
 const r1 = await exportReport('vide'); const d1 = r1.doc;
-ok('B1', 'Semaine sans données, sans programme : bilan généré, aucun programme fictif, modules « noData »', cal1 === MONDAY && d1.schemaVersion === '1.9' && !valid(d1) && noFakeProgram(d1) && d1.week.start === MONDAY && d1.week.end === '2027-01-10' && st(d1) === 'noData|noData|noData' && d1.summary.totals.realizedAdditional === 0 && !('nutrition' in d1) && /aucun programme actif/.test(r1.md) && !/Adhérence/.test(r1.md) && /^hybrid2027-bilan-semaine-2027-01-04/.test(r1.name),
+ok('B1', 'Semaine sans données, sans programme : bilan généré, aucun programme fictif, modules « noData »', cal1 === MONDAY && d1.schemaVersion === '1.10' && !valid(d1) && noFakeProgram(d1) && d1.week.start === MONDAY && d1.week.end === '2027-01-10' && st(d1) === 'noData|noData|noData' && d1.summary.totals.realizedAdditional === 0 && !('nutrition' in d1) && /aucun programme actif/.test(r1.md) && !/Adhérence/.test(r1.md) && /^hybrid2027-bilan-semaine-2027-01-04/.test(r1.name),
   `${valid(d1)} (${st(d1)} ; ${r1.name})`);
 
 /* B2. Wellness uniquement */
@@ -133,10 +133,10 @@ ok('B7', 'Programme actif : bilan 1.9 avec programme, séances et adhérence com
 
 /* B8. Compatibilité des contrats */
 const ex = (f) => JSON.parse(readFileSync('examples/' + f, 'utf8'));
-const olds = [['historique/exemple-bilan-complet-v1.5.json', 'wr1.5'], ['exemple-bilan-v1.6-supplementaires.json', 'wr1.6'], ['exemple-bilan-v1.7-nutrition.json', 'wr1.7'], ['exemple-bilan-v1.8-analyses.json', 'wr1.8']];
+const olds = [['historique/exemple-bilan-complet-v1.5.json', 'wr1.5'], ['exemple-bilan-v1.6-supplementaires.json', 'wr1.6'], ['exemple-bilan-v1.7-nutrition.json', 'wr1.7'], ['exemple-bilan-v1.8-analyses.json', 'wr1.8'], ['exemple-bilan-v1.9-sans-programme.json', 'wr1.9']];
 const oldOk = olds.every(([f]) => !valid(ex(f))) && olds.every(([f, s]) => !valid(ex(f), s));
-const d7as18 = valid(d7, 'wr1.8');
-ok('B8', 'Compatibilité : bilans 1.5 à 1.8 valides avec le schéma 1.9 et leur schéma figé ; un bilan 1.9 avec programme reste lisible selon le schéma 1.8', oldOk && !d7as18, d7as18 || '(4 versions antérieures ; 1.9 avec programme valide aussi en 1.8)');
+const d7as18 = valid(d7, 'wr1.8') || valid(d7, 'wr1.9') || valid(d5, 'wr1.9') || valid(d1, 'wr1.9');
+ok('B8', 'Compatibilité : bilans 1.5 à 1.9 valides avec le schéma courant et leur schéma figé ; un bilan courant reste lisible selon les schémas 1.8 (avec programme) et 1.9', oldOk && !d7as18, d7as18 || '(5 versions antérieures)');
 
 ok('B9', 'Aucune donnée transmise à l’extérieur, aucune erreur JavaScript', external.length === 0 && errs.length === 0, `(${external.length} requête(s) externe(s) ; ${errs.slice(0, 2).join(' | ')})`);
 

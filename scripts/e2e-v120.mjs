@@ -319,7 +319,7 @@ const repOk = ajv.validate('weekly-report.schema.json', rep);
 const mentionsNutrition = /nutrition/i.test(JSON.stringify(Object.keys(rep)));
 await h.back();
 await h.tab('Programme');
-ok('N22', 'Contrats JSON existants compatibles', rep.format === 'hybrid2027.weeklyReport' && /^1\.[7-9]$/.test(rep.schemaVersion) && repOk && mentionsNutrition === !!rep.nutrition,
+ok('N22', 'Contrats JSON existants compatibles', rep.format === 'hybrid2027.weeklyReport' && Number(rep.schemaVersion.split('.')[1]) >= 7 && repOk && mentionsNutrition === !!rep.nutrition,
   `(bilan ${rep.schemaVersion} valide selon son schéma ; section Nutrition facultative ${rep.nutrition ? 'présente' : 'absente'} (V1.2.1) ; programmes, ajustements et sauvegardes 1.0 vérifiés par « Contrats JSON » et N19)`);
 await ctx.close();
 

@@ -1,12 +1,25 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getRevision, getState, subscribe } from '../db';
 import type { DataState } from '../db';
+import { todayISO } from '../logic/dates';
 
 /* ------------------------------ Données réactives ------------------------------ */
 
 export function useData(): DataState {
   useSyncExternalStore(subscribe, getRevision);
   return getState();
+}
+
+/** Date locale du jour, mise à jour si l'application reste ouverte après minuit ou revient au premier plan (V1.2.6). */
+export function useToday(): string {
+  const [day, setDay] = useState(todayISO);
+  useEffect(() => {
+    const check = () => setDay(todayISO());
+    const timer = setInterval(check, 30000);
+    document.addEventListener('visibilitychange', check); addEventListener('pageshow', check); addEventListener('focus', check);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); removeEventListener('pageshow', check); removeEventListener('focus', check); };
+  }, []);
+  return day;
 }
 
 /* ------------------------------ Icônes (traits fins) ------------------------------ */

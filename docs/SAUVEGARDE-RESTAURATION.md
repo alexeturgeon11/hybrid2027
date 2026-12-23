@@ -17,7 +17,7 @@ La seule protection est la **sauvegarde complète**, à télécharger régulièr
 1. Aujourd'hui › ⚙︎ (Réglages et données) › **Sauvegarde complète (JSON)**.
 2. Le fichier `hybrid2027-sauvegarde-AAAA-MM-JJ.json` est téléchargé. Sur iPhone, choisissez « Enregistrer dans Fichiers » (iCloud Drive par exemple).
 3. Gardez plusieurs sauvegardes datées. Ce fichier contient des **données de santé** : ne le publiez jamais sur GitHub et ne l'envoyez pas au coach IA (le dépôt ignore ces fichiers via `.gitignore`).
-4. **Branche Nutrition** (sauvegarde 1.4) : le fichier contient aussi menus, journal alimentaire, **photos de repas** (JPEG réduits) et **bibliothèque**. Les photos peuvent l'alourdir : « Sauvegarde sans photos (plus légère) » garde tout le reste ; restaurée, elle conserve les repas et signale les photos absentes. Gardez au moins une sauvegarde complète avec photos.
+4. **Branche Nutrition** (sauvegarde 1.5) : le fichier contient aussi menus, journal alimentaire, **photos de repas** (JPEG réduits), **bibliothèque**, **eau** et **suppléments**. Une sauvegarde plus ancienne ne contient ni eau ni suppléments : l'app avertit avant de remplacer ceux déjà notés. Les photos peuvent l'alourdir : « Sauvegarde sans photos (plus légère) » garde tout le reste ; restaurée, elle conserve les repas et signale les photos absentes. Gardez au moins une sauvegarde complète avec photos.
 
 ## Avant une mise à jour (obligatoire)
 

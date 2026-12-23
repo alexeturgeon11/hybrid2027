@@ -294,7 +294,7 @@ const valid0 = ajv.validate('weekly-report.schema.json', JSON.parse(readFileSync
 const add = R1.json.additionalSessions || [];
 const plannedIds = new Set((R1.json.results || []).map((r) => r.sessionId));
 writeFileSync(join(shots, 'rc4-bilan-apres.md'), R1.md);
-ok('E13', 'Export JSON valide contre le schéma (1.7 depuis la V1.2.1, rétrocompatible 1.5)', valid && valid0 && /^1\.[6-9]$/.test(R1.json.schemaVersion) && add.length === 3 && add.every((a) => a.kind === 'extra' && !plannedIds.has(a.sessionId)) && /Entraînements supplémentaires/.test(R1.md) && /additionalSessions/.test(R1.json.coachInstruction),
+ok('E13', 'Export JSON valide contre le schéma (1.7 depuis la V1.2.1, rétrocompatible 1.5)', valid && valid0 && Number(R1.json.schemaVersion.split('.')[1]) >= 6 && add.length === 3 && add.every((a) => a.kind === 'extra' && !plannedIds.has(a.sessionId)) && /Entraînements supplémentaires/.test(R1.md) && /additionalSessions/.test(R1.json.coachInstruction),
   valid ? `(bilan 1.6 : ${add.length} additionalSessions, summary.additional + summary.totals ; l’exemple 1.5 reste valide avec le schéma 1.6 ; Markdown avec section dédiée)` : JSON.stringify(vErr).slice(0, 400));
 
 /* E14. Sauvegarde / restauration */

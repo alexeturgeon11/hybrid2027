@@ -254,13 +254,13 @@ const full = await download(() => h.btn('Sauvegarde complète').click()); const 
 await pg.locator('input[type=file]').first().setInputFiles(full.path); await pg.waitForSelector('text=Restaurer (remplace');
 await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(400);
 const after14 = await snap14();
-ok('L14', 'Sauvegarde 1.4 (bibliothèque comprise) et restauration à l’identique', bk.schemaVersion === '1.4' && bk.data.foodLibrary.length === 10 && after14 === before14, `(${bk.data.foodLibrary.length} entrées sauvegardées et restaurées)`);
+ok('L14', 'Sauvegarde (bibliothèque comprise) et restauration à l’identique', bk.schemaVersion === '1.5' && bk.data.foodLibrary.length === 10 && after14 === before14, `(${bk.data.foodLibrary.length} entrées sauvegardées et restaurées)`);
 
 /* ============ L15. Persistance après fermeture et réouverture ============ */
 const s15 = await snap14();
 await ctx.close(); ({ ctx, pg } = await persistent(prof)); h = H(pg);
 await pg.goto(URL0); await pg.waitForSelector('.tabbar');
-ok('L15', 'Persistance après fermeture et réouverture', (await snap14()) === s15 && (await h.meta()).v === 9);
+ok('L15', 'Persistance après fermeture et réouverture', (await snap14()) === s15 && (await h.meta()).v === 10);
 
 /* ============ L16. Non-régression Training & Wellness ============ */
 const trainingAfter = JSON.stringify({ p: await h.idb('programs'), l: await h.idb('logs'), r: await h.idb('recovery') });
@@ -309,7 +309,7 @@ if (V122 && existsSync(join(V122, 'index.html'))) {
   const m1 = await HH.meta(); const diff = []; for (const s of ST) if (JSON.stringify(await HH.idb(s)) !== bef[s]) diff.push(s);
   await HH.tab('Nutrition'); await P.locator('[data-open-library]').click(); const ok18 = await P.waitForSelector('[data-library-screen="browse"]').then(() => true).catch(() => false);
   await c.ctx.close(); rmSync(p2, { recursive: true, force: true });
-  ok('L18', 'Migration depuis la 1.2.2-rc.1 (IndexedDB v8 → v9), sans perte', m0.v === 8 && m1.v === 9 && m1.stores.includes('foodLibrary') && !diff.length && nLogs0 === 2 && ok18,
+  ok('L18', 'Migration depuis la 1.2.2-rc.1 (IndexedDB v8 → v10), sans perte', m0.v === 8 && m1.v === 10 && m1.stores.includes('foodLibrary') && !diff.length && nLogs0 === 2 && ok18,
     `(v${m0.v} → v${m1.v} : magasin foodLibrary ajouté ; menus, journal, photos, entraînement et Wellness identiques${diff.length ? ' SAUF ' + diff.join(', ') : ''})`);
 } else ok('L18', 'Migration depuis la 1.2.2-rc.1', false, '(build 1.2.2-rc.1 absent)');
 

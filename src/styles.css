@@ -211,6 +211,24 @@ a { color: var(--sage-d); }
 .section-title.with-pill .hungry-pill { margin: -6px 0 -1px; }
 .quick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .quick-row > .btn { flex: 1 1 auto; }
+/* Hydratation et suppléments (V1.2.6) : cartes compactes, zones tactiles de 44 px */
+.card.tight.intake { padding: 6px 14px 8px; }
+.intake-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left; font-size: 15px; }
+.intake-head > svg { color: var(--sage-d); flex: none; }
+.intake-total { font-weight: 700; font-variant-numeric: tabular-nums; }
+.water-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.water-pill { min-height: 44px; padding: 6px 4px; border-radius: 99px; background: var(--card); border: 1px solid var(--sage); color: var(--sage-d); font-size: 14px; font-weight: 650; white-space: nowrap; }
+.water-pill:active { background: var(--sage-l); }
+.water-pill:focus-visible, .supp-row:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+.intake-links { display: flex; justify-content: space-between; gap: 8px; }
+.intake-links button { min-height: 44px; font-size: 13.5px; font-weight: 600; color: var(--sage-d); }
+.supp-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 0; text-align: left; border-top: 1px solid var(--line); font-size: 15px; }
+.supp-name { min-width: 0; overflow-wrap: anywhere; }
+.supp-dose { flex: none; max-width: 45%; text-align: right; overflow-wrap: anywhere; }
+.supp-def { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.supp-def .supp-name { flex: 1 1 120px; }
+.settings-anchor { scroll-margin-top: 72px; }
+.quick-fields .field { margin-top: 0; }
 
 /* Mode entraînement */
 .wk-header { position: sticky; top: 0; z-index: 30; background: rgba(244, 242, 237, .95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); margin: calc(-1 * (var(--safe-t) + 14px)) -18px 12px; padding: calc(var(--safe-t) + 8px) 14px 10px; }

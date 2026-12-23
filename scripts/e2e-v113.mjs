@@ -261,7 +261,7 @@ await toggle('Réhabilitation', false); await toggle('Restrictions', false); con
 const j = A.json;
 const visitsWeek = j.careVisits?.visits || [];
 const tibEx = j.rehab?.prescriptions.find((p) => p.id === tib.id);
-const exportOk = j.schemaVersion >= '1.4' && visitsWeek.length >= 2 && j.careVisits.upcoming.some((v) => v.id === fut.id) && tibEx?.modifiedThisWeek && tibEx.versionsThisWeek[0].version === 2 && j.rehab.completions.some((c) => c.status === 'partial' && c.actual.sets === 2) && j.restrictions.newIds.length === 2 && j.restrictions.liftedIds.includes(wb.id) && j.restrictions.activeIds.includes(run.id) && /## Réhabilitation/.test(md) && /## Restrictions/.test(md) && /## Consultations/.test(md);
+const exportOk = Number(j.schemaVersion.split('.')[1]) >= 4 && visitsWeek.length >= 2 && j.careVisits.upcoming.some((v) => v.id === fut.id) && tibEx?.modifiedThisWeek && tibEx.versionsThisWeek[0].version === 2 && j.rehab.completions.some((c) => c.status === 'partial' && c.actual.sets === 2) && j.restrictions.newIds.length === 2 && j.restrictions.liftedIds.includes(wb.id) && j.restrictions.activeIds.includes(run.id) && /## Réhabilitation/.test(md) && /## Restrictions/.test(md) && /## Consultations/.test(md);
 ok(19, 'Les nouvelles données sont exportables dans le bilan hebdomadaire', exportOk, `(bilan 1.4 : ${visitsWeek.length} consultations, ${j.rehab?.prescriptions.length} prescriptions, ${j.rehab?.completions.length} réalisations, ${j.restrictions?.restrictions.length} restrictions)`);
 const leakSens = ['Gêne tibiale', 'Réduire le volume', 'Bilan cheville'].filter((w) => A.txt.includes(w));
 const sensOk = S.txt.includes('Réduire le volume') && S.json.careVisits.textFieldsIncluded === true;

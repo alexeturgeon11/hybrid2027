@@ -9,15 +9,17 @@ import { loadDemo } from '../demo';
 import { todayISO } from '../logic/dates';
 import { fmtBytes, photoStats } from '../logic/photos';
 import { DEFAULT_RULES, RecoveryRules } from '../types';
+import { HydrationSettings, SupplementsSettings } from './DailyIntake';
 
 declare const __APP_VERSION__: string;
 
-export function SettingsScreen() {
+export function SettingsScreen({ section }: { section?: 'hydration' | 'supplements' }) {
   const data = useData();
   const [info, setInfo] = useState<{ persisted?: boolean; usage?: number; quota?: number }>({});
   const [restore, setRestore] = useState<BackupCheck | null>(null);
   const [rules, setRules] = useState<RecoveryRules>(data.settings.rules);
   useEffect(() => { void storageInfo().then(setInfo); }, []);
+  useEffect(() => { if (section) requestAnimationFrame(() => document.querySelector(`[data-settings-title="${section}"]`)?.scrollIntoView({ block: 'start' })); }, [section]);
   const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone);
   const lastBackup = data.settings.lastBackupAt;
   const daysSince = lastBackup ? Math.floor((Date.now() - new Date(lastBackup).getTime()) / 86400000) : null;
@@ -72,7 +74,7 @@ export function SettingsScreen() {
           <div className="mt12">
             {!restore.ok ? <Banner kind="err">{restore.error}</Banner> : (
               <>
-                <Banner kind="info">Sauvegarde du {restore.exportedAt ? new Date(restore.exportedAt).toLocaleString('fr-CA') : '?'} : {restore.counts!.programs} programme(s), {restore.counts!.versions} version(s), {restore.counts!.logs} séance(s), {restore.counts!.recovery} check-in(s), {restore.counts!.bodycomp} mesure(s), {restore.counts!.recoveryLogs} activité(s) de récupération, {restore.counts!.symptomEpisodes} épisode(s), {restore.counts!.careVisits} consultation(s), {restore.counts!.rehabPrescriptions} prescription(s), {restore.counts!.restrictions} restriction(s){restore.counts!.nutritionPlans || restore.counts!.nutritionLogs ? `, ${restore.counts!.nutritionPlans} menu(s), ${restore.counts!.nutritionLogs} repas notés, ${restore.counts!.foodPhotos} photo(s)` : ''}.</Banner>
+                <Banner kind="info">Sauvegarde du {restore.exportedAt ? new Date(restore.exportedAt).toLocaleString('fr-CA') : '?'} : {restore.counts!.programs} programme(s), {restore.counts!.versions} version(s), {restore.counts!.logs} séance(s), {restore.counts!.recovery} check-in(s), {restore.counts!.bodycomp} mesure(s), {restore.counts!.recoveryLogs} activité(s) de récupération, {restore.counts!.symptomEpisodes} épisode(s), {restore.counts!.careVisits} consultation(s), {restore.counts!.rehabPrescriptions} prescription(s), {restore.counts!.restrictions} restriction(s){restore.counts!.nutritionPlans || restore.counts!.nutritionLogs ? `, ${restore.counts!.nutritionPlans} menu(s), ${restore.counts!.nutritionLogs} repas notés, ${restore.counts!.foodPhotos} photo(s)` : ''}{restore.counts!.hydrationLogs || restore.counts!.supplements ? `, ${restore.counts!.hydrationLogs} ajout(s) d’eau, ${restore.counts!.supplements} supplément(s), ${restore.counts!.supplementLogs} prise(s)` : ''}.</Banner>
                 {!!restore.warnings?.length && <div className="mt8" data-restore-warnings><Banner kind="warn">Contrôle d’intégrité :<br />{restore.warnings.map((w) => <span key={w}>• {w}<br /></span>)}</Banner></div>}
                 <button className="btn danger block mt8" onClick={async () => {
                   if (!(await confirmDialog('Remplacer toutes les données ?', 'Les données actuelles de cet appareil seront remplacées par la sauvegarde. Conseil : téléchargez d’abord une sauvegarde de l’état actuel.', { ok: 'Restaurer', danger: true }))) return;
@@ -84,6 +86,12 @@ export function SettingsScreen() {
           </div>
         )}
       </div>
+
+      <div className="section-title mt24 settings-anchor" data-settings-title="hydration"><h3>Hydratation</h3></div>
+      <HydrationSettings />
+
+      <div className="section-title mt24 settings-anchor" data-settings-title="supplements"><h3>Suppléments</h3></div>
+      <SupplementsSettings />
 
       <div className="section-title mt24"><h3>Signaux de vigilance (Readiness)</h3></div>
       <div className="card">

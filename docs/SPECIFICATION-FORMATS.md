@@ -1,6 +1,6 @@
 # HYBRID 2027 — Spécification des formats JSON (référence pour le coach IA)
 
-Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.8** (section facultative `nutrition`, § 14). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Bibliothèque **`hybrid2027.foodLibrary` 1.0** (§ 16). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.4** (photos de repas, bibliothèque). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
+Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.10** (§ 14 à § 14 ter ; la version est un texte : 1.10 vient après 1.9). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Bibliothèque **`hybrid2027.foodLibrary` 1.0** (§ 16). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.5** (photos de repas, bibliothèque, eau, suppléments). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
 Chaque exemple est validé à la fois par son schéma et par l'application (`npm test`, étape « Contrats JSON »).
 
 ## Contrats stables (RC1)
@@ -9,7 +9,7 @@ Chaque exemple est validé à la fois par son schéma et par l'application (`npm
 |---|---|---|---|---|
 | `hybrid2027.program` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `program.schema.json` |
 | `hybrid2027.adjustment` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `adjustment.schema.json` |
-| `hybrid2027.weeklyReport` | Application → coach | **1.8** | 1.6 (V1.1.5 stable) figé ; 1.7 (V1.2.1) : section facultative `nutrition` ; **1.8 (V1.2.2)** : suivi des analyses ; les bilans 1.5 à 1.7 restent valides (§ 12, § 14) | `weekly-report.schema.json` (1.8) · `historique/weekly-report-1.7.schema.json`, `-1.6` et `-1.5` (figés) |
+| `hybrid2027.weeklyReport` | Application → coach | **1.10** | 1.6 (V1.1.5 stable) figé ; 1.7 (V1.2.1) : section facultative `nutrition` ; 1.8 (V1.2.2) : suivi des analyses ; 1.9 : avec ou sans programme ; **1.10 (V1.2.6)** : hydratation et suppléments ; les bilans 1.5 à 1.9 restent valides (§ 12, § 14 à § 14 ter) | `weekly-report.schema.json` (1.10) · `historique/weekly-report-1.9.schema.json`, `-1.8`, `-1.7`, `-1.6` et `-1.5` (figés) |
 | `hybrid2027.foodAnalysisRequest` | Application → coach | **1.0** | **nouveau (V1.2.2)** : demande d'analyse d'un ou plusieurs repas (§ 15) | `food-analysis-request.schema.json` |
 | `hybrid2027.foodAnalysisResult` | Coach → application | **1.0** | **nouveau (V1.2.2)** : valeurs estimées, hypothèses, incertitude, questions (§ 15) | `food-analysis-result.schema.json` |
 | `hybrid2027.foodLibrary` | Coach → application | **1.0** | **nouveau (V1.2.3)** : bibliothèque personnelle (aliments, produits, recettes, repas habituels) (§ 16) | `food-library.schema.json` |
@@ -517,6 +517,19 @@ Training, Wellness et Nutrition sont trois modules autonomes, réunis dans **un 
 
 **Compatibilité** : les bilans 1.5 à 1.8 restent valides avec le schéma 1.9 ; un bilan 1.9 **avec** programme reste valide selon le schéma 1.8 figé (`schemas/historique/weekly-report-1.8.schema.json`). Exemple : `examples/exemple-bilan-v1.9-sans-programme.json` (+ `.md`), fictif. Aucun changement de base de données : un bilan sans programme est enregistré dans `reviews` avec l'identifiant `calendar:<lundi>`.
 
+## 14 ter. Bilan 1.10 : hydratation et suppléments (application 1.2.6)
+
+Deux sections **facultatives**, absentes si la semaine n'a aucune donnée ou si l'utilisatrice les exclut.
+
+- `hydration` : `note`, `unit` (`ml`), `summary` (`daysDocumented`, `averageMlDocumentedDays`), `days[]` (`date`, `documented`, `totalMl`, `inProgress` pour la journée de l'export). **`totalMl` null = aucune saisie ; 0 = zéro réellement noté.** La moyenne ne porte que sur les journées documentées.
+- `supplements` : `note`, `days[]` (`date`, `confirmed[]` avec `supplementId`, `name`, `quantity`, `unit`, tels qu'au moment de la confirmation ; `null` = non précisé). **Une prise absente est « non confirmée », pas « non prise ».**
+- `modules.nutrition.hydration.status` et `modules.nutrition.supplements.status` : `data`, `noData` ou `excluded`. `modules.nutrition.status` garde son sens (menus et repas).
+- `included.hydration` et `included.supplements` : sections choisies.
+
+Aucune cible, aucun score d'adhérence. Le coach ne prescrit aucun dosage à partir de ces données.
+
+**Compatibilité** : les bilans 1.5 à 1.9 restent valides avec le schéma 1.10 ; un bilan 1.10 reste valide selon le schéma 1.9 figé. Comparer les versions par le nombre après le point, jamais comme un décimal. Exemple fictif : `examples/exemple-bilan-v1.10-hydratation.json` (+ `.md`).
+
 ## 15. Analyse alimentaire (`hybrid2027.foodAnalysisRequest` et `hybrid2027.foodAnalysisResult` 1.0)
 
 Échange **manuel** (V1.2.2) : l'application prépare une demande, l'utilisatrice la colle (ou la joint) dans sa conversation avec le coach IA, avec les photos ; le coach répond par un résultat que l'utilisatrice importe dans Nutrition › Journal › Analyses des repas. Aucune connexion directe à une API, aucun envoi automatique. Code : `src/logic/foodAnalysis.ts`, `src/logic/photos.ts`. Schémas : `food-analysis-request.schema.json`, `food-analysis-result.schema.json`. Exemples : `exemple-demande-analyse.json`, `exemple-resultat-analyse.json`.
@@ -572,4 +585,4 @@ Un ingrédient de recette peut renvoyer à **une autre recette** de la biblioth�
 Utiliser une entrée dans le journal copie un **instantané** (`MealConsumptionRecord.library` : entrée, version, quantité, unité, valeurs de référence) et les valeurs mises à l'échelle. Modifier, réimporter ou archiver l'entrée ne modifie jamais une consommation passée. Les entrées ne sont jamais supprimées, seulement archivées.
 
 ### 16.4 Sauvegarde
-Sauvegarde **1.4** : section facultative `foodLibrary` (absente = bibliothèque vide). Les sauvegardes 1.0 à 1.3 restent acceptées. Le bilan hebdomadaire reste en **1.8** : une consommation tirée de la bibliothèque y figure comme tout repas hors menu, avec ses valeurs et leur provenance.
+Depuis la sauvegarde **1.4** : section facultative `foodLibrary` (absente = bibliothèque vide). Les sauvegardes 1.0 à 1.3 restent acceptées. Le bilan hebdomadaire reste en **1.8** : une consommation tirée de la bibliothèque y figure comme tout repas hors menu, avec ses valeurs et leur provenance.

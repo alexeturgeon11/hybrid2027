@@ -212,11 +212,11 @@ L'utilisatrice simplifie le suivi corporel pour réduire sa charge mentale et re
 | Domaine | Impact | Proposition (à valider avant la V1.2.7) |
 |---|---|---|
 | **Navigation** | Nutrition passe de 3 sous-onglets (Journal · Menus · Composition) à 2 (Journal · Menus). Wellness gagne une section discrète « Poids hebdomadaire » ; Aujourd'hui gagne une carte le dimanche. | P-CORP-A : « Poids hebdomadaire » en bas de **Wellness › Corps & Soins** (4ᵉ pastille ou section repliée), pas de nouvel onglet. La carte du dimanche suit le modèle de la carte « Bilan hebdomadaire prêt ». |
-| **Données** | Aucune donnée supprimée (CORP-07). Une pesée hebdomadaire = une `BodyCompEntry` avec `weightKg` seul (champs détaillés déjà facultatifs). L'état « ignorée » d'un dimanche doit être conservé. | P-CORP-B : pesée dans `bodycomp` (aucun nouveau store) ; « Ignorer » mémorisé dans le store `kv` existant (clé `weighIn:<dimanche>`), jamais comme une mesure. Les mesures détaillées restent lisibles dans un historique « Données historiques » (lecture seule, suppression possible comme aujourd'hui). |
-| **Bilans** | L'option « Composition corporelle » exporte aujourd'hui toutes les mesures. | P-CORP-C : renommer l'option « Poids hebdomadaire » et n'exporter que le poids des pesées (tendance sur 4 à 12 semaines), sans jugement ; évolution **additive** du bilan (`weeklyWeight`, bilan 1.10), `bodyComposition` conservé tant qu'on choisit d'exporter l'historique détaillé. Option toujours décochée par défaut (donnée sensible). |
+| **Données** | Aucune donnée supprimée (CORP-07). Une pesée hebdomadaire = une `BodyCompEntry` avec `weightKg` seul (champs détaillés déjà facultatifs). L'état « ignorée » d'un dimanche doit être conservé. | P-CORP-B : pesée dans `bodycomp` (aucun nouveau store) ; « Ignorer » mémorisé **dans `settings`**, jamais comme une mesure *(corrigé le 2026-12-22 : une clé `kv` séparée ne serait pas sauvegardée, seul `settings` l'est)*. Les mesures détaillées restent lisibles dans un historique « Données historiques » (lecture seule, suppression possible comme aujourd'hui). |
+| **Bilans** | L'option « Composition corporelle » exporte aujourd'hui toutes les mesures. | P-CORP-C : renommer l'option « Poids hebdomadaire » et n'exporter que le poids des pesées (tendance sur 4 à 12 semaines), sans jugement ; évolution **additive** du bilan (`weeklyWeight`, bilan **1.11** : la 1.10 est prise par la V1.2.6), `bodyComposition` conservé tant qu'on choisit d'exporter l'historique détaillé. Option toujours décochée par défaut (donnée sensible). |
 | **Contrats** | `weeklyReport` : voir ci-dessus. `program`, `adjustment`, `nutritionPlan`, `foodAnalysis*`, `foodLibrary` : aucun impact. | Le coach IA reçoit la consigne : poids = contexte, jamais base d'une recommandation nutritionnelle à lui seul (CORP-02). |
-| **Migrations** | Aucune migration IndexedDB nécessaire (base v9 inchangée) si P-CORP-B est retenue. | — |
-| **Sauvegardes** | `bodycomp` reste dans la sauvegarde ; les sauvegardes 1.0 à 1.4 restent acceptées ; restaurer d'anciennes mesures détaillées reste possible (CORP-07). La clé `kv` du rappel est déjà sauvegardée avec `kv`. | Sauvegarde inchangée (1.4) ou 1.5 seulement si un champ nouveau l'exige. |
+| **Migrations** | Aucune migration IndexedDB nécessaire (base v10 inchangée) si P-CORP-B est retenue. | — |
+| **Sauvegardes** | `bodycomp` reste dans la sauvegarde ; les sauvegardes 1.0 à 1.5 restent acceptées ; restaurer d'anciennes mesures détaillées reste possible (CORP-07). Le rappel ignoré est sauvegardé s'il est dans `settings`. | Sauvegarde inchangée (1.5), ou 1.6 seulement si un champ nouveau l'exige. |
 | **Import CSV RENPHO** | En production (Progression puis Nutrition › Composition). CORP-07 interdit une suppression prématurée ; CORP-08 reporte Renpho à la V1.3.x. | P-CORP-D : garder l'import CSV accessible depuis l'historique (« Importer des mesures »), en ne retenant que la date et le poids pour la pesée hebdomadaire ; les autres colonnes restent stockées comme aujourd'hui. |
 | **Démo** | La démo crée des mesures détaillées fictives. | Limiter la démo au poids (données fictives). |
 | **Tests** | `e2e-v121` (sous-onglet Composition), `e2e-persistance` (étape Composition), `screens-rc1` (libellé de l'option de bilan), `e2e-rc1`/`e2e-v11` (import CSV) seront adaptés ; nouvelle couverture : carte du dimanche (enregistrer, ignorer, aucune relance), historique, bilan, restauration d'anciennes mesures. | — |
@@ -313,6 +313,43 @@ L'explication interne à WebKit est déduite de ces mesures ; son code n'a pas �
 **Corrections** : `FilePick` (`src/ui/kit.tsx`), passage unique des imports de fichiers texte ; `txOnce` (`src/db.ts`), annulation explicite de la transaction ; message de restauration (`Settings.tsx`) ; message des photos (`photos.ts`). Aucun délai allongé, aucune nouvelle tentative automatique.
 
 **Limites** : WebKit pour Windows n'est pas Safari sur iPhone ; le défaut de date n'a pas été observé sur un iPhone et ne peut pas y être exclu depuis ce poste. S'il s'y produisait, l'app l'indiquerait et permettrait de reprendre. Les pannes et lenteurs de lecture sont simulées dans `e2e-import.mjs`. **La production 1.1.6 contient le même code.** La restauration partielle y a été reproduite (build publiée, données fictives, Chromium et WebKit) ; les défauts de lecture y sont constatés dans le code. Cas rare : il faut une sauvegarde dont un identifiant est présent mais invalide (les identifiants absents sont déjà écartés). Correctif de production **décidé le 2026-12-22** : `1.1.7-rc.1`, branche `correctif/v1.1.7-importations`, non publiée. Son test `e2e-v117` passe aussi sur la build `1.2.5-rc.2` (10/10).
+
+## 3 nonies. Hydratation et suppléments (V1.2.6, mandat du 2026-12-22)
+
+### Exigences validées par l'utilisatrice
+
+| N° | Exigence |
+|---|---|
+| HS-01 | Accès depuis **Aujourd'hui** et **Nutrition › Journal** : mêmes composants, mêmes données. Aucun nouvel onglet, hiérarchie d'Aujourd'hui conservée. |
+| HS-02 | **Quantités d'eau rapides** (250, 500 et 750 ml au départ), personnalisables, enregistrées en un toucher. |
+| HS-03 | Intégration au **bilan hebdomadaire consolidé** : aucun rapport séparé, aucun score d'adhérence. |
+
+Principes du mandat : enregistrement immédiat, correction possible, journées passées modifiables, absence ≠ zéro, historique jamais modifié par un changement de routine. Hors périmètre : cible ou calcul des besoins, notifications, inventaire, effets ressentis, conseil de dosage, Apple Health et Renpho ; analyses croisées en V1.2.8. **Aucune routine personnelle dans le code ni dans le dépôt.**
+
+### Propositions appliquées dans `1.2.6-rc.1`, **à confirmer à la validation fonctionnelle**
+
+| N° | Proposition |
+|---|---|
+| P-HS-1 | Bilan **1.10** pour la V1.2.6 ; la V1.2.7 prendra la **1.11**. |
+| P-HS-2 | **Deux options d'export séparées**, cochées par défaut ; le choix est mémorisé. |
+| P-HS-3 | Sans routine, **aucune carte Suppléments dans Aujourd'hui** ; un lien discret dans le Journal. |
+| P-HS-4 | Une saisie de **0 ml** documente la journée ; supprimer toutes les saisies la remet à « non renseigné ». |
+| P-HS-5 | Pour un supplément, **seul le nom est obligatoire**. |
+| P-HS-6 | **Archivage seulement**, sans suppression définitive d'un supplément. |
+
+### Choix d'implémentation, **à confirmer à la validation fonctionnelle**
+
+| N° | Choix |
+|---|---|
+| HS-04 | Dans Aujourd'hui, les deux cartes suivent les check-ins et la ligne Nutrition ; dans le Journal, elles sont au bas de l'écran. Elles n'apparaissent pas pour un jour à venir. |
+| HS-05 | Quantité libre : nombre entier de 0 à 5 000 ml par ajout. |
+| HS-06 | L'heure n'est notée que pour un ajout du jour même ; jamais inventée pour une journée passée. |
+| HS-07 | Une prise confirmée garde une **copie** du nom, de la quantité et de l'unité. Annuler une prise propose de rétablir la copie d'origine. |
+| HS-08 | Un supplément archivé reste visible les jours où il a été pris. |
+| HS-09 | En cas d'échec d'enregistrement, les saisies en attente restent affichées sur la carte tant que l'écran est ouvert. |
+| HS-10 | La moyenne porte sur les journées documentées, y compris la journée en cours, signalée `inProgress` dans le bilan. |
+| HS-11 | `modules.nutrition.status` ne porte toujours que sur les menus et repas ; l'eau et les suppléments ont leur propre état. |
+| HS-12 | Restaurer une sauvegarde sans hydratation ni suppléments alors que l'app en contient affiche un avertissement avant la confirmation. |
 
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 

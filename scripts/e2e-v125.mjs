@@ -196,7 +196,7 @@ ok('J11', 'Hors ligne : ouverture, suggestions et confirmation', off && offTiles
 
 /* ============ J12. Données ============ */
 const after = await meta(); const ls = await pg.evaluate(() => JSON.stringify({ ...localStorage })); const logs = JSON.stringify(await idb('nutritionLogs')); const settings = JSON.stringify(await idb('kv'));
-ok('J12', 'Base v9 et stores inchangés ; aucune donnée de faim conservée ; aucune erreur, aucune requête externe', after.v === 9 && JSON.stringify(after) === JSON.stringify(before) && !/hungry|faim/i.test(ls + logs + settings) && errs.length === 0 && external.length === 0, errs.length || external.length ? `(${[...errs, ...external].slice(0, 3).join(' | ')})` : `(base v${after.v}, ${after.stores.length} stores)`);
+ok('J12', 'Base et stores inchangés ; aucune donnée de faim conservée ; aucune erreur, aucune requête externe', JSON.stringify(after) === JSON.stringify(before) && !/hungry|faim/i.test(ls + logs + settings) && errs.length === 0 && external.length === 0, errs.length || external.length ? `(${[...errs, ...external].slice(0, 3).join(' | ')})` : `(base v${after.v}, ${after.stores.length} stores)`);
 
 await ctx.close(); srv.close();
 const fails = res.filter((r) => !r.pass);

@@ -9,13 +9,13 @@
  */
 import type {
   BodyCompEntry, ProgramRecord, ProgramVersion, RecoveryEntry, ReferenceEntry,
-  SessionLog, Settings, WeeklyReviewRecord, RecoveryActivityDef, RecoveryActivityLog, SymptomEpisode, SymptomObservation, CareVisit, RehabPrescription, RehabVersion, RehabCompletion, TrainingRestriction, ReadinessSnapshot, NutritionPlanRecord, PlannedMealRecord, MealConsumptionRecord, FoodPhotoRecord, FoodLibraryEntry,
+  SessionLog, Settings, WeeklyReviewRecord, RecoveryActivityDef, RecoveryActivityLog, SymptomEpisode, SymptomObservation, CareVisit, RehabPrescription, RehabVersion, RehabCompletion, TrainingRestriction, ReadinessSnapshot, NutritionPlanRecord, PlannedMealRecord, MealConsumptionRecord, FoodPhotoRecord, FoodLibraryEntry, HydrationLog, SupplementDef, SupplementLog,
 } from './types';
 import { DEFAULT_RULES } from './types';
 
 export const DB_NAME = 'hybrid2027';
 /** v2 (app 1.1.1) : ajout des stores recoveryDefs et recoveryLogs. La mise à niveau crée uniquement les stores manquants (non destructive). */
-export const DB_VERSION = 9; // v9 (app 1.2.3) : foodLibrary ; v8 (app 1.2.2) : foodPhotos ; v7 (app 1.2.1) : nutritionLogs ; v6 (app 1.2.0) : nutritionPlans, nutritionMeals ; v5 (app 1.1.4) : readiness ; v3 (app 1.1.2) : symptomEpisodes, symptomObservations ; v4 (app 1.1.3) : careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions
+export const DB_VERSION = 10; // v10 (app 1.2.6) : hydrationLogs, supplements, supplementLogs ; v9 (app 1.2.3) : foodLibrary ; v8 (app 1.2.2) : foodPhotos ; v7 (app 1.2.1) : nutritionLogs ; v6 (app 1.2.0) : nutritionPlans, nutritionMeals ; v5 (app 1.1.4) : readiness ; v3 (app 1.1.2) : symptomEpisodes, symptomObservations ; v4 (app 1.1.3) : careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions
 
 export const STORES = {
   programs: 'id',
@@ -40,6 +40,9 @@ export const STORES = {
   nutritionLogs: 'id', // v7 (app 1.2.1) : consommation réelle (journal alimentaire)
   foodPhotos: 'id', // v8 (app 1.2.2) : photos de repas et d'étiquettes (réduites, locales)
   foodLibrary: 'id', // v9 (app 1.2.3) : bibliothèque alimentaire personnelle
+  hydrationLogs: 'id', // v10 (app 1.2.6) : ajouts d'eau
+  supplements: 'id', // v10 (app 1.2.6) : routine de suppléments
+  supplementLogs: 'id', // v10 (app 1.2.6) : prises confirmées (copie du nom et de la quantité)
   kv: 'key',
 } as const;
 
@@ -68,6 +71,9 @@ export interface DataState {
   nutritionLogs: MealConsumptionRecord[];
   foodPhotos: FoodPhotoRecord[];
   foodLibrary: FoodLibraryEntry[];
+  hydrationLogs: HydrationLog[];
+  supplements: SupplementDef[];
+  supplementLogs: SupplementLog[];
   settings: Settings;
 }
 
@@ -88,7 +94,7 @@ export let storageMode: 'indexeddb' | 'memory' = 'memory';
 export let storageError: string | undefined;
 
 const state: DataState = {
-  programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [], nutritionPlans: [], nutritionMeals: [], nutritionLogs: [], foodPhotos: [], foodLibrary: [],
+  programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [], nutritionPlans: [], nutritionMeals: [], nutritionLogs: [], foodPhotos: [], foodLibrary: [], hydrationLogs: [], supplements: [], supplementLogs: [],
   settings: { rules: { ...DEFAULT_RULES } },
 };
 

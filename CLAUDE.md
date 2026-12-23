@@ -36,8 +36,8 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 |---|---|---|---|
 | `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
 | `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
-| `hybrid2027.weeklyReport` | 1.6 (production) · 1.9 (branche Nutrition : section `nutrition`, suivi des analyses, bilan avec ou sans programme, `modules`, `notApplicable`) | `schemas/weekly-report.schema.json` | schémas 1.5 à 1.8 figés dans `schemas/historique/` |
-| `hybrid2027.backup` | 1.0 (production) · 1.4 (branche Nutrition, journal, photos, bibliothèque) | aucun schéma, structure des stores | 1.0 à 1.3 restent acceptées |
+| `hybrid2027.weeklyReport` | 1.6 (production) · 1.10 (branche Nutrition : section `nutrition`, suivi des analyses, bilan avec ou sans programme, `modules`, `notApplicable`, `hydration`, `supplements` ; 1.10 vient après 1.9) | `schemas/weekly-report.schema.json` | schémas 1.5 à 1.9 figés dans `schemas/historique/` |
+| `hybrid2027.backup` | 1.0 (production) · 1.5 (branche Nutrition, journal, photos, bibliothèque, eau, suppléments) | aucun schéma, structure des stores | 1.0 à 1.4 restent acceptées |
 | `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | branche Nutrition seulement |
 | `hybrid2027.foodAnalysisRequest` / `foodAnalysisResult` | 1.0 | `schemas/food-analysis-request.schema.json`, `food-analysis-result.schema.json` | branche Nutrition seulement (V1.2.2) |
 | `hybrid2027.foodLibrary` | 1.0 | `schemas/food-library.schema.json` | branche Nutrition seulement (V1.2.3) |
@@ -99,7 +99,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 - Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
 - Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
 - Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
-- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` puis `1.2.4-rc.3` (BUG-UI-001) ; validation manuelle globalement concluante le 2026-12-21, validation visuelle de la rc.3 en attente ; **« J'ai faim »** (V1.2.5) développé en `1.2.5-rc.1`, stabilisé en `1.2.5-rc.2` (BUG-IMPORT-001), **validé sur iPhone et clôturé le 2026-12-22** (JF-01 à JF-12 approuvés) ; **Hydratation et suppléments** (V1.2.6), mandat du 2026-12-22, démarrage autorisé le même jour. **Ne pas commencer la V1.2.7 sans nouveau mandat. Publication de Nutrition sur `main` seulement après la consolidation de la V1.2.9**, avec autorisation. Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
+- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` puis `1.2.4-rc.3` (BUG-UI-001) ; validation manuelle globalement concluante le 2026-12-21, validation visuelle de la rc.3 en attente ; **« J'ai faim »** (V1.2.5) développé en `1.2.5-rc.1`, stabilisé en `1.2.5-rc.2` (BUG-IMPORT-001), **validé sur iPhone et clôturé le 2026-12-22** (JF-01 à JF-12 approuvés) ; **Hydratation et suppléments** (V1.2.6), mandat du 2026-12-22, développé en `1.2.6-rc.1`, validation de l'utilisatrice en attente. **Ne pas commencer la V1.2.7 sans nouveau mandat. Publication de Nutrition sur `main` seulement après la consolidation de la V1.2.9**, avec autorisation. Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
 
 ### Les quatre états d'une version
 
@@ -140,11 +140,11 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition, `1.2.5-rc.2` (« J'ai faim », fiabilité des importations ; bilan 1.9) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
+- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition, `1.2.6-rc.1` (hydratation et suppléments ; bilan 1.10) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
-- **IndexedDB**, base `hybrid2027` : v5 en production, v9 sur la branche Nutrition (journal `nutritionLogs`, photos `foodPhotos`, bibliothèque `foodLibrary`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
+- **IndexedDB**, base `hybrid2027` : v5 en production, v10 sur la branche Nutrition (journal `nutritionLogs`, photos `foodPhotos`, bibliothèque `foodLibrary`, eau `hydrationLogs`, suppléments `supplements` et `supplementLogs`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
 - Le service worker ne s'active qu'en HTTPS. En local (http), l'app marche, mais pas le mode hors ligne.
 - **Aperçu** pour l'utilisatrice : artefact Claude (DEV-03). Pas de téléchargement, pas de service worker.
 
