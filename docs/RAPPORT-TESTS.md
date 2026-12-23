@@ -4,18 +4,19 @@
 
 | Environnement | Résultat |
 |---|---|
-| **Chromium** | **33/33 étapes, 627/627 vérifications** (aucun échec) |
-| **WebKit** | **33/33 étapes, 627/627 vérifications** (aucun échec) |
+| **Chromium** | **33/33 étapes, 628/628 vérifications** (aucun échec) |
+| **WebKit** | **33/33 étapes, 628/628 vérifications** (aucun échec) |
 | `npm run typecheck` | OK |
-| CI GitHub (Chromium) | Voir la fin de cette section |
+| CI GitHub (Chromium), commit `a94e7e0` | **Échec** : 1 vérification (W18), corrigée ensuite ([exécution 51367045878](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51367045878)) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 19 |
 
 - Suites exécutées sur le build livré, compilé avant ce passage, étapes lancées en parallèle.
-- **Nouvelles étapes** : `test-poids.ts` (25 vérifications de logique) et `e2e-v127.mjs` (22 vérifications couvrant les 18 critères du mandat, plus la panne d'enregistrement, le hors-ligne et le passage depuis la 1.2.6-rc.2 et la 1.1.5).
+- **Nouvelles étapes** : `test-poids.ts` (25 vérifications de logique) et `e2e-v127.mjs` (23 vérifications couvrant les 18 critères du mandat, plus la panne d'enregistrement, le hors-ligne et le passage depuis la 1.2.6-rc.2 et la 1.1.5).
 - **Rappel** testé avec une horloge simulée : deux dimanches et chaque jour entre les deux, à minuit et à 23 h, avec fermeture complète.
 - **Readiness** : scores identiques avant et après une pesée volontairement très différente.
 - **Anciens tests adaptés sans perte de couverture** : import CSV (`e2e-import`, `e2e-v117`), enregistrement après fermeture de la base (`e2e-persistance`, maintenant sur une pesée), navigation (`e2e-v121`, `e2e-v124`, `e2e-v124-stabilisation`), version du bilan (`e2e-bilan19`, `e2e-v126`). Les graphiques et la saisie détaillée de composition, retirés de l'app, ne sont plus testés.
 - **Rendu** contrôlé à 320, 375, 390 et 430 px, puis relu sur captures à 320 et 390 px. Corrigé : bouton du rappel sur deux lignes et onglets Wellness hors marge à 320 px.
+- **Échec de la CI au premier commit** : la correction des onglets à 320 px dépendait de la largeur de la police, plus large sur le serveur. Les onglets passent maintenant sur deux rangées à 350 px et moins, et les boutons du rappel peuvent passer à la ligne. Vérification ajoutée avec une police large (W18b) ; les deux suites complètes ont été relancées sur le nouveau build.
 - Données fictives seulement. WebKit pour Windows n'est pas Safari sur iPhone ; la saisie avec la virgule du clavier de l'iPhone reste à vérifier sur l'appareil.
 
 ## 00000000000000. Intégration de la V1.1.7 et clôture de la V1.2.6 (`1.2.6-rc.2`, 2026-12-23)

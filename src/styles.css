@@ -402,7 +402,7 @@ details > summary::-webkit-details-marker { display: none; }
 /* V1.2.1 — Navigation et journal alimentaire */
 .wtabs.three { grid-template-columns: repeat(3, 1fr); }
 .wtabs.two { grid-template-columns: repeat(2, 1fr); }
-@media (max-width: 350px) { .wtabs:not(.two):not(.three) { grid-template-columns: repeat(4, auto); gap: 4px; } .wtabs:not(.two):not(.three) button { padding-left: 4px; padding-right: 4px; font-size: 12px; } }
+@media (max-width: 350px) { .wtabs:not(.two):not(.three) { grid-template-columns: repeat(2, 1fr); } }
 .seg.four button { padding: 6px 3px; font-size: 12.5px; line-height: 1.15; }
 .meal-when { width: 46px; }
 .meal-cat { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.25; }

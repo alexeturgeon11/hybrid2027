@@ -27,7 +27,7 @@ export function WeighInReminder({ today }: { today: ISODate }) {
       <div className="card tight" data-weigh-reminder={today}>
         <b>Pesée hebdomadaire</b>
         <div className="xs muted">Dimanche matin · Au réveil</div>
-        <div className="row mt8" style={{ gap: 8 }}>
+        <div className="row mt8" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button className="btn sm" style={{ whiteSpace: 'nowrap' }} data-weigh-open onClick={() => setOpen(true)}>Enregistrer mon poids</button>
           <button className="btn sm ghost" style={{ padding: '0 8px' }} data-weigh-ignore onClick={ignore}>Ignorer</button>
         </div>
