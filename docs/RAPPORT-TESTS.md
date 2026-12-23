@@ -7,7 +7,7 @@
 | **Chromium** | **35/35 étapes, 680/680 vérifications** |
 | **WebKit** | **35/35 étapes, 679/679 vérifications** |
 | `npm run typecheck`, contrats JSON | OK |
-| CI GitHub (Chromium) | *En cours au moment du commit* |
+| CI GitHub (Chromium), commit `e7fb974` | **Réussie** ([exécution 51420790748](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51420790748)) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 20 |
 
 - `test-croise.ts` (34) : repos prévu, séance prévue sans saisie, sautée ou commencée, journée en cours, absence de programme, programme importé après coup, séance déplacée (heure locale), deux programmes en désaccord, semaine vide, séance sans jour ; journées indéterminées absentes des moyennes ; bilans de la `rc.1` toujours valides.
