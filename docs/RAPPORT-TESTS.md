@@ -1,12 +1,32 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 000000000000000000000. Version stable `1.2.9` : validation technique finale (2026-12-23)
+
+Suites complètes exécutées sur le **build à publier** (`1.2.9-my0s2xzv`), **sans aucune relance**. Comparé à la `1.2.9-rc.2` validée sur iPhone, ce build est identique une fois le numéro de version neutralisé (`index.html` et `sw.js`).
+
+| Contrôle | Résultat |
+|---|---|
+| **Chromium** | **40/40 étapes, 750/750 vérifications** |
+| **WebKit** | **40/40 étapes, 749/749 vérifications** (une de moins : presse-papiers non accessible) |
+| TypeScript, compilation | OK ; racine identique à `dist/` |
+| Contrats JSON | OK : schémas, exemples et validateurs (`verify-formats`, 33), fichiers abîmés (`test-contrats`, 15) |
+| Migration depuis la 1.1.7 en production, conservation des données | OK : `e2e-migration`, départ du fichier identique à celui en ligne (SHA-256 `a71918a4…`, revérifié le jour même) |
+| Sauvegarde et restauration | OK : 1.0 à 1.5, fichier abîmé refusé en entier (`e2e-migration` M9, `e2e-v117`, `e2e-import`) |
+| Hors ligne, mise à jour du service worker | OK : ancien cache remplacé, serveur en erreur (`e2e-migration` M5, et tests hors ligne par version) |
+| Non-régression Training, Wellness, Nutrition, Coaching | OK : étapes 1.0 à 1.2.9 |
+| Synchronisation avec `main` | `c8e5a56` entièrement contenue dans la branche, fusion sans conflit |
+| CI GitHub | En attente au moment du commit |
+| Vrai iPhone | **Validé par l'utilisatrice le 2026-12-23** (`1.2.9-rc.2`) |
+
+**Reste à voir en conditions réelles** : rappel de pesée le dimanche 27 décembre 2026 (non bloquant) ; mise à jour de l'app installée, seulement possible après la publication (`PUBLICATION-GITHUB.md` § 5 quater, C).
+
 ## 00000000000000000000. Annuler un démarrage accidentel (`1.2.9-rc.2`, 2026-12-23)
 
-Suites complètes sur le **build livré exact** (`1.2.9-rc.2-my0qgvd8`), sans relance : **Chromium 40/40 étapes, 750/750 vérifications** ; **WebKit 40/40, 749/749**. Typecheck OK. CI GitHub du commit précédent `f1c210d` (exemples fictifs) : [réussie](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51456245111). CI de ce commit : en attente au moment du commit.
+Suites complètes sur le **build livré exact** (`1.2.9-rc.2-my0qgvd8`), sans relance : **Chromium 40/40 étapes, 750/750 vérifications** ; **WebKit 40/40, 749/749**. Typecheck OK. CI GitHub du commit précédent `f1c210d` (exemples fictifs) : [réussie](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51456245111). CI de la `1.2.9-rc.2` (`0e279a8`) : [réussie](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51460314186).
 
 `e2e-ajustement.mjs`, nouveaux points : A15 action visible et lisible de 320 à 430 px, police large comprise ; A16 confirmation, refus et échec d'enregistrement ; A17 état initial, données et statistiques identiques, aussi après réouverture ; A18 absente dès qu'une série est cochée ; A19 « Refaire » par erreur, réalisation précédente intacte. L'action dans l'import reste couverte par A2, A3 et A12.
 
-Pendant le développement, A15 a révélé un bouton « Reprendre » trop étroit à 320 px ; l'action a été déplacée sous le message, avant la livraison. **Vrai iPhone : à valider** (`VALIDATION-MANUELLE-V1.2.0.md` § 22, C0).
+Pendant le développement, A15 a révélé un bouton « Reprendre » trop étroit à 320 px ; l'action a été déplacée sous le message, avant la livraison. **Vrai iPhone : validé par l'utilisatrice le 2026-12-23** (`VALIDATION-MANUELLE-V1.2.0.md` § 22, C0).
 
 ## 0000000000000000000. Consolidation finale (`1.2.9-rc.1`, 2026-12-23)
 

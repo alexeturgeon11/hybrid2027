@@ -1,6 +1,6 @@
 # Formats d’échange JSON — résumé et consigne pour le coach IA
 
-> Référence complète et à jour (bilan 1.6 en production ; 1.12 sur la branche Nutrition, rétrocompatible 1.5 à 1.11) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
+> Référence complète et à jour (bilan 1.6 en production ; 1.12 depuis la V1.2, rétrocompatible 1.5 à 1.11) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
 
 | Format | Sens | Schéma | Exemple |
 |---|---|---|---|
@@ -52,13 +52,13 @@ Réimporter un programme dont l’`id` existe déjà crée une **nouvelle versio
 ## Bilan (`hybrid2027.weeklyReport`)
 Contient : contexte et objectifs, semaine analysée, résumé chiffré, programmation prévue, résultats réels (check-in, séries, scores, bilan après séance), récupération (moyennes, douleurs, indicateur avec raisons, relevés quotidiens), progression, comparaison avec les 3 semaines précédentes, questions et réponses, commentaires, modifications déjà effectuées, contraintes, programmation prévue pour la semaine suivante, format de réponse attendu. L’objet `included` indique les sections choisies. **`null` = non renseigné ; `0` = zéro réel.** Statut `missed` = séance passée sans enregistrement.
 
-**Bilan sans programme (1.9, branche Nutrition).** Sans programme d'entraînement actif, le bilan porte sur la semaine civile (lundi → dimanche) : `program` = null, aucune adhérence (champs listés dans `notApplicable`), et `modules` indique si Training, Wellness et Nutrition ont des données. Détails : `SPECIFICATION-FORMATS.md` § 14 bis.
+**Bilan sans programme (1.9, depuis la V1.2).** Sans programme d'entraînement actif, le bilan porte sur la semaine civile (lundi → dimanche) : `program` = null, aucune adhérence (champs listés dans `notApplicable`), et `modules` indique si Training, Wellness et Nutrition ont des données. Détails : `SPECIFICATION-FORMATS.md` § 14 bis.
 
-**Hydratation et suppléments (1.10, branche Nutrition).** Sections facultatives `hydration` et `supplements`. `totalMl` null = non renseigné, 0 = zéro réel ; une prise absente est « non confirmée ». Ni cible ni score d'adhérence. Détails : `SPECIFICATION-FORMATS.md` § 14 ter.
+**Hydratation et suppléments (1.10, depuis la V1.2).** Sections facultatives `hydration` et `supplements`. `totalMl` null = non renseigné, 0 = zéro réel ; une prise absente est « non confirmée ». Ni cible ni score d'adhérence. Détails : `SPECIFICATION-FORMATS.md` § 14 ter.
 
-**Données croisées (1.12, branche Nutrition).** `crossAnalysis.daily` relie Sport, Wellness, repas et eau par date ; `nutritionStatus` et `consumedComplete` donnent la couverture ; `dayType` distingue entraînement, repos prévu et activité indéterminée ; `dayTypes` compare les deux premiers seulement. La consigne d'analyse conjointe est déjà incluse dans chaque bilan : rien à ajouter dans ChatGPT. Un menu ajusté se demande au format `hybrid2027.nutritionPlan`, dans un bloc distinct de l'ajustement. Détails : `SPECIFICATION-FORMATS.md` § 14 quinquies.
+**Données croisées (1.12, depuis la V1.2).** `crossAnalysis.daily` relie Sport, Wellness, repas et eau par date ; `nutritionStatus` et `consumedComplete` donnent la couverture ; `dayType` distingue entraînement, repos prévu et activité indéterminée ; `dayTypes` compare les deux premiers seulement. La consigne d'analyse conjointe est déjà incluse dans chaque bilan : rien à ajouter dans ChatGPT. Un menu ajusté se demande au format `hybrid2027.nutritionPlan`, dans un bloc distinct de l'ajustement. Détails : `SPECIFICATION-FORMATS.md` § 14 quinquies.
 
-**Poids hebdomadaire (1.11, branche Nutrition).** Section facultative `weeklyWeight` (dates et poids), décochée par défaut. Détails : `SPECIFICATION-FORMATS.md` § 14 quater. Consigne au coach, déjà incluse dans tout bilan qui contient un poids :
+**Poids hebdomadaire (1.11, depuis la V1.2).** Section facultative `weeklyWeight` (dates et poids), décochée par défaut. Détails : `SPECIFICATION-FORMATS.md` § 14 quater. Consigne au coach, déjà incluse dans tout bilan qui contient un poids :
 
 ```
 Le poids hebdomadaire est un indicateur contextuel facultatif. Il ne constitue pas un objectif de performance et ne doit jamais, à lui seul, déclencher une recommandation de restriction calorique ou de modification nutritionnelle.

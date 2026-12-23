@@ -2,6 +2,8 @@
 
 ## 22. Validation avant publication, environ 15 à 20 minutes
 
+> **Résultat : validé par l'utilisatrice sur iPhone le 2026-12-23** (`1.2.9-rc.2`), annulation du démarrage comprise. La version stable `1.2.9` est la même application, au numéro près. **Reste, sans bloquer la publication** : le rappel de pesée, à vérifier en conditions réelles le **dimanche 27 décembre 2026** (partie D).
+
 **Ce parcours suffit.** Il regroupe les validations encore ouvertes ; les sections suivantes sont l'historique détaillé. À faire dans l'**aperçu** sur l'iPhone, avec des **données fictives**. Votre vraie application n'est pas touchée. Idéalement du **mercredi au dimanche** (dans la démo, les séances de lundi et mardi sont alors réalisées et celle de jeudi reste à faire).
 
 **Préparation (2 min)**
@@ -35,7 +37,7 @@
 
 **D. Pesée, V1.2.7 (2 min)**
 - [ ] Wellness › Corps & Soins › Poids : noter un poids avec une virgule, fermer, rouvrir : il est là. Le supprimer.
-- [ ] **Un vrai dimanche seulement** : la carte de rappel apparaît sur Aujourd'hui ; « Ignorer » la masque, même après réouverture. **Non réalisé** tant que ce n'est pas un dimanche. Ne pas changer la date de l'iPhone. Non bloquant.
+- [ ] **Un vrai dimanche seulement** : la carte de rappel apparaît sur Aujourd'hui ; « Ignorer » la masque, même après réouverture. **À vérifier le dimanche 27 décembre 2026**, non réalisé avant. Ne pas changer la date de l'iPhone. Non bloquant.
 
 **E. Coup d'œil général (2 min)**
 - [ ] Aujourd'hui, Programme, Nutrition, Wellness, Coaching, ⚙︎ : textes lisibles, rien ne dépasse à droite, le retour ramène où l'on était.

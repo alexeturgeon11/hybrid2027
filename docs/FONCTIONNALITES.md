@@ -1,6 +1,6 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.9-rc.2` ; production : V1.1.7)
+# Fonctionnalités — état réel (V1.2.9 stable, prête à publier ; en production jusqu'à la publication : V1.1.7)
 
-### Consolidation finale (`1.2.9-rc.2`, même branche, candidate à la publication)
+### Consolidation finale (`1.2.9` stable, validée le 2026-12-23)
 - Séance ouverte par erreur, sans saisie : « Annuler le démarrage » sur sa fiche, avec confirmation (`1.2.9-rc.2`).
 - Aucune nouvelle fonctionnalité. Fichiers mal formés refusés avec un message, séances conservées si le coach les omet, app protégée d'une page d'erreur du serveur, feuilles de soins ajustées aux petits iPhone.
 - Mise à niveau depuis la 1.1.7 publiée vérifiée sans perte (`MIGRATIONS.md`).

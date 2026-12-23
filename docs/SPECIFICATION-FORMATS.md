@@ -1,6 +1,6 @@
 # HYBRID 2027 — Spécification des formats JSON (référence pour le coach IA)
 
-Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.12** (§ 14 à § 14 quinquies ; la version est un texte : 1.10 à 1.12 viennent après 1.9). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Bibliothèque **`hybrid2027.foodLibrary` 1.0** (§ 16). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.5** (photos de repas, bibliothèque, eau, suppléments). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
+Version de référence : **bloc « Nutrition intelligente »** complété jusqu’à la **V1.2.9 stable**. Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.12** (§ 14 à § 14 quinquies ; la version est un texte : 1.10 à 1.12 viennent après 1.9). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Bibliothèque **`hybrid2027.foodLibrary` 1.0** (§ 16). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.5** (photos de repas, bibliothèque, eau, suppléments). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
 Chaque exemple est validé à la fois par son schéma et par l'application (`npm test`, étape « Contrats JSON »).
 
 ## Contrats stables (RC1)

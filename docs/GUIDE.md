@@ -4,12 +4,12 @@
 
 1. **Dimanche** : onglet **Coaching** → lisez le bilan, répondez aux questions (4 au maximum), notez vos contraintes → **EXPORTER MON BILAN POUR MON COACH IA** → **Copier le rapport** → collez-le dans ChatGPT.
 2. ChatGPT répond avec un bloc JSON → copiez-le → **IMPORTER MA PROGRAMMATION AJUSTÉE** → collez → **Analyser** → vérifiez le comparatif → **Accepter**.
-   *Bouton « Accepter » gris (branche Nutrition, `1.2.8-rc.3`)* : le message juste au-dessus dit pourquoi. Une séance réalisée, sautée ou commencée n'est jamais modifiée. Si vous avez seulement ouvert la séance sans rien y saisir, touchez **Annuler le démarrage** : elle redevient à venir et peut être ajustée.
+   *Bouton « Accepter » gris (depuis la V1.2)* : le message juste au-dessus dit pourquoi. Une séance réalisée, sautée ou commencée n'est jamais modifiée. Si vous avez seulement ouvert la séance sans rien y saisir, touchez **Annuler le démarrage** : elle redevient à venir et peut être ajustée.
    *Branche Nutrition (`1.2.8-rc.2`)* : le rapport copié relie déjà vos séances, votre récupération, vos repas et votre eau, jour par jour. ChatGPT peut aussi proposer un menu ajusté, dans un **second bloc JSON** : copiez-le à part → **IMPORTER MON MENU DE LA SEMAINE**. Si vous vous trompez de bouton, l'app vous indique le bon et n'enregistre rien. Une journée peu notée n'est pas un problème : elle est transmise comme « partielle » ou « non renseignée », jamais comme zéro.
 3. **Lundi, mardi, jeudi** : **Aujourd’hui** → **Commencer l’entraînement**.
 4. Dimanche : faites aussi la **sauvegarde** (⚙︎ → Sauvegarde complète).
 
-*Sans programme d’entraînement (branche Nutrition)* : Coaching propose le bilan de la **semaine du lundi au dimanche** (flèches pour les semaines précédentes), avec vos entraînements libres, votre Wellness et votre Nutrition. Exportez-le de la même façon ; il n’y a pas de programmation ajustée à importer. Depuis Nutrition › Journal, « Envoyer ma semaine au coach IA » y mène directement.
+*Sans programme d’entraînement (depuis la V1.2)* : Coaching propose le bilan de la **semaine du lundi au dimanche** (flèches pour les semaines précédentes), avec vos entraînements libres, votre Wellness et votre Nutrition. Exportez-le de la même façon ; il n’y a pas de programmation ajustée à importer. Depuis Nutrition › Journal, « Envoyer ma semaine au coach IA » y mène directement.
 
 ## Premier lancement
 - **Importer mon programme** : collez le JSON du coach ou choisissez un fichier. L’app valide le format, affiche un aperçu (semaines, dates, séances), signale les champs manquants, permet de corriger la date de début, puis demande confirmation.
@@ -128,11 +128,11 @@ Force (1RM estimé par la formule d’Epley et charge maximale par séance, hist
 ## Programme
 Phases → semaines → séances. Touchez une séance pour son détail, ✎ pour la modifier (date, consignes, blocs, exercices, séries). **Modifier remplace la séance prescrite** : pour ajouter une séance, utilisez « Ajouter un entraînement ». Une séance datée hors de sa semaine porte la mention « Datée hors de la semaine n ». Chaque semaine liste aussi les entraînements supplémentaires réalisés à ses dates. Toute modification crée une version ; **Historique des versions** permet de consulter, télécharger ou restaurer une version. Les séances déjà réalisées ne sont plus modifiables.
 
-## Poids hebdomadaire (branche Nutrition, `1.2.7-rc.1`)
+## Poids hebdomadaire (depuis la V1.2)
 Facultatif. **Le dimanche**, une carte dans Aujourd'hui propose « Enregistrer mon poids » ou « Ignorer » ; elle ne revient que le dimanche suivant. Pour ajouter une pesée un autre jour, la corriger ou la supprimer : **Wellness › Corps & Soins › Poids**. Vous saisissez en livres. S'il existe déjà une pesée à cette date, l'app vous le dit avant de la remplacer.
 **Données historiques** (au bas du même écran) : vos anciennes mesures détaillées et l'import d'un fichier CSV de balance.
 
-## Nutrition (branche Nutrition, `1.2.8-rc.2`)
+## Nutrition (depuis la V1.2)
 - **Hydratation** (Aujourd'hui et bas du Journal) : touchez une quantité pour l'ajouter. « Autre quantité » accepte de 0 à 5 000 ml ; « Annuler » retire le dernier ajout ; touchez le total pour corriger ou supprimer une saisie. Pour une autre journée, passez par le Journal. Sans saisie, la journée reste « non renseignée ».
 - **Suppléments** : créez votre routine dans ⚙︎ › Suppléments, puis cochez chaque jour ce que vous avez pris ; touchez de nouveau pour annuler. Changer ou archiver un supplément ne modifie pas les jours passés.
 - **« J'ai faim »** (Aujourd'hui et Journal du jour) : jusqu'à trois idées selon l'heure, votre menu du jour et votre bibliothèque. Touchez une idée pour voir sa fiche, ajuster la portion et confirmer. Tant que vous ne confirmez pas, rien n'est noté. L'app ne sait pas ce que vous avez à la maison : ce sont des idées, pas des consignes.
@@ -150,4 +150,4 @@ Facultatif. **Le dimanche**, une carte dans Aujourd'hui propose « Enregistrer m
 L’écran d’export liste les sections incluses (cochables). Le cycle menstruel, les données médicales sensibles et, depuis la `1.2.7-rc.1`, le poids et les données corporelles historiques sont **toujours décochés par défaut**. Rien n’est envoyé par l’app : vous copiez, téléchargez (Markdown / JSON) ou partagez via la feuille de partage de l’iPhone.
 
 ## Sauvegarde
-⚙︎ → **Sauvegarde complète (JSON)** : toutes les données (entraînement, Wellness, symptômes, soins, réhabilitation, restrictions, scores Readiness, réglages ; sur la branche Nutrition : menus, journal, photos de repas, bibliothèque, eau, suppléments). « Sauvegarde sans photos » donne un fichier plus léger. Voir `SAUVEGARDE-RESTAURATION.md`. **Restaurer** remplace les données de l’appareil après aperçu, contrôle d’intégrité et confirmation. Faites une sauvegarde avant toute restauration. Si la restauration est refusée, un message l’indique et vos données restent inchangées (1.1.7). Si un fichier ne peut pas être lu, l’app le dit : choisissez-le de nouveau.
+⚙︎ → **Sauvegarde complète (JSON)** : toutes les données (entraînement, Wellness, symptômes, soins, réhabilitation, restrictions, scores Readiness, réglages ; depuis la V1.2 : menus, journal, photos de repas, bibliothèque, eau, suppléments). « Sauvegarde sans photos » donne un fichier plus léger. Voir `SAUVEGARDE-RESTAURATION.md`. **Restaurer** remplace les données de l’appareil après aperçu, contrôle d’intégrité et confirmation. Faites une sauvegarde avant toute restauration. Si la restauration est refusée, un message l’indique et vos données restent inchangées (1.1.7). Si un fichier ne peut pas être lu, l’app le dit : choisissez-le de nouveau.
