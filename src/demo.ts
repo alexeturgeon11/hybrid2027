@@ -136,7 +136,7 @@ export async function loadDemo(): Promise<void> {
   const v = validateProgram(raw);
   if (!v.ok || !v.content) throw new Error('Démo invalide : ' + v.errors.join(' '));
   if (getState().programs.some((p) => p.id === v.content!.id)) return;
-  await createProgramFromContent(v.content, 'demo', 'Programme de démonstration (données fictives)', { isDemo: true });
+  await createProgramFromContent(v.content, 'demo', 'Programme de démonstration (données fictives)', { isDemo: true, createdAt: new Date(`${start}T00:00:00`).toISOString() }); // en vigueur dès son début : ses repos étaient prévus
   const version: ProgramVersion = getState().versions.find((x) => x.programId === v.content!.id)!;
   const rand = rng(42);
   const today = todayISO();

@@ -108,18 +108,19 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
-## 20. Bilan consolidé (`1.2.8-rc.1`), environ 8 minutes
+## 20. Bilan consolidé (`1.2.8-rc.2`), environ 8 minutes
 Dans l'aperçu, avec la démo (⚙︎ › Charger la démo) : l'aperçu ne partage pas les données de votre app.
 - [ ] **Nutrition › Journal** : confirmez tous les repas d'une journée passée, puis un seul repas d'une autre. Ajoutez de l'eau à l'une des deux.
 - [ ] **Coaching** : un seul bouton pour exporter, un pour la programmation, un pour le menu. Rien de nouveau à remplir.
 - [ ] **Exporter mon bilan › Copier le rapport**, puis collez-le dans ChatGPT. Le tableau « Données croisées par jour » montre la première journée « complet », l'autre « partiel » avec « ≥ », et les jours sans saisie avec « — ».
+- [ ] Colonne « Type de jour » : « entraînement », « repos prévu » (jours sans séance au programme) et « indéterminé » (avant le début du programme, séance prévue sans saisie, aujourd'hui). Sous le tableau, les journées indéterminées sont comptées et exclues.
 - [ ] La réponse de ChatGPT relie entraînement, récupération et nutrition, signale les données insuffisantes, ne présente pas une association comme une cause et ne parle pas de perte de poids.
 - [ ] Demandez-lui un ajustement du programme **et** un menu : il donne deux blocs JSON.
 - [ ] Collez le menu dans « Importer ma programmation ajustée » : l'app refuse et indique le bon bouton.
 - [ ] Importez chaque bloc au bon endroit : aperçu d'abord, rien ne change avant votre confirmation.
 - [ ] Exportez de nouveau : les changements du programme et leurs raisons figurent dans « Modifications déjà effectuées ».
 - [ ] Décochez Nutrition dans l'export : repas et apports disparaissent du tableau.
-- [ ] Choix IN-01 à IN-12 relus (`DECISIONS-FONCTIONNELLES.md` § 3 undecies).
+- [ ] Choix IN-01 à IN-12 relus, dont IN-06 ajusté (`DECISIONS-FONCTIONNELLES.md` § 3 undecies).
 
 ## 19. Suivi corporel simplifié (`1.2.7-rc.1`), environ 8 minutes
 > **Validé par l'utilisatrice le 2026-12-23.** Reste seulement, sans bloquer la suite : la carte du dimanche sur un vrai iPhone.

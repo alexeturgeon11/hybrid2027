@@ -72,7 +72,7 @@ const MENU = EXJ('exemple-menu-7-jours.json'); const D = (n) => `2027-01-${Strin
 await start('p', clock(D(4), 9)); await tab('Coaching');
 const labels = async () => (await pg.locator('.screen .btn.block').allInnerTexts()).map((x) => x.trim()).filter((x) => /^(EXPORTER|IMPORTER)/.test(x));
 const l1 = await labels(); await exportScreen(); const r1 = await files();
-ok('C1', 'Sans programme, sans menu, sans donnée : bilan 1.12 valide, 28 jours non renseignés, aucun zéro inventé', !invalid(r1.j) && r1.j.schemaVersion === '1.12' && r1.j.program === null && r1.j.crossAnalysis.daily.length === 28 && r1.j.crossAnalysis.daily.every((d) => d.nutritionStatus === 'notLogged' && d.consumedKcal === null && d.waterMl === null) && new Set(l1).size === l1.length, `${invalid(r1.j)} (${l1.join(' · ')})`);
+ok('C1', 'Sans programme, sans menu, sans donnée : bilan 1.12 valide, 28 jours non renseignés, aucun zéro inventé', !invalid(r1.j) && r1.j.schemaVersion === '1.12' && r1.j.program === null && r1.j.crossAnalysis.daily.length === 28 && r1.j.crossAnalysis.daily.every((d) => d.nutritionStatus === 'notLogged' && d.consumedKcal === null && d.waterMl === null && d.dayType === 'undetermined') && new Set(l1).size === l1.length, `${invalid(r1.j)} (${l1.join(' · ')})`);
 /* C2. Programme et menu importés depuis Coaching ; journées complète, partielle, absente */
 await back(); await today(); await pg.getByRole('button', { name: 'Importer mon programme' }).first().click(); await pg.getByRole('button', { name: 'Exemple 12 semaines' }).click(); await pg.waitForSelector('text=Aperçu'); await pg.getByRole('button', { name: 'Confirmer l’importation' }).click(); await pg.locator('.sheet .btn').filter({ hasText: 'Importer' }).last().click(); await wait(600); await wait(400);
 await importMenu(MENU); const beforeOk = (await idb('nutritionPlans')).length; await pg.locator('[data-confirm-import]').click(); await pg.waitForSelector('[data-menu-plan]');
@@ -125,6 +125,15 @@ else {
   // Tout ce que contenait le bilan 1.11 est conservé à l'identique (ajouts seulement)
   const lost = []; const cmp = (a, b, p) => { if (/^(generatedAt|schemaVersion|coachInstruction)$/.test(p) || /(\.|^)(note|dataNature.*)$/.test(p)) return; if (a && typeof a === 'object') { if (!b || typeof b !== 'object') { lost.push(p); return; } for (const k of Object.keys(a)) cmp(a[k], b[k], p ? `${p}.${k}` : k); } else if (a !== b) lost.push(p); }; cmp(o.j, n.j, '');
   ok('C13', 'Passage depuis la 1.2.7-rc.1 : données identiques, contenu du bilan 1.11 conservé, ajouts seulement', loaded && !diff.length && o.j.schemaVersion === '1.11' && n.j.schemaVersion === '1.12' && !invalid(n.j) && !lost.length, `${diff.join()} ${lost.slice(0, 5).join(', ')}`); await ctx.close();
+}
+/* C15. IN-06 : entraînement, repos prévu, indéterminé (démo : séances lundi, mardi et jeudi), sans rien demander */
+{
+  root = NEW; await start('t', clock(D(10), 14)); await pg.getByRole('button', { name: 'Réglages et données' }).click(); await pg.getByRole('button', { name: /Charger la démo/ }).click(); await settled('recovery'); await settled('nutritionMeals').catch(() => 0); await pg.reload(); await pg.waitForSelector('.tabbar'); await wait(500);
+  await exportScreen(); const r = await files(); const c = r.j.crossAnalysis; const n = (t) => c.daily.filter((d) => d.dayType === t).length;
+  const realized = new Set((await idb('logs')).filter((l) => l.status !== 'skipped').map((l) => l.date)); const start0 = (await idb('versions'))[0].content.startDate;
+  const rest = c.daily.filter((d) => d.dayType === 'plannedRest');
+  ok('C15', 'Démo : entraînement, repos prévu et indéterminé distingués ; avant le programme et aujourd’hui, jamais « repos »', !invalid(r.j) && rest.length >= 6 && rest.every((d) => d.date >= start0 && d.date < D(10) && !realized.has(d.date) && [3, 5, 6, 0].includes(new Date(d.date + 'T12:00:00').getDay())) && c.daily.filter((d) => d.date < start0 && !realized.has(d.date)).every((d) => d.dayType === 'undetermined') && row(r, D(10)).dayType === 'undetermined' && c.dayTypes.training.days === n('training') && c.dayTypes.rest.days === rest.length && c.dayTypes.undetermined.days === n('undetermined') && /\| repos prévu \| 0 \| 0 \|/.test(r.md) && /journée\(s\) indéterminée\(s\)/.test(r.md), `(${n('training')} entraînement, ${rest.length} repos prévu, ${n('undetermined')} indéterminé) ${invalid(r.j)}`);
+  await ctx.close();
 }
 ok('C14', 'Aucune requête externe, aucune erreur JavaScript', !external.length && !errs.length, `(${[...external, ...errs].slice(0, 3).join(' | ')})`);
 srv.close(); writeFileSync(join(shots, `v128${SFX}.json`), JSON.stringify(res, null, 2));

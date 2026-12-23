@@ -121,7 +121,7 @@ Elles sont présentées dans `RAPPORT-V1.2.0.md` § 6 (branche Nutrition) : D-N1
 
 Autre point ouvert : les catégories « Avant l'entraînement » et « Pendant l'entraînement » sont affichées comme des **collations** sur les pastilles de recettes (icône pomme). C'est une **proposition** à confirmer.
 
-## 3 ter. Choix d'implémentation du bloc « Nutrition quotidienne » (`1.2.1-rc.1`, à valider)
+## 3 ter. Choix d'implémentation du bloc « Nutrition quotidienne » (`1.2.1-rc.1`, confirmation à consigner)
 
 Pris de façon autonome (DEV-07 : décisions techniques mineures), à confirmer lors de la validation de fin de bloc.
 
@@ -139,7 +139,7 @@ Pris de façon autonome (DEV-07 : décisions techniques mineures), à confirmer 
 | NQ-10 | Toucher l'onglet Programme ou Nutrition ramène à Planification ou au Journal du jour. | P-NAV-D. |
 | NQ-11 | Bilan **1.7** : section `nutrition` facultative (option d'export « Nutrition », cochée par défaut), présente seulement si la semaine a un menu ou des repas documentés. | Rétrocompatible ; autorisation d'export. |
 
-## 3 quater. Choix d'implémentation du bloc « Nutrition intelligente » (V1.2.2 + V1.2.3, à valider)
+## 3 quater. Choix d'implémentation du bloc « Nutrition intelligente » (V1.2.2 + V1.2.3, bloc approuvé le 2026-12-21)
 
 Mandat du 2026-12-20 (ChatGPT, validé par l'utilisatrice). Choix pris de façon autonome (DEV-07), à confirmer lors de la validation de fin de bloc. Publication reportée après les fêtes (cible d’alors : fin du bloc Organisation familiale, V1.2.4 ; **remplacée le 2026-12-21 : après la consolidation de la V1.2.9**).
 
@@ -388,7 +388,9 @@ Principe directeur : **l'application collecte et structure ; ChatGPT analyse et 
 | Traçabilité | Raisons du coach conservées dans l'historique du programme | Le bilan suivant ne citait que le résumé, pas les raisons | IN-09 |
 | Espace Coaching | Un export, un import sportif, un import de menu, dans cet ordre, sur un seul écran | Aucun doublon ni détour | Aucun changement (IN-11) |
 
-### Choix d'implémentation (`1.2.8-rc.1`, **à valider**)
+### Choix d'implémentation (`1.2.8-rc.1`, IN-06 ajusté en `1.2.8-rc.2`)
+
+Revue de ChatGPT du 2026-12-23, transmise par l'utilisatrice : **favorable** ; approbation recommandée de IN-01 à IN-05 et de IN-07 à IN-12, **ajustement de IN-06**. Validation fonctionnelle finale de l'utilisatrice en attente.
 
 | N° | Choix |
 |---|---|
@@ -397,13 +399,26 @@ Principe directeur : **l'application collecte et structure ; ChatGPT analyse et 
 | IN-03 | Quatre états : **complète** (tous les repas prévus sont documentés), **partielle**, **sans menu** (on ne peut pas savoir si tout est noté), **non renseignée**. Un total incomplet est un **minimum** (« ≥ ») ; un « pas mangé » isolé donne un apport inconnu, pas zéro. |
 | IN-04 | Les moyennes d'apports ne retiennent que les journées **complètes, aux valeurs connues et terminées**. Conséquence : sans menu, les apports sont transmis jour par jour, mais sans moyenne. |
 | IN-05 | Chaque moyenne est accompagnée du **nombre de jours**. La journée en cours est exclue des moyennes par jour. |
-| IN-06 | Jours d'entraînement et de repos : moyennes côte à côte, **à partir de 3 observations**, sans interprétation. Un jour sans séance enregistrée compte comme repos. |
+| IN-06 | Jours d'entraînement et de repos : moyennes côte à côte, **à partir de 3 observations**, sans interprétation. *Règle de la `rc.1`, remplacée : un jour sans séance enregistrée comptait comme repos.* **Depuis la `rc.2`, trois situations** : entraînement enregistré ; repos **prévu**, sans entraînement enregistré ; activité non renseignée ou **indéterminée**, exclue de la comparaison. Aucune saisie demandée. |
 | IN-07 | Consigne au coach : analyse conjointe, association sans causalité, couverture prise en compte, dire quand les données ne suffisent pas, peu d'ajustements, jamais le poids en priorité, l'utilisatrice décide. |
 | IN-08 | Deux réponses possibles, **deux blocs JSON distincts** : ajustement du programme et, si utile, menu. Chacun garde son format, son aperçu et sa confirmation. |
 | IN-09 | Traçabilité : le bilan rappelle les changements du programme proposés dans la semaine et leurs raisons, la date d'importation des menus, la version remplacée et les menus déjà prévus pour la suite. |
 | IN-10 | Un fichier importé au mauvais endroit est refusé avec l'indication du bon endroit. Pas d'import unique : il ajouterait un écran sans retirer d'étape. |
 | IN-11 | **Navigation inchangée.** Pas de nouvel écran d'analyse nutritionnelle dans l'application : l'analyse revient au coach. |
 | IN-12 | Le poids n'entre jamais dans les données croisées, même coché. Les suppléments restent dans leur section, sans croisement. |
+
+### IN-06 : règle et analyse d'impacts (`1.2.8-rc.2`)
+
+| Situation | Type de jour |
+|---|---|
+| Au moins une séance réalisée, prévue ou libre | Entraînement |
+| Le programme en vigueur ce jour-là couvre la semaine et ne prévoit aucune séance ; rien d'enregistré | Repos prévu |
+| Séance prévue sans saisie, sautée, déplacée ou commencée sans être terminée ; journée en cours ; aucun programme ; date antérieure à l'importation du programme ; semaine sans séance définie ; séance sans jour ; deux programmes en désaccord | Indéterminé |
+
+- **Source** : séances enregistrées et historique des versions du programme, déjà conservés. En cas de doute, indéterminé. Le profil « repos » d'un menu et l'activité Wellness « Repos volontaire » ne sont pas utilisés : ils ne disent pas que le programme prévoyait un repos.
+- **Bilan 1.12** : même version, car elle n'est pas publiée et les ajouts sont facultatifs. `dayTypes.rest` garde son nom et désigne maintenant le repos prévu.
+- **Conséquence** : sans programme, il n'y a pas de comparaison entre entraînement et repos, seulement la moyenne des jours d'entraînement. C'est voulu.
+- **Inchangés** : `sessionsRealized` et `trainingLoad` valent toujours 0 quand rien n'est enregistré, comme depuis le bilan 1.5 ; la note du bilan précise que ce n'est pas une preuve de repos. La charge récente de la Readiness, les cumuls et les Tendances additionnent les séances enregistrées et suivent cette même convention (`READINESS-CORRECTION-1.1.md`). La fréquence de réhabilitation « Jours de repos » se fonde sur le programme : elle planifie, elle ne compare pas.
 
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
@@ -442,3 +457,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-23 | Mandat **V1.2.7 « Simplification du suivi corporel »** : CORP-01 à CORP-08 confirmées, P-CORP-A à P-CORP-D approuvées avec précisions (§ 3 decies). Développé en `1.2.7-rc.1`. La V1.2.8 attend la revue de ChatGPT, la validation de l'utilisatrice et son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée ; `1.2.7-rc.1` et SC-01 à SC-11 à valider |
 | 2026-12-23 | **V1.2.7 approuvée et clôturée** : validations fonctionnelles de l'utilisatrice terminées, tout fonctionne ; revue de ChatGPT favorable, **SC-01 à SC-11 approuvés**. Le rappel du dimanche sur un véritable iPhone reste une validation résiduelle, qui ne bloque pas la V1.2.8. | Validée |
 | 2026-12-23 | Mandat **V1.2.8 « Intelligence nutritionnelle et coaching intégré »** (§ 3 undecies). Développé en `1.2.8-rc.1`. La V1.2.9 attend la revue de ChatGPT et la validation de l'utilisatrice ; Renpho, Apple Health et l'automatisation des échanges restent en V1.3.x ; aucune publication sur `main`. | Validée ; `1.2.8-rc.1` et IN-01 à IN-12 à valider |
+| 2026-12-23 | Revue de ChatGPT de la `1.2.8-rc.1` **favorable** : approbation recommandée de IN-01 à IN-05 et IN-07 à IN-12 ; **IN-06 ajusté** à la demande de l'utilisatrice (entraînement, repos prévu, activité indéterminée), développé en `1.2.8-rc.2`. Statuts des versions précédentes vérifiés dans la feuille de route. Pas de V1.2.9 ni de publication sur `main` avant la validation fonctionnelle finale de la V1.2.8. | `1.2.8-rc.2` à valider |

@@ -2993,6 +2993,15 @@
                 ],
                 "minimum": 0,
                 "description": "v1.12 — null = non noté ; 0 = zéro réellement noté"
+              },
+              "dayType": {
+                "type": "string",
+                "enum": [
+                  "training",
+                  "plannedRest",
+                  "undetermined"
+                ],
+                "description": "v1.12 — training = au moins une séance réalisée ; plannedRest = repos prévu au programme en vigueur ce jour-là, sans séance enregistrée ; undetermined = activité non renseignée ou indéterminée. Présent si included.results."
               }
             }
           }
@@ -3019,7 +3028,7 @@
             "object",
             "null"
           ],
-          "description": "v1.12 — moyennes des jours d’entraînement et de repos ; mean = null si n < minObservations. Descriptif, jamais causal.",
+          "description": "v1.12 — moyennes des jours d’entraînement (training) et de repos prévu (rest) ; undetermined = journées exclues de la comparaison ; mean = null si n < minObservations. Descriptif, jamais causal.",
           "required": [
             "training",
             "rest",
@@ -3102,6 +3111,18 @@
             },
             "note": {
               "type": "string"
+            },
+            "undetermined": {
+              "type": "object",
+              "required": [
+                "days"
+              ],
+              "properties": {
+                "days": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
             }
           }
         }

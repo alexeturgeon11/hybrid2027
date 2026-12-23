@@ -3,7 +3,7 @@ Période : 4 janv. → 10 janv. · Généré le 2027-01-10 20 h 00 min 00 s · F
 
 ## Instruction pour le coach IA
 
-> Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification. Les entraînements supplémentaires (additionalSessions) ont été ajoutés spontanément, hors prescription : ils comptent dans la charge, les volumes et la récupération, mais pas dans l’adhérence au programme. Analyse ensemble l’entraînement, la récupération et la nutrition lorsque ces données sont présentes et suffisantes, en les reliant par date. Décris des faits et des tendances : une association n’est jamais une preuve de cause. Tiens compte de la couverture : une journée non renseignée, partielle ou en attente d’analyse n’est ni un jeûne ni un oubli, et un total partiel est un minimum. Si les données ne suffisent pas, dis-le au lieu de conclure. Priorités : performance, énergie, récupération, santé et plaisir, jamais le poids. Propose peu d’ajustements, réalistes, chacun relié à une observation du bilan, sans recommandation médicale. Ce sont des propositions : l’utilisatrice décide. La section nutrition décrit le menu prévu et les repas réellement documentés (contexte d’énergie et de récupération) ; un repas non renseigné n’est pas un repas manqué. Ne propose pas de restriction ni de compensation calorique ; un nouveau menu ou un menu ajusté se transmet au format hybrid2027.nutritionPlan, dans un bloc de code JSON distinct de celui du programme. Les repas en attente d’analyse ont des valeurs inconnues (null, jamais 0) : leur estimation passe par une demande hybrid2027.foodAnalysisRequest et une réponse hybrid2027.foodAnalysisResult, jamais par le bilan. L’hydratation et les suppléments sont fournis comme contexte : ne calcule pas de besoins hydriques, ne propose pas de dose et n’interprète pas une absence de saisie comme un oubli.
+> Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification. Les entraînements supplémentaires (additionalSessions) ont été ajoutés spontanément, hors prescription : ils comptent dans la charge, les volumes et la récupération, mais pas dans l’adhérence au programme. Analyse ensemble l’entraînement, la récupération et la nutrition lorsque ces données sont présentes et suffisantes, en les reliant par date. Décris des faits et des tendances : une association n’est jamais une preuve de cause. Tiens compte de la couverture : une journée non renseignée, partielle ou en attente d’analyse n’est ni un jeûne ni un oubli, et un total partiel est un minimum. Un jour sans séance enregistrée n’est un repos que s’il était prévu ; sinon, l’activité est indéterminée. Si les données ne suffisent pas, dis-le au lieu de conclure. Priorités : performance, énergie, récupération, santé et plaisir, jamais le poids. Propose peu d’ajustements, réalistes, chacun relié à une observation du bilan, sans recommandation médicale. Ce sont des propositions : l’utilisatrice décide. La section nutrition décrit le menu prévu et les repas réellement documentés (contexte d’énergie et de récupération) ; un repas non renseigné n’est pas un repas manqué. Ne propose pas de restriction ni de compensation calorique ; un nouveau menu ou un menu ajusté se transmet au format hybrid2027.nutritionPlan, dans un bloc de code JSON distinct de celui du programme. Les repas en attente d’analyse ont des valeurs inconnues (null, jamais 0) : leur estimation passe par une demande hybrid2027.foodAnalysisRequest et une réponse hybrid2027.foodAnalysisResult, jamais par le bilan. L’hydratation et les suppléments sont fournis comme contexte : ne calcule pas de besoins hydriques, ne propose pas de dose et n’interprète pas une absence de saisie comme un oubli.
 
 ## 1. Contexte et objectifs du programme
 
@@ -132,21 +132,21 @@ _Pondérations = hypothèses de conception. Ni diagnostic, ni autorisation médi
 
 2026-12-14 → 2027-01-10 · 9 jour(s) avec une séance ou une saisie sur 28. « — » = non renseigné (jamais 0) ; « ≥ » = total partiel, donc un minimum. Un jour ou une colonne absents n’ont aucune valeur. Une association entre deux colonnes ne prouve pas une cause.
 
-| Jour | Séances | Charge | Sommeil (h) | Énergie réveil | Énergie phys. | Repas notés | kcal | Prot. (g) | Gluc. (g) | Lip. (g) | Eau (ml) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2027-01-02 | 0 | — | — | — | — | sans menu | ≥ 700 | ≥ 35 | ≥ 80 | ≥ 20 | 1500 |
-| 2027-01-03 | 0 | — | — | — | — | — | — | — | — | — | 0 |
-| 2027-01-04 | 1 | 360 | 7 | 4 | 4 | complet 5/5 | 1905 | 123 | 214 | 61 | 2000 |
-| 2027-01-05 | 1 | 385 | 7,5 | 4 | 4 | complet 5/5 | 2040 | 144 | 184 | 76 | 2200 |
-| 2027-01-06 | 0 | 0 | 8 | 3 | 3 | complet 4/4 | 1620 | 102 | 159 | 59 | 1600 |
-| 2027-01-07 | 1 | — | 7 | 4 | 4 | partiel 1/5 | ≥ 150 | ≥ 4 | ≥ 30 | ≥ 2 | 2600 |
-| 2027-01-08 | 0 | 0 | 7,5 | 3 | 3 | complet 5/5, 1 en attente | ≥ 1325 | ≥ 73 | ≥ 134 | ≥ 55 | — |
-| 2027-01-09 | 1 | 375 | — | — | — | partiel 1/6 | — | — | — | — | — |
-| 2027-01-10 (en cours) | 0 | 0 | 8 | 4 | 4 | complet 4/4 | ≥ 1740 | ≥ 117 | ≥ 130 | ≥ 78 | 500 |
+| Jour | Type de jour | Séances | Charge | Sommeil (h) | Énergie réveil | Énergie phys. | Repas notés | kcal | Prot. (g) | Gluc. (g) | Lip. (g) | Eau (ml) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2027-01-02 | indéterminé | — | — | — | — | — | sans menu | ≥ 700 | ≥ 35 | ≥ 80 | ≥ 20 | 1500 |
+| 2027-01-03 | indéterminé | — | — | — | — | — | — | — | — | — | — | 0 |
+| 2027-01-04 | entraînement | 1 | 360 | 7 | 4 | 4 | complet 5/5 | 1905 | 123 | 214 | 61 | 2000 |
+| 2027-01-05 | entraînement | 1 | 385 | 7,5 | 4 | 4 | complet 5/5 | 2040 | 144 | 184 | 76 | 2200 |
+| 2027-01-06 | repos prévu | 0 | 0 | 8 | 3 | 3 | complet 4/4 | 1620 | 102 | 159 | 59 | 1600 |
+| 2027-01-07 | entraînement | 1 | — | 7 | 4 | 4 | partiel 1/5 | ≥ 150 | ≥ 4 | ≥ 30 | ≥ 2 | 2600 |
+| 2027-01-08 | repos prévu | 0 | 0 | 7,5 | 3 | 3 | complet 5/5, 1 en attente | ≥ 1325 | ≥ 73 | ≥ 134 | ≥ 55 | — |
+| 2027-01-09 | entraînement | 1 | 375 | — | — | — | partiel 1/6 | — | — | — | — | — |
+| 2027-01-10 (en cours) | indéterminé | — | — | 8 | 4 | 4 | complet 4/4 | ≥ 1740 | ≥ 117 | ≥ 130 | ≥ 78 | 500 |
 
-Jours d’entraînement et de repos (moyenne si n ≥ 3 ; apports des journées complètes seulement) :
+Jours d’entraînement et repos prévus (moyenne si n ≥ 3 ; apports des journées complètes seulement). 22 journée(s) indéterminée(s), sans séance enregistrée ni repos prévu confirmé, exclue(s) de cette comparaison :
 
-| Mesure | Entraînement (4 j) | Repos (2 j) |
+| Mesure | Entraînement (4 j) | Repos prévu (2 j) |
 |---|---|---|
 | Charge | 373,3 (n=3) | — (n=2) |
 | Énergie consommée (kcal) | — (n=2) | — (n=1) |

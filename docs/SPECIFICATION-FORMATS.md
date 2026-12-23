@@ -553,6 +553,7 @@ Ajouts **facultatifs**, soumis aux mêmes options d'export que leurs sections : 
 | Champ | Sens |
 |---|---|
 | `inProgress` | `true` pour la journée de l'export, peut-être incomplète ; absent sinon |
+| `dayType` | `training` : au moins une séance réalisée · `plannedRest` : repos prévu au programme en vigueur ce jour-là, sans séance enregistrée · `undetermined` : activité non renseignée ou indéterminée. Présent avec `included.results` |
 | `nutritionStatus` | `complete` : tous les repas prévus documentés · `partial` : une partie · `noReference` : repas notés sans menu ce jour-là, exhaustivité inconnue · `notLogged` : aucune saisie (**ni jeûne, ni zéro**) |
 | `mealsPlanned`, `mealsDocumented`, `mealsOffMenu` | Repas prévus, prévus et documentés, hors menu |
 | `mealsPendingAnalysis`, `mealsUnknownValues`, `mealsEstimated` | Repas en attente d'analyse, aux valeurs incomplètes, aux valeurs estimées par le coach |
@@ -560,7 +561,9 @@ Ajouts **facultatifs**, soumis aux mêmes options d'export que leurs sections : 
 | `consumedComplete` | `true` : journée complète, terminée, valeurs toutes connues. `false` : les totaux sont un **minimum** |
 | `waterMl` | `null` = non noté ; 0 = zéro réellement noté |
 
-**`crossAnalysis.dayTypes`** : `training` et `rest` (`days`, `metrics` → `mean`, `n`), `minObservations` (3). `mean` = null si `n` est inférieur. Jour de repos = aucune séance enregistrée, à partir de la première séance connue ; la journée en cours sans séance est exclue. Descriptif, jamais causal.
+**`crossAnalysis.dayTypes`** : `training` et `rest` (`days`, `metrics` → `mean`, `n`), `undetermined` (`days`), `minObservations` (3). `mean` = null si `n` est inférieur. `rest` = **repos prévu** ; une absence de séance ne suffit jamais. Les journées `undetermined` sont exclues des deux moyennes. Règle complète : `DECISIONS-FONCTIONNELLES.md` § 3 undecies, IN-06. Descriptif, jamais causal.
+
+`sessionsRealized` et `trainingLoad` restent à 0 quand rien n'est enregistré (convention depuis 1.5) ; un jour `undetermined`, ce 0 ne prouve pas un repos. Un bilan 1.12 de la `1.2.8-rc.1`, sans `dayType` ni `undetermined`, reste valide.
 
 **Moyennes** (`summaries`, `dayTypes`, `comparison`) : apports des journées `consumedComplete` seulement ; eau des journées notées. La journée en cours est exclue de `summaries` et `dayTypes` ; pour l'eau, `comparison[].hydration` reprend la moyenne de la section `hydration`, qui l'inclut.
 

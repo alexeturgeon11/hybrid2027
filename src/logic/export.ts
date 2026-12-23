@@ -15,7 +15,7 @@ import { BODY_REGIONS_VERSION, episodes, firstWithIntensity, lastWithIntensity, 
 import { RECOVERY_CATEGORY_LABELS, RESTRICTION_ACTIVITY_LABELS, SYMPTOM_MOMENT_LABELS, SYMPTOM_TRIGGER_LABELS } from '../types';
 import type { RestrictionActivityType } from '../types';
 import type { SymptomMoment, SymptomTrigger } from '../types';
-import { formatPace, formatShort, mondayOf, addDays, todayISO } from './dates';
+import { formatPace, formatShort, localDay, mondayOf, addDays, todayISO } from './dates';
 import { allWeeks, versionsOf } from './program';
 import type { Indicator } from './recovery';
 import { LEVEL_LABEL } from './recovery';
@@ -23,13 +23,13 @@ import { CATEGORY_LABEL as READINESS_CATEGORY_LABEL, CONFIDENCE_LABEL as READINE
 import { firstLogDate, runKm as runKmOf } from './insights';
 import { cycleEstimate } from './wellness';
 import type { Num, WeekMetrics } from './review';
-import { CONSUMED_KEYS, CROSS_DAY_NOTE, CROSS_NUTRITION_NOTE, CROSS_WATER_NOTE, JOINT_COACH_NOTE, crossMarkdown, dayTypes, nutritionDay, usable, waterDay, weekHydration, weekNutrition } from './crossReport';
+import { CONSUMED_KEYS, CROSS_DAY_NOTE, CROSS_NUTRITION_NOTE, CROSS_TYPE_NOTE, CROSS_WATER_NOTE, JOINT_COACH_NOTE, crossMarkdown, dayType, dayTypes, nutritionDay, usable, waterDay, weekHydration, weekNutrition } from './crossReport';
 import { hasNutritionData, nutritionReportJSON, nutritionReportMarkdown } from './nutritionReport';
 import { INTAKE_COACH_NOTE, hasHydrationData, hasSupplementData, hydrationReportJSON, hydrationReportMarkdown, supplementsReportJSON, supplementsReportMarkdown } from './intakeReport';
 import { WEIGHT_COACH_NOTE, hasWeighInData, historicalMeasures, weeklyWeightReportJSON, weeklyWeightReportMarkdown } from './weight';
 
 export const REPORT_FORMAT = 'hybrid2027.weeklyReport';
-export const REPORT_SCHEMA_VERSION = '1.12'; // 1.12 (app 1.2.8) : nutrition et hydratation par jour dans crossAnalysis.daily et summaries, crossAnalysis.dayTypes, comparison[].nutrition et .hydration, programChanges, dates d’importation des menus, expectedResponse.nutrition (ajouts facultatifs) ; 1.11 (app 1.2.7) : section facultative weeklyWeight (dates et poids, décochée par défaut), modules.wellness.weeklyWeight ; bodyComposition limité aux données historiques ; 1.10 (app 1.2.6 ; texte, vient après 1.9) : sections facultatives hydration et supplements, modules.nutrition.hydration et .supplements ; 1.9 (app 1.2.3-rc.4) : bilan sans programme (program et champs d'adhérence à null, week.basis = calendar), modules (état de Training, Wellness, Nutrition), notApplicable ; // 1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (couverture et suivi des analyses), facultatifs ; 1.7 (app 1.2.1) : section facultative nutrition (objectifs, prévu, consommé, couverture) ; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
+export const REPORT_SCHEMA_VERSION = '1.12'; // 1.12 (app 1.2.8) : nutrition et hydratation par jour dans crossAnalysis.daily et summaries, crossAnalysis.daily[].dayType et dayTypes (entraînement, repos prévu, indéterminé), comparison[].nutrition et .hydration, programChanges, dates d’importation des menus, expectedResponse.nutrition (ajouts facultatifs) ; 1.11 (app 1.2.7) : section facultative weeklyWeight (dates et poids, décochée par défaut), modules.wellness.weeklyWeight ; bodyComposition limité aux données historiques ; 1.10 (app 1.2.6 ; texte, vient après 1.9) : sections facultatives hydration et supplements, modules.nutrition.hydration et .supplements ; 1.9 (app 1.2.3-rc.4) : bilan sans programme (program et champs d'adhérence à null, week.basis = calendar), modules (état de Training, Wellness, Nutrition), notApplicable ; // 1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (couverture et suivi des analyses), facultatifs ; 1.7 (app 1.2.1) : section facultative nutrition (objectifs, prévu, consommé, couverture) ; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
 
 export const COACH_INSTRUCTION = 'Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification.';
 
@@ -123,9 +123,6 @@ export const EXPORT_LABELS: Record<keyof ExportOptions, string> = {
 };
 
 const v = (x: Num | undefined, unit = '', digits = 1): string => (x === null || x === undefined ? 'non renseigné' : `${Number.isInteger(x) ? x : x.toFixed(digits)}${unit}`);
-
-/** Date locale d'un horodatage ISO (l'app raisonne toujours en dates locales). */
-const localDay = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? iso.slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 /* Bilan 1.12 : apports et eau dans la comparaison des semaines, toujours avec leur couverture */
 const intakeWeek = (w: WeekMetrics, o: ExportOptions) => ({ ...(o.nutrition ? { nutrition: weekNutrition(w.start, w.end, todayISO()) } : {}), ...(o.hydration ? { hydration: weekHydration(w.start, w.end, todayISO()) } : {}) });
@@ -729,6 +726,7 @@ export function exportDay(date: string, o: ExportOptions): Record<string, any> {
     const loads = logs.map(sessionLoad).filter((x): x is number => x !== null);
     const first = firstLogDate();
     row.sessionsRealized = logs.length;
+    row.dayType = dayType(date, todayISO()); // 1.12
     row.trainingLoad = date < first ? null : logs.length === 0 ? 0 : loads.length === logs.length ? loads.reduce((a, b) => a + b, 0) : null;
     row.runKm = date < first ? null : Math.round(logs.reduce((a, l) => a + runKmOf(l), 0) * 100) / 100;
     row.sessionRPE = logs.map((l) => l.post?.rpe).filter((x) => typeof x === 'number');
@@ -803,13 +801,13 @@ export function insightsBlocks(m: WeekMetrics, o: ExportOptions): Record<string,
     const daily: any[] = []; for (let d = addDays(end, -27); d <= end; d = addDays(d, 1)) daily.push(exportDay(d, o));
     out.crossAnalysis = {
       from: addDays(end, -27), to: end, daily,
-      ...(o.results ? { dayTypes: dayTypes(daily, firstLogDate()) } : {}),
+      ...(o.results ? { dayTypes: dayTypes(daily) } : {}),
       dataNature: {
         observed: ['hrv', 'restingHR', 'sleepHours', 'sleepQuality', 'wakeEnergy', 'fatigueMorning', 'muscleFatigue', 'wakePain', 'physicalEnergy', 'stress', 'mentalLoad', 'mood', 'fatigueEvening', 'bodyMapPainMax', 'symptomObservations', 'sessionsRealized', 'runKm', 'sessionRPE', 'recoveryActivities', 'rehabDone', 'rehabPartial', 'rehabNotDone', ...(o.nutrition ? ['nutritionStatus', 'mealsPlanned', 'mealsDocumented', 'mealsOffMenu', 'mealsPendingAnalysis', 'mealsUnknownValues'] : []), ...(o.hydration ? ['waterMl'] : [])],
-        computed: ['trainingLoad (durée réelle × RPE ; null si une séance du jour n’a pas l’un des deux ; null avant la première séance)', 'readiness', 'readinessConfidence', ...(o.nutrition ? ['consumedKcal, consumedProteinG, consumedCarbsG, consumedFatG (somme des repas confirmés aux valeurs connues)', 'consumedComplete'] : [])],
+        computed: ['trainingLoad (durée réelle × RPE ; null si une séance du jour n’a pas l’un des deux ; null avant la première séance)', 'readiness', 'readinessConfidence', ...(o.results ? ['dayType (séances enregistrées et programme en vigueur à cette date)'] : []), ...(o.nutrition ? ['consumedKcal, consumedProteinG, consumedCarbsG, consumedFatG (somme des repas confirmés aux valeurs connues)', 'consumedComplete'] : [])],
         estimated: ['cyclePhase lorsque cyclePhaseSource = « estimated » (calendrier)', ...(o.nutrition ? ['valeurs nutritionnelles des mealsEstimated repas estimés par le coach'] : [])],
       },
-      note: 'Valeurs réalisées uniquement (jamais prévues). Champ absent = source non autorisée à l’export ; null = non renseigné ; 0 = valeur réellement nulle.' + (o.nutrition ? ` ${CROSS_NUTRITION_NOTE}` : '') + (o.hydration ? ` ${CROSS_WATER_NOTE}` : '') + ` ${CROSS_DAY_NOTE}`,
+      note: 'Valeurs réalisées uniquement (jamais prévues). Champ absent = source non autorisée à l’export ; null = non renseigné ; 0 = valeur réellement nulle.' + (o.results ? ` ${CROSS_TYPE_NOTE}` : '') + (o.nutrition ? ` ${CROSS_NUTRITION_NOTE}` : '') + (o.hydration ? ` ${CROSS_WATER_NOTE}` : '') + ` ${CROSS_DAY_NOTE}`,
     };
   }
   if (notes.length) out.exclusionNotes = notes;

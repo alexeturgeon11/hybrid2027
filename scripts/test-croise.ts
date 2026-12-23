@@ -24,7 +24,7 @@ const { parseAdjustment } = await import('../src/logic/adjust');
 const { mealsOn } = await import('../src/logic/nutrition');
 const { addSpontaneous, confirmDay, confirmMeal, draftFor, markNotEaten, saveLog } = await import('../src/logic/nutritionLog');
 const { addWater } = await import('../src/logic/intake');
-const { JOINT_COACH_NOTE, dayTypes } = await import('../src/logic/crossReport');
+const { JOINT_COACH_NOTE, dayType, dayTypes } = await import('../src/logic/crossReport');
 
 let failed = 0;
 const ok = (l: string, c: unknown, x = '') => { if (!c) failed++; console.log(`${c ? '✅' : '❌'} ${l} ${x}`); };
@@ -45,7 +45,7 @@ ok('Horloge du test', T === '2027-01-10');
 /* 1. Aucune donnée, sans programme ni menu */
 let r = calendar();
 ok('Sans aucune donnée : valide, 28 jours « non renseigné », aucun zéro inventé', !invalid(r.json) && r.json.schemaVersion === '1.12' && r.json.crossAnalysis.daily.length === 28 && r.json.crossAnalysis.daily.every((d: any) => d.nutritionStatus === 'notLogged' && d.consumedKcal === null && d.waterMl === null && d.trainingLoad === null && !d.consumedComplete), invalid(r.json));
-ok('Sans aucune donnée : pas de moyenne, pas de jour de repos supposé', r.json.crossAnalysis.dayTypes.training.days === 0 && r.json.crossAnalysis.dayTypes.rest.days === 0 && r.json.summaries.last28.metrics.consumedKcal.mean === null && r.json.comparison.every((w: any) => w.nutrition.avgKcal === null && w.hydration.avgMl === null) && !/\| Jour \| Séances/.test(r.md));
+ok('Sans aucune donnée : pas de moyenne, aucun repos supposé (28 jours indéterminés)', r.json.crossAnalysis.dayTypes.training.days === 0 && r.json.crossAnalysis.dayTypes.rest.days === 0 && r.json.crossAnalysis.dayTypes.undetermined.days === 28 && r.json.crossAnalysis.daily.every((d: any) => d.dayType === 'undetermined') && r.json.summaries.last28.metrics.consumedKcal.mean === null && r.json.comparison.every((w: any) => w.nutrition.avgKcal === null && w.hydration.avgMl === null) && !/\| Jour \| Séances/.test(r.md));
 
 /* 2. Sans programme ni menu : repas notés seuls */
 await addSpontaneous({ date: '2027-01-02', category: 'dinner', name: 'Repas fictif', values: { kcal: 700, proteinG: 35, carbsG: 80, fatG: 20, source: 'manual' } });
@@ -55,7 +55,7 @@ ok('Sans menu : exhaustivité inconnue (noReference), total présenté comme un 
 ok('Eau : zéro noté (0) distinct de non noté (null), moyenne sur les jours notés', day(r, '2027-01-03').waterMl === 0 && day(r, '2027-01-04').waterMl === null && r.json.summaries.last28.metrics.waterMl.mean === 750 && r.json.summaries.last28.metrics.waterMl.n === 2);
 
 /* 3. Programme, menu et semaine contrastée */
-const vp = validateProgram(j('examples/program-12-semaines.json')); await createProgramFromContent(vp.content!, 'import', 'Import fictif');
+const vp = validateProgram(j('examples/program-12-semaines.json')); await createProgramFromContent(vp.content!, 'import', 'Import fictif', { createdAt: '2027-01-03T15:00:00Z' }); // importé la veille du premier jour
 const menu = j('examples/exemple-menu-7-jours.json'); await applyNutritionImport(parseNutritionPlan(menu));
 const known = (d: string) => mealsOn(d).meals;
 await confirmDay('2027-01-04'); await confirmDay('2027-01-05'); await confirmDay('2027-01-06');
@@ -79,24 +79,54 @@ ok('Journée partielle où seul « pas mangé » est noté : apport inconnu (nul
 const week = r.json.nutrition.days.find((d: any) => d.date === '2027-01-04');
 ok('Mêmes valeurs que la section Nutrition ; rien de planifié compté comme consommé', day(r, '2027-01-04').consumedKcal === week.consumed.kcal.value && day(r, '2027-01-07').consumedKcal < r.json.nutrition.days.find((d: any) => d.date === '2027-01-07').planned.kcal.value);
 const dt = r.json.crossAnalysis.dayTypes; const kc = ['2027-01-04', '2027-01-05', '2027-01-06'].map((d) => day(r, d).consumedKcal);
-ok('Entraînement et repos : nombre de jours, moyenne seulement à partir de 3 observations', dt.training.days === 4 && dt.rest.days === 2 && dt.training.metrics.consumedKcal.n === 2 && dt.training.metrics.consumedKcal.mean === null && dt.training.metrics.waterMl.n === 3 && dt.training.metrics.waterMl.mean === 2266.7 && dt.rest.metrics.consumedKcal.n === 1);
+ok('Entraînement et repos : nombre de jours, moyenne seulement à partir de 3 observations', dt.training.days === 4 && dt.rest.days === 2 && dt.undetermined.days === 22 && dt.training.metrics.consumedKcal.n === 2 && dt.training.metrics.consumedKcal.mean === null && dt.training.metrics.waterMl.n === 3 && dt.training.metrics.waterMl.mean === 2266.7 && dt.rest.metrics.consumedKcal.n === 1);
 ok('Séance sans durée : charge inconnue, exclue de la moyenne, journée comptée', day(r, '2027-01-07').trainingLoad === null && day(r, '2027-01-07').sessionsRealized === 1 && dt.training.metrics.trainingLoad.n === 3);
 const cw = r.json.comparison[0]; const avg = Math.round((kc.reduce((a, b) => a + b, 0) / 3) * 10) / 10;
 ok('Comparaison et résumés : moyennes des 3 journées complètes seulement, avec leur nombre', cw.nutrition.completeDays === 3 && cw.nutrition.avgKcal === avg && cw.nutrition.daysWithEntries === 7 && r.json.summaries.last7.metrics.consumedKcal.mean === avg && r.json.summaries.last7.metrics.consumedKcal.n === 3, `(${avg} kcal)`);
 ok('Eau : la journée en cours n’abaisse pas la moyenne du résumé', r.json.summaries.last7.metrics.waterMl.n === 4 && r.json.summaries.last7.metrics.waterMl.mean === 2100);
 ok('Traçabilité : version du coach avec ses raisons, date d’importation du menu', r.json.programChanges.length === 1 && r.json.programChanges[0].changes[0].reason === 'Fatigue notée jeudi' && r.json.programChanges[0].date === T && !!r.json.nutrition.menus[0].importedAt && r.json.nutrition.menus[0].replacesVersion === null && /Volume réduit de 10 % — Fatigue notée jeudi/.test(r.md));
-ok('Markdown autonome : tableau croisé, minimum signalé, jours d’entraînement et de repos', /\| Jour \| Séances \| Charge/.test(r.md) && /\| 2027-01-07 \|.*partiel 1\/5 \| ≥ /.test(r.md) && /\| Mesure \| Entraînement \(4 j\) \| Repos \(2 j\)/.test(r.md) && /1 en attente/.test(r.md) && !/dans le fichier JSON \(/.test(r.md));
+ok('Markdown autonome : tableau croisé, minimum signalé, jours d’entraînement et de repos', /\| Jour \| Type de jour \| Séances \| Charge/.test(r.md) && /\| 2027-01-07 \|.*partiel 1\/5 \| ≥ /.test(r.md) && /\| Mesure \| Entraînement \(4 j\) \| Repos prévu \(2 j\)/.test(r.md) && /22 journée\(s\) indéterminée\(s\)/.test(r.md) && /\| 2027-01-06 \| repos prévu \| 0 \| 0 \|/.test(r.md) && /\| 2027-01-02 \| indéterminé \| — \| — \|/.test(r.md) && /1 en attente/.test(r.md) && !/dans le fichier JSON \(/.test(r.md));
 ok('Consigne au coach : analyse conjointe, pas de causalité, couverture, l’utilisatrice décide ; deux réponses distinctes', r.json.coachInstruction.includes(JOINT_COACH_NOTE) && /jamais une preuve de cause/.test(JOINT_COACH_NOTE) && r.json.expectedResponse.format === 'hybrid2027.adjustment' && r.json.expectedResponse.nutrition.format === 'hybrid2027.nutritionPlan' && /second bloc de code JSON distinct/.test(r.md));
 ok('Poids : exclu par défaut, absent des données croisées même coché', !('weeklyWeight' in r.json) && !/weight/i.test(JSON.stringify(program({ weeklyWeight: true }).json.crossAnalysis)));
 ok('Aucun score nutritionnel ni objectif calculé dans le croisement', !/score|adherence|deficit|surplus|target/i.test(JSON.stringify(Object.keys(day(r, '2027-01-04'))) + JSON.stringify(dt)));
+
+/* 3 bis. IN-06 : entraînement, repos prévu, activité indéterminée */
+{
+  const ver = getState().versions.filter((v) => v.programId === base.programId).sort((a, b) => a.version - b.version); const v1 = ver[0]; const saved = JSON.parse(JSON.stringify({ versions: getState().versions, logs: getState().logs, programs: getState().programs }));
+  const w1 = v1.content.phases[0].weeks[0].sessions.map((x) => x.date);
+  const type = (d: string) => dayType(d, T); const put = (store: any, ...x: any[]) => write([{ store, put: x }]); const del = (store: any, ...x: string[]) => write([{ store, del: x }]);
+  ok('Séances prévues lundi, mardi et jeudi : repos prévu mercredi et vendredi ; entraînement libre un jour de repos = entraînement', w1.join() === '2027-01-04,2027-01-05,2027-01-07' && type('2027-01-06') === 'plannedRest' && type('2027-01-08') === 'plannedRest' && type('2027-01-09') === 'training', w1.join());
+  ok('Journée en cours sans séance et jour avant le programme : indéterminés', type(T) === 'undetermined' && type('2027-01-03') === 'undetermined');
+  await del('logs', 'x-2027-01-07'); const missed = type('2027-01-07');
+  await put('logs', { ...extra('2027-01-07', undefined, 5), post: undefined, status: 'skipped' }); const skipped = type('2027-01-07'); await del('logs', 'x-2027-01-07');
+  ok('Séance prévue sans saisie, ou marquée sautée : indéterminé, jamais repos', missed === 'undetermined' && skipped === 'undetermined');
+  const before = program().json.crossAnalysis.dayTypes;
+  ok('Une journée indéterminée n’entre dans aucune des deux moyennes', before.training.days === 3 && before.rest.days === 2 && before.undetermined.days === 23 && before.training.metrics.wakeEnergy.n + before.rest.metrics.wakeEnergy.n === 4);
+  await put('logs', { ...extra('2027-01-06', undefined, 5), post: undefined, status: 'in_progress' }); const started = type('2027-01-06'); await del('logs', 'x-2027-01-06');
+  ok('Séance commencée mais non terminée un jour de repos prévu : indéterminé', started === 'undetermined');
+  await put('versions', { ...v1, createdAt: '2027-01-10T15:00:00Z' }); const late = [type('2027-01-06'), type('2027-01-08')];
+  ok('Programme importé après coup : le passé reste indéterminé', late.every((x) => x === 'undetermined'));
+  await put('versions', v1);
+  const c2 = JSON.parse(JSON.stringify(v1.content)); c2.phases[0].weeks[0].sessions[2].date = '2027-01-08'; const v = (at: string) => ({ ...ver[1], content: c2, createdAt: at });
+  await put('versions', v('2027-01-10T01:30:00Z')); const after = type('2027-01-08'); await put('versions', v('2027-01-08T15:00:00Z')); const same = type('2027-01-08');
+  ok('Séance déplacée : le programme en vigueur ce jour-là fait foi, en heure locale', after === 'plannedRest' && same === 'undetermined'); await put('versions', ver[1]);
+  const other = JSON.parse(JSON.stringify(v1.content)); other.id = 'autre'; other.phases[0].weeks[0].sessions[0].date = '2027-01-06';
+  await put('programs', { ...getState().programs[0], id: 'autre' }); await put('versions', { ...v1, id: 'autre@v1', programId: 'autre', content: other });
+  ok('Deux programmes en désaccord : indéterminé', type('2027-01-06') === 'undetermined' && type('2027-01-08') === 'plannedRest'); await del('versions', 'autre@v1'); await del('programs', 'autre');
+  const empty = JSON.parse(JSON.stringify(v1.content)); empty.phases[0].weeks[0].sessions = []; await put('versions', { ...v1, content: empty }); const e1 = type('2027-01-06');
+  const undated = JSON.parse(JSON.stringify(v1.content)); delete undated.phases[0].weeks[0].sessions[0].date; delete undated.phases[0].weeks[0].sessions[0].day; await put('versions', { ...v1, content: undated }); const e2 = type('2027-01-06');
+  ok('Semaine sans séance définie, ou séance sans jour : indéterminé', e1 === 'undetermined' && e2 === 'undetermined');
+  await put('versions', ...saved.versions); await put('logs', ...saved.logs);
+  const again = program().json; ok('Contrat 1.12 : bilan valide avec et sans les nouveaux champs (bilans de la rc.1 acceptés)', !invalid(again) && !invalid({ ...again, crossAnalysis: { ...again.crossAnalysis, daily: again.crossAnalysis.daily.map(({ dayType: _, ...d }: any) => d), dayTypes: { ...again.crossAnalysis.dayTypes, undetermined: undefined } } }) && again.crossAnalysis.dayTypes.rest.days === 2);
+}
 
 /* 4. Choix d'export respectés */
 const nn = program({ nutrition: false }); const nh = program({ hydration: false }); const nr = program({ results: false }); const nc = program({ crossData: false });
 const has = (x: any, re: RegExp) => re.test(JSON.stringify([x.json.crossAnalysis?.daily, x.json.crossAnalysis?.dayTypes, x.json.summaries, x.json.comparison]));
 ok('Nutrition décochée : absente partout (jours, moyennes, comparaison, Markdown, réponse attendue)', !invalid(nn.json) && !has(nn, /consumed|nutrition|meals/i) && !/kcal/.test(nn.md.replace(/^>.*$/gm, '')) && !nn.json.expectedResponse.nutrition && has(nn, /waterMl/));
 ok('Hydratation décochée : absente partout', !invalid(nh.json) && !has(nh, /waterMl|hydration/) && !/Eau \(ml/.test(nh.md) && has(nh, /consumedKcal/));
-ok('Résultats décochés : ni charge ni jours d’entraînement ; données croisées décochées : ni bloc ni tableau', !invalid(nr.json) && !('dayTypes' in nr.json.crossAnalysis) && !has(nr, /trainingLoad|sessionsRealized/) && !invalid(nc.json) && !('crossAnalysis' in nc.json) && !/Données croisées par jour/.test(nc.md));
-ok('dayTypes : null sans historique de séances', dayTypes([{ date: T }], T) === null);
+ok('Résultats décochés : ni charge ni jours d’entraînement ; données croisées décochées : ni bloc ni tableau', !invalid(nr.json) && !('dayTypes' in nr.json.crossAnalysis) && !has(nr, /trainingLoad|sessionsRealized|dayType/) && !invalid(nc.json) && !('crossAnalysis' in nc.json) && !/Données croisées par jour/.test(nc.md));
+ok('dayTypes : null sans historique de séances', dayTypes([{ date: T }]) === null);
 
 /* 5. Menu ajusté et menu à venir ; mauvais fichier au mauvais endroit */
 const v2 = JSON.parse(JSON.stringify(menu)); v2.plan.version = 2; v2.plan.days[6].meals[0].name = 'Déjeuner ajusté (fictif)'; await applyNutritionImport(parseNutritionPlan(v2), { strategy: 'replace' } as any);

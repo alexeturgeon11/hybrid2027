@@ -1,5 +1,19 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 00000000000000000. Type de jour, IN-06 (`1.2.8-rc.2`, 2026-12-23)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **35/35 étapes, 680/680 vérifications** |
+| **WebKit** | **35/35 étapes, 679/679 vérifications** |
+| `npm run typecheck`, contrats JSON | OK |
+| CI GitHub (Chromium) | *En cours au moment du commit* |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 20 |
+
+- `test-croise.ts` (34) : repos prévu, séance prévue sans saisie, sautée ou commencée, journée en cours, absence de programme, programme importé après coup, séance déplacée (heure locale), deux programmes en désaccord, semaine vide, séance sans jour ; journées indéterminées absentes des moyennes ; bilans de la `rc.1` toujours valides.
+- `e2e-v128.mjs` (15 ; 14 en WebKit, sans presse-papiers) : C15 vérifie les trois types de jour dans le bilan exporté depuis l'interface.
+- Contenu du bilan 1.11 toujours conservé ; base et sauvegarde inchangées.
+
 ## 0000000000000000. Bilan consolidé et coaching intégré (`1.2.8-rc.1`, 2026-12-23)
 
 | Environnement | Résultat |

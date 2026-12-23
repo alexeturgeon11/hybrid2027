@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.2.8-rc.2 — Entraînement, repos prévu ou activité indéterminée (IN-06)
+Revue favorable de ChatGPT le 2026-12-23, avec un ajustement demandé à IN-06. **Non publié.** Aucun écran ni saisie ajoutés.
+- **Un jour sans séance enregistrée n'est plus considéré comme un repos.** Le bilan distingue l'entraînement enregistré, le **repos prévu** au programme et l'activité **indéterminée**. Seuls les deux premiers sont comparés ; les journées indéterminées sont comptées à part.
+- Le repos est établi d'après le programme **tel qu'il existait ce jour-là** : un programme importé ou modifié après coup ne transforme pas le passé.
+- Rapport à copier : colonne « Type de jour » ; séances et charge d'une journée indéterminée affichées « — » au lieu de 0. Consigne au coach précisée.
+- **Contrat** : bilan toujours **1.12** (non publié), ajouts facultatifs `daily[].dayType` et `dayTypes.undetermined` ; les bilans de la `rc.1` restent valides. Base et sauvegarde inchangées.
+- Démo : le programme fictif est daté de son premier jour, pour que ses repos prévus soient reconnus.
+- Feuille de route : statuts de validation des versions précédentes vérifiés.
+- Tests : `test-croise.ts` (34 vérifications), `e2e-v128.mjs` (15).
+
 ## 1.2.8-rc.1 — Intelligence nutritionnelle et coaching intégré (V1.2.8)
 Mandat du 2026-12-23. Audit et choix IN-01 à IN-12 **à valider** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 undecies). **Non publié.** Aucun nouvel écran, onglet, score ni saisie.
 - **Données croisées par jour** : le tableau de 28 jours du bilan réunit maintenant séances, charge, sommeil, énergie, repas notés, énergie et macronutriments consommés, eau. Chaque journée est complète, partielle, sans menu ou non renseignée ; un total partiel est présenté comme un minimum et n'entre dans aucune moyenne.

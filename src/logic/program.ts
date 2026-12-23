@@ -72,8 +72,8 @@ export function statusOf(sessionId: string, programId?: string): SessionStatus {
 
 /* ------------------------------ Création / versions ------------------------------ */
 
-export async function createProgramFromContent(content: ProgramContent, source: VersionSource, reason: string, opts: { isDemo?: boolean } = {}): Promise<ProgramRecord> {
-  const now = new Date().toISOString();
+export async function createProgramFromContent(content: ProgramContent, source: VersionSource, reason: string, opts: { isDemo?: boolean; createdAt?: string } = {}): Promise<ProgramRecord> {
+  const now = opts.createdAt || new Date().toISOString();
   const rec: ProgramRecord = { id: content.id, name: content.name, createdAt: now, updatedAt: now, activeVersion: 1, isDemo: opts.isDemo };
   const ver: ProgramVersion = { id: `${content.id}@v1`, programId: content.id, version: 1, createdAt: now, source, reason, content };
   await write([{ store: 'programs', put: [rec] }, { store: 'versions', put: [ver] }]);

@@ -22,7 +22,7 @@
 | **1.2.3-rc.1** | **v9** | `foodLibrary` (bibliothèque personnelle) ; champs facultatifs `library`, `reusedFrom` sur les consommations ; sauvegarde 1.4 | aucune. Migration directe depuis v5 à v8 |
 | **1.2.6-rc.1** | **v10** | `hydrationLogs`, `supplements`, `supplementLogs` ; `settings.hydration` facultatif ; sauvegarde 1.5 | aucune. Migration directe depuis v1 à v9 |
 | **1.2.7-rc.1** | v10 (inchangée) | aucun store ; champs facultatifs `weekly` (bodycomp) et `settings.weighIn` ; sauvegarde 1.5 inchangée | aucune : les mesures existantes, sans `weekly`, deviennent les données historiques |
-| **1.2.8-rc.1** | v10 (inchangée) | aucun ; sauvegarde 1.5 inchangée. Seul le bilan exporté change (1.12) | aucune |
+| **1.2.8-rc.1** et **rc.2** | v10 (inchangée) | aucun ; sauvegarde 1.5 inchangée. Seul le bilan exporté change (1.12) | aucune |
 
 **Retour arrière depuis la 1.2.1** (limites). La base v7 ne s'ouvre ni avec la 1.1.5 (v5) ni avec la 1.2.0 (v6) : ces versions passent en mode mémoire sans rien écrire. Pour revenir à la 1.1.5 : sauvegarde depuis la 1.2.1, suppression des données du site (ou réinstallation), installation de la 1.1.5, restauration de la sauvegarde. La 1.1.5 restaure Training et Wellness et **ignore** menus et journal (sections inconnues) ; une sauvegarde 1.2 restaurée dans une 1.2.0 perd le journal. Ces données ne sont reprises qu'en revenant à la 1.2.1 avec la même sauvegarde.
 

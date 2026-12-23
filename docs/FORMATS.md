@@ -56,7 +56,7 @@ Contient : contexte et objectifs, semaine analysée, résumé chiffré, programm
 
 **Hydratation et suppléments (1.10, branche Nutrition).** Sections facultatives `hydration` et `supplements`. `totalMl` null = non renseigné, 0 = zéro réel ; une prise absente est « non confirmée ». Ni cible ni score d'adhérence. Détails : `SPECIFICATION-FORMATS.md` § 14 ter.
 
-**Données croisées (1.12, branche Nutrition).** `crossAnalysis.daily` relie Sport, Wellness, repas et eau par date ; `nutritionStatus` et `consumedComplete` donnent la couverture ; `dayTypes` compare jours d'entraînement et de repos. La consigne d'analyse conjointe est déjà incluse dans chaque bilan : rien à ajouter dans ChatGPT. Un menu ajusté se demande au format `hybrid2027.nutritionPlan`, dans un bloc distinct de l'ajustement. Détails : `SPECIFICATION-FORMATS.md` § 14 quinquies.
+**Données croisées (1.12, branche Nutrition).** `crossAnalysis.daily` relie Sport, Wellness, repas et eau par date ; `nutritionStatus` et `consumedComplete` donnent la couverture ; `dayType` distingue entraînement, repos prévu et activité indéterminée ; `dayTypes` compare les deux premiers seulement. La consigne d'analyse conjointe est déjà incluse dans chaque bilan : rien à ajouter dans ChatGPT. Un menu ajusté se demande au format `hybrid2027.nutritionPlan`, dans un bloc distinct de l'ajustement. Détails : `SPECIFICATION-FORMATS.md` § 14 quinquies.
 
 **Poids hebdomadaire (1.11, branche Nutrition).** Section facultative `weeklyWeight` (dates et poids), décochée par défaut. Détails : `SPECIFICATION-FORMATS.md` § 14 quater. Consigne au coach, déjà incluse dans tout bilan qui contient un poids :
 
