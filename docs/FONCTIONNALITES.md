@@ -1,4 +1,4 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.8-rc.2` ; production : V1.1.7)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.8-rc.3` ; production : V1.1.7)
 
 ### Bilan consolidé et coaching intégré (`1.2.8-rc.2`, même branche, non publié)
 - Bilan **1.12** : tableau de 28 jours qui relie séances, charge, sommeil, énergie, repas notés, apports et eau, dans le JSON **et** dans le rapport à copier.
@@ -154,7 +154,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Export Markdown + JSON versionné, choix des sections, sections sensibles désactivées par défaut, Copier / Télécharger MD / Télécharger JSON / Partager (feuille de partage iOS)
 - Instruction au coach intégrée + format de réponse attendu
 - **Sans programme d’entraînement** (branche Nutrition, bilan 1.9) : bilan de la semaine civile (lundi → dimanche) avec entraînements libres, Wellness et Nutrition ; aucune adhérence ni séance prescrite ; état de chaque module (données présentes, aucune donnée, exclu). Raccourci depuis Nutrition › Journal « Envoyer ma semaine au coach IA ».
-- Import d’ajustement : validation, comparatif actuel / proposé, ajouts, suppressions, charges, volumes, raisons, protection des séances réalisées, confirmation obligatoire
+- Import d’ajustement : validation, comparatif actuel / proposé, ajouts, suppressions, charges, volumes, raisons, protection des séances réalisées, confirmation obligatoire. *Branche Nutrition (`1.2.8-rc.3`)* : raisons appliquées et ignorées séparées, séances protégées nommées avec leur état, explication quand rien n'est applicable, « Annuler le démarrage » d'une séance ouverte sans saisie, changements de titre, de note et de semaine allégée détectés
 
 **PWA**
 - Installable depuis Safari (manifeste, icônes, plein écran), hors ligne via service worker (en HTTPS)

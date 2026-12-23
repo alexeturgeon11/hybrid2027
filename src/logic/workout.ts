@@ -1,7 +1,7 @@
 import type { Exercise, ExerciseResult, PlannedSet, Session, SessionLog, SetResult } from '../types';
-import { getState, put } from '../db';
+import { getState, put, write } from '../db';
 import { todayISO, uid } from './dates';
-import { findSession, sessionDate } from './program';
+import { findSession, sameContent, sessionDate } from './program';
 import type { ProgramVersion } from '../types';
 
 export const normName = (n: string) => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -79,6 +79,28 @@ export function startLog(version: ProgramVersion, sessionId: string): SessionLog
     blocks: snapshot.blocks.map((b) => ({ blockId: b.id })),
     startedAt: now, updatedAt: now,
   };
+}
+
+/**
+ * Séance seulement ouverte : commencée, puis quittée sans aucune saisie. Ce n'est pas un historique.
+ * Au moindre doute (check-in rempli, série cochée ou modifiée, note, score, symptôme lié…), la réponse est non et la séance reste protégée.
+ */
+export function isEmptyStart(log: SessionLog): boolean {
+  if (log.kind === 'extra' || log.status !== 'in_progress' || log.post || log.finishedAt || log.stopwatch) return false;
+  if (log.checkin && !log.checkin.skipped) return false;
+  if (log.blocks.some((b) => Object.keys(b).some((k) => k !== 'blockId' && (b as any)[k] !== undefined && (b as any)[k] !== ''))) return false;
+  if (getState().symptomObservations.some((o) => o.sessionLogId === log.id)) return false;
+  const planned = log.plannedSnapshot.blocks.flatMap((b) => b.exercises);
+  if (planned.length !== log.exercises.length) return false;
+  return log.exercises.every((e, i) => { const fresh = buildExerciseResult(planned[i], log.id); delete (fresh as any).prefillFrom; return sameContent(fresh, e); });
+}
+
+/** Annule un démarrage sans saisie, à la demande de l'utilisatrice. Vérifié de nouveau au moment d'écrire ; un enregistrement réel n'est jamais supprimé. */
+export async function cancelEmptyStarts(logIds: string[]): Promise<boolean> {
+  const logs = getState().logs.filter((l) => logIds.includes(l.id));
+  if (!logs.length || logs.length !== logIds.length || !logs.every(isEmptyStart)) return false;
+  await write([{ store: 'logs', del: logIds }]);
+  return true;
 }
 
 export async function saveLog(log: SessionLog) {

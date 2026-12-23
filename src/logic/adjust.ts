@@ -3,7 +3,9 @@
  * + calcul du comparatif version actuelle / version proposée.
  */
 import type { ChangeReason, Exercise, ProgramContent, Session, Week } from '../types';
-import { allWeeks, cloneContent, lockedSessionIds, findSession } from './program';
+import { allWeeks, cloneContent, lockedSessionIds, findSession, protectLocked, sameContent } from './program';
+import { isEmptyStart } from './workout';
+import { getState } from '../db';
 import { newCtx, normalizeWeek, validateProgram } from './importProgram';
 import { mondayOf } from './dates';
 
@@ -64,6 +66,8 @@ export function parseAdjustment(data: any, current: ProgramContent, currentVersi
       const i = ph.weeks.findIndex((x) => x.number === n);
       if (i >= 0) {
         if (!raw.id) w.id = ph.weeks[i].id; // conserve l'id stable de la semaine
+        // Ajustement partiel : une métadonnée absente de la réponse est conservée (null, '' ou false l'efface)
+        for (const k of ['label', 'notes', 'isDeload'] as const) if (raw[k] === undefined && ph.weeks[i][k] !== undefined) (w as any)[k] = ph.weeks[i][k];
         ph.weeks[i] = w; placed = true; break;
       }
     }
@@ -104,7 +108,7 @@ export interface SessionDiff {
   exAdded: string[]; exRemoved: string[];
   loadChanges: ExerciseChange[]; volumeChanges: ExerciseChange[]; other: string[];
 }
-export interface WeekDiff { number: number; status: 'new' | 'removed' | 'changed' | 'unchanged'; sessions: SessionDiff[] }
+export interface WeekDiff { number: number; status: 'new' | 'removed' | 'changed' | 'unchanged'; sessions: SessionDiff[]; meta: string[] }
 export interface ProgramDiff { weeks: WeekDiff[]; programChanges: string[]; totals: { added: number; removed: number; loads: number; volumes: number; sessionsChanged: number } }
 
 const exKey = (e: Exercise) => e.id;
@@ -133,7 +137,7 @@ function diffSession(a: Session | undefined, b: Session | undefined, locked: Set
   const d: SessionDiff = { id: base.id, name: base.name, date: base.date, status: 'unchanged', exAdded: [], exRemoved: [], loadChanges: [], volumeChanges: [], other: [] };
   if (!a) { d.status = 'added'; d.exAdded = exercises(b!).map((e) => e.name); return d; }
   if (!b) { d.status = locked.has(a.id) ? 'locked' : 'removed'; d.exRemoved = exercises(a).map((e) => e.name); return d; }
-  if (JSON.stringify(a) === JSON.stringify(b)) return d;
+  if (sameContent(a, b)) return d;
   if (locked.has(a.id)) { d.status = 'locked'; return d; }
   d.status = 'changed';
   const ea = new Map(exercises(a).map((e) => [exKey(e), e]));
@@ -155,6 +159,17 @@ function diffSession(a: Session | undefined, b: Session | undefined, locked: Set
   return d;
 }
 
+/** Différences propres à la semaine, hors séances. */
+function weekMeta(a: Week, b: Week): string[] {
+  const t = (x?: string) => (x ? `« ${x} »` : 'aucun');
+  const out: string[] = [];
+  if ((a.label || '') !== (b.label || '')) out.push(`Titre : ${t(a.label)} → ${t(b.label)}`);
+  if (!!a.isDeload !== !!b.isDeload) out.push(b.isDeload ? 'Devient une semaine de récupération' : 'N’est plus une semaine de récupération');
+  if ((a.notes || '') !== (b.notes || '')) out.push(b.notes ? `Note : « ${b.notes} »` : 'Note retirée');
+  if (a.id !== b.id) out.push(`Identifiant : ${a.id} → ${b.id}`);
+  return out;
+}
+
 export function diffPrograms(cur: ProgramContent, next: ProgramContent, programId: string): ProgramDiff {
   const locked = lockedSessionIds(programId);
   const wa = new Map(allWeeks(cur).map((w) => [w.number, w as Week]));
@@ -163,11 +178,12 @@ export function diffPrograms(cur: ProgramContent, next: ProgramContent, programI
   const weeks: WeekDiff[] = [];
   for (const n of numbers) {
     const a = wa.get(n), b = wb.get(n);
-    if (!a) { weeks.push({ number: n, status: 'new', sessions: b!.sessions.map((s) => diffSession(undefined, s, locked)) }); continue; }
-    if (!b) { weeks.push({ number: n, status: 'removed', sessions: a.sessions.map((s) => diffSession(s, undefined, locked)) }); continue; }
+    if (!a) { weeks.push({ number: n, status: 'new', meta: [], sessions: b!.sessions.map((s) => diffSession(undefined, s, locked)) }); continue; }
+    if (!b) { weeks.push({ number: n, status: 'removed', meta: [], sessions: a.sessions.map((s) => diffSession(s, undefined, locked)) }); continue; }
     const ids = Array.from(new Set([...a.sessions.map((s) => s.id), ...b.sessions.map((s) => s.id)]));
     const sessions = ids.map((id) => diffSession(a.sessions.find((s) => s.id === id), b.sessions.find((s) => s.id === id), locked));
-    weeks.push({ number: n, status: sessions.every((s) => s.status === 'unchanged') ? 'unchanged' : 'changed', sessions });
+    const meta = weekMeta(a, b);
+    weeks.push({ number: n, status: !meta.length && sessions.every((s) => s.status === 'unchanged') ? 'unchanged' : 'changed', sessions, meta });
   }
   const programChanges: string[] = [];
   if (cur.name !== next.name) programChanges.push(`Nom : ${cur.name} → ${next.name}`);
@@ -175,6 +191,8 @@ export function diffPrograms(cur: ProgramContent, next: ProgramContent, programI
   if ((cur.generalInstructions || '') !== (next.generalInstructions || '')) programChanges.push('Instructions générales modifiées');
   if (JSON.stringify(cur.progressionCriteria || []) !== JSON.stringify(next.progressionCriteria || [])) programChanges.push('Critères de progression modifiés');
   if (cur.startDate !== next.startDate) programChanges.push(`Date de début : ${cur.startDate} → ${next.startDate}`);
+  if (!sameContent(cur.deloadWeeks || [], next.deloadWeeks || [])) programChanges.push(`Semaines de récupération : ${(cur.deloadWeeks || []).join(', ') || 'aucune'} → ${(next.deloadWeeks || []).join(', ') || 'aucune'}`);
+  if (!programChanges.length && weeks.every((w) => w.status === 'unchanged') && !sameContent(cur, next)) programChanges.push('Autres détails du programme modifiés (phases, dates…)');
   const all = weeks.flatMap((w) => w.sessions);
   return {
     weeks, programChanges,
@@ -186,6 +204,64 @@ export function diffPrograms(cur: ProgramContent, next: ProgramContent, programI
       sessionsChanged: all.filter((s) => ['added', 'removed', 'changed'].includes(s.status)).length,
     },
   };
+}
+
+/* ------------------------------ Ce qui sera vraiment appliqué (BUG-ADJUST-001) ------------------------------ */
+
+export type ProtectedState = 'done' | 'skipped' | 'started' | 'emptyStart';
+/** Séance que l'ajustement voulait changer, mais qui a déjà un enregistrement : la version actuelle est gardée. */
+export interface IgnoredSession { id: string; name: string; date?: string; state: ProtectedState; logIds: string[] }
+/** applied = effet réel ; ignored = vise une séance protégée ; none = la cible ne change pas ; unlinked = cible absente ou inconnue. */
+export type ReasonEffect = 'applied' | 'ignored' | 'none' | 'unlinked';
+export interface AdjustmentReview {
+  proposed: ProgramContent; diff: ProgramDiff; ignored: IgnoredSession[];
+  reasons: (ChangeReason & { effect: ReasonEffect })[];
+  /** false : aucune différence ne resterait à enregistrer. */
+  applicable: boolean;
+}
+
+function protectedState(sessionId: string, programId: string): Pick<IgnoredSession, 'state' | 'logIds'> {
+  const logs = getState().logs.filter((l) => l.programId === programId && l.sessionId === sessionId);
+  const state: ProtectedState = logs.some((l) => l.status === 'completed' || l.status === 'modified') ? 'done'
+    : logs.some((l) => l.status === 'skipped') ? 'skipped' : logs.length && logs.every(isEmptyStart) ? 'emptyStart' : 'started';
+  return { state, logIds: logs.map((l) => l.id) };
+}
+
+/** Applique la protection de l'historique, puis compare : l'écran, les raisons et la version créée reposent sur le même résultat. */
+export function reviewAdjustment(current: ProgramContent, res: Pick<AdjustmentParse, 'changes'> & { proposed: ProgramContent }, programId: string): AdjustmentReview {
+  const proposed = cloneContent(res.proposed);
+  const ignored = protectLocked(current, proposed, programId).map((id) => { const s = findSession(current, id)!.session; return { id, name: s.name, date: s.date, ...protectedState(id, programId) }; });
+  const diff = diffPrograms(current, proposed, programId);
+  const applicable = diff.programChanges.length > 0 || diff.weeks.some((w) => w.status !== 'unchanged');
+
+  // Cibles possibles, y compris celles qui n'existent que dans la réponse du coach : séance, bloc, exercice, semaine
+  const owner = new Map<string, Set<string>>(); const weekOf = new Map<string, number>();
+  for (const c of [current, res.proposed]) for (const w of allWeeks(c)) {
+    weekOf.set(w.id, w.number);
+    for (const s of w.sessions) for (const id of [s.id, ...s.blocks.flatMap((b) => [b.id, ...b.exercises.map((e) => e.id)])]) owner.set(id, new Set([...(owner.get(id) || []), s.id]));
+  }
+  const isIgnored = new Set(ignored.map((x) => x.id));
+  const sessions = new Map(diff.weeks.flatMap((w) => w.sessions).map((s) => [s.id, s.status]));
+  const exercise = (c: ProgramContent, id: string) => allWeeks(c).flatMap((w) => w.sessions).flatMap(exercises).find((e) => e.id === id);
+  const effectOf = (id: string): ReasonEffect => {
+    if (owner.has(id)) {
+      const ids = [...owner.get(id)!];
+      const a = exercise(current, id), b = exercise(proposed, id);
+      if (ids.some((x) => !isIgnored.has(x) && ['added', 'removed', 'changed'].includes(sessions.get(x) || '')) && !(a && b && sameContent(a, b))) return 'applied';
+      return ids.some((x) => isIgnored.has(x)) ? 'ignored' : 'none';
+    }
+    const w = diff.weeks.find((x) => x.number === weekOf.get(id))!;
+    if (w.status !== 'unchanged') return 'applied';
+    return allWeeks(res.proposed).find((x) => x.number === w.number)?.sessions.some((s) => isIgnored.has(s.id)) ? 'ignored' : 'none';
+  };
+  const reasons = res.changes.map((c) => {
+    const t = (c.target || '').trim();
+    const ids = owner.has(t) || weekOf.has(t) ? [t] : t.split(/[^\w-]+/).filter((x) => owner.has(x) || weekOf.has(x));
+    const all = ids.map(effectOf);
+    const effect: ReasonEffect = !all.length ? 'unlinked' : (['applied', 'ignored', 'none'] as const).find((e) => all.includes(e))!;
+    return { ...c, effect };
+  });
+  return { proposed, diff, ignored, reasons, applicable };
 }
 
 export { findSession };

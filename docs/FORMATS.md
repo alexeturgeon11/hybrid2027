@@ -88,7 +88,7 @@ Dans mes bilans HYBRID 2027 (format 1.6), « additionalSessions » liste les ent
 ```
 - Chaque semaine fournie **remplace entièrement** la semaine de même `number` (ou est ajoutée si elle n’existe pas ; `phaseId` facultatif pour la placer).
 - Avant l’application, l’app affiche : programmation actuelle et programmation proposée côte à côte, exercices ajoutés et supprimés, charges et volumes modifiés, raisons (`changes`), avertissements (version de base différente, `programId` différent, identifiants manquants).
-- Les séances déjà enregistrées sont protégées et ne sont jamais modifiées.
+- Les séances déjà enregistrées sont protégées et ne sont jamais modifiées ; l’app les nomme et sépare les raisons ignorées. Une séance de remplacement doit avoir un nouvel `id`.
 - Un programme complet (`hybrid2027.program`) est aussi accepté comme ajustement.
 
 ---

@@ -108,6 +108,14 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
+## 21. Programmation ajustée (`1.2.8-rc.3`, BUG-ADJUST-001), environ 5 minutes
+Dans l'aperçu, avec la démo. Reprenez la réponse de ChatGPT qui était bloquée.
+- [ ] **Coaching › Importer ma programmation ajustée** : collez la réponse. Si le bouton est gris, le message au-dessus nomme la cause et la séance de jeudi apparaît dans « Séances protégées ». **Notez l'état affiché** (« commencée, sans aucune saisie » ou « marquée sautée ») : il confirme la cause.
+- [ ] Si « Annuler le démarrage » est offert : touchez-le et confirmez. Le bouton « Accepter et créer la version 2 » devient actif.
+- [ ] Acceptez : la version 2 est créée. Fermez et rouvrez : jeudi est la récupération active de 30 min, lundi et mardi n'ont pas changé.
+- [ ] Importez de nouveau la même réponse : « identique à la version actuelle ».
+- [ ] Choix AJ-01 à AJ-05 relus (`DECISIONS-FONCTIONNELLES.md` § 3 duodecies).
+
 ## 20. Bilan consolidé (`1.2.8-rc.2`), environ 8 minutes
 Dans l'aperçu, avec la démo (⚙︎ › Charger la démo) : l'aperçu ne partage pas les données de votre app.
 - [ ] **Nutrition › Journal** : confirmez tous les repas d'une journée passée, puis un seul repas d'une autre. Ajoutez de l'eau à l'une des deux.

@@ -89,6 +89,12 @@ export function lockedSessionIds(programId: string): Set<string> {
   return new Set(getState().logs.filter((l) => l.programId === programId).map((l) => l.sessionId));
 }
 
+/** Même contenu, quel que soit l'ordre des champs (un champ absent équivaut à undefined). */
+export function sameContent(a: unknown, b: unknown): boolean {
+  const canon = (x: any): any => (Array.isArray(x) ? x.map(canon) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).filter((k) => x[k] !== undefined).sort().map((k) => [k, canon(x[k])])) : x);
+  return JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+}
+
 /**
  * Applique le verrouillage : toute séance verrouillée de la nouvelle version est
  * remplacée par sa définition dans la version actuelle. Renvoie les séances protégées.
@@ -100,7 +106,7 @@ export function protectLocked(prev: ProgramContent, next: ProgramContent, progra
     w.sessions = w.sessions.map((s) => {
       if (!locked.has(s.id)) return s;
       const old = findSession(prev, s.id)?.session;
-      if (old && JSON.stringify(old) !== JSON.stringify(s)) { protectedIds.push(s.id); return old; }
+      if (old && !sameContent(old, s)) { protectedIds.push(s.id); return old; }
       return s;
     });
     // Séances verrouillées supprimées par la nouvelle version : on les réintègre

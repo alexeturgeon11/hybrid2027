@@ -3,14 +3,15 @@ import { Banner, FilePick, Icon, TopBar, confirmDialog, toast, useData } from '.
 import { back, resetTo } from '../nav';
 import { getState, put } from '../db';
 import { formatDayShort } from '../logic/dates';
-import { activeContent, activeProgram, addVersion, cloneContent, findSession, protectLocked } from '../logic/program';
+import { activeContent, activeProgram, addVersion, findSession } from '../logic/program';
 import { calendarWeekMetrics, previousCalendarWeeks, previousWeeks, weekMetrics } from '../logic/review';
 import { computeIndicator } from '../logic/recovery';
 import { buildMarkdown, buildReportJSON, copyText, DEFAULT_EXPORT, downloadText, EXPORT_LABELS, ExportOptions, PROGRAM_ONLY_OPTIONS, shareReport } from '../logic/export';
 import { historicalMeasures } from '../logic/weight';
 import { parseJSONText } from '../logic/importProgram';
-import { diffPrograms, parseAdjustment } from '../logic/adjust';
-import type { AdjustmentParse } from '../logic/adjust';
+import { parseAdjustment, reviewAdjustment } from '../logic/adjust';
+import type { AdjustmentParse, ProtectedState, ReasonEffect } from '../logic/adjust';
+import { cancelEmptyStarts } from '../logic/workout';
 import { ensureCalendarReview, ensureReview } from './Coaching';
 import { exerciseSummary, resetProgramSpace } from './Program';
 import { formatShort, todayISO } from '../logic/dates';
@@ -92,6 +93,14 @@ export function ExportScreen({ weekNumber, weekStart }: { weekNumber: number; we
 
 /* ------------------------------ Import ajustement ------------------------------ */
 
+const STATE_TXT: Record<ProtectedState, string> = { done: 'déjà réalisée', skipped: 'marquée sautée', started: 'commencée ; des données peuvent y avoir été saisies', emptyStart: 'commencée, sans aucune saisie' };
+const REASON_GROUPS: { k: ReasonEffect; title: string; note?: string }[] = [
+  { k: 'applied', title: 'Raisons des modifications' },
+  { k: 'unlinked', title: 'Autres remarques du coach', note: 'Non reliées à une séance précise : vérifiez-les dans le comparatif.' },
+  { k: 'ignored', title: 'Modifications ignorées', note: 'Elles visent une séance protégée. Rien ne changera pour elle.' },
+  { k: 'none', title: 'Sans changement', note: 'Ces éléments restent comme dans la version actuelle.' },
+];
+
 export function ImportAdjustScreen() {
   useData();
   const prog = activeProgram();
@@ -108,22 +117,28 @@ export function ImportAdjustScreen() {
     if (p.error) { setErr(p.error); return; }
     setRes(parseAdjustment(p.data, ver.content, ver.version));
   };
-  const proposed = res?.proposed ? cloneContent(res.proposed) : null;
-  const protectedIds = proposed ? protectLocked(ver.content, proposed, prog.id) : [];
-  const diff = proposed ? diffPrograms(ver.content, proposed, prog.id) : null;
+  const review = res?.proposed ? reviewAdjustment(ver.content, { proposed: res.proposed, changes: res.changes }, prog.id) : null;
+  const proposed = review?.proposed ?? null; const diff = review?.diff ?? null; const ignored = review?.ignored ?? [];
+  const emptyStarts = ignored.filter((s) => s.state === 'emptyStart');
   const changedWeeks = diff?.weeks.filter((w) => w.status !== 'unchanged') || [];
 
   const apply = async () => {
-    if (!proposed || !res) return;
+    if (!review?.applicable || !proposed || !res) return;
     const ok = await confirmDialog('Appliquer les modifications ?', `Une nouvelle version (v${ver.version + 1}) sera créée. La version actuelle reste consultable dans l’historique. Les séances déjà réalisées ne sont jamais modifiées.`, { ok: 'Appliquer' });
     if (!ok) return;
     setBusy(true);
     try {
-      await addVersion(prog.id, proposed, 'coach_adjustment', res.summary || 'Ajustement du coach IA', res.changes);
+      await addVersion(prog.id, proposed, 'coach_adjustment', `${res.summary || 'Ajustement du coach IA'}${ignored.length ? ` (${ignored.length} séance(s) protégée(s) : modification ignorée)` : ''}`, review.reasons.filter((c) => c.effect === 'applied' || c.effect === 'unlinked').map(({ effect: _, ...c }) => c));
       toast(`Version ${ver.version + 1} appliquée`);
       resetProgramSpace(); resetTo('program'); // V1.2.1 : nouvelle version → Planification
     } catch (e: any) { toast(`Erreur : ${e.message}`); }
     setBusy(false);
+  };
+
+  const release = async (s: (typeof ignored)[number]) => {
+    const ok = await confirmDialog('Annuler le démarrage ?', `« ${s.name} » a été ouverte, mais rien n’y a été saisi. Elle redeviendra « à venir » et pourra être ajustée. Aucune séance réalisée n’est touchée.`, { ok: 'Annuler le démarrage' });
+    if (!ok) return;
+    try { toast(await cancelEmptyStarts(s.logIds) ? 'Séance de nouveau à venir' : 'Cette séance contient des données : elle reste protégée'); } catch (e: any) { toast(`Erreur : ${e.message}`); }
   };
 
   return (
@@ -152,13 +167,13 @@ export function ImportAdjustScreen() {
                 <div className="stat"><div className="v diff-mod">{diff.totals.volumes}</div><div className="l">Volumes modifiés</div></div>
               </div>
               {diff.programChanges.length > 0 && <ul className="small mt12" style={{ paddingLeft: 18, margin: '12px 0 0' }}>{diff.programChanges.map((x) => <li key={x}>{x}</li>)}</ul>}
-              {protectedIds.length > 0 && <div className="mt12"><Banner>{protectedIds.length} séance(s) déjà réalisée(s) ou commencée(s) sont protégées : les modifications proposées pour elles sont ignorées.</Banner></div>}
-              {changedWeeks.length === 0 && <p className="small muted mt12">Aucune différence avec la version actuelle.</p>}
+              {changedWeeks.length === 0 && diff.programChanges.length === 0 && <p className="small muted mt12">{ignored.length ? 'Aucune modification ne peut être appliquée.' : 'Aucune différence avec la version actuelle.'}</p>}
             </div>
           )}
           {changedWeeks.map((w) => (
             <div key={w.number} className="card">
               <div className="row between"><h3>Semaine {w.number}</h3><span className="chip">{w.status === 'new' ? 'nouvelle' : 'modifiée'}</span></div>
+              {w.meta.length > 0 && <ul className="small mt8" data-week-meta style={{ paddingLeft: 18, margin: '8px 0 0' }}>{w.meta.map((x) => <li key={x}>{x}</li>)}</ul>}
               {w.sessions.filter((s) => s.status !== 'unchanged').map((s) => {
                 const cur = findSession(ver.content, s.id)?.session;
                 const nxt = proposed ? findSession(proposed, s.id)?.session : undefined;
@@ -184,13 +199,32 @@ export function ImportAdjustScreen() {
               })}
             </div>
           ))}
-          {res.changes.length > 0 && (
-            <div className="card">
-              <h3>Raisons des modifications</h3>
-              {res.changes.map((c, i) => <div key={i} className="list-item" style={{ display: 'block' }}><div className="bold small">{c.change}</div>{c.reason && <div className="small muted">{c.reason}</div>}</div>)}
+          {review && REASON_GROUPS.map((g) => ({ ...g, list: review.reasons.filter((c) => c.effect === g.k) })).filter((g) => g.list.length).map((g) => (
+            <div key={g.k} className="card" data-reasons={g.k}>
+              <h3>{g.title}</h3>
+              {g.note && <p className="xs muted mt8">{g.note}</p>}
+              {g.list.map((c, i) => <div key={i} className="list-item" style={{ display: 'block' }}><div className="bold small">{c.change}</div>{c.reason && <div className="small muted">{c.reason}</div>}</div>)}
+            </div>
+          ))}
+          {res.ok && review && ignored.length > 0 && (
+            <div className="card" data-protected>
+              <h3>Séances protégées</h3>
+              <p className="small muted mt8">L’ajustement propose de les changer, mais elles ont déjà un enregistrement. Elles restent telles quelles.</p>
+              {ignored.map((s) => (
+                <div key={s.id} className="list-item" style={{ display: 'block' }} data-protected-session={s.id}>
+                  <div className="bold small">{s.name}{s.date ? ` · ${formatDayShort(s.date)}` : ''}</div>
+                  <div className="small muted">{STATE_TXT[s.state]}</div>
+                  {s.state === 'emptyStart' && <button className="btn sm mt8" onClick={() => release(s)}>Annuler le démarrage</button>}
+                </div>
+              ))}
             </div>
           )}
-          {res.ok && diff && <button className="btn primary block" disabled={busy || (changedWeeks.length === 0 && diff.programChanges.length === 0)} onClick={apply}><Icon name="check" /> Accepter et créer la version {ver.version + 1}</button>}
+          {res.ok && review && !review.applicable && (
+            <div id="adjust-blocked" role="status" data-adjust-blocked><Banner kind="warn"><b>Rien à appliquer.</b> {!ignored.length ? 'Cet ajustement est identique à la version actuelle du programme.'
+              : emptyStarts.length ? 'Cet ajustement ne change que des séances protégées. Pour ajuster une séance ouverte sans saisie, touchez « Annuler le démarrage » ci-dessus.'
+                : 'Cet ajustement ne change que des séances protégées. Pour prévoir autre chose, demandez à votre coach une nouvelle séance, avec un nouvel identifiant.'}</Banner></div>
+          )}
+          {res.ok && review && <button className="btn primary block" disabled={busy || !review.applicable} aria-describedby={review.applicable ? undefined : 'adjust-blocked'} onClick={apply}><Icon name="check" /> Accepter et créer la version {ver.version + 1}</button>}
           {res.ok && <button className="btn ghost block" onClick={() => { setRes(null); setText(''); }}>Rejeter</button>}
         </div>
       )}

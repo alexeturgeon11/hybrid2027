@@ -420,6 +420,31 @@ Revue de ChatGPT du 2026-12-23, transmise par l'utilisatrice : **favorable** ; a
 - **Conséquence** : sans programme, il n'y a pas de comparaison entre entraînement et repos, seulement la moyenne des jours d'entraînement. C'est voulu.
 - **Inchangés** : `sessionsRealized` et `trainingLoad` valent toujours 0 quand rien n'est enregistré, comme depuis le bilan 1.5 ; la note du bilan précise que ce n'est pas une preuve de repos. La charge récente de la Readiness, les cumuls et les Tendances additionnent les séances enregistrées et suivent cette même convention (`READINESS-CORRECTION-1.1.md`). La fréquence de réhabilitation « Jours de repos » se fonde sur le programme : elle planifie, elle ne compare pas.
 
+## 3 duodecies. BUG-ADJUST-001 : programmation ajustée impossible à appliquer (`1.2.8-rc.3`)
+
+Mandat du 2026-12-23, après la validation manuelle de la `1.2.8-rc.2` sur iPhone.
+
+**Cause racine.** `startWorkout` (`Today.tsx`) enregistre une séance « en cours » dès que l'on touche « Commencer » ou « Commencer plus tôt ». `protectLocked` (`program.ts`) protège toute séance qui a un enregistrement, même vide. La proposition pour `w3-thu` était donc remplacée par la séance actuelle, le comparatif ne trouvait plus de différence et le bouton était désactivé, alors que toutes les raisons du coach restaient affichées.
+
+| Piste | Constat |
+|---|---|
+| JSON du coach | Hors de cause : accepté et applicable quand `w3-thu` n'a aucun enregistrement |
+| Comparaison | Correcte pour les séances ; **second défaut** : titre, note et semaine allégée n'étaient pas comparés |
+| Statut de la séance | **Déclencheur** : une séance seulement ouverte compte comme commencée |
+| Protection | Conforme à sa règle, mais **silencieuse** et sans issue |
+
+La cause est **déduite** : le blocage est reproduit à l'identique avec les données fictives, mais l'état exact de la séance sur l'iPhone n'a pas été observé. Une séance marquée « sautée » produit le même symptôme ; l'écran indique maintenant lequel des deux cas s'applique.
+
+| N° | Choix | À valider |
+|---|---|---|
+| AJ-01 | La règle de protection ne change pas : toute séance avec un enregistrement est protégée, y compris une séance ouverte sans saisie, tant que l'utilisatrice ne décide pas autrement. | Oui |
+| AJ-02 | « Annuler le démarrage » : offert seulement pour une séance ouverte **sans aucune saisie**, avec confirmation. Vérifié de nouveau au moment d'écrire. Au moindre doute, la séance reste protégée. | Oui |
+| AJ-03 | Une séance **sautée** reste protégée. Pour prévoir autre chose ce jour-là, le coach propose une séance avec un nouvel identifiant. | Oui |
+| AJ-04 | Raisons classées : appliquées, autres remarques, ignorées, sans changement. Seules les raisons appliquées et les remarques non reliées à une séance sont conservées avec la version ; le motif de la version compte les séances protégées ignorées. | Oui |
+| AJ-05 | Titre, note ou semaine allégée absents de la réponse : valeur actuelle conservée. Pour effacer : `null`, `""` ou `false`. | Oui |
+
+**Limites.** Le classement des raisons dépend de `changes[].target` : une cible absente ou inconnue va dans « Autres remarques ». Si une raison vise une séance partiellement changée, elle est dite appliquée même si le coach y décrit un détail qu'il n'a pas mis dans le JSON. Une séance ouverte sans saisie peut rester protégée si une autre séance a, depuis, changé les valeurs proposées par défaut : prudence voulue.
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -458,3 +483,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-23 | **V1.2.7 approuvée et clôturée** : validations fonctionnelles de l'utilisatrice terminées, tout fonctionne ; revue de ChatGPT favorable, **SC-01 à SC-11 approuvés**. Le rappel du dimanche sur un véritable iPhone reste une validation résiduelle, qui ne bloque pas la V1.2.8. | Validée |
 | 2026-12-23 | Mandat **V1.2.8 « Intelligence nutritionnelle et coaching intégré »** (§ 3 undecies). Développé en `1.2.8-rc.1`. La V1.2.9 attend la revue de ChatGPT et la validation de l'utilisatrice ; Renpho, Apple Health et l'automatisation des échanges restent en V1.3.x ; aucune publication sur `main`. | Validée ; `1.2.8-rc.1` et IN-01 à IN-12 à valider |
 | 2026-12-23 | Revue de ChatGPT de la `1.2.8-rc.1` **favorable** : approbation recommandée de IN-01 à IN-05 et IN-07 à IN-12 ; **IN-06 ajusté** à la demande de l'utilisatrice (entraînement, repos prévu, activité indéterminée), développé en `1.2.8-rc.2`. Statuts des versions précédentes vérifiés dans la feuille de route. Pas de V1.2.9 ni de publication sur `main` avant la validation fonctionnelle finale de la V1.2.8. | `1.2.8-rc.2` à valider |
+| 2026-12-23 | **BUG-ADJUST-001** signalé par l'utilisatrice sur iPhone (programmation ajustée impossible à appliquer) ; corrigé en `1.2.8-rc.3` (§ 3 duodecies, AJ-01 à AJ-05). Aucune V1.2.9 ni publication sur `main` avant sa validation. | Développé, validation en attente |

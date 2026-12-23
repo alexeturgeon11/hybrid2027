@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.2.8-rc.3 — Ajustement du coach impossible à appliquer (BUG-ADJUST-001)
+Signalé par l'utilisatrice sur iPhone le 2026-12-23. **Non publié.** Cause et choix AJ-01 à AJ-05 : `docs/DECISIONS-FONCTIONNELLES.md` § 3 duodecies.
+- **Cause** : toucher « Commencer » ou « Commencer plus tôt » enregistre aussitôt la séance, même si rien n'y est saisi. Elle était alors protégée ; l'ajustement était ignoré et le bouton restait gris, sans explication.
+- **Explication au-dessus du bouton** quand il n'y a rien à appliquer, et liste des séances protégées avec leur état (réalisée, sautée, commencée).
+- **« Annuler le démarrage »** : pour une séance ouverte sans aucune saisie seulement, après confirmation, elle redevient « à venir ». Une séance réalisée, sautée ou contenant la moindre saisie reste protégée.
+- **Raisons du coach** : celles qui s'appliquent sont séparées de celles qui sont ignorées ou sans effet. Le bilan suivant ne présente plus comme faite une modification ignorée.
+- **Semaine** : un changement de titre, de note ou de semaine allégée seulement est maintenant détecté, affiché et applicable. Si le coach omet ces champs, ils sont conservés. Changement des semaines de récupération du programme aussi détecté.
+- **Texte collé** : des guillemets « “ ” » dans une phrase du coach ne rendent plus la réponse illisible.
+- **Contrats** : aucun changement (ajustement 1.0, bilan 1.12). Base et sauvegarde inchangées.
+- Tests : `test-ajustement.ts` (22 vérifications), `e2e-ajustement.mjs` (13).
+
 ## 1.2.8-rc.2 — Entraînement, repos prévu ou activité indéterminée (IN-06)
 Revue favorable de ChatGPT le 2026-12-23, avec un ajustement demandé à IN-06. **Non publié.** Aucun écran ni saisie ajoutés.
 - **Un jour sans séance enregistrée n'est plus considéré comme un repos.** Le bilan distingue l'entraînement enregistré, le **repos prévu** au programme et l'activité **indéterminée**. Seuls les deux premiers sont comparés ; les journées indéterminées sont comptées à part.

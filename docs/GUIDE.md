@@ -4,6 +4,7 @@
 
 1. **Dimanche** : onglet **Coaching** → lisez le bilan, répondez aux questions (4 au maximum), notez vos contraintes → **EXPORTER MON BILAN POUR MON COACH IA** → **Copier le rapport** → collez-le dans ChatGPT.
 2. ChatGPT répond avec un bloc JSON → copiez-le → **IMPORTER MA PROGRAMMATION AJUSTÉE** → collez → **Analyser** → vérifiez le comparatif → **Accepter**.
+   *Bouton « Accepter » gris (branche Nutrition, `1.2.8-rc.3`)* : le message juste au-dessus dit pourquoi. Une séance réalisée, sautée ou commencée n'est jamais modifiée. Si vous avez seulement ouvert la séance sans rien y saisir, touchez **Annuler le démarrage** : elle redevient à venir et peut être ajustée.
    *Branche Nutrition (`1.2.8-rc.2`)* : le rapport copié relie déjà vos séances, votre récupération, vos repas et votre eau, jour par jour. ChatGPT peut aussi proposer un menu ajusté, dans un **second bloc JSON** : copiez-le à part → **IMPORTER MON MENU DE LA SEMAINE**. Si vous vous trompez de bouton, l'app vous indique le bon et n'enregistre rien. Une journée peu notée n'est pas un problème : elle est transmise comme « partielle » ou « non renseignée », jamais comme zéro.
 3. **Lundi, mardi, jeudi** : **Aujourd’hui** → **Commencer l’entraînement**.
 4. Dimanche : faites aussi la **sauvegarde** (⚙︎ → Sauvegarde complète).
