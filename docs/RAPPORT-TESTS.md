@@ -9,7 +9,7 @@ Suites exécutées sur le **build livré exact** (`1.2.9-rc.1-my0nr7uz`), étape
 | **Chromium** | **40/40 étapes, 745/745 vérifications** |
 | **WebKit** | **40/40 étapes, 744/744 vérifications** (une de moins : presse-papiers non accessible) |
 | `npm run typecheck`, contrats JSON (schémas, exemples, validateurs) | OK |
-| CI GitHub (Chromium) | En attente au moment du commit |
+| CI GitHub (Chromium), commit `6ce856f` | **Réussie** ([exécution 51446745099](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51446745099)) |
 | Vrai iPhone | **Non fait** : parcours unique `VALIDATION-MANUELLE-V1.2.0.md` § 22 |
 
 **Nouvelles étapes**
