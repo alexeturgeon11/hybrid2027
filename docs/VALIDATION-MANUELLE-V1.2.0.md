@@ -108,7 +108,7 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
-## 18. Hydratation et suppléments (`1.2.6-rc.1`), environ 10 minutes
+## 18. Hydratation et suppléments (`1.2.6-rc.2`), environ 10 minutes
 Dans l'aperçu, avec des données fictives. L'aperçu ne sert pas de sauvegarde.
 - [ ] Aujourd'hui : le plan de match et les check-ins sont à leur place ; la carte Hydratation affiche « Non renseigné ».
 - [ ] Touchez 250, 500, puis 750 ml : le total suit aussitôt. « Annuler » retire le dernier ajout.
@@ -120,7 +120,7 @@ Dans l'aperçu, avec des données fictives. L'aperçu ne sert pas de sauvegarde.
 - [ ] Fermez complètement l'app, rouvrez : tout est là. Le lendemain, le compteur repart à « Non renseigné ».
 - [ ] Coaching › exporter mon bilan : options Hydratation et Suppléments ; décochez-en une, elle disparaît du bilan.
 - [ ] Séances, Wellness, menus et « J'ai faim » : comme avant.
-- [ ] **À décider** : P-HS-1 à P-HS-6 et HS-04 à HS-12 (`DECISIONS-FONCTIONNELLES.md` § 3 nonies).
+- [x] P-HS-1 à P-HS-6 et HS-04 à HS-12 : **approuvés le 2026-12-23** (`DECISIONS-FONCTIONNELLES.md` § 3 nonies).
 
 ## 17. Importations (`1.2.5-rc.2`, BUG-IMPORT-001), environ 10 minutes
 

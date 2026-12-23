@@ -60,6 +60,7 @@ Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) p
 | 1.2.2-rc.1 (v8, photos) | 1.2.3 (v9) | `e2e-v123.mjs` L18 (build de la branche au commit `ba9b329`, `tests/fixtures/build-1.2.2-rc.1.zip`) |
 | 1.2.5-rc.2 (v9) | courante (v10) | `e2e-v126.mjs` H18 (build de la branche, `tests/fixtures/build-1.2.5-rc.2.zip`) |
 | 1.1.5 stable (v5) | courante (v10) | `e2e-v126.mjs` H19 |
+| 1.1.7 en production (v5) | 1.2.6-rc.2 (v10) | contrôle ponctuel du 2026-12-23, `e2e-v126.mjs` H19 avec la build de `main` (`c8e5a56`) |
 | sauvegarde 1.4 | courante (1.5) | `e2e-v126.mjs` H15 |
 | sauvegardes 1.1 et 1.2 | 1.2.1 | `e2e-v121.mjs` J17 |
 | sauvegarde 1.0 | courante | `e2e-v111` à `e2e-v114` (restauration de `tests/fixtures/sauvegarde-v1.0-demo.json`) |

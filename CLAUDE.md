@@ -99,7 +99,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 - Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
 - Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
 - Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
-- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` puis `1.2.4-rc.3` (BUG-UI-001) ; validation manuelle globalement concluante le 2026-12-21, validation visuelle de la rc.3 en attente ; **« J'ai faim »** (V1.2.5) développé en `1.2.5-rc.1`, stabilisé en `1.2.5-rc.2` (BUG-IMPORT-001), **validé sur iPhone et clôturé le 2026-12-22** (JF-01 à JF-12 approuvés) ; **Hydratation et suppléments** (V1.2.6), mandat du 2026-12-22, développé en `1.2.6-rc.1`, validation de l'utilisatrice en attente. **Ne pas commencer la V1.2.7 sans nouveau mandat. Publication de Nutrition sur `main` seulement après la consolidation de la V1.2.9**, avec autorisation. Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
+- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` puis `1.2.4-rc.3` (BUG-UI-001) ; validation manuelle globalement concluante le 2026-12-21, validation visuelle de la rc.3 en attente ; **« J'ai faim »** (V1.2.5) développé en `1.2.5-rc.1`, stabilisé en `1.2.5-rc.2` (BUG-IMPORT-001), **validé sur iPhone et clôturé le 2026-12-22** (JF-01 à JF-12 approuvés) ; **Hydratation et suppléments** (V1.2.6), mandat du 2026-12-22, développé en `1.2.6-rc.1`, V1.1.7 intégrée en `1.2.6-rc.2`, **approuvé et clôturé le 2026-12-23** (P-HS-1 à P-HS-6, HS-04 à HS-12). **Ne pas commencer la V1.2.7 sans nouveau mandat. Publication de Nutrition sur `main` seulement après la consolidation de la V1.2.9**, avec autorisation. Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
 
 ### Les quatre états d'une version
 
@@ -140,7 +140,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.6** (stable, étiquette `v1.1.6`, publiée le 2026-12-20 : correctif de persistance BUG-NUT-001). En cours : blocs Nutrition, `1.2.6-rc.1` (hydratation et suppléments ; bilan 1.10) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.6), en attente de validation fonctionnelle. Voir `package.json` de chaque branche.
+- Version en production : **1.1.7** (stable, publiée le 2026-12-22 : correctif des importations et de la restauration). En cours : blocs Nutrition, `1.2.6-rc.2` (hydratation et suppléments ; bilan 1.10) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.7), approuvée ; prochaine étape : V1.2.7, sur mandat. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
@@ -150,7 +150,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
-- **Correctif V1.1.7** (BUG-IMPORT-001, mandat du 2026-12-22) : `1.1.7-rc.1` sur la branche `correctif/v1.1.7-importations`, à partir de la 1.1.6. **Non publiée.** Plan de publication et d'intégration ici : `docs/PUBLICATION-GITHUB.md` § 5 ter de cette branche.
+- **V1.1.7 stable** : publiée le 2026-12-22 (commit `c8e5a56`, branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (**BUG-IMPORT-001, clos**). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` : à poser avec l'accord de l'utilisatrice. Intégrée à la branche Nutrition en `1.2.6-rc.2`.
 - **V1.1.6 stable** : publiée le 2026-12-20 (étiquette `v1.1.6`, branche `correctif/v1.1.6-persistance`) : persistance IndexedDB (BUG-NUT-001 : « The database connection is closing ») et icône du dimanche. Aperçu validé par l'utilisatrice sur son iPhone.
 - **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
 - **Bloc Nutrition quotidienne** : mandat reçu le 2026-12-19, développé en `1.2.1-rc.1` (tests 18/18 Chromium et WebKit). En attente de la validation fonctionnelle de ChatGPT et de l'utilisatrice ; aucune publication sans autorisation.

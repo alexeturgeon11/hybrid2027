@@ -1,4 +1,4 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.6-rc.1` ; production : V1.1.6)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.6-rc.2` ; production : V1.1.7)
 
 ### Hydratation et suppléments (`1.2.6-rc.1`, même branche, non publié)
 - **Eau** : ajout en un toucher (trois quantités personnalisables), quantité libre, annulation, correction, suppression ; Aujourd'hui et Journal, journées passées comprises.
@@ -75,7 +75,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Stockage persistant IndexedDB, transactions multi-stores, demande de stockage persistant au navigateur
 - Copie figée du plan dans chaque séance réalisée ; verrouillage des séances enregistrées contre toute nouvelle version
 - Versions de programme (import, ajustement du coach, modification manuelle, restauration) avec date, source, motif et raisons
-- Sauvegarde complète JSON, restauration avec aperçu et confirmation, suppression totale (double confirmation)
+- Sauvegarde complète JSON, restauration avec aperçu et confirmation (tout ou rien : refusée, elle ne change aucune donnée, 1.1.7), suppression totale (double confirmation)
 - Données de démonstration fictives (4 semaines), signalées comme telles et supprimables en un geste
 - Mode dégradé « mémoire » signalé si IndexedDB est indisponible
 

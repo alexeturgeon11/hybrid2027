@@ -287,7 +287,7 @@ Le mandat du 2026-12-21 fixe les exigences. **JF-01 à JF-12 approuvés définit
 | JF-11 | Dans le Journal, la pastille n'apparaît que pour le **jour courant**. |
 | JF-12 | Aucun magasin, champ, contrat JSON ni migration ajouté. |
 
-## 3 octies. Analyse BUG-IMPORT-001 : importations intermittentes sous WebKit (2026-12-22, corrigé en `1.2.5-rc.2`)
+## 3 octies. Analyse BUG-IMPORT-001 : importations intermittentes sous WebKit (2026-12-22, corrigé en `1.2.5-rc.2` et en production 1.1.7, **clos le 2026-12-22**)
 
 **Symptôme** : sous WebKit, l'aperçu d'un import n'apparaissait parfois jamais (`NotFoundError: The object can not be found here.`).
 
@@ -326,7 +326,7 @@ L'explication interne à WebKit est déduite de ces mesures ; son code n'a pas �
 
 Principes du mandat : enregistrement immédiat, correction possible, journées passées modifiables, absence ≠ zéro, historique jamais modifié par un changement de routine. Hors périmètre : cible ou calcul des besoins, notifications, inventaire, effets ressentis, conseil de dosage, Apple Health et Renpho ; analyses croisées en V1.2.8. **Aucune routine personnelle dans le code ni dans le dépôt.**
 
-### Propositions appliquées dans `1.2.6-rc.1`, **à confirmer à la validation fonctionnelle**
+### Propositions appliquées depuis la `1.2.6-rc.1`, **approuvées le 2026-12-23**
 
 | N° | Proposition |
 |---|---|
@@ -337,7 +337,7 @@ Principes du mandat : enregistrement immédiat, correction possible, journées p
 | P-HS-5 | Pour un supplément, **seul le nom est obligatoire**. |
 | P-HS-6 | **Archivage seulement**, sans suppression définitive d'un supplément. |
 
-### Choix d'implémentation, **à confirmer à la validation fonctionnelle**
+### Choix d'implémentation, **approuvés le 2026-12-23**
 
 | N° | Choix |
 |---|---|
@@ -383,3 +383,5 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-22 | **Correctif de production V1.1.7** (BUG-IMPORT-001) préparé maintenant, sans attendre la V1.2.9, sur une branche indépendante créée à partir de la 1.1.6 publiée, sans fonctionnalité Nutrition. **Aucune publication dans `main` sans autorisation explicite.** Après sa publication : intégration dans la branche Nutrition et contrôle de cohérence. | Validée ; `1.1.7-rc.1` à valider |
 | 2026-12-22 | **V1.2.6 Hydratation et suppléments** : commence après la validation manuelle de la `1.2.5-rc.2` **et** la réception de son mandat. Publication stable de Nutrition toujours prévue après la V1.2.9. | Validée |
 | 2026-12-22 | **V1.2.5 clôturée** : validation manuelle sur iPhone de « J’ai faim » (`1.2.5-rc.2`) confirmée par l’utilisatrice ; JF-01 à JF-12 approuvés. **Démarrage de la V1.2.6 autorisé** sur la branche Nutrition. La validation du correctif de production V1.1.7 reste indépendante. Aucune publication de Nutrition sur `main` avant la consolidation V1.2.9 et l’autorisation finale. | Validée |
+| 2026-12-22 | Aperçu `1.1.7-rc.1` validé par l'utilisatrice sur son iPhone ; **publication de la V1.1.7 stable autorisée** (fusion dans `main`), après vérification de la sauvegarde (complète, confirmée par l'utilisatrice), de la compatibilité et de la CI. **BUG-IMPORT-001 clos.** Intégration de la 1.1.7 dans la branche Nutrition autorisée, avec résolution des conflits et tests de non-régression. Publication de Nutrition toujours prévue après la V1.2.9, avec l'autorisation finale de l'utilisatrice. | Validée |
+| 2026-12-23 | **V1.2.6 approuvée** : l'expérience correspond aux attentes de l'utilisatrice ; **P-HS-1 à P-HS-6 et HS-04 à HS-12 approuvés**, à la suite de la revue fonctionnelle de ChatGPT. Clôture demandée après l'intégration de la V1.1.7 et les tests complets (`1.2.6-rc.2`). La V1.2.7 attend son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée |

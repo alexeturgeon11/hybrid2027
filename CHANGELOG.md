@@ -1,7 +1,13 @@
 # Journal des versions
 
+## 1.2.6-rc.2 — intégration de la V1.1.7 stable
+Autorisée par l'utilisatrice le 2026-12-22, après la publication de la V1.1.7. **Non publiée** : publication de Nutrition toujours prévue après la V1.2.9, avec l'autorisation finale de l'utilisatrice.
+- Les corrections de BUG-IMPORT-001 étaient déjà sur la branche (`1.2.5-rc.2`). **Seul changement visible** : le message « Restauration impossible » reste maintenant à l'écran, avec son détail, au lieu de disparaître après quelques secondes.
+- Tests : `e2e-v117.mjs` de la production ajouté aux étapes de la branche Nutrition.
+- Contrats JSON (bilan 1.10), sauvegarde (1.5), base (v10) et migrations **inchangés** depuis la `1.2.6-rc.1`.
+
 ## 1.2.6-rc.1 — Hydratation et suppléments (V1.2.6)
-Mandat du 2026-12-22 (HS-01 à HS-03) ; propositions P-HS-1 à P-HS-6 et choix HS-04 à HS-12 appliqués, à confirmer à la validation fonctionnelle. **Non publié.**
+Mandat du 2026-12-22 (HS-01 à HS-03) ; propositions P-HS-1 à P-HS-6 et choix HS-04 à HS-12 approuvés le 2026-12-23. **Non publié.**
 - **Hydratation** : carte dans Aujourd'hui et au bas du Journal. Un toucher sur 250, 500 ou 750 ml enregistre l'ajout ; quantité libre, « Annuler » du dernier ajout, correction et suppression de chaque saisie. Les trois quantités se changent dans ⚙︎.
 - **Suppléments** : routine configurée une fois dans ⚙︎ (nom, quantité et unité facultatives), une case par supplément chaque jour. Ajouter, modifier, réordonner, archiver : les prises déjà confirmées ne changent jamais.
 - **Journées passées** consultables et modifiables dans Nutrition › Journal. Aucune saisie = « non renseigné » ; 0 ml = zéro réellement noté ; case non cochée = prise non confirmée.
@@ -139,6 +145,21 @@ Premier module Nutrition, centré sur la **planification** : aucun journal de co
 - Données : base IndexedDB **v6** (stores `nutritionPlans`, `nutritionMeals`), migration additive depuis v5 ; sauvegarde **1.1** (les sauvegardes 1.0 se restaurent). Menu de démonstration fictif supprimé avec les autres données fictives.
 - Nouveaux fichiers : `schemas/nutrition-plan.schema.json`, `examples/exemple-menu-7-jours.json`, `docs/NUTRITION-ARCHITECTURE.md`, `docs/VALIDATION-MANUELLE-V1.2.0.md`, `docs/RAPPORT-V1.2.0.md`.
 - Tests : `scripts/test-nutrition.ts` (logique), `scripts/e2e-v120.mjs` (24 tests d'acceptation, dont la migration depuis la RC4 publiée), ajoutés à `npm test`.
+## 1.1.7 — correctif des importations et de la restauration, version stable (publication autorisée le 2026-12-22)
+Version stable = la `1.1.7-rc.1` **sans aucun changement fonctionnel**. Seuls le numéro de version (donc la constante `CACHE` du service worker) et la documentation changent.
+- Aperçu `1.1.7-rc.1` validé par l'utilisatrice sur son iPhone le 2026-12-22 (`VALIDATION-MANUELLE.md` partie D). **BUG-IMPORT-001 clos.**
+- Contenu : restauration annulée en entier en cas d'erreur, fichiers illisibles signalés, dernier fichier choisi retenu. Voir l'entrée `1.1.7-rc.1` ci-dessous.
+- Contrats inchangés : programme 1.0, ajustement 1.0, bilan 1.6, sauvegarde 1.0. Base IndexedDB inchangée (v5).
+
+## 1.1.7-rc.1 — correctif des importations et de la restauration (BUG-IMPORT-001)
+Mandat du 2026-12-22. Branche `correctif/v1.1.7-importations`, créée à partir de `main` (1.1.6). **Non publiée** : publication seulement sur autorisation de l'utilisatrice. Aucune fonctionnalité Nutrition.
+- **Défaut corrigé (perte de données possible, cas rare)** : restaurer une sauvegarde dont un enregistrement a un identifiant invalide validait une **restauration partielle**, sans message. Les sections déjà traitées étaient remplacées, celle de l'enregistrement refusé était vidée, le reste gardait les anciennes données. La transaction est maintenant annulée en entier (`src/db.ts`, toutes les écritures en profitent) et un message reste à l'écran : « Restauration impossible. Vos données actuelles sont inchangées. » On peut réessayer ou choisir une autre sauvegarde.
+- **Fichier illisible** (déplacé, modifié, pas encore téléchargé) : l'app ne disait rien et gardait l'aperçu du fichier précédent, encore confirmable. Elle affiche un message, retire cet aperçu et accepte de nouveau le même fichier.
+- **Deux fichiers choisis coup sur coup** : seul le dernier compte. Avant, une lecture lente du premier pouvait remplacer le second.
+- Les trois corrections de lecture sont faites une seule fois, dans `FilePick` (`src/ui/kit.tsx`), utilisé par le programme, l'ajustement, la restauration et le CSV de composition.
+- Tests : nouvelle étape `e2e-v117.mjs` (10 vérifications) ; dates des fichiers de test ajustées pour WebKit sous Windows (`scripts/_engine.mjs`).
+- Contrats JSON (programme 1.0, ajustement 1.0, bilan 1.6, sauvegarde 1.0), base IndexedDB (v5) et migrations **inchangés**.
+
 ## 1.1.6 — correctif de persistance IndexedDB, version stable (publiée le 2026-12-20, étiquette `v1.1.6`)
 Version stable = la `1.1.6-rc.1` **sans aucun changement fonctionnel**. Seuls le numéro de version (donc la constante `CACHE` du service worker) et la documentation changent.
 - Aperçu `1.1.6-rc.1` validé par l'utilisatrice sur son iPhone le 2026-12-20 (`VALIDATION-MANUELLE.md` partie C) : tout fonctionne. Sauvegarde complète faite par l'utilisatrice avant la publication.
