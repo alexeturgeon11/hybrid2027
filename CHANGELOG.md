@@ -9,6 +9,7 @@ Mandat du 2026-12-23. **Candidate, non publiée.** Aucune nouvelle fonctionnalit
 - **Accessibilité** : les boutons « corbeille » sans texte ont un nom pour VoiceOver.
 - **Migration** depuis la 1.1.7 réellement publiée vérifiée enregistrement par enregistrement, avec interruption, retour arrière et version de secours.
 - Tests : `e2e-migration.mjs`, `test-contrats.ts` ; `e2e-ajustement.mjs` A14. Exemple fictif `examples/exemple-ajustement-demo.json` pour la validation manuelle.
+- Exemples publics : le programme de 12 semaines et son ajustement sont remplacés par des exemples explicitement fictifs (CF-09). L'application elle-même ne change pas.
 
 ## 1.2.8-rc.3 — Ajustement du coach impossible à appliquer (BUG-ADJUST-001)
 Signalé par l'utilisatrice sur iPhone le 2026-12-23. **Validé par l'utilisatrice le 2026-12-23, V1.2.8 clôturée ; non publié.** Cause et choix AJ-01 à AJ-05 **approuvés** : `docs/DECISIONS-FONCTIONNELLES.md` § 3 duodecies.

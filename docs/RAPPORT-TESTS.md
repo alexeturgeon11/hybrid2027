@@ -21,6 +21,8 @@ Suites exécutées sur le **build livré exact** (`1.2.9-rc.1-my0nr7uz`), étape
 
 **Régressions demandées par le mandat** : « Annuler le démarrage » et protection (`e2e-ajustement` A2, A3, A12), ajustement partiel (A9), persistance (A5) ; Remplacer et Interchanger (`e2e-v124-stabilisation` S9) ; rappel de pesée (`e2e-v127` W3 à W8, horloge simulée).
 
+**Après le remplacement des exemples publics (CF-09)** : application inchangée. Relancés et réussis : contrats JSON (33), contrats abîmés (15), bilan consolidé (34), nutrition (66), export du bilan, et dans les deux moteurs `e2e-v128`, `e2e-import`, `e2e-v117`. La partie C du parcours § 22 a été jouée automatiquement avec l'exemple fourni, du jeudi au dimanche (horloge simulée) : conforme. Les suites complètes seront relancées sur le commit stable.
+
 **Limite du banc d'essai trouvée** : sous Windows, WebKit n'active aucun service worker si le chemin du profil de test est trop long. C'est systématique, pas intermittent, et sans rapport avec l'application. Le nouveau test utilise un chemin court et exige que le service worker contrôle la page. Les anciens tests hors ligne utilisent des chemins sous la limite mesurée.
 
 **Non testé** : vrai iPhone, rappel un vrai dimanche, voix de VoiceOver, base réelle de l'utilisatrice (jamais demandée).

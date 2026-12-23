@@ -7,11 +7,11 @@ Période : 4 janv. → 10 janv. · Généré le 2027-01-10 20 h 00 min 00 s · F
 
 ## 1. Contexte et objectifs du programme
 
-- Programme : **HYBRID 2027 — Hiver (12 semaines)** (`hybrid2027-hiver-12s`, version 2)
-- Dates : 2027-01-04 → 2027-03-28 · 12 semaines · Phase actuelle : Fondations
-- Objectifs : Force générale et du haut du corps ; Puissance (haltérophilie) ; Gymnastique CrossFit ; Endurance aérobie et course ; Maintien des acquis HYROX ; Stabilité du tronc et prévention des blessures
-- Instructions générales : 3 séances par semaine. Prioriser la qualité technique. En cas de douleur > 3/10, réduire la charge ou remplacer l’exercice.
-- Critères de progression : Augmenter de 2,5 kg si toutes les séries sont réalisées à RPE ≤ cible ; Maintenir si RPE réel = cible ; Réduire de 5 % si RPE réel > cible + 1 ou douleur
+- Programme : **EXEMPLE FICTIF — Programme 12 semaines** (`exemple-fictif-12s`, version 2)
+- Dates : 2027-01-04 → 2027-03-28 · 12 semaines · Phase actuelle : Phase 1 (exemple)
+- Objectifs : Illustrer le format hybrid2027.program (exemple fictif)
+- Instructions générales : EXEMPLE FICTIF, sans lien avec une programmation réelle. Sert seulement à montrer le format et aux tests.
+- Critères de progression : Règle d’exemple : augmenter si la séance est plus facile que prévu
 - Profil : athlète hybride (CrossFit, HYROX), 3 séances structurées/semaine. Objectif : condition physique polyvalente et bonne énergie quotidienne, pas l’intensité maximale ni la perte de poids.
 
 ## 2. Semaine analysée : 1
@@ -25,9 +25,9 @@ Période : 4 janv. → 10 janv. · Généré le 2027-01-10 20 h 00 min 00 s · F
 
 ## 4. Résultats réels
 
-#### 4 janv. — Endurance & Stability : **Non réalisée**
-#### 5 janv. — Strength & Power : **Non réalisée**
-#### 7 janv. — Hybrid CrossFit : **Non réalisée**
+#### 4 janv. — Séance A (exemple) : **Non réalisée**
+#### 5 janv. — Séance B (exemple) : **Non réalisée**
+#### 7 janv. — Séance C (exemple) : **Non réalisée**
 
 ### Entraînements supplémentaires (non prescrits, hors adhérence)
 
@@ -234,7 +234,7 @@ Réponds avec un bloc de code JSON unique au format suivant (les « id » exista
 {
   "format": "hybrid2027.adjustment",
   "schemaVersion": "1.0",
-  "programId": "hybrid2027-hiver-12s",
+  "programId": "exemple-fictif-12s",
   "basedOnVersion": 2,
   "summary": "Résumé en une ou deux phrases",
   "changes": [

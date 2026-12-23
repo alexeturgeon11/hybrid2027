@@ -478,7 +478,8 @@ Mandat : stabiliser, protéger les données et préparer la publication, sans no
 | CF-05 | À 320 px, un champ de date élargissait de 54 px les feuilles de soins. Présent aussi en 1.1.7. | Mineure | Corrigé. |
 | CF-06 | Quatre boutons « corbeille » sans nom accessible. | Mineure | Corrigé. |
 | CF-07 | **Un `git revert` après la publication est un mauvais secours** : la 1.1.7 ne lit pas la base v10 et démarre avec un écran vide, où une nouvelle saisie serait perdue à la fermeture. | Plan | Secours retenu : la 1.1.7 avec le numéro de base porté à 10 (`PUBLICATION-GITHUB.md` § 5 quater), testée sans perte. |
-| CF-08 | Version stable proposée : **`1.2.9`**, sans autre changement de code que le numéro. | À approuver | — |
+| CF-08 | Version stable proposée : **`1.2.9`**, sans autre changement de code que le numéro. | Décision | **Approuvé** le 2026-12-23. |
+| CF-09 | Exemple « Hiver, 12 semaines » du dépôt public : utiliser par précaution un exemple explicitement fictif. | Décision | **Fait** : contenu inventé et différent ; ajustement et bilan 1.12 dérivés régénérés ; exemples « 1 semaine » étiquetés fictifs. Historique Git non modifié. |
 
 ### Validations résiduelles
 
@@ -528,3 +529,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-23 | **BUG-ADJUST-001** signalé par l'utilisatrice sur iPhone (programmation ajustée impossible à appliquer) ; corrigé en `1.2.8-rc.3` (§ 3 duodecies, AJ-01 à AJ-05). Aucune V1.2.9 ni publication sur `main` avant sa validation. | Validée ; correction approuvée le 2026-12-23 |
 | 2026-12-23 | **V1.2.8 approuvée et clôturée** : importation et application des ajustements vérifiées par l'utilisatrice sur son iPhone ; **IN-01 à IN-12 et AJ-01 à AJ-05 approuvés** ; protection des séances enregistrées validée, même à une date future. « Annuler le démarrage » non validé manuellement : à garder dans les régressions de la V1.2.9, avec la persistance des ajustements. **La V1.2.9 attend le mandat de consolidation finale de ChatGPT.** Aucune publication sur `main` pour le moment. | Validée |
 | 2026-12-23 | Mandat **V1.2.9 « Consolidation finale et préparation à la publication »** (§ 3 terdecies). Développé en `1.2.9-rc.1`. Aucune fusion ni publication autorisée ; étiquette `v1.1.7` toujours en attente d'autorisation ; V1.3.x non commencée. | Validée ; `1.2.9-rc.1` à valider |
+| 2026-12-23 | Revue documentaire de la V1.2.9 par ChatGPT **favorable**, sous réserve de la validation finale sur iPhone. **CF-08** (version stable `1.2.9`) et **CF-09** (exemple fictif) approuvés ; étiquette **`v1.1.7`** autorisée, créée sur `c8e5a56` et envoyée. Après la validation iPhone : commit stable, puis suites complètes. Aucune publication sur `main` autorisée. | Validée |

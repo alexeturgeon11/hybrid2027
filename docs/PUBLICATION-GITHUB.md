@@ -44,7 +44,7 @@ Pour l'historique git complet, toutes branches confondues, la vérification n'a 
 - aucune clé, aucun jeton, aucun mot de passe et aucune adresse courriel ;
 - dans les archives `tests/fixtures/*.zip` et l'ancienne `hybrid2027-v1.1-mise-a-jour.zip`, seulement du code compilé de l'app.
 
-**À confirmer :** `examples/program-12-semaines.json` (« Hiver, 12 semaines », début le 2027-01-04) pourrait être la vraie programmation de l'utilisatrice. Il ne contient aucune donnée d'identité.
+**Réglé le 2026-12-23 sur la branche Nutrition** : `examples/program-12-semaines.json` (« Hiver, 12 semaines ») est remplacé, par précaution, par un exemple explicitement fictif au contenu différent, ainsi que son ajustement et le bilan 1.12 qui en dérivent. L'ancien fichier venait du générateur de démonstration ; il ne contient aucune donnée d'identité. Il reste visible sur `main` jusqu'à la publication, et dans l'historique Git, qui n'a pas été modifié.
 
 | Option | Prérequis | Coût | Impact |
 |---|---|---|---|
@@ -106,10 +106,10 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 **Préparé, non exécuté.** Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.
 
-- Version finale proposée : **`1.2.9`**. Candidate actuelle : `1.2.9-rc.1`, branche `amelioration/nutrition-v1.2.0`.
+- Version finale **approuvée** (CF-08, 2026-12-23) : **`1.2.9`**. Candidate actuelle : `1.2.9-rc.1`, branche `amelioration/nutrition-v1.2.0`.
 - `main` au 2026-12-23 : `c8e5a56` (1.1.7). Elle est entièrement contenue dans la branche : fusion sans conflit.
 
-**Conditions préalables** : parcours `VALIDATION-MANUELLE-V1.2.0.md` § 22 réussi ; revue de ChatGPT ; validations résiduelles acceptées ; autorisation explicite.
+**Conditions préalables** : parcours `VALIDATION-MANUELLE-V1.2.0.md` § 22 réussi ; revue de ChatGPT (**favorable le 2026-12-23**, sous réserve de la validation sur iPhone) ; validations résiduelles acceptées ; autorisation explicite.
 
 1. **Version stable** (Claude, sur la branche) : `package.json` à `1.2.9`, statuts de la documentation, build, `deploy:root`. Aucun autre changement de code. Suites Chromium et WebKit complètes et CI réussies sur ce commit exact.
 2. **Sauvegarde complète** (utilisatrice, juste avant) dans l'app 1.1.7, ouverte depuis l'icône ; fichier vérifié dans Fichiers. À garder au moins un mois.
@@ -130,7 +130,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 **Limites du retour arrière** : la base ne redescend jamais de v10 à v5. Dans la version de secours, Nutrition n'est pas visible et ses données ne figurent pas dans les sauvegardes faites depuis cette version.
 
-**Étiquettes** (chacune demande un accord explicite) : `v1.2.9` sur le commit de fusion, après l'étape 6. `v1.1.7` sur `c8e5a56`, **toujours en attente d'autorisation** ; la poser avant la publication donnerait un point de retour clair. Les versions candidates n'ont pas d'étiquette.
+**Étiquettes** (chacune demande un accord explicite) : `v1.2.9` sur le commit de fusion, après l'étape 6. `v1.1.7` : **créée et envoyée le 2026-12-23** sur `c8e5a56`, avec l'accord de l'utilisatrice. Les versions candidates n'ont pas d'étiquette.
 
 ## 6. Points de vigilance
 

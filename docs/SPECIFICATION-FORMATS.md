@@ -31,6 +31,8 @@ Fichiers de référence :
 - `program.schema.json`, `adjustment.schema.json`, `weekly-report.schema.json` (JSON Schema 2020-12)
 - `exemple-programme-1-semaine.json` : 1 semaine, 3 séances, 10 blocs, 16 exercices
 - `exemple-ajustement-semaine-2.json` : ajoute la semaine 2 au programme ci-dessus
+- `program-12-semaines.json` et `adjustment-semaine-2.json` : programme **explicitement fictif** de 12 semaines (`exemple-fictif-12s`) et son ajustement
+- `exemple-ajustement-demo.json` : ajustement court et fictif, pour la démo de l'app (validation manuelle § 22, partie C)
 - `exemple-bilan-v1.7-nutrition.json` / `.md` : bilan 1.7 réellement exporté par l'application (démo fictive + menu exemple) avec la section Nutrition : repas confirmés, modifiés, remplacés « à analyser », non mangés, hors menu, non renseignés
 - `exemple-bilan-v1.6-supplementaires.json` / `.md` : bilan 1.6 réellement exporté par l'application avec trois entraînements supplémentaires (options par défaut, données fictives) ; valide avec les schémas 1.6 (figé) et 1.7
 - `historique/exemple-bilan-complet-v1.5.json` / `.md` : bilan 1.5 **complet** (toutes les options cochées, données fictives) ; il reste valide avec le schéma 1.6

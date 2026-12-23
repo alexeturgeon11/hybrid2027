@@ -2,10 +2,11 @@
 
 ## 22. Validation avant publication, environ 15 à 20 minutes
 
-**Ce parcours suffit.** Il regroupe les validations encore ouvertes ; les sections suivantes sont l'historique détaillé. À faire dans l'**aperçu** sur l'iPhone, avec des **données fictives**. Votre vraie application n'est pas touchée. Idéalement du **mercredi au dimanche** (la démo a alors une séance réalisée lundi et une séance à venir jeudi).
+**Ce parcours suffit.** Il regroupe les validations encore ouvertes ; les sections suivantes sont l'historique détaillé. À faire dans l'**aperçu** sur l'iPhone, avec des **données fictives**. Votre vraie application n'est pas touchée. Idéalement du **mercredi au dimanche** (dans la démo, les séances de lundi et mardi sont alors réalisées et celle de jeudi reste à faire).
 
 **Préparation (2 min)**
-- [ ] ⚙︎ : la version affichée est **1.2.9-rc.1**. Si des données fictives sont déjà là, « Supprimer » les données fictives. Puis **Charger la démo**.
+- [ ] ⚙︎ : la version affichée est **1.2.9-rc.1**. Si des données fictives sont déjà là, « Supprimer » les données fictives. Puis **Charger la démo (fictive)**.
+- [ ] Onglet Nutrition › **Charger un menu de démonstration (fictif)** : la démo générale ne contient pas de menu.
 - [ ] Copier le contenu de `examples/exemple-ajustement-demo.json` (fictif) pour la partie C.
 
 **A. Nutrition quotidienne, V1.2.0 et V1.2.1 (4 min)**
@@ -16,14 +17,14 @@
 - [ ] Passer par les cinq onglets et revenir : rien n'est perdu.
 
 **B. Organisation familiale, V1.2.4 (2 min)**
-- [ ] Un repas à venir › Modifier la planification › **Remplacer** : pastilles lisibles sur deux colonnes, aucune icône géante ; en choisir une.
+- [ ] Un repas non coché › Modifier la planification › **Remplacer** : pastilles lisibles sur deux colonnes, aucune icône géante ; en choisir une.
 - [ ] Même chemin › **Interchanger** : les deux repas sont échangés.
 
 **C. Coaching, V1.2.8 (6 min)**
 - [ ] Programme › semaine 3 › séance de **jeudi** › Commencer (« Saisir après coup » si jeudi est passé) › « Passer » le check-in, puis **Quitter sans rien saisir**.
-- [ ] Coaching › **Importer ma programmation ajustée** › coller l'exemple › **Analyser**. **Lundi** est protégée (déjà réalisée) ; **jeudi** aussi, avec « **Annuler le démarrage** ».
-- [ ] Toucher « Annuler le démarrage » et confirmer : jeudi redevient modifiable, lundi reste protégée.
-- [ ] **Accepter** : une version 2 est créée ; jeudi devient « Récupération active », lundi n'a pas changé.
+- [ ] Coaching › **Importer ma programmation ajustée** › coller l'exemple › **Analyser**. **Lundi** et **mardi** sont protégées (déjà réalisées) ; **jeudi** aussi, avec « **Annuler le démarrage** ».
+- [ ] Toucher « Annuler le démarrage » et confirmer : jeudi redevient modifiable, lundi et mardi restent protégées, et le bouton **Accepter** devient actif.
+- [ ] **Accepter** : une version 2 est créée ; jeudi devient « Récupération active (ajustement fictif) », lundi et mardi n'ont pas changé.
 - [ ] Ouvrir la nouvelle séance de jeudi, valider la série, quitter, puis coller le même exemple › Analyser : aucun « Annuler le démarrage » n'est offert, car la séance contient une saisie. Le bouton gris est normal : l'ajustement est déjà appliqué.
 - [ ] Fermer complètement, rouvrir : la version 2 et la série validée sont toujours là.
 

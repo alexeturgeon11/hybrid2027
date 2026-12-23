@@ -32,25 +32,18 @@
     "weeklyWeight": false
   },
   "program": {
-    "id": "hybrid2027-hiver-12s",
-    "name": "HYBRID 2027 — Hiver (12 semaines)",
+    "id": "exemple-fictif-12s",
+    "name": "EXEMPLE FICTIF — Programme 12 semaines",
     "version": 2,
     "goals": [
-      "Force générale et du haut du corps",
-      "Puissance (haltérophilie)",
-      "Gymnastique CrossFit",
-      "Endurance aérobie et course",
-      "Maintien des acquis HYROX",
-      "Stabilité du tronc et prévention des blessures"
+      "Illustrer le format hybrid2027.program (exemple fictif)"
     ],
     "startDate": "2027-01-04",
     "endDate": "2027-03-28",
     "totalWeeks": 12,
-    "generalInstructions": "3 séances par semaine. Prioriser la qualité technique. En cas de douleur > 3/10, réduire la charge ou remplacer l’exercice.",
+    "generalInstructions": "EXEMPLE FICTIF, sans lien avec une programmation réelle. Sert seulement à montrer le format et aux tests.",
     "progressionCriteria": [
-      "Augmenter de 2,5 kg si toutes les séries sont réalisées à RPE ≤ cible",
-      "Maintenir si RPE réel = cible",
-      "Réduire de 5 % si RPE réel > cible + 1 ou douleur"
+      "Règle d’exemple : augmenter si la séance est plus facile que prévu"
     ],
     "deloadWeeks": [
       4,
@@ -64,7 +57,7 @@
     "id": "w1",
     "start": "2027-01-04",
     "end": "2027-01-10",
-    "phase": "Fondations",
+    "phase": "Phase 1 (exemple)",
     "isDeload": false
   },
   "summary": {
@@ -165,9 +158,23 @@
   "notApplicable": [],
   "results": [
     {
-      "sessionId": "w1-mon",
-      "name": "Endurance & Stability",
+      "sessionId": "w1-a",
+      "name": "Séance A (exemple)",
       "plannedDate": "2027-01-04",
+      "status": "missed",
+      "date": null,
+      "programVersion": null,
+      "skipReason": null,
+      "targetRPE": 5,
+      "checkin": null,
+      "post": null,
+      "exercises": [],
+      "blockScores": []
+    },
+    {
+      "sessionId": "w1-b",
+      "name": "Séance B (exemple)",
+      "plannedDate": "2027-01-05",
       "status": "missed",
       "date": null,
       "programVersion": null,
@@ -179,28 +186,14 @@
       "blockScores": []
     },
     {
-      "sessionId": "w1-tue",
-      "name": "Strength & Power",
-      "plannedDate": "2027-01-05",
-      "status": "missed",
-      "date": null,
-      "programVersion": null,
-      "skipReason": null,
-      "targetRPE": 8,
-      "checkin": null,
-      "post": null,
-      "exercises": [],
-      "blockScores": []
-    },
-    {
-      "sessionId": "w1-thu",
-      "name": "Hybrid CrossFit",
+      "sessionId": "w1-c",
+      "name": "Séance C (exemple)",
       "plannedDate": "2027-01-07",
       "status": "missed",
       "date": null,
       "programVersion": null,
       "skipReason": null,
-      "targetRPE": 8,
+      "targetRPE": 6,
       "checkin": null,
       "post": null,
       "exercises": [],
@@ -5017,7 +5010,7 @@
   "expectedResponse": {
     "format": "hybrid2027.adjustment",
     "schemaVersion": "1.0",
-    "programId": "hybrid2027-hiver-12s",
+    "programId": "exemple-fictif-12s",
     "basedOnVersion": 2,
     "nextWeekNumber": 2,
     "note": "Conserver les id existants. day: 1=lundi…7=dimanche. kg, mètres, secondes.",

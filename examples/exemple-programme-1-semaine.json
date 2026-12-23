@@ -3,10 +3,10 @@
   "schemaVersion": "1.0",
   "program": {
     "id": "hybrid2027-exemple-1s",
-    "name": "Exemple — Hybrid 1 semaine",
+    "name": "EXEMPLE FICTIF — Hybrid 1 semaine",
     "startDate": "2027-01-04",
     "goals": ["Force générale", "Endurance aérobie", "Maintien HYROX", "Stabilité du tronc"],
-    "generalInstructions": "3 séances par semaine. Priorité à la qualité technique. Si douleur > 3/10 : réduire la charge ou utiliser l'alternative.",
+    "generalInstructions": "Exemple fictif. 3 séances par semaine. Priorité à la qualité technique. Si douleur > 3/10 : réduire la charge ou utiliser l'alternative.",
     "progressionCriteria": [
       "+2,5 kg si toutes les séries sont réussies à RPE ≤ cible",
       "Maintenir si RPE réel = cible",

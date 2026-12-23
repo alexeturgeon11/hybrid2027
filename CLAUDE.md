@@ -150,7 +150,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
-- **V1.1.7 stable** : publiée le 2026-12-22 (commit `c8e5a56`, branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (**BUG-IMPORT-001, clos**). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` : à poser avec l'accord de l'utilisatrice. Intégrée à la branche Nutrition en `1.2.6-rc.2`.
+- **V1.1.7 stable** : publiée le 2026-12-22 (commit `c8e5a56`, branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (**BUG-IMPORT-001, clos**). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` créée le 2026-12-23. Intégrée à la branche Nutrition en `1.2.6-rc.2`.
 - **V1.1.6 stable** : publiée le 2026-12-20 (étiquette `v1.1.6`, branche `correctif/v1.1.6-persistance`) : persistance IndexedDB (BUG-NUT-001 : « The database connection is closing ») et icône du dimanche. Aperçu validé par l'utilisatrice sur son iPhone.
 - **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
 - **Bloc Nutrition quotidienne** : mandat reçu le 2026-12-19, développé en `1.2.1-rc.1` (tests 18/18 Chromium et WebKit). Aucune validation formelle du bloc n'est consignée : à confirmer par le parcours final de la V1.2.9 ; aucune publication sans autorisation.

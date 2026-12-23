@@ -1,16 +1,16 @@
 # HYBRID 2027 — Bilan semaine 1/2
-Période : 4 janv. → 10 janv. · Généré le 2026-12-20 13 h 28 min 09 s · Format hybrid2027.weeklyReport v1.8
+Période : 4 janv. → 10 janv. · Généré le 2026-12-23 17 h 42 min 03 s · Format hybrid2027.weeklyReport v1.12
 
 ## Instruction pour le coach IA
 
-> Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification.
+> Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification. Analyse ensemble l’entraînement, la récupération et la nutrition lorsque ces données sont présentes et suffisantes, en les reliant par date. Décris des faits et des tendances : une association n’est jamais une preuve de cause. Tiens compte de la couverture : une journée non renseignée, partielle ou en attente d’analyse n’est ni un jeûne ni un oubli, et un total partiel est un minimum. Un jour sans séance enregistrée n’est un repos que s’il était prévu ; sinon, l’activité est indéterminée. Si les données ne suffisent pas, dis-le au lieu de conclure. Priorités : performance, énergie, récupération, santé et plaisir, jamais le poids. Propose peu d’ajustements, réalistes, chacun relié à une observation du bilan, sans recommandation médicale. Ce sont des propositions : l’utilisatrice décide.
 
 ## 1. Contexte et objectifs du programme
 
-- Programme : **Exemple — Hybrid 1 semaine** (`hybrid2027-exemple-1s`, version 2)
+- Programme : **EXEMPLE FICTIF — Hybrid 1 semaine** (`hybrid2027-exemple-1s`, version 2)
 - Dates : 2027-01-04 → 2027-01-10 · 2 semaines · Phase actuelle : Fondations
 - Objectifs : Force générale ; Endurance aérobie ; Maintien HYROX ; Stabilité du tronc
-- Instructions générales : 3 séances par semaine. Priorité à la qualité technique. Si douleur > 3/10 : réduire la charge ou utiliser l'alternative.
+- Instructions générales : Exemple fictif. 3 séances par semaine. Priorité à la qualité technique. Si douleur > 3/10 : réduire la charge ou utiliser l'alternative.
 - Critères de progression : +2,5 kg si toutes les séries sont réussies à RPE ≤ cible ; Maintenir si RPE réel = cible ; -5 % si RPE réel > cible + 1 ou douleur
 - Profil : athlète hybride (CrossFit, HYROX), 3 séances structurées/semaine. Objectif : condition physique polyvalente et bonne énergie quotidienne, pas l’intensité maximale ni la perte de poids.
 
@@ -75,7 +75,7 @@ Objectif : Gymnastique, conditioning et maintien HYROX · Durée : 65 min · RPE
 - Side plank : 0/3 séries [✗ | ✗ | ✗]
 - Pallof press : 0/3 séries [✗ | ✗ | ✗]
 - Mobilité hanches & thoracique : 0/1 séries [✗]
-- Après (réalisée le 2026-12-20) : RPE 6/10 (prévu 6), énergie —/5, plaisir —/5, douleur —/10, durée non renseignée
+- Après (réalisée le 2026-12-23) : RPE 6/10 (prévu 6), énergie —/5, plaisir —/5, douleur —/10, durée non renseignée
 #### 5 janv. — Strength & Power : **À venir**
 #### 7 janv. — Hybrid CrossFit : **À venir**
 
@@ -145,10 +145,24 @@ _Pondérations = hypothèses de conception. Ni diagnostic, ni autorisation médi
 - trainingLoad : 7 j — (n=0) · 28 j — (n=0)
 - runKm : 7 j 5 (n=1) · 28 j 5 (n=1)
 - recoveryActivities : 7 j 0 (n=7) · 28 j 0 (n=28)
+- consumedKcal : 7 j — (n=0) · 28 j — (n=0)
+- consumedProteinG : 7 j — (n=0) · 28 j — (n=0)
+- consumedCarbsG : 7 j — (n=0) · 28 j — (n=0)
+- consumedFatG : 7 j — (n=0) · 28 j — (n=0)
+- waterMl : 7 j — (n=0) · 28 j — (n=0)
 
-## Données pour analyses croisées
+## Données croisées par jour (28 jours)
 
-28 jours de données sources (2026-11-23 → 2026-12-20) dans le fichier JSON (`crossAnalysis.daily`).
+2026-11-26 → 2026-12-23 · 1 jour(s) avec une séance ou une saisie sur 28. « — » = non renseigné (jamais 0) ; « ≥ » = total partiel, donc un minimum. Un jour ou une colonne absents n’ont aucune valeur. Une association entre deux colonnes ne prouve pas une cause.
+
+| Jour | Type de jour | Séances |
+|---|---|---|
+| 2026-12-23 (en cours) | entraînement | 1 |
+
+Jours d’entraînement et repos prévus (moyenne si n ≥ 3 ; apports des journées complètes seulement). 27 journée(s) indéterminée(s), sans séance enregistrée ni repos prévu confirmé, exclue(s) de cette comparaison :
+
+| Mesure | Entraînement (1 j) | Repos prévu (0 j) |
+|---|---|---|
 
 ## 6. Progression
 

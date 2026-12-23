@@ -12,7 +12,7 @@
 
 Les schémas suivent JSON Schema 2020-12. Les exemples sont validés par `npm test` (étape « Contrats JSON »). Exemples de bilan : `examples/exemple-bilan-v1.6-supplementaires.json` (1.6, avec entraînements supplémentaires) et `examples/historique/exemple-bilan-complet-v1.5.json` (1.5 complet).
 
-> Précision du 2026-12-19 : `examples/weekly-report-exemple.json` (+ `.md`) est un bilan **1.0**, conservé comme exemple de rétrocompatibilité. Ce n’est pas le modèle actuel. Les deux exemples d’ajustement sont volontaires : chacun accompagne un programme différent.
+> Précision du 2026-12-19 : `examples/weekly-report-exemple.json` (+ `.md`) est un bilan **1.0**, conservé comme exemple de rétrocompatibilité. Ce n’est pas le modèle actuel. Les exemples d’ajustement sont volontaires : chacun accompagne un programme différent.
 
 ## Règles communes
 - Unités : **kg**, **mètres**, **secondes** (durées des blocs AMRAP/EMOM/cap : minutes, champs suffixés `Min`).
@@ -26,7 +26,7 @@ Les schémas suivent JSON Schema 2020-12. Les exemples sont validés par `npm te
 {
   "format": "hybrid2027.program", "schemaVersion": "1.0",
   "program": {
-    "id": "hybrid2027-hiver-12s", "name": "HYBRID 2027 — Hiver", "startDate": "2027-01-04",
+    "id": "exemple-fictif-12s", "name": "EXEMPLE FICTIF", "startDate": "2027-01-04",
     "goals": ["Force", "Endurance", "Maintien HYROX"],
     "generalInstructions": "…", "progressionCriteria": ["…"], "deloadWeeks": [4, 8, 12],
     "phases": [{ "id": "ph1", "name": "Fondations", "goal": "…", "weeks": [{
@@ -79,7 +79,7 @@ Dans mes bilans HYBRID 2027 (format 1.6), « additionalSessions » liste les ent
 ```json
 {
   "format": "hybrid2027.adjustment", "schemaVersion": "1.0",
-  "programId": "hybrid2027-hiver-12s", "basedOnVersion": 1,
+  "programId": "exemple-fictif-12s", "basedOnVersion": 1,
   "summary": "…",
   "changes": [{ "target": "w2-tue-squat", "change": "Back squat 4 × 5 à 65 kg", "reason": "RPE 7 pour 8 prévu" }],
   "weeks": [ { "id": "w2", "number": 2, "sessions": [ … semaine complète … ] } ],
