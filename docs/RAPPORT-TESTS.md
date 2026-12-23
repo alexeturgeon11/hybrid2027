@@ -7,7 +7,7 @@
 | **Chromium** | **35/35 étapes, 669/669 vérifications** (aucun échec) |
 | **WebKit** | **35/35 étapes, 668/668 vérifications**, dont une étape relancée (voir plus bas) |
 | `npm run typecheck`, contrats JSON | OK |
-| CI GitHub (Chromium) | *En cours au moment du commit* |
+| CI GitHub (Chromium), commit `aed627b` | **Réussie** ([exécution 51387859856](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51387859856)) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 20 |
 
 - **Nouvelles étapes** : `test-croise.ts` (24 vérifications : données complètes, partielles, absentes, en attente et contradictoires ; avec et sans programme ou menu ; options d'export) et `e2e-v128.mjs` (14 vérifications ; 13 en WebKit, qui ne donne pas accès au presse-papiers dans les tests).
