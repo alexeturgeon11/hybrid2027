@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## 1.2.8-rc.3 — Ajustement du coach impossible à appliquer (BUG-ADJUST-001)
-Signalé par l'utilisatrice sur iPhone le 2026-12-23. **Non publié.** Cause et choix AJ-01 à AJ-05 : `docs/DECISIONS-FONCTIONNELLES.md` § 3 duodecies.
+Signalé par l'utilisatrice sur iPhone le 2026-12-23. **Validé par l'utilisatrice le 2026-12-23, V1.2.8 clôturée ; non publié.** Cause et choix AJ-01 à AJ-05 **approuvés** : `docs/DECISIONS-FONCTIONNELLES.md` § 3 duodecies.
 - **Cause** : toucher « Commencer » ou « Commencer plus tôt » enregistre aussitôt la séance, même si rien n'y est saisi. Elle était alors protégée ; l'ajustement était ignoré et le bouton restait gris, sans explication.
 - **Explication au-dessus du bouton** quand il n'y a rien à appliquer, et liste des séances protégées avec leur état (réalisée, sautée, commencée).
 - **« Annuler le démarrage »** : pour une séance ouverte sans aucune saisie seulement, après confirmation, elle redevient « à venir ». Une séance réalisée, sautée ou contenant la moindre saisie reste protégée.
@@ -22,7 +22,7 @@ Revue favorable de ChatGPT le 2026-12-23, avec un ajustement demandé à IN-06. 
 - Tests : `test-croise.ts` (34 vérifications), `e2e-v128.mjs` (15).
 
 ## 1.2.8-rc.1 — Intelligence nutritionnelle et coaching intégré (V1.2.8)
-Mandat du 2026-12-23. Audit et choix IN-01 à IN-12 **à valider** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 undecies). **Non publié.** Aucun nouvel écran, onglet, score ni saisie.
+Mandat du 2026-12-23. Audit et choix IN-01 à IN-12, **approuvés le 2026-12-23** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 undecies). **Non publié.** Aucun nouvel écran, onglet, score ni saisie.
 - **Données croisées par jour** : le tableau de 28 jours du bilan réunit maintenant séances, charge, sommeil, énergie, repas notés, énergie et macronutriments consommés, eau. Chaque journée est complète, partielle, sans menu ou non renseignée ; un total partiel est présenté comme un minimum et n'entre dans aucune moyenne.
 - **Rapport copié autonome** : ce tableau est aussi dans « Copier le rapport ». Avant, il n'existait que dans le fichier JSON.
 - **Jours d'entraînement et de repos** : moyennes côte à côte, avec le nombre de jours ; rien n'est affiché sous 3 observations.

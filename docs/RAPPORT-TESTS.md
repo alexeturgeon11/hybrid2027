@@ -8,7 +8,7 @@
 | **WebKit** | **37/37 étapes, 714/714 vérifications** |
 | `npm run typecheck`, contrats JSON | OK |
 | CI GitHub (Chromium), commit `a696ee3` | **Réussie** ([exécution 51432505934](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51432505934)) |
-| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 21 |
+| Vrai iPhone | **Réussi pour l'importation et l'application des ajustements** (utilisatrice, 2026-12-23). « Annuler le démarrage » **non essayé** : `VALIDATION-MANUELLE-V1.2.0.md` § 21 |
 
 - `test-ajustement.ts` (22) : séance future, semaine commencée, séances verrouillées, mixtes ou seules, ajustement identique, métadonnées de semaine, séance ouverte sans saisie contre 7 types de saisie et un symptôme relié, séance sautée, nouvelle version, historique intact, texte collé.
 - `e2e-ajustement.mjs` (13) : parcours réel avec la démo `demo-hybrid-4s`, de l'export du bilan S2 à la consultation du programme ajusté après réouverture. A2 reproduit le blocage. Le collage passe par le vrai presse-papiers en Chromium ; en WebKit, le texte est inséré dans le champ.

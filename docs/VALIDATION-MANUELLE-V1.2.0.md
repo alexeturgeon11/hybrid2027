@@ -109,6 +109,8 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
 
 ## 21. Programmation ajustée (`1.2.8-rc.3`, BUG-ADJUST-001), environ 5 minutes
+> **Validé par l'utilisatrice le 2026-12-23** : importation et application sur son iPhone, protection des séances enregistrées, AJ-01 à AJ-05. **Non validé manuellement** : « Annuler le démarrage » ; couvert par les tests automatisés et à revérifier en V1.2.9, avec la persistance après réouverture.
+
 Dans l'aperçu, avec la démo. Reprenez la réponse de ChatGPT qui était bloquée.
 - [ ] **Coaching › Importer ma programmation ajustée** : collez la réponse. Si le bouton est gris, le message au-dessus nomme la cause et la séance de jeudi apparaît dans « Séances protégées ». **Notez l'état affiché** (« commencée, sans aucune saisie » ou « marquée sautée ») : il confirme la cause.
 - [ ] Si « Annuler le démarrage » est offert : touchez-le et confirmez. Le bouton « Accepter et créer la version 2 » devient actif.
@@ -117,6 +119,8 @@ Dans l'aperçu, avec la démo. Reprenez la réponse de ChatGPT qui était bloqu�
 - [ ] Choix AJ-01 à AJ-05 relus (`DECISIONS-FONCTIONNELLES.md` § 3 duodecies).
 
 ## 20. Bilan consolidé (`1.2.8-rc.2`), environ 8 minutes
+> **IN-01 à IN-12 approuvés par l'utilisatrice le 2026-12-23**, V1.2.8 clôturée.
+
 Dans l'aperçu, avec la démo (⚙︎ › Charger la démo) : l'aperçu ne partage pas les données de votre app.
 - [ ] **Nutrition › Journal** : confirmez tous les repas d'une journée passée, puis un seul repas d'une autre. Ajoutez de l'eau à l'une des deux.
 - [ ] **Coaching** : un seul bouton pour exporter, un pour la programmation, un pour le menu. Rien de nouveau à remplir.

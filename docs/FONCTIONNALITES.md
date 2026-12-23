@@ -1,6 +1,6 @@
 # Fonctionnalités — état réel (branche Nutrition, `1.2.8-rc.3` ; production : V1.1.7)
 
-### Bilan consolidé et coaching intégré (`1.2.8-rc.2`, même branche, non publié)
+### Bilan consolidé et coaching intégré (`1.2.8-rc.3`, même branche, validé le 2026-12-23, non publié)
 - Bilan **1.12** : tableau de 28 jours qui relie séances, charge, sommeil, énergie, repas notés, apports et eau, dans le JSON **et** dans le rapport à copier.
 - Journées complètes, partielles, sans menu, non renseignées ou en cours distinguées ; moyennes sur les journées complètes seulement, avec leur nombre.
 - Jours d'entraînement et repos **prévus** comparés à partir de 3 observations ; une journée sans séance ni repos prévu est « indéterminée » et exclue ; apports et eau dans la comparaison des semaines.

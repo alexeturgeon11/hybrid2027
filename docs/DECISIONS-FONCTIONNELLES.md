@@ -390,7 +390,7 @@ Principe directeur : **l'application collecte et structure ; ChatGPT analyse et 
 
 ### Choix d'implémentation (`1.2.8-rc.1`, IN-06 ajusté en `1.2.8-rc.2`)
 
-Revue de ChatGPT du 2026-12-23, transmise par l'utilisatrice : **favorable** ; approbation recommandée de IN-01 à IN-05 et de IN-07 à IN-12, **ajustement de IN-06**. Validation fonctionnelle finale de l'utilisatrice en attente.
+Revue de ChatGPT du 2026-12-23, transmise par l'utilisatrice : **favorable** ; approbation recommandée de IN-01 à IN-05 et de IN-07 à IN-12, **ajustement de IN-06**. **IN-01 à IN-12 approuvés par l'utilisatrice le 2026-12-23.**
 
 | N° | Choix |
 |---|---|
@@ -435,13 +435,24 @@ Mandat du 2026-12-23, après la validation manuelle de la `1.2.8-rc.2` sur iPhon
 
 La cause est **déduite** : le blocage est reproduit à l'identique avec les données fictives, mais l'état exact de la séance sur l'iPhone n'a pas été observé. Une séance marquée « sautée » produit le même symptôme ; l'écran indique maintenant lequel des deux cas s'applique.
 
-| N° | Choix | À valider |
+**AJ-01 à AJ-05 approuvés par l'utilisatrice le 2026-12-23**, après essai sur son iPhone : l'importation et l'application des ajustements fonctionnent. Elle valide aussi la protection des séances déjà enregistrées, **même lorsqu'elles sont associées à une date future**. Aucune modification supplémentaire demandée sur ce comportement.
+
+| N° | Choix | Statut |
 |---|---|---|
-| AJ-01 | La règle de protection ne change pas : toute séance avec un enregistrement est protégée, y compris une séance ouverte sans saisie, tant que l'utilisatrice ne décide pas autrement. | Oui |
-| AJ-02 | « Annuler le démarrage » : offert seulement pour une séance ouverte **sans aucune saisie**, avec confirmation. Vérifié de nouveau au moment d'écrire. Au moindre doute, la séance reste protégée. | Oui |
-| AJ-03 | Une séance **sautée** reste protégée. Pour prévoir autre chose ce jour-là, le coach propose une séance avec un nouvel identifiant. | Oui |
-| AJ-04 | Raisons classées : appliquées, autres remarques, ignorées, sans changement. Seules les raisons appliquées et les remarques non reliées à une séance sont conservées avec la version ; le motif de la version compte les séances protégées ignorées. | Oui |
-| AJ-05 | Titre, note ou semaine allégée absents de la réponse : valeur actuelle conservée. Pour effacer : `null`, `""` ou `false`. | Oui |
+| AJ-01 | La règle de protection ne change pas : toute séance avec un enregistrement est protégée, y compris une séance ouverte sans saisie, tant que l'utilisatrice ne décide pas autrement. | Approuvé |
+| AJ-02 | « Annuler le démarrage » : offert seulement pour une séance ouverte **sans aucune saisie**, avec confirmation. Vérifié de nouveau au moment d'écrire. Au moindre doute, la séance reste protégée. | Approuvé |
+| AJ-03 | Une séance **sautée** reste protégée. Pour prévoir autre chose ce jour-là, le coach propose une séance avec un nouvel identifiant. | Approuvé |
+| AJ-04 | Raisons classées : appliquées, autres remarques, ignorées, sans changement. Seules les raisons appliquées et les remarques non reliées à une séance sont conservées avec la version ; le motif de la version compte les séances protégées ignorées. | Approuvé |
+| AJ-05 | Titre, note ou semaine allégée absents de la réponse : valeur actuelle conservée. Pour effacer : `null`, `""` ou `false`. | Approuvé |
+
+**À conserver dans les tests de régression de la V1.2.9** (demande de l'utilisatrice) :
+
+| Scénario | Validation manuelle | Tests automatisés |
+|---|---|---|
+| « Annuler le démarrage » d'une séance ouverte sans saisie | **Non faite** | `test-ajustement.ts` (séance sans saisie, 7 types de saisie, symptôme relié, séance réalisée) ; `e2e-ajustement.mjs` A2, A3 et A12 |
+| Persistance des ajustements après fermeture et réouverture | Non précisée par l'utilisatrice | `e2e-ajustement.mjs` A4 à A6 |
+
+Les deux scripts sont des étapes permanentes de `scripts/test-all.mjs` (`ajustement-logic` et `ajustement`), dans Chromium et WebKit.
 
 **Limites.** Le classement des raisons dépend de `changes[].target` : une cible absente ou inconnue va dans « Autres remarques ». Si une raison vise une séance partiellement changée, elle est dite appliquée même si le coach y décrit un détail qu'il n'a pas mis dans le JSON. Une séance ouverte sans saisie peut rester protégée si une autre séance a, depuis, changé les valeurs proposées par défaut : prudence voulue.
 
@@ -481,6 +492,7 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-23 | **V1.2.6 approuvée** : l'expérience correspond aux attentes de l'utilisatrice ; **P-HS-1 à P-HS-6 et HS-04 à HS-12 approuvés**, à la suite de la revue fonctionnelle de ChatGPT. Clôture demandée après l'intégration de la V1.1.7 et les tests complets (`1.2.6-rc.2`). La V1.2.7 attend son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée |
 | 2026-12-23 | Mandat **V1.2.7 « Simplification du suivi corporel »** : CORP-01 à CORP-08 confirmées, P-CORP-A à P-CORP-D approuvées avec précisions (§ 3 decies). Développé en `1.2.7-rc.1`. La V1.2.8 attend la revue de ChatGPT, la validation de l'utilisatrice et son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée ; `1.2.7-rc.1` et SC-01 à SC-11 à valider |
 | 2026-12-23 | **V1.2.7 approuvée et clôturée** : validations fonctionnelles de l'utilisatrice terminées, tout fonctionne ; revue de ChatGPT favorable, **SC-01 à SC-11 approuvés**. Le rappel du dimanche sur un véritable iPhone reste une validation résiduelle, qui ne bloque pas la V1.2.8. | Validée |
-| 2026-12-23 | Mandat **V1.2.8 « Intelligence nutritionnelle et coaching intégré »** (§ 3 undecies). Développé en `1.2.8-rc.1`. La V1.2.9 attend la revue de ChatGPT et la validation de l'utilisatrice ; Renpho, Apple Health et l'automatisation des échanges restent en V1.3.x ; aucune publication sur `main`. | Validée ; `1.2.8-rc.1` et IN-01 à IN-12 à valider |
-| 2026-12-23 | Revue de ChatGPT de la `1.2.8-rc.1` **favorable** : approbation recommandée de IN-01 à IN-05 et IN-07 à IN-12 ; **IN-06 ajusté** à la demande de l'utilisatrice (entraînement, repos prévu, activité indéterminée), développé en `1.2.8-rc.2`. Statuts des versions précédentes vérifiés dans la feuille de route. Pas de V1.2.9 ni de publication sur `main` avant la validation fonctionnelle finale de la V1.2.8. | `1.2.8-rc.2` à valider |
-| 2026-12-23 | **BUG-ADJUST-001** signalé par l'utilisatrice sur iPhone (programmation ajustée impossible à appliquer) ; corrigé en `1.2.8-rc.3` (§ 3 duodecies, AJ-01 à AJ-05). Aucune V1.2.9 ni publication sur `main` avant sa validation. | Développé, validation en attente |
+| 2026-12-23 | Mandat **V1.2.8 « Intelligence nutritionnelle et coaching intégré »** (§ 3 undecies). Développé en `1.2.8-rc.1`. La V1.2.9 attend la revue de ChatGPT et la validation de l'utilisatrice ; Renpho, Apple Health et l'automatisation des échanges restent en V1.3.x ; aucune publication sur `main`. | Validée ; IN-01 à IN-12 approuvés le 2026-12-23 |
+| 2026-12-23 | Revue de ChatGPT de la `1.2.8-rc.1` **favorable** : approbation recommandée de IN-01 à IN-05 et IN-07 à IN-12 ; **IN-06 ajusté** à la demande de l'utilisatrice (entraînement, repos prévu, activité indéterminée), développé en `1.2.8-rc.2`. Statuts des versions précédentes vérifiés dans la feuille de route. Pas de V1.2.9 ni de publication sur `main` avant la validation fonctionnelle finale de la V1.2.8. | Validée ; IN-01 à IN-12 approuvés le 2026-12-23 |
+| 2026-12-23 | **BUG-ADJUST-001** signalé par l'utilisatrice sur iPhone (programmation ajustée impossible à appliquer) ; corrigé en `1.2.8-rc.3` (§ 3 duodecies, AJ-01 à AJ-05). Aucune V1.2.9 ni publication sur `main` avant sa validation. | Validée ; correction approuvée le 2026-12-23 |
+| 2026-12-23 | **V1.2.8 approuvée et clôturée** : importation et application des ajustements vérifiées par l'utilisatrice sur son iPhone ; **IN-01 à IN-12 et AJ-01 à AJ-05 approuvés** ; protection des séances enregistrées validée, même à une date future. « Annuler le démarrage » non validé manuellement : à garder dans les régressions de la V1.2.9, avec la persistance des ajustements. **La V1.2.9 attend le mandat de consolidation finale de ChatGPT.** Aucune publication sur `main` pour le moment. | Validée |
