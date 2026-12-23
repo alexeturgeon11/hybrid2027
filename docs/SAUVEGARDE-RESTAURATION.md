@@ -34,6 +34,7 @@ La seule protection est la **sauvegarde complète**, à télécharger régulièr
    - ⚙︎ › **Restaurer une sauvegarde** › choisissez le fichier ;
    - l'application affiche le contenu et un éventuel **contrôle d'intégrité** (doublons, références manquantes) ;
    - **Restaurer (remplace les données actuelles)** › confirmer.
+   - « **Restauration impossible** » (dès la 1.1.7) : rien n'a été modifié. Réessayez, ou choisissez une autre sauvegarde. **Dans la 1.1.6 et avant**, une sauvegarde abîmée pouvait être restaurée en partie sans message : faites toujours une sauvegarde complète juste avant de restaurer.
 
 ## Changer d'appareil ou d'adresse
 

@@ -6,6 +6,25 @@ Le but est de vérifier sur **votre** iPhone, dans **Safari** et dans l'app inst
 
 > **Résultats consignés le 2026-12-19 :** aperçu RC5 validé sur l’iPhone (parties A0 et A′), aucune anomalie. **V1.1.5 publiée, puis partie B validée par l’utilisatrice dans l’application publiée sur son iPhone : tout fonctionne.** Validation de la V1.1.5 terminée.
 
+## D. Correctif `1.1.7-rc.1` : importations et restauration (BUG-IMPORT-001), environ 8 minutes
+
+> **Résultat consigné le 2026-12-22 :** validation manuelle sur iPhone concluante (utilisatrice). Publication de la V1.1.7 stable autorisée. Il reste la vérification rapide dans l'application installée, à la fin de cette partie.
+
+**Dans l'aperçu seulement**, avec la démo : la restauration remplace tout. Ne testez pas la restauration dans votre vraie application.
+- [ ] Enregistrez dans Fichiers la sauvegarde **fictive** `tests/fixtures/sauvegarde-v1.0-demo.json` (transmise avec l'aperçu, qui ne permet pas de télécharger une sauvegarde). **Ne la restaurez jamais dans votre vraie application.** Supprimez-la après la validation.
+- [ ] ⚙︎ › **Charger la démo** : « Démo chargée ».
+- [ ] ⚙︎ › **Restaurer une sauvegarde** › ouvrez le sélecteur, puis **annulez** : rien ne change.
+- [ ] Choisissez un fichier JSON qui n'est pas une sauvegarde (par exemple un programme) : message d'erreur, aucun bouton « Restaurer ».
+- [ ] Choisissez ensuite la sauvegarde fictive : le message disparaît, l'aperçu s'affiche. **Restaurer** › confirmer › « Données restaurées ».
+- [ ] Programme › Importer : choisissez un fichier, puis **le même** une deuxième fois : l'aperçu s'affiche à chaque fois.
+- [ ] Coaching : la programmation ajustée s'importe comme avant.
+- [ ] Si « Impossible de lire… » apparaît (par exemple un fichier iCloud pas encore téléchargé) : choisissez de nouveau le fichier, puis notez ce qui s'est passé.
+- [ ] Aujourd'hui, Wellness et Progression fonctionnent comme avant.
+
+La restauration d'une sauvegarde abîmée est vérifiée automatiquement. Aucun fichier abîmé n'est fourni : ouvert par erreur dans la 1.1.6, il pourrait effacer des données.
+
+**Après une publication autorisée, dans l'application installée :** faire la sauvegarde complète **avant** ; ouvrir depuis l'icône ; ⚙︎ affiche v1.1.7 ; séances, check-ins et programme présents ; enregistrer un check-in, fermer complètement, rouvrir : il est là. **Ne pas** restaurer pour tester.
+
 ## C. Correctif `1.1.6-rc.1` : enregistrements (BUG-NUT-001), environ 5 minutes
 
 > **Résultat consigné le 2026-12-20 :** aperçu `1.1.6-rc.1` validé par l'utilisatrice sur son iPhone, tests manuels fonctionnels. Sauvegarde complète faite avant la publication. **V1.1.6 publiée le 2026-12-20** ; refaire rapidement la partie C dans l'application installée après sa mise à jour.
