@@ -7,7 +7,7 @@
 | **Chromium** | **31/31 étapes, 577/577 vérifications** (aucun échec) |
 | **WebKit** | **31/31 étapes, 577/577 vérifications** (aucun échec) |
 | `npm run typecheck` | OK |
-| CI GitHub (Chromium) | Voir l'exécution du commit de la version |
+| CI GitHub (Chromium), commit `0c711a1` | **Réussie** ([exécution 51359762994](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51359762994)) |
 
 - Suites exécutées sur le build livré, dans deux copies temporaires du dépôt, en trois lots parallèles par moteur. Ensuite, seule la documentation a changé.
 - **Migration depuis la V1.1.7 de production** (fichier de `main`, commit `c8e5a56`) : base v5 → v10, données identiques, eau utilisable, dans les deux moteurs. Contrôle ponctuel : `e2e-v126.mjs` H19 lancé avec cette build à la place de la 1.1.5 (même base v5).
