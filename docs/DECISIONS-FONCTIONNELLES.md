@@ -266,11 +266,11 @@ Conclusion : un PDF écrit par l'app est le seul moyen fiable dans les trois con
 - **Défauts réels corrigés** même sans reproduction : (1) aucun moyen de récupérer un menu incomplet ; (2) un réimport identique était reconnu comme doublon **sans rien rétablir** ; (3) « Charger un menu de démonstration » n'était offert que sans aucun menu. D'où OF-18.
 - **Menu réel importé** : même comportement vérifié (fermeture et réouverture, réimport identique, récupération) : `e2e-v124-stabilisation.mjs`.
 
-## 3 septies. Choix d'implémentation de la V1.2.5 « J'ai faim » (`1.2.5-rc.1`, approuvés sur le plan fonctionnel le 2026-12-22)
+## 3 septies. Choix d'implémentation de la V1.2.5 « J'ai faim » (`1.2.5-rc.1`, approuvés le 2026-12-22)
 
-Le mandat du 2026-12-21 fixe les exigences. **JF-01 à JF-12 approuvés le 2026-12-22** (revue de ChatGPT), sous réserve de la validation manuelle sur iPhone.
+Le mandat du 2026-12-21 fixe les exigences. **JF-01 à JF-12 approuvés définitivement le 2026-12-22** : revue de ChatGPT, puis validation manuelle sur iPhone confirmée par l’utilisatrice. Incrément clôturé.
 
-**Point à vérifier, JF-10 (accès au journal depuis Aujourd'hui).** Constat du 2026-12-22 : la carte Nutrition ouvre le journal du jour en un toucher, sur toute sa largeur (test J18 de `e2e-v121`). Depuis JF-10, le mot « journal » n'y figure plus quand un menu est actif : la carte affiche « 1/4 repas confirmé » et une flèche. Sans menu ni repas noté, seul l'onglet Nutrition mène au journal. À l'utilisatrice de dire sur l'iPhone si c'est assez clair ; aucun changement de code avant son avis.
+**JF-10 (accès au journal depuis Aujourd'hui) : conservé tel quel**, approuvé avec les autres choix après l’essai sur iPhone. Constat du 2026-12-22 : la carte Nutrition ouvre le journal du jour en un toucher, sur toute sa largeur (test J18 de `e2e-v121`). Depuis JF-10, le mot « journal » n'y figure plus quand un menu est actif : la carte affiche « 1/4 repas confirmé » et une flèche. Sans menu ni repas noté, seul l'onglet Nutrition mène au journal. Aucun changement demandé.
 
 | N° | Choix |
 |---|---|
@@ -345,3 +345,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-22 | Revue de ChatGPT de la `1.2.5-rc.2` **concluante** : tests, CI et enquête BUG-IMPORT-001 satisfaisants ; **JF-01 à JF-12 approuvés** sous réserve de la validation manuelle sur iPhone (JF-10 : vérifier l'accès au journal). | Validée ; validation iPhone en attente |
 | 2026-12-22 | **Correctif de production V1.1.7** (BUG-IMPORT-001) préparé maintenant, sans attendre la V1.2.9, sur une branche indépendante créée à partir de la 1.1.6 publiée, sans fonctionnalité Nutrition. **Aucune publication dans `main` sans autorisation explicite.** Après sa publication : intégration dans la branche Nutrition et contrôle de cohérence. | Validée ; `1.1.7-rc.1` à valider |
 | 2026-12-22 | **V1.2.6 Hydratation et suppléments** : commence après la validation manuelle de la `1.2.5-rc.2` **et** la réception de son mandat. Publication stable de Nutrition toujours prévue après la V1.2.9. | Validée |
+| 2026-12-22 | **V1.2.5 clôturée** : validation manuelle sur iPhone de « J’ai faim » (`1.2.5-rc.2`) confirmée par l’utilisatrice ; JF-01 à JF-12 approuvés. **Démarrage de la V1.2.6 autorisé** sur la branche Nutrition. La validation du correctif de production V1.1.7 reste indépendante. Aucune publication de Nutrition sur `main` avant la consolidation V1.2.9 et l’autorisation finale. | Validée |

@@ -121,6 +121,8 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 
 ## 16. « J'ai faim » (`1.2.5-rc.1` et suivantes), environ 10 minutes
 
+> **Validée sur iPhone par l’utilisatrice le 2026-12-22** (`1.2.5-rc.2`), confirmation globale. Liste conservée pour référence.
+
 - [ ] Aujourd'hui : la pastille « J'ai faim » est lisible et le plan de match reste facile à lire.
 - [ ] **JF-10** : depuis Aujourd'hui, trouvez votre journal alimentaire sans aide. La carte Nutrition (« 1/4 repas confirmé › ») l'ouvre en un toucher. Est-ce évident, ou faut-il y écrire « Journal » ?
 - [ ] Nutrition › Journal : la même pastille ouvre la même feuille ; elle est absente des autres jours.

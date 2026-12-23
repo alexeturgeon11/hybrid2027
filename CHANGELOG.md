@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## 1.2.5-rc.2 — fiabilité des importations (BUG-IMPORT-001)
-Mandat de stabilisation du 2026-12-22. **Non publié.** Analyse complète : `docs/DECISIONS-FONCTIONNELLES.md` § 3 octies.
+Mandat de stabilisation du 2026-12-22. **Validée sur iPhone par l’utilisatrice le 2026-12-22, non publiée.** Analyse complète : `docs/DECISIONS-FONCTIONNELLES.md` § 3 octies.
 - **Import d'un fichier illisible** : l'app ne disait rien, gardait l'aperçu du fichier précédent à l'écran et pouvait ignorer un nouveau choix du même fichier. Elle affiche maintenant un message, retire l'ancien aperçu et accepte de nouveau le fichier. Corrigé une seule fois, dans `FilePick` (programme, ajustement, menu, bibliothèque, analyses, restauration, CSV).
 - **Deux fichiers choisis coup sur coup** : seul le dernier compte. Avant, une lecture lente du premier pouvait remplacer le second.
 - **Restauration d'une sauvegarde abîmée** : un enregistrement refusé par la base (identifiant invalide) laissait valider une **restauration partielle** : les sections déjà traitées étaient remplacées, celle de l'enregistrement refusé était vidée, le reste gardait les anciennes données. L'écriture est maintenant annulée en entier et un message l'indique (`src/db.ts`).
