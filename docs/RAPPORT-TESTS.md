@@ -8,6 +8,7 @@
 | **WebKit** | **33/33 étapes, 628/628 vérifications** (aucun échec) |
 | `npm run typecheck` | OK |
 | CI GitHub (Chromium), commit `a94e7e0` | **Échec** : 1 vérification (W18), corrigée ensuite ([exécution 51367045878](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51367045878)) |
+| CI GitHub (Chromium), commit `7780272` | **Réussie** ([exécution 51373411965](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51373411965)) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 19 |
 
 - Suites exécutées sur le build livré, compilé avant ce passage, étapes lancées en parallèle.
