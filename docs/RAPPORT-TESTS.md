@@ -7,7 +7,7 @@
 | **Chromium** | 29/30 étapes, **566/567 vérifications** au passage complet ; l'étape en échec, corrigée, passe 19/19 |
 | **WebKit** | 29/30 étapes, **566/567 vérifications** au passage complet ; l'étape en échec, corrigée, passe 19/19 |
 | `npm run typecheck` | OK |
-| CI GitHub (Chromium) | Voir l'exécution du commit de la version |
+| CI GitHub (Chromium), commit `240cf2b` | **Réussie** ([exécution 51238157829](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51238157829)) |
 | Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 18 |
 
 - Suites exécutées dans deux copies temporaires du dépôt, en trois lots parallèles par moteur, sur le build officiel.
