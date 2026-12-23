@@ -29,6 +29,7 @@ extract(join(root, 'tests/fixtures/build-1.2.1-rc.1.zip')); // V1.2.2 : 1.2.1-rc
 extract(join(root, 'tests/fixtures/build-1.2.2-rc.1.zip')); // V1.2.3 : 1.2.2-rc.1 (base v8, photos), pour la migration v8 → v9
 extract(join(root, 'tests/fixtures/build-1.2.3-rc.4.zip')); // V1.2.4 : 1.2.3-rc.4 (base v9, bilan 1.9), passage sans migration
 extract(join(root, 'tests/fixtures/build-1.2.5-rc.2.zip')); // V1.2.6 : 1.2.5-rc.2 (base v9), pour la migration v9 → v10
+extract(join(root, 'tests/fixtures/build-1.2.6-rc.2.zip')); // V1.2.7 : 1.2.6-rc.2 (base v10, bilan 1.10), passage sans migration
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -63,6 +64,8 @@ steps.push(
   { id: 'import', label: 'BUG-IMPORT-001 — Importation de fichiers (programme, ajustement, menu, bibliothèque, analyses, restauration, CSV, photo : annulation, fichier invalide, réimport, lecture impossible, choix rapprochés, réouverture)', cmd: 'node scripts/e2e-import.mjs' },
   { id: 'intake-logic', label: 'Hydratation et suppléments : logique (totaux, zéro réel, corrections, instantanés, archivage, bilan 1.10, sauvegarde 1.5)', cmd: 'npx tsx scripts/test-hydratation.ts' },
   { id: 'v1.2.6', label: 'V1.2.6 — Hydratation et suppléments (un toucher, touchers rapides, corrections, minuit, routine, historique, échec d’enregistrement, bilan, sauvegarde, hors ligne, tailles d’iPhone, migration depuis la 1.2.5-rc.2 et la 1.1.5)', cmd: `node scripts/e2e-v126.mjs "${B('1.2.5-rc.2')}" "${B('1.1.5')}"` },
+  { id: 'poids-logic', label: 'Poids hebdomadaire : logique (conversion lb/kg, doublons, correction, rappel du dimanche, bilan 1.11, aucun effet sur la Readiness, sauvegardes 1.0 à 1.5)', cmd: 'npx tsx scripts/test-poids.ts' },
+  { id: 'v1.2.7', label: 'V1.2.7 — Simplification du suivi corporel (Nutrition sans Composition, pesée dans Wellness, rappel du dimanche, historique et CSV, bilan 1.11, sauvegarde, hors ligne, tailles d’iPhone, passage depuis la 1.2.6-rc.2 et la 1.1.5)', cmd: `node scripts/e2e-v127.mjs "${B('1.2.6-rc.2')}" "${B('1.1.5')}"` },
   { id: 'bilan19', label: 'Bilan hebdomadaire, depuis la 1.9 (sans programme : semaine vide, Wellness seul, entraînement spontané, Nutrition seule sans menu, combiné, semaine sans données ; avec programme ; compatibilité 1.5 à 1.9)', cmd: 'node scripts/e2e-bilan19.mjs' },
   { id: 'v1.1.7', label: '1.1.7 — importations et restauration (fichier tronqué, illisible, choix rapprochés, identifiant invalide dans chaque section, transaction interrompue, ancienne sauvegarde, réouverture)', cmd: 'node scripts/e2e-v117.mjs' },
 );

@@ -192,6 +192,11 @@ Raccourci depuis Nutrition ajouté en `1.2.3-rc.4` (« Envoyer ma semaine au coa
 - **Bilan** : `src/logic/intakeReport.ts`, appelé par `export.ts`.
 - **Nouvelle journée** : `useToday()` (`src/ui/kit.tsx`) suit la date locale quand l'app reste ouverte ; une écriture prend toujours la date réelle du moment.
 
+## 4 nonies. Retrait de la composition corporelle (V1.2.7, `1.2.7-rc.1`)
+
+- **Nutrition** n'a plus que deux espaces, Journal et Menus. Le suivi du poids est dans Wellness : `src/logic/weight.ts` (règles, rappel, bilan) et `src/screens/Weight.tsx` (carte du dimanche, écran Poids, données historiques).
+- Même store `bodycomp`, aucun lien avec la Readiness, le journal ou les objectifs nutritionnels.
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |

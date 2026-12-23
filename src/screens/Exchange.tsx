@@ -7,6 +7,7 @@ import { activeContent, activeProgram, addVersion, cloneContent, findSession, pr
 import { calendarWeekMetrics, previousCalendarWeeks, previousWeeks, weekMetrics } from '../logic/review';
 import { computeIndicator } from '../logic/recovery';
 import { buildMarkdown, buildReportJSON, copyText, DEFAULT_EXPORT, downloadText, EXPORT_LABELS, ExportOptions, PROGRAM_ONLY_OPTIONS, shareReport } from '../logic/export';
+import { historicalMeasures } from '../logic/weight';
 import { parseJSONText } from '../logic/importProgram';
 import { diffPrograms, parseAdjustment } from '../logic/adjust';
 import type { AdjustmentParse } from '../logic/adjust';
@@ -16,14 +17,16 @@ import { formatShort, todayISO } from '../logic/dates';
 
 /* ------------------------------ Export ------------------------------ */
 
-const SENSITIVE: (keyof ExportOptions)[] = ['cycle', 'sensitiveReferences'];
+const SENSITIVE: (keyof ExportOptions)[] = ['cycle', 'sensitiveReferences', 'weeklyWeight', 'bodyComp'];
+/** Toujours décochées à l'ouverture : le choix vaut pour cet export seulement. */
+const SENSITIVE_OFF: Partial<ExportOptions> = Object.fromEntries(SENSITIVE.map((k) => [k, false]));
 
 export function ExportScreen({ weekNumber, weekStart }: { weekNumber: number; weekStart?: string }) {
   useData();
   const prog = activeProgram();
   const ver = activeContent();
   const calendar = !!weekStart && (!prog || !ver); // bilan 1.9 : semaine civile sans programme
-  const [opts, setOpts] = useState<ExportOptions>(() => { try { return { ...DEFAULT_EXPORT, ...JSON.parse(localStorage.getItem('h27-export-opts') || '{}'), cycle: false, sensitiveReferences: false }; } catch { return DEFAULT_EXPORT; } });
+  const [opts, setOpts] = useState<ExportOptions>(() => { try { return { ...DEFAULT_EXPORT, ...JSON.parse(localStorage.getItem('h27-export-opts') || '{}'), ...SENSITIVE_OFF }; } catch { return DEFAULT_EXPORT; } });
   const [showPreview, setShowPreview] = useState(false);
   const built = useMemo(() => {
     if (calendar && weekStart) {
@@ -45,9 +48,9 @@ export function ExportScreen({ weekNumber, weekStart }: { weekNumber: number; we
   if (!built) return null;
   const base = calendar ? `hybrid2027-bilan-semaine-${weekStart}-${todayISO()}` : `hybrid2027-bilan-S${weekNumber}-${todayISO()}`;
   const title = calendar ? `semaine du ${formatShort(weekStart as string)}` : `semaine ${weekNumber}`;
-  const optionKeys = (Object.keys(EXPORT_LABELS) as (keyof ExportOptions)[]).filter((k) => !calendar || !(PROGRAM_ONLY_OPTIONS as readonly string[]).includes(k));
+  const optionKeys = (Object.keys(EXPORT_LABELS) as (keyof ExportOptions)[]).filter((k) => !calendar || !(PROGRAM_ONLY_OPTIONS as readonly string[]).includes(k)).filter((k) => k !== 'bodyComp' || historicalMeasures().length > 0);
   const mark = () => { void put('reviews', { ...built.review, exportedAt: new Date().toISOString() }); };
-  const toggle = (k: keyof ExportOptions) => { const next = { ...opts, [k]: !opts[k] }; setOpts(next); try { const { cycle, sensitiveReferences, ...keep } = next; localStorage.setItem('h27-export-opts', JSON.stringify(keep)); } catch { /* ignore */ } };
+  const toggle = (k: keyof ExportOptions) => { const next = { ...opts, [k]: !opts[k] }; setOpts(next); try { localStorage.setItem('h27-export-opts', JSON.stringify({ ...next, ...SENSITIVE_OFF })); } catch { /* ignore */ } };
   const unanswered = built.review.questions.filter((q) => !built.review.answers[q.id]).length;
 
   return (
@@ -75,7 +78,7 @@ export function ExportScreen({ weekNumber, weekStart }: { weekNumber: number; we
             </label>
           ))}
         </div>
-        <p className="xs muted mt8">Les données sensibles (cycle, notes médicales) sont toujours désactivées par défaut à chaque export.</p>
+        <p className="xs muted mt8">Les données sensibles (cycle, notes médicales, poids) sont toujours désactivées par défaut à chaque export.</p>
       </div>
 
       <div className="section">

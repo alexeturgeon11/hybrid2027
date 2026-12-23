@@ -1,4 +1,11 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.6-rc.2` ; production : V1.1.7)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.7-rc.1` ; production : V1.1.7)
+
+### Suivi corporel simplifié (`1.2.7-rc.1`, même branche, non publié)
+- **Wellness › Corps & Soins › Poids** : pesée hebdomadaire facultative, en livres ; historique, correction, saisie rétroactive, suppression confirmée, une seule pesée par date.
+- **Aujourd'hui** : carte de rappel le dimanche seulement (« Enregistrer mon poids », « Ignorer »), sans relance ni notification.
+- **Données historiques** : anciennes mesures détaillées et import CSV (en-têtes RENPHO et français), hors du parcours quotidien.
+- Bilan **1.11** : « Poids hebdomadaire » décoché par défaut ; export historique distinct. Base v10 et sauvegarde 1.5 inchangées.
+- Pas de graphique, d'objectif, de commentaire sur les variations, ni d'effet sur la Readiness.
 
 ### Hydratation et suppléments (`1.2.6-rc.1`, même branche, non publié)
 - **Eau** : ajout en un toucher (trois quantités personnalisables), quantité libre, annulation, correction, suppression ; Aujourd'hui et Journal, journées passées comprises.
@@ -22,7 +29,7 @@
 ### Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, non publié)
 - **Navigation à 5 onglets** : Aujourd'hui · Programme · Nutrition · Wellness · Coaching. Progression n'est plus un onglet ; ses fonctionnalités sont redistribuées :
   - Programme › **Planification** (par défaut), **Historique** (séances), **Performances** (Force · Course · HYROX · Références sportives : VO2 max, compétitions, tests) ;
-  - Nutrition › **Composition** (composition corporelle et import CSV, inchangés) ;
+  - Nutrition › **Composition** (composition corporelle et import CSV, inchangés) ; *retirée en `1.2.7-rc.1`, voir plus haut* ;
   - Wellness › Corps & Soins › **Références santé** (physio, santé) ; Wellness › Tendances › **Sport & Wellness** (analyses croisées).
 - **Nutrition › Journal** : repas du jour à cocher (confirmation en un toucher de la portion prévue), « Tout mangé comme prévu » (sans écraser ni dupliquer), confirmation rétroactive, annulation avec « Rétablir », portion mangée, remplacement (description libre, « À analyser » si valeurs inconnues), ajouts (aliment, complément), « Pas mangé », repas hors menu. Résumé consommé / prévu / objectif ; une valeur inconnue n'est jamais comptée comme 0.
 - **Nutrition › Menus** : menus importés (V1.2.0), liste compacte de tous les menus, tableau des portions (moi, foyer, restants, recette), planification dans « Modifier la planification » (verrouillée pour un repas déjà documenté).
@@ -115,11 +122,11 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Régions sur les activités de récupération ; douleurs anciennes conservées et convertibles
 - Export bilan 1.3 contrôlé par l’option « Carte corporelle »
 
-**Progression** *(V1.1.5 ; dans le bloc Nutrition, réparti entre Programme › Performances, Nutrition › Composition et Wellness, voir plus haut)*
+**Progression** *(V1.1.5 ; dans le bloc Nutrition, réparti entre Programme › Performances, et Wellness, voir plus haut)*
 - Force : 1RM estimé (Epley, ≤ 12 répétitions), charge maximale, historique avec RPE, exercices personnalisés détectés automatiquement ; exercices au poids du corps suivis en répétitions
 - Course : km par semaine (12 semaines), allure, allure à FC comparable (plage réglable), historique
 - HYROX : 8 stations reconnues par leur nom, historique
-- Composition corporelle : saisie manuelle, import CSV (en-têtes RENPHO et français reconnus), moyennes mensuelles, avertissement sur les estimations par impédancemétrie
+- Composition corporelle *(production ; remplacée par le poids hebdomadaire en `1.2.7-rc.1`)* : saisie manuelle, import CSV (en-têtes RENPHO et français reconnus), moyennes mensuelles, avertissement sur les estimations par impédancemétrie
 - Références : VO2 max, compétitions, tests, physio, santé, marquage « sensible »
 
 **Nutrition › Menus : organisation familiale** (branche Nutrition, `1.2.4-rc.1`)

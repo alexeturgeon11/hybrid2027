@@ -1,6 +1,6 @@
 # Formats d’échange JSON — résumé et consigne pour le coach IA
 
-> Référence complète et à jour (bilan 1.6 en production ; 1.10 sur la branche Nutrition, rétrocompatible 1.5 à 1.9) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
+> Référence complète et à jour (bilan 1.6 en production ; 1.11 sur la branche Nutrition, rétrocompatible 1.5 à 1.10) : `SPECIFICATION-FORMATS.md`. Ce document résume les règles et fournit le texte de consigne à donner au coach IA.
 
 | Format | Sens | Schéma | Exemple |
 |---|---|---|---|
@@ -55,6 +55,12 @@ Contient : contexte et objectifs, semaine analysée, résumé chiffré, programm
 **Bilan sans programme (1.9, branche Nutrition).** Sans programme d'entraînement actif, le bilan porte sur la semaine civile (lundi → dimanche) : `program` = null, aucune adhérence (champs listés dans `notApplicable`), et `modules` indique si Training, Wellness et Nutrition ont des données. Détails : `SPECIFICATION-FORMATS.md` § 14 bis.
 
 **Hydratation et suppléments (1.10, branche Nutrition).** Sections facultatives `hydration` et `supplements`. `totalMl` null = non renseigné, 0 = zéro réel ; une prise absente est « non confirmée ». Ni cible ni score d'adhérence. Détails : `SPECIFICATION-FORMATS.md` § 14 ter.
+
+**Poids hebdomadaire (1.11, branche Nutrition).** Section facultative `weeklyWeight` (dates et poids), décochée par défaut. Détails : `SPECIFICATION-FORMATS.md` § 14 quater. Consigne au coach, déjà incluse dans tout bilan qui contient un poids :
+
+```
+Le poids hebdomadaire est un indicateur contextuel facultatif. Il ne constitue pas un objectif de performance et ne doit jamais, à lui seul, déclencher une recommandation de restriction calorique ou de modification nutritionnelle.
+```
 
 **Entraînements supplémentaires (bilan 1.6).** Ce sont des séances ajoutées spontanément, hors programme. On les trouve dans `additionalSessions[]`, jamais dans `results[]`.
 - `summary.totals` donne les totaux réels (séances programmées + supplémentaires) et l'**adhérence**, qui porte sur les séances programmées seulement.

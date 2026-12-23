@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.2.7-rc.1 — Simplification du suivi corporel (V1.2.7)
+Mandat du 2026-12-23 (CORP-01 à CORP-08 confirmées, P-CORP-A à P-CORP-D approuvées). Choix SC-01 à SC-11 **à valider** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 decies). **Non publié.**
+- **Nutrition** : la pastille Composition est retirée ; il reste Journal et Menus.
+- **Wellness › Corps & Soins › Poids** : « Poids hebdomadaire ». Saisie et affichage en livres, conservation en kilogrammes, historique simple, correction, saisie rétroactive, suppression avec confirmation. Une seule pesée par date : un doublon est annoncé avant d'être remplacé. Ni graphique, ni objectif, ni commentaire.
+- **Aujourd'hui** : le dimanche seulement, carte « Pesée hebdomadaire » avec « Enregistrer mon poids » et « Ignorer ». Elle ne revient que le dimanche suivant ; ignorer ne crée aucune mesure.
+- **Données historiques** (lien au bas de l'écran Poids) : toutes les anciennes mesures détaillées et leur source, plus l'import CSV. Aucune donnée supprimée. Les graphiques, les moyennes mensuelles et la saisie détaillée de la composition corporelle sont retirés.
+- **Coaching** : option « Poids hebdomadaire », décochée à chaque export ; l'ancien export détaillé devient une option distincte, décochée elle aussi, et visible seulement s'il existe des données historiques. Consigne au coach ajoutée.
+- **Wellness à 320 px** : les quatre onglets ne dépassent plus la marge de droite.
+- **Contrats** : bilan **1.11**, section facultative `weeklyWeight` ; schéma 1.10 figé. Base (v10) et sauvegarde (1.5) **inchangées**, aucune migration.
+- Tests : `test-poids.ts` (25 vérifications de logique), `e2e-v127.mjs` (22 vérifications d'interface) ; anciens parcours de composition adaptés à leur nouvel emplacement.
+
 ## 1.2.6-rc.2 — intégration de la V1.1.7 stable
 Autorisée par l'utilisatrice le 2026-12-22, après la publication de la V1.1.7. **Non publiée** : publication de Nutrition toujours prévue après la V1.2.9, avec l'autorisation finale de l'utilisatrice.
 - Les corrections de BUG-IMPORT-001 étaient déjà sur la branche (`1.2.5-rc.2`). **Seul changement visible** : le message « Restauration impossible » reste maintenant à l'écran, avec son détail, au lieu de disparaître après quelques secondes.

@@ -15,7 +15,7 @@ Elle est **local-first** : pas de serveur ni de compte. Toutes les données rest
 
 - **Aujourd'hui** : la séance du jour à réaliser et à noter, les check-ins, les favoris.
 - **Programme** : le programme par semaines, séances, blocs et exercices, modifiable.
-- **Progression** : historique, composition corporelle, références et records.
+- **Progression** : historique, composition corporelle, références et records. *(Branche Nutrition : répartie entre Programme et Wellness ; la composition corporelle détaillée n'est plus suivie depuis la V1.2.7, seul le poids hebdomadaire facultatif reste.)*
 - **Wellness** : check-ins (sommeil, énergie, stress, HRV, FC au repos, douleurs, cycle…), récupération, corps et soins, tendances.
 - **Coaching** : bilan de semaine et ajustement du programme.
 
@@ -36,7 +36,7 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 |---|---|---|---|
 | `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
 | `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
-| `hybrid2027.weeklyReport` | 1.6 (production) · 1.10 (branche Nutrition : section `nutrition`, suivi des analyses, bilan avec ou sans programme, `modules`, `notApplicable`, `hydration`, `supplements` ; 1.10 vient après 1.9) | `schemas/weekly-report.schema.json` | schémas 1.5 à 1.9 figés dans `schemas/historique/` |
+| `hybrid2027.weeklyReport` | 1.6 (production) · 1.11 (branche Nutrition : section `nutrition`, suivi des analyses, bilan avec ou sans programme, `modules`, `notApplicable`, `hydration`, `supplements`, `weeklyWeight` ; 1.10 et 1.11 viennent après 1.9) | `schemas/weekly-report.schema.json` | schémas 1.5 à 1.10 figés dans `schemas/historique/` |
 | `hybrid2027.backup` | 1.0 (production) · 1.5 (branche Nutrition, journal, photos, bibliothèque, eau, suppléments) | aucun schéma, structure des stores | 1.0 à 1.4 restent acceptées |
 | `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | branche Nutrition seulement |
 | `hybrid2027.foodAnalysisRequest` / `foodAnalysisResult` | 1.0 | `schemas/food-analysis-request.schema.json`, `food-analysis-result.schema.json` | branche Nutrition seulement (V1.2.2) |
@@ -99,7 +99,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 - Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
 - Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
 - Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
-- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` puis `1.2.4-rc.3` (BUG-UI-001) ; validation manuelle globalement concluante le 2026-12-21, validation visuelle de la rc.3 en attente ; **« J'ai faim »** (V1.2.5) développé en `1.2.5-rc.1`, stabilisé en `1.2.5-rc.2` (BUG-IMPORT-001), **validé sur iPhone et clôturé le 2026-12-22** (JF-01 à JF-12 approuvés) ; **Hydratation et suppléments** (V1.2.6), mandat du 2026-12-22, développé en `1.2.6-rc.1`, V1.1.7 intégrée en `1.2.6-rc.2`, **approuvé et clôturé le 2026-12-23** (P-HS-1 à P-HS-6, HS-04 à HS-12). **Ne pas commencer la V1.2.7 sans nouveau mandat. Publication de Nutrition sur `main` seulement après la consolidation de la V1.2.9**, avec autorisation. Suivi corporel simplifié (CORP-01 à 08) prévu en V1.2.7. Détail : `docs/ROADMAP.md`.
+- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` puis `1.2.4-rc.3` (BUG-UI-001) ; validation manuelle globalement concluante le 2026-12-21, validation visuelle de la rc.3 en attente ; **« J'ai faim »** (V1.2.5) développé en `1.2.5-rc.1`, stabilisé en `1.2.5-rc.2` (BUG-IMPORT-001), **validé sur iPhone et clôturé le 2026-12-22** (JF-01 à JF-12 approuvés) ; **Hydratation et suppléments** (V1.2.6), mandat du 2026-12-22, développé en `1.2.6-rc.1`, V1.1.7 intégrée en `1.2.6-rc.2`, **approuvé et clôturé le 2026-12-23** (P-HS-1 à P-HS-6, HS-04 à HS-12). **Simplification du suivi corporel** (V1.2.7, CORP-01 à 08), mandat du 2026-12-23, développée en `1.2.7-rc.1`, **en attente de la revue de ChatGPT et de la validation de l'utilisatrice** (choix SC-01 à SC-11). **Ne pas commencer la V1.2.8 sans nouveau mandat. Publication de Nutrition sur `main` seulement après la consolidation de la V1.2.9**, avec autorisation. Détail : `docs/ROADMAP.md`.
 
 ### Les quatre états d'une version
 
@@ -140,7 +140,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.7** (stable, publiée le 2026-12-22 : correctif des importations et de la restauration). En cours : blocs Nutrition, `1.2.6-rc.2` (hydratation et suppléments ; bilan 1.10) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.7), approuvée ; prochaine étape : V1.2.7, sur mandat. Voir `package.json` de chaque branche.
+- Version en production : **1.1.7** (stable, publiée le 2026-12-22 : correctif des importations et de la restauration). En cours : blocs Nutrition, `1.2.7-rc.1` (suivi corporel simplifié ; bilan 1.11) (branche `amelioration/nutrition-v1.2.0`, qui intègre la 1.1.7), à valider ; dernière version approuvée : `1.2.6-rc.2`. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.

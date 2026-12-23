@@ -10,6 +10,7 @@ export type Route =
   | { name: 'importAdjust' }
   | { name: 'export'; weekNumber: number; weekStart?: string } // weekStart : bilan 1.9 sans programme (semaine civile)
   | { name: 'settings'; section?: 'hydration' | 'supplements' }
+  | { name: 'bodyHistory' } // v1.2.7 : anciennes mesures de composition corporelle
   | { name: 'versions' }
   | { name: 'programs' }
   | { name: 'editSession'; sessionId: string }

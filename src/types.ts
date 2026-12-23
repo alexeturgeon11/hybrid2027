@@ -377,6 +377,7 @@ export interface BodyCompEntry {
   bodyWaterPct?: number;
   skeletalMusclePct?: number;
   source: 'manual' | 'csv';
+  weekly?: boolean; // v1.2.7 : pesée hebdomadaire (poids seul) ; absent = donnée historique
   isDemo?: boolean;
 }
 
@@ -450,6 +451,7 @@ export interface Settings {
   recoveryPrefs?: RecoveryPreferences; // v1.1.1
   ui?: { symptomsCollapsed?: boolean }; // v1.1.3
   hydration?: { quickMl: number[] };    // v1.2.6 : trois quantités d'eau rapides
+  weighIn?: { ignoredOn?: ISODate };    // v1.2.7 : dimanche dont le rappel de pesée est ignoré
 }
 
 /* ----------------------------- Body Map (v1.1.2) ----------------------------- */

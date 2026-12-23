@@ -11,7 +11,7 @@ Une seule validation pour le bloc (DEV-07) : d'abord sur l'**aperçu**, puis sur
 - [ ] 5 onglets : **Aujourd'hui · Programme · Nutrition · Wellness · Coaching**.
 - [ ] Programme s'ouvre sur **Planification** ; **Historique** (séances) ; **Performances** avec les pastilles Force · Course · HYROX · Références (VO2 max, tests, compétitions).
 - [ ] Wellness › Corps & Soins › **Références santé** (physio, santé ; « sensible » coché d'office). Wellness › Tendances › **Sport & Wellness**.
-- [ ] Nutrition › **Composition** : historique et import CSV identiques à l'ancienne Progression.
+- [ ] Nutrition › **Composition** : historique et import CSV identiques à l'ancienne Progression. *(Retirée en `1.2.7-rc.1` : voir § 19.)*
 
 ## 2. Menus
 - [ ] Coaching › Importer mon menu de la semaine (ou Nutrition › icône d'import) : aperçu, confirmation, l'onglet Nutrition › **Menus** s'ouvre.
@@ -107,6 +107,20 @@ Dans l'aperçu consolidé. Faire d'abord une sauvegarde si l'aperçu contient de
 - [ ] Flèche « Semaine précédente » : semaine sans données, bilan quand même exportable (« aucune donnée »).
 - [ ] **Avec un programme** (⚙︎ › Charger la démo) : Coaching est comme avant (semaine du programme, séances, adhérence, import de la programmation ajustée) ; le rapport contient toujours la Nutrition et le Wellness.
 - [ ] Coller le JSON dans ChatGPT : il reconnaît le bilan sans programme et ne propose pas d'ajustement de programme.
+
+## 19. Suivi corporel simplifié (`1.2.7-rc.1`), environ 8 minutes
+Dans l'aperçu, avec des **valeurs fictives** : l'aperçu ne partage pas les données de votre app. La carte du dimanche ne se voit qu'un **dimanche** ; les autres points se vérifient n'importe quel jour.
+- [ ] **Nutrition** : deux pastilles seulement, Journal et Menus.
+- [ ] **Wellness › Corps & Soins › Poids** : « Ajouter une pesée », saisissez un poids en livres (essayez la virgule du clavier). Il apparaît tel quel dans la liste.
+- [ ] « Ajouter une pesée » › **Dimanche dernier** : la pesée se range à sa date.
+- [ ] Ajoutez une pesée à une date déjà utilisée : l'app l'annonce et propose « Remplacer ». Fermez sans remplacer : rien ne change.
+- [ ] Crayon : corrigez un poids, puis une date. Corbeille : une confirmation est demandée.
+- [ ] **Données historiques** : ⚙︎ › Charger la démo pour y voir de vieilles mesures fictives ; importez un CSV de balance si vous le souhaitez. Vos pesées ne changent pas.
+- [ ] **Coaching › Exporter mon bilan** : « Poids hebdomadaire » est décoché. Cochez-le : l'aperçu Markdown montre les dates et les poids. Quittez l'écran et revenez : il est de nouveau décoché.
+- [ ] **Un dimanche**, dans Aujourd'hui : carte « Pesée hebdomadaire ». « Ignorer », puis « Annuler », puis « Ignorer » ; fermez et rouvrez : elle ne revient pas. Rien le lundi. Retour le dimanche suivant.
+- [ ] Rien d'insistant ni de culpabilisant ; textes et boutons lisibles sur votre iPhone.
+- [ ] Le reste comme avant : check-ins, Readiness, séance, Journal, eau et suppléments.
+- [ ] Choix SC-01 à SC-11 relus (`DECISIONS-FONCTIONNELLES.md` § 3 decies).
 
 ## 18. Hydratation et suppléments (`1.2.6-rc.2`), environ 10 minutes
 Dans l'aperçu, avec des données fictives. L'aperçu ne sert pas de sauvegarde.

@@ -34,7 +34,7 @@ const ajv = new Ajv({ allErrors: true, unknownFormats: 'ignore', logger: false }
 const sc = (f) => ({ ...JSON.parse(readFileSync('schemas/' + f, 'utf8')), $schema: 'http://json-schema.org/draft-07/schema#' });
 ajv.addSchema(sc('program.schema.json'), 'program.schema.json');
 ajv.addSchema(sc('weekly-report.schema.json'), 'wr19');
-for (const v of ['1.5', '1.6', '1.7', '1.8', '1.9']) ajv.addSchema({ ...sc(`historique/weekly-report-${v}.schema.json`), $id: `wr${v}` }, `wr${v}`);
+for (const v of ['1.5', '1.6', '1.7', '1.8', '1.9', '1.10']) ajv.addSchema({ ...sc(`historique/weekly-report-${v}.schema.json`), $id: `wr${v}` }, `wr${v}`);
 const valid = (doc, s = 'wr19') => { const r = ajv.validate(s, doc); return r ? '' : ajv.errorsText(ajv.errors).slice(0, 300); };
 const file = (name, obj) => { const p = join(tmpFiles, name); writeFileSync(p, typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2)); return p; };
 const menu = JSON.parse(readFileSync('examples/exemple-menu-7-jours.json', 'utf8'));
@@ -95,7 +95,7 @@ async function importMenu() {
 await fresh('vide'); await tab('Coaching');
 const cal1 = await pg.locator('[data-calendar-review]').getAttribute('data-calendar-review').catch(() => null);
 const r1 = await exportReport('vide'); const d1 = r1.doc;
-ok('B1', 'Semaine sans données, sans programme : bilan généré, aucun programme fictif, modules « noData »', cal1 === MONDAY && d1.schemaVersion === '1.10' && !valid(d1) && noFakeProgram(d1) && d1.week.start === MONDAY && d1.week.end === '2027-01-10' && st(d1) === 'noData|noData|noData' && d1.summary.totals.realizedAdditional === 0 && !('nutrition' in d1) && /aucun programme actif/.test(r1.md) && !/Adhérence/.test(r1.md) && /^hybrid2027-bilan-semaine-2027-01-04/.test(r1.name),
+ok('B1', 'Semaine sans données, sans programme : bilan généré, aucun programme fictif, modules « noData »', cal1 === MONDAY && d1.schemaVersion === '1.11' && !valid(d1) && noFakeProgram(d1) && d1.week.start === MONDAY && d1.week.end === '2027-01-10' && st(d1) === 'noData|noData|noData' && d1.summary.totals.realizedAdditional === 0 && !('nutrition' in d1) && /aucun programme actif/.test(r1.md) && !/Adhérence/.test(r1.md) && /^hybrid2027-bilan-semaine-2027-01-04/.test(r1.name),
   `${valid(d1)} (${st(d1)} ; ${r1.name})`);
 
 /* B2. Wellness uniquement */

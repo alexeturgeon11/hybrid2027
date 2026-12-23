@@ -2,7 +2,6 @@
  * Nutrition — onglet principal depuis la V1.2.1 (NAV-01, NAV-04).
  *  • Journal (par défaut) : repas du jour à confirmer en un toucher, puis résumé consommé / prévu / objectif (NUT-01 à NUT-03).
  *  • Menus : menus hebdomadaires importés (V1.2.0), recettes, portions, historique.
- *  • Composition : composition corporelle déplacée telle quelle depuis Progression (P-NAV-A).
  * Présentation non punitive : pas de « calories restantes », pas de rouge, pas de dépassement présenté comme un échec, aucune compensation.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -20,7 +19,6 @@ import { STATUS_SHORT, addSpontaneous, analysisStatus, canLog, isAnalyzable, con
 import { parseJSONText } from '../logic/importProgram';
 import { NutritionParseResult, OverlapStrategy, analyzeNutritionImport, applyNutritionImport, missingMeals, parseNutritionPlan, restoreMissingMeals } from '../logic/importNutrition';
 import { DEMO_NUTRITION_PLAN_ID, loadNutritionDemo } from '../logic/nutritionDemo';
-import { BodyCompView } from './Progress';
 import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoEditFor } from './NutritionAnalysis';
 import { analysisQueue } from '../logic/foodAnalysis';
 import { RecentSheet, SaveToLibraryButton, UseEntrySheet } from './NutritionLibrary';
@@ -34,7 +32,7 @@ export { RecipeScreen } from './NutritionFamily';
 
 /* ------------------------------ État de l'onglet ------------------------------ */
 
-export type NutritionSpace = 'journal' | 'menus' | 'body';
+export type NutritionSpace = 'journal' | 'menus';
 /** V1.2.4 (NUT-04) : pastilles de Nutrition › Menus. */
 export type MenuPill = 'menu' | 'recipes' | 'grocery';
 const MENU_PILLS: [MenuPill, string][] = [['menu', 'Menu'], ['recipes', 'Recettes'], ['grocery', 'Épicerie']];
@@ -150,18 +148,17 @@ export function NutritionScreen() {
   return (
     <div className="screen" data-nutrition-screen data-nutrition-space={s.space}>
       <div className="topbar">
-        <div><div className="eyebrow" style={{ textTransform: 'none' }}>Journal, menus et composition</div><h1>Nutrition</h1></div>
+        <div><div className="eyebrow" style={{ textTransform: 'none' }}>Journal et menus</div><h1>Nutrition</h1></div>
         <div className="row" style={{ gap: 8 }}>
           <button className="icon-btn" aria-label="Ma bibliothèque" data-open-library onClick={() => go({ name: 'nutritionLibrary' })}><Icon name="book" /></button>
           <button className="icon-btn" aria-label="Importer un menu" onClick={() => go({ name: 'importNutrition' })}><Icon name="upload" /></button>
         </div>
       </div>
-      <div className="wtabs three mb12" role="tablist" aria-label="Espaces Nutrition">
-        {([['journal', 'Journal'], ['menus', 'Menus'], ['body', 'Composition']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={s.space === k} className={s.space === k ? 'on' : ''} onClick={() => pick(k)}>{l}</button>)}
+      <div className="wtabs two mb12" role="tablist" aria-label="Espaces Nutrition">
+        {([['journal', 'Journal'], ['menus', 'Menus']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={s.space === k} className={s.space === k ? 'on' : ''} onClick={() => pick(k)}>{l}</button>)}
       </div>
       {s.space === 'journal' && <JournalView date={s.date} />}
       {s.space === 'menus' && <MenusSpace />}
-      {s.space === 'body' && <div data-nutrition-body><BodyCompView /></div>}
     </div>
   );
 }

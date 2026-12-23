@@ -29,7 +29,7 @@ await pg.locator('[aria-label=Tendances] [role=tab]', { hasText: 'Indicateurs' }
 await tab('Coaching'); await shot('10-coaching');
 // Bilan complet : toutes les options cochées (données fictives)
 await btn('EXPORTER MON BILAN').click(); await pg.waitForSelector('text=Données incluses');
-for (const l of ['Composition corporelle', 'Cycle menstruel', 'Références non sensibles', 'Données médicales sensibles']) await pg.locator('label.list-item', { hasText: l }).locator('input').check();
+for (const l of ['Poids hebdomadaire', 'Données corporelles historiques', 'Cycle menstruel', 'Références non sensibles', 'Données médicales sensibles']) await pg.locator('label.list-item', { hasText: l }).locator('input').check();
 const dl = pg.waitForEvent('download'); await btn('JSON', true).click(); await (await dl).saveAs(join(out, 'bilan-complet.json'));
 await btn('Afficher l’aperçu Markdown').click(); writeFileSync(join(out, 'bilan-complet.md'), await pg.locator('pre').innerText());
 console.log('erreurs', errs); await b.close(); srv.close();

@@ -25,9 +25,10 @@ import { cycleEstimate } from './wellness';
 import type { Num, WeekMetrics } from './review';
 import { hasNutritionData, nutritionReportJSON, nutritionReportMarkdown } from './nutritionReport';
 import { INTAKE_COACH_NOTE, hasHydrationData, hasSupplementData, hydrationReportJSON, hydrationReportMarkdown, supplementsReportJSON, supplementsReportMarkdown } from './intakeReport';
+import { WEIGHT_COACH_NOTE, hasWeighInData, historicalMeasures, weeklyWeightReportJSON, weeklyWeightReportMarkdown } from './weight';
 
 export const REPORT_FORMAT = 'hybrid2027.weeklyReport';
-export const REPORT_SCHEMA_VERSION = '1.10'; // 1.10 (app 1.2.6 ; texte, vient après 1.9) : sections facultatives hydration et supplements, modules.nutrition.hydration et .supplements ; 1.9 (app 1.2.3-rc.4) : bilan sans programme (program et champs d'adhérence à null, week.basis = calendar), modules (état de Training, Wellness, Nutrition), notApplicable ; // 1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (couverture et suivi des analyses), facultatifs ; 1.7 (app 1.2.1) : section facultative nutrition (objectifs, prévu, consommé, couverture) ; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
+export const REPORT_SCHEMA_VERSION = '1.11'; // 1.11 (app 1.2.7) : section facultative weeklyWeight (dates et poids, décochée par défaut), modules.wellness.weeklyWeight ; bodyComposition limité aux données historiques ; 1.10 (app 1.2.6 ; texte, vient après 1.9) : sections facultatives hydration et supplements, modules.nutrition.hydration et .supplements ; 1.9 (app 1.2.3-rc.4) : bilan sans programme (program et champs d'adhérence à null, week.basis = calendar), modules (état de Training, Wellness, Nutrition), notApplicable ; // 1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (couverture et suivi des analyses), facultatifs ; 1.7 (app 1.2.1) : section facultative nutrition (objectifs, prévu, consommé, couverture) ; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
 
 export const COACH_INSTRUCTION = 'Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification.';
 
@@ -37,9 +38,21 @@ export const NO_PROGRAM_COACH_INSTRUCTION = 'Aucun programme d’entraînement a
 const withNutrition = (m: WeekMetrics, o: ExportOptions) => !!o.nutrition && hasNutritionData(m.start, m.end);
 const withHydration = (m: WeekMetrics, o: ExportOptions) => !!o.hydration && hasHydrationData(m.start, m.end);
 const withSupplements = (m: WeekMetrics, o: ExportOptions) => !!o.supplements && hasSupplementData(m.start, m.end);
+const withWeight = (m: WeekMetrics, o: ExportOptions) => !!o.weeklyWeight && hasWeighInData(m.end);
+/** Export détaillé des anciennes mesures : distinct du poids hebdomadaire, jamais coché par défaut. Les pesées n'y figurent pas. */
+const historicalBody = (m: WeekMetrics) => historicalMeasures().filter((b) => b.date >= addDays(m.end, -90)).reverse();
+function bodyMarkdown(m: WeekMetrics, o: ExportOptions): string[] {
+  const out = withWeight(m, o) ? weeklyWeightReportMarkdown(m.end) : [];
+  const bc = o.bodyComp ? historicalBody(m) : [];
+  if (bc.length) {
+    const first = bc[0], last = bc[bc.length - 1];
+    out.push('', '## Composition corporelle, données historiques (estimations par impédancemétrie, non cliniques)', '', `- ${first.date} → ${last.date} : poids ${first.weightKg ?? '—'} → ${last.weightKg ?? '—'} kg, masse grasse ${first.bodyFatPct ?? '—'} → ${last.bodyFatPct ?? '—'} %, masse musculaire ${first.muscleMassKg ?? '—'} → ${last.muscleMassKg ?? '—'} kg`);
+  }
+  return out;
+}
 /** Sections Markdown Nutrition, Hydratation et Suppléments (bilan avec ou sans programme). */
 const intakeMarkdown = (m: WeekMetrics, o: ExportOptions) => [...(withHydration(m, o) ? hydrationReportMarkdown(m.start, m.end, todayISO()) : []), ...(withSupplements(m, o) ? supplementsReportMarkdown(m.start, m.end, todayISO()) : [])];
-const coachText = (m: WeekMetrics, o?: ExportOptions) => [m.basis === 'calendar' ? NO_PROGRAM_COACH_INSTRUCTION : COACH_INSTRUCTION, m.extra.rows.length && m.basis === 'program' ? EXTRA_NOTE : '', o && withNutrition(m, o) ? NUTRITION_COACH_NOTE : '', o && (withHydration(m, o) || withSupplements(m, o)) ? INTAKE_COACH_NOTE : ''].filter(Boolean).join(' ');
+const coachText = (m: WeekMetrics, o?: ExportOptions) => [m.basis === 'calendar' ? NO_PROGRAM_COACH_INSTRUCTION : COACH_INSTRUCTION, m.extra.rows.length && m.basis === 'program' ? EXTRA_NOTE : '', o && withNutrition(m, o) ? NUTRITION_COACH_NOTE : '', o && (withHydration(m, o) || withSupplements(m, o)) ? INTAKE_COACH_NOTE : '', o && (withWeight(m, o) || o.bodyComp) ? WEIGHT_COACH_NOTE : ''].filter(Boolean).join(' ');
 
 /** Options sans objet quand il n'y a pas de programme (rien de prescrit, aucune semaine suivante, aucun ajustement attendu). */
 export const PROGRAM_ONLY_OPTIONS = ['plan', 'nextWeek', 'responseFormat'] as const;
@@ -66,7 +79,7 @@ export function modulesBlock(m: WeekMetrics, o: ExportOptions) {
   const st = (included: boolean, data: boolean) => (!included ? 'excluded' : data ? 'data' : 'noData');
   return {
     training: { status: st(o.results || o.plan, trainingData), program: m.basis === 'program' ? 'active' : 'none', programmedSessions: m.basis === 'program' ? m.sessions.length : null, programmedLogged: m.basis === 'program' ? programmedLogs : null, spontaneousSessions: m.extra.rows.length },
-    wellness: { status: st(o.recovery || o.dailyCheckins || o.recoveryActivities || o.bodyMap || o.careVisits, wellnessData), daysLogged: m.recoveryDays, sessionCheckins: m.checkins, recoveryActivities: activities, careVisits: careCount },
+    wellness: { status: st(o.recovery || o.dailyCheckins || o.recoveryActivities || o.bodyMap || o.careVisits, wellnessData), daysLogged: m.recoveryDays, sessionCheckins: m.checkins, recoveryActivities: activities, careVisits: careCount, weeklyWeight: { status: st(o.weeklyWeight, hasWeighInData(m.end)) } }, // weeklyWeight : 1.11
     nutrition: {
       status: st(o.nutrition, nutritionData), menu, mealsLogged, // menus et repas seulement
       hydration: { status: st(o.hydration, hasHydrationData(m.start, m.end)) }, supplements: { status: st(o.supplements, hasSupplementData(m.start, m.end)) }, // 1.10
@@ -84,19 +97,20 @@ export interface ExportOptions {
   readiness: boolean; crossData: boolean; // v1.1.4
   nutrition: boolean; // v1.2.1 (bilan 1.7)
   hydration: boolean; supplements: boolean; // v1.2.6 (bilan 1.10)
+  weeklyWeight: boolean; // v1.2.7 (bilan 1.11)
 }
 
 export const DEFAULT_EXPORT: ExportOptions = {
   plan: true, results: true, recovery: true, comparison: true, progression: true, questions: true, comments: true,
   nextWeek: true, responseFormat: true, bodyComp: false, cycle: false, references: false, sensitiveReferences: false,
-  dailyCheckins: true, recoveryActivities: true, bodyMap: true, careVisits: true, rehab: true, restrictions: true, readiness: true, crossData: true, nutrition: true, hydration: true, supplements: true,
+  dailyCheckins: true, recoveryActivities: true, bodyMap: true, careVisits: true, rehab: true, restrictions: true, readiness: true, crossData: true, nutrition: true, hydration: true, supplements: true, weeklyWeight: false,
 };
 
 export const EXPORT_LABELS: Record<keyof ExportOptions, string> = {
   plan: 'Programmation prévue', results: 'Résultats réels', recovery: 'Indicateurs Wellness de la semaine (moyennes, douleurs, signaux de vigilance)',
   comparison: 'Comparaison semaines précédentes', progression: 'Progression charges & course',
   questions: 'Questions & réponses', comments: 'Commentaires', nextWeek: 'Programmation semaine suivante',
-  responseFormat: 'Format de réponse attendu (JSON)', bodyComp: 'Composition corporelle',
+  responseFormat: 'Format de réponse attendu (JSON)', weeklyWeight: 'Poids hebdomadaire',
   cycle: 'Cycle menstruel (sensible)', references: 'Références non sensibles (tests, compétitions)',
   sensitiveReferences: 'Données médicales sensibles',
   dailyCheckins: 'Check-ins quotidiens (Wellness)', recoveryActivities: 'Activités de récupération', bodyMap: 'Carte corporelle (douleurs, tensions…)',
@@ -104,6 +118,7 @@ export const EXPORT_LABELS: Record<keyof ExportOptions, string> = {
   readiness: 'Readiness, références personnelles et résumés 7/28 jours', crossData: 'Données quotidiennes pour analyses croisées (28 jours)',
   nutrition: 'Nutrition (objectifs, repas prévus et consommés)',
   hydration: 'Hydratation (eau notée par jour)', supplements: 'Suppléments (prises confirmées, nom et quantité)',
+  bodyComp: 'Données corporelles historiques (anciennes mesures détaillées)',
 };
 
 const v = (x: Num | undefined, unit = '', digits = 1): string => (x === null || x === undefined ? 'non renseigné' : `${Number.isInteger(x) ? x : x.toFixed(digits)}${unit}`);
@@ -571,13 +586,7 @@ export function buildMarkdown(inp: ReportInput): string {
   const mods = modificationsDuring(version, m, review);
   L.push('', '## 10. Modifications déjà effectuées', '', ...(mods.length ? mods.map((x) => `- ${x}`) : ['- Aucune']));
   L.push('', '## 11. Contraintes de la semaine prochaine', '', review.constraintsNextWeek?.trim() || 'Aucune contrainte signalée.');
-  if (o.bodyComp) {
-    const bc = getState().bodycomp.filter((b) => b.date >= addDays(m.end, -90)).sort((a, b) => a.date.localeCompare(b.date));
-    if (bc.length) {
-      const last = bc[bc.length - 1], first = bc[0];
-      L.push('', '## Composition corporelle (estimations par impédancemétrie, non cliniques)', '', `- ${first.date} → ${last.date} : poids ${first.weightKg ?? '—'} → ${last.weightKg ?? '—'} kg, masse grasse ${first.bodyFatPct ?? '—'} → ${last.bodyFatPct ?? '—'} %, masse musculaire ${first.muscleMassKg ?? '—'} → ${last.muscleMassKg ?? '—'} kg`);
-    }
-  }
+  L.push(...bodyMarkdown(m, o));
   if (withNutrition(m, o)) L.push(...nutritionReportMarkdown(m.start, m.end, todayISO()));
   L.push(...intakeMarkdown(m, o));
   if (o.references || o.sensitiveReferences) {
@@ -829,7 +838,8 @@ function wellnessJSON(m: WeekMetrics, o: ExportOptions, indicator: Indicator): R
 
 function commonTailJSON(m: WeekMetrics, o: ExportOptions): Record<string, any> {
   const out: Record<string, any> = {};
-  if (o.bodyComp) out.bodyComposition = { disclaimer: 'Estimations par impédancemétrie (balance grand public), non cliniques.', entries: getState().bodycomp.filter((b) => b.date >= addDays(m.end, -90)).map(({ isDemo, ...b }) => b) };
+  if (withWeight(m, o)) out.weeklyWeight = weeklyWeightReportJSON(m.end);
+  if (o.bodyComp) out.bodyComposition = { disclaimer: 'Estimations par impédancemétrie (balance grand public), non cliniques.', entries: historicalBody(m).map(({ isDemo, ...b }) => b) };
   if (o.references || o.sensitiveReferences) out.references = getState().references.filter((r) => (r.sensitive ? o.sensitiveReferences : o.references)).map(({ isDemo, ...r }) => r);
   if (withNutrition(m, o)) out.nutrition = nutritionReportJSON(m.start, m.end, todayISO());
   if (withHydration(m, o)) out.hydration = hydrationReportJSON(m.start, m.end, todayISO());
@@ -927,10 +937,7 @@ function buildCalendarMarkdown(inp: ReportInput): string {
   }
   if (o.comments && m.comments.length) { L.push('', '## Commentaires importants', ''); m.comments.forEach((x) => L.push(`- ${x}`)); }
   L.push('', '## Contraintes de la semaine prochaine', '', review.constraintsNextWeek?.trim() || 'Aucune contrainte signalée.');
-  if (o.bodyComp) {
-    const bc = getState().bodycomp.filter((b) => b.date >= addDays(m.end, -90)).sort((a, b) => a.date.localeCompare(b.date));
-    if (bc.length) { const last = bc[bc.length - 1], first = bc[0]; L.push('', '## Composition corporelle (estimations par impédancemétrie, non cliniques)', '', `- ${first.date} → ${last.date} : poids ${first.weightKg ?? '—'} → ${last.weightKg ?? '—'} kg, masse grasse ${first.bodyFatPct ?? '—'} → ${last.bodyFatPct ?? '—'} %, masse musculaire ${first.muscleMassKg ?? '—'} → ${last.muscleMassKg ?? '—'} kg`); }
-  }
+  L.push(...bodyMarkdown(m, o));
   if (withNutrition(m, o)) L.push(...nutritionReportMarkdown(m.start, m.end, todayISO()));
   else if (o.nutrition) L.push('', '## Nutrition', '', '- Aucun menu ni repas enregistré cette semaine.');
   L.push(...intakeMarkdown(m, o));

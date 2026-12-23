@@ -87,8 +87,8 @@ const def2 = await pg.locator('[data-nutrition-screen]').getAttribute('data-nutr
 await h.sub('Menus'); const back2 = await pg.locator('[data-menu-view]').getAttribute('data-menu-view');
 const compo = await pg.getByRole('tab', { name: 'Composition', exact: true }).count();
 await pg.screenshot({ path: join(shots, `v124-pastilles${SFX}.png`) });
-ok('F1', 'Journal par défaut ; Menus › pastilles Menu, Recettes, Épicerie', def1 === 'journal' && def2 === 'journal' && pills.join(' ') === 'menu:true recipes:false grocery:false' && pillH >= 34 && back2 === 'menu' && compo === 1,
-  `(${pills.join(', ')} ; hauteur ${Math.round(pillH)} px ; retour sur Menu ; Composition toujours présente, retrait prévu en V1.2.7)`);
+ok('F1', 'Journal par défaut ; Menus › pastilles Menu, Recettes, Épicerie', def1 === 'journal' && def2 === 'journal' && pills.join(' ') === 'menu:true recipes:false grocery:false' && pillH >= 34 && back2 === 'menu' && compo === 0,
+  `(${pills.join(', ')} ; hauteur ${Math.round(pillH)} px ; retour sur Menu ; Composition retirée en V1.2.7)`);
 
 /* ============ F2. Recettes : ingrédients, étapes, temps, conservation, congélation, portions ajustables, valeurs par portion et totales ============ */
 await h.sub('Recettes');

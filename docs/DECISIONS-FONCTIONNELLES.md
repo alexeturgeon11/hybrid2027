@@ -190,9 +190,9 @@ Constat (audit du 2026-12-20, `NUTRITION-ARCHITECTURE.md` § 4 quinquies) : sans
 
 Estimation de A : une version candidate, tests (`e2e-echanges`, `verify-formats`, bilans 1.5 à 1.9). **À valider par l'utilisatrice et ChatGPT avant tout développement.**
 
-## 3 quinquies. Suivi corporel simplifié (CORP-01 à CORP-08, validées le 2026-12-21, à réaliser en V1.2.7)
+## 3 quinquies. Suivi corporel simplifié (CORP-01 à CORP-08, validées le 2026-12-21, confirmées le 2026-12-23, réalisées en `1.2.7-rc.1`)
 
-L'utilisatrice simplifie le suivi corporel pour réduire sa charge mentale et recentrer l'application sur l'énergie, la santé, la récupération et la performance (principe PD-01). **Rien n'est développé avant la V1.2.7.**
+L'utilisatrice simplifie le suivi corporel pour réduire sa charge mentale et recentrer l'application sur l'énergie, la santé, la récupération et la performance (principe PD-01). Développé en `1.2.7-rc.1` sur le mandat du 2026-12-23 : choix d'implémentation au § 3 decies.
 
 | N° | Décision | Incrément |
 |---|---|---|
@@ -209,7 +209,7 @@ L'utilisatrice simplifie le suivi corporel pour réduire sa charge mentale et re
 
 **État actuel.** Store `bodycomp` (`BodyCompEntry` : `date`, `weightKg`, `muscleMassKg`, `leanMassKg`, `bodyFatPct`, `bodyWaterPct`, `skeletalMusclePct`, `source` manuel ou CSV) ; écran Nutrition › Composition (`BodyCompView`, ex-Progression, P-NAV-A) avec saisie manuelle, import CSV (en-têtes RENPHO) et suppression ; démo fictive (`demo.ts`) ; option de bilan « Composition corporelle » (décochée par défaut) qui exporte `bodyComposition.entries` des 90 derniers jours (Markdown : première et dernière mesure). La Readiness, les tendances et la Nutrition ne lisent pas ces données.
 
-| Domaine | Impact | Proposition (à valider avant la V1.2.7) |
+| Domaine | Impact | Proposition (P-CORP-A à D **approuvées le 2026-12-23**) |
 |---|---|---|
 | **Navigation** | Nutrition passe de 3 sous-onglets (Journal · Menus · Composition) à 2 (Journal · Menus). Wellness gagne une section discrète « Poids hebdomadaire » ; Aujourd'hui gagne une carte le dimanche. | P-CORP-A : « Poids hebdomadaire » en bas de **Wellness › Corps & Soins** (4ᵉ pastille ou section repliée), pas de nouvel onglet. La carte du dimanche suit le modèle de la carte « Bilan hebdomadaire prêt ». |
 | **Données** | Aucune donnée supprimée (CORP-07). Une pesée hebdomadaire = une `BodyCompEntry` avec `weightKg` seul (champs détaillés déjà facultatifs). L'état « ignorée » d'un dimanche doit être conservé. | P-CORP-B : pesée dans `bodycomp` (aucun nouveau store) ; « Ignorer » mémorisé **dans `settings`**, jamais comme une mesure *(corrigé le 2026-12-22 : une clé `kv` séparée ne serait pas sauvegardée, seul `settings` l'est)*. Les mesures détaillées restent lisibles dans un historique « Données historiques » (lecture seule, suppression possible comme aujourd'hui). |
@@ -351,6 +351,26 @@ Principes du mandat : enregistrement immédiat, correction possible, journées p
 | HS-11 | `modules.nutrition.status` ne porte toujours que sur les menus et repas ; l'eau et les suppléments ont leur propre état. |
 | HS-12 | Restaurer une sauvegarde sans hydratation ni suppléments alors que l'app en contient affiche un avertissement avant la confirmation. |
 
+## 3 decies. Simplification du suivi corporel (V1.2.7, mandat du 2026-12-23)
+
+Le mandat confirme CORP-01 à CORP-08 et approuve P-CORP-A à P-CORP-D, avec ces précisions : saisie en **livres**, conservation en kilogrammes ; option de bilan **décochée par défaut** ; import CSV accessible seulement depuis l'historique ; aucun effet du poids sur la Readiness, un score d'adhérence ou les besoins énergétiques.
+
+### Choix d'implémentation (`1.2.7-rc.1`, **à valider**)
+
+| N° | Choix |
+|---|---|
+| SC-01 | Le poids est une 4ᵉ pastille de **Wellness › Corps & Soins**, « Poids », avec le titre « Poids hebdomadaire ». La barre de date de l'écran y est masquée. |
+| SC-02 | Une pesée est une `BodyCompEntry` avec le poids seul et la marque `weekly: true`. **Toutes** les mesures sans cette marque sont des données historiques, même celles qui ne contiennent qu'un poids. |
+| SC-03 | Une seule pesée par date. Un doublon est annoncé avec la valeur existante ; « Remplacer » est explicite. |
+| SC-04 | Saisie au dixième de livre, de 44 à 660 lb (20 à 300 kg environ). Le kilogramme est gardé à deux décimales : la valeur saisie est toujours rendue à l'identique. |
+| SC-05 | Date proposée : aujourd'hui. Un autre jour que le dimanche, un raccourci « Dimanche dernier » est offert. Aucune date à venir. |
+| SC-06 | La carte s'affiche toute la journée du dimanche, de minuit à minuit, sous les check-ins. « Ignorer » offre « Annuler » quelques secondes. |
+| SC-07 | Un poids importé par CSV ce dimanche-là fait aussi disparaître la carte, mais il reste une donnée historique : il n'entre ni dans l'historique des pesées, ni dans l'option « Poids hebdomadaire » du bilan. |
+| SC-08 | **Données historiques** : lecture, suppression avec confirmation et import CSV. Graphiques, moyennes mensuelles et saisie détaillée retirés ; aucune donnée supprimée. |
+| SC-09 | Bilan : douze semaines de pesées au plus, dates et poids (kg et lb). |
+| SC-10 | Les options « Poids hebdomadaire » et « Données corporelles historiques » se décochent à chaque export, comme les autres données sensibles. Un ancien choix « Composition corporelle » mémorisé n'active rien. |
+| SC-11 | La consigne au coach accompagne tout bilan qui contient un poids ; sans poids exporté, elle est omise. |
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -385,3 +405,4 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-22 | **V1.2.5 clôturée** : validation manuelle sur iPhone de « J’ai faim » (`1.2.5-rc.2`) confirmée par l’utilisatrice ; JF-01 à JF-12 approuvés. **Démarrage de la V1.2.6 autorisé** sur la branche Nutrition. La validation du correctif de production V1.1.7 reste indépendante. Aucune publication de Nutrition sur `main` avant la consolidation V1.2.9 et l’autorisation finale. | Validée |
 | 2026-12-22 | Aperçu `1.1.7-rc.1` validé par l'utilisatrice sur son iPhone ; **publication de la V1.1.7 stable autorisée** (fusion dans `main`), après vérification de la sauvegarde (complète, confirmée par l'utilisatrice), de la compatibilité et de la CI. **BUG-IMPORT-001 clos.** Intégration de la 1.1.7 dans la branche Nutrition autorisée, avec résolution des conflits et tests de non-régression. Publication de Nutrition toujours prévue après la V1.2.9, avec l'autorisation finale de l'utilisatrice. | Validée |
 | 2026-12-23 | **V1.2.6 approuvée** : l'expérience correspond aux attentes de l'utilisatrice ; **P-HS-1 à P-HS-6 et HS-04 à HS-12 approuvés**, à la suite de la revue fonctionnelle de ChatGPT. Clôture demandée après l'intégration de la V1.1.7 et les tests complets (`1.2.6-rc.2`). La V1.2.7 attend son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée |
+| 2026-12-23 | Mandat **V1.2.7 « Simplification du suivi corporel »** : CORP-01 à CORP-08 confirmées, P-CORP-A à P-CORP-D approuvées avec précisions (§ 3 decies). Développé en `1.2.7-rc.1`. La V1.2.8 attend la revue de ChatGPT, la validation de l'utilisatrice et son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée ; `1.2.7-rc.1` et SC-01 à SC-11 à valider |

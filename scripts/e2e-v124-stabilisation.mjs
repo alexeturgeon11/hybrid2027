@@ -238,7 +238,7 @@ let scanned = 0;
 const closeSheets = async () => { for (let i = 0; i < 3 && await pg.locator('.sheet').count(); i++) { await pg.locator('.sheet').last().getByRole('button', { name: 'Fermer' }).first().click(); await pg.waitForTimeout(200); } };
 await closeSheets();
 for (const t of ['Aujourd’hui', 'Programme', 'Wellness', 'Coaching', 'Nutrition']) { await h.tab(t); await scan(t); }
-await h.sub('Composition'); await scan('Composition');
+await h.tab('Wellness'); await h.sub('Corps & Soins'); await h.sub('Poids'); await scan('Poids'); await pg.locator('[data-body-history-open]').click(); await pg.waitForSelector('[data-body-history]'); await scan('Données historiques'); await h.back(); await h.tab('Nutrition');
 for (const p of ['Menu', 'Recettes', 'Épicerie']) { await menus(h, p); await scan(p); }
 await menus(h, 'Recettes'); await pg.locator('[data-recipe="r-saumon-quinoa"]').click(); await pg.waitForSelector('[data-recipe-library-state="present"]'); await scan('Recette déjà présente'); await h.back();
 await menus(h, 'Menu'); const lo = after9.find((m) => m.leftoverFrom && !m.removed);

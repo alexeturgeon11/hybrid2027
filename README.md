@@ -17,7 +17,7 @@ Progressive Web App **locale** : React + TypeScript, stockage IndexedDB dans le 
 | **Aujourd'hui** | Plan de match quotidien : séance à faire (Commencer, détail, pastille de restriction), aperçu des 7 jours, check-ins Matin / Soir, restrictions actives, réhabilitation du jour, symptômes à suivre, favoris (un toucher), Readiness compact et signaux de vigilance |
 | **Programme** | Import JSON, versions, semaines et séances, avertissements de restriction, modification manuelle |
 | **Séance** | Carnet d'entraînement (sans chronomètre) : check-in, séries préremplies, remplacements, scores de blocs, bilan de séance |
-| **Progression** | Force (1RM estimé), course, HYROX, composition corporelle, références ; **Sport & Wellness** : 9 analyses croisées descriptives *(production 1.1.5 ; sur la branche Nutrition `1.2.1-rc.1`, réparties entre Programme › Performances, Nutrition › Composition et Wellness)* |
+| **Progression** | Force (1RM estimé), course, HYROX, composition corporelle, références ; **Sport & Wellness** : 9 analyses croisées descriptives *(production 1.1.5 ; sur la branche Nutrition `1.2.1-rc.1`, réparties entre Programme › Performances, et Wellness ; suivi corporel simplifié en `1.2.7-rc.1`)* |
 | **Wellness** | **Aujourd'hui** (check-ins, cycle, favoris, symptômes) · **Récupération** (catalogue, activités personnalisées, journal) · **Corps & Soins** (carte corporelle, épisodes, consultations, réhabilitation, restrictions) · **Tendances** (Readiness, indicateurs, récupération, symptômes, réhabilitation) |
 | **Coaching** | Revue hebdomadaire, questions adaptatives, export du bilan (Markdown et JSON 1.6, rétrocompatible 1.5), import des ajustements |
 

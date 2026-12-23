@@ -19,6 +19,7 @@ import { AddWorkoutButton, ExtraRowItem } from './Extra';
 import type { SessionLog } from '../types';
 import { TodayNutritionLine } from './Nutrition';
 import { HydrationCard, SupplementsCard } from './DailyIntake';
+import { WeighInReminder } from './Weight';
 
 /** Réhabilitation du jour + restrictions actives (affichées même sans séance prévue). */
 export function RehabSection({ date, restrictions = true }: { date: string; restrictions?: boolean }) {
@@ -333,7 +334,7 @@ export function TodayScreen() {
     </>
   );
 
-  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} /><TodayNutritionLine today={today} />{secondary}<DayChooser /></div>;
+  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} /><WeighInReminder today={today} /><TodayNutritionLine today={today} />{secondary}<DayChooser /></div>;
 
   const c = ver.content;
   const n = currentWeekNumber(c, today);
@@ -359,7 +360,7 @@ export function TodayScreen() {
           <div className="row"><Icon name="coach" size={22} /><div className="grow small"><b>Bilan hebdomadaire prêt</b> · répondez aux questions et exportez-le</div><Icon name="chev" size={16} /></div>
         </button>
       )}
-      <CheckinCards today={today} />
+      <CheckinCards today={today} /><WeighInReminder today={today} />
       <TodayNutritionLine today={today} />
       {secondary}
       <DayChooser />

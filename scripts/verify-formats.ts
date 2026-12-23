@@ -21,6 +21,8 @@ const sc18 = { ...sc('historique/weekly-report-1.8.schema.json'), $id: 'weekly-r
 ajv.addSchema(sc18, 'weekly-report-1.8');
 const sc19 = { ...sc('historique/weekly-report-1.9.schema.json'), $id: 'weekly-report-1.9' };
 ajv.addSchema(sc19, 'weekly-report-1.9');
+const sc110 = { ...sc('historique/weekly-report-1.10.schema.json'), $id: 'weekly-report-1.10' };
+ajv.addSchema(sc110, 'weekly-report-1.10');
 let bad = false;
 const chk = (f: string, s: string) => { const ok = ajv.validate(s, j(f)); console.log(`${ok ? "✅" : "❌"} schéma  ${f} → ${s}`); if (!ok) { bad = true; console.log(ajv.errors); } };
 chk('exemple-programme-1-semaine.json', 'program.schema.json');
@@ -42,6 +44,10 @@ chk('exemple-bilan-v1.9-sans-programme.json', 'weekly-report-1.9');
 // V1.2.6 : bilan 1.10 (hydratation, suppléments) ; ajouts facultatifs, donc lisible aussi selon le schéma 1.9 figé
 chk('exemple-bilan-v1.10-hydratation.json', 'weekly-report.schema.json');
 chk('exemple-bilan-v1.10-hydratation.json', 'weekly-report-1.9');
+// V1.2.7 : bilan 1.11 (poids hebdomadaire facultatif) ; ajout facultatif, donc lisible aussi selon le schéma 1.10 figé
+chk('exemple-bilan-v1.11-poids.json', 'weekly-report.schema.json');
+chk('exemple-bilan-v1.11-poids.json', 'weekly-report-1.10');
+chk('exemple-bilan-v1.10-hydratation.json', 'weekly-report-1.10');
 // Rétrocompatibilité : les bilans 1.5 restent valides avec le schéma 1.6 ; le schéma 1.5 figé valide toujours ses exemples
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report.schema.json');
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report-1.5');

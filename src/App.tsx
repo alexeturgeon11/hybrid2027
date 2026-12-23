@@ -10,6 +10,7 @@ import { EpisodeSheetHost } from './screens/BodyMap';
 import { CareSheetHost } from './screens/Care';
 import { CoachingScreen, ensureReview } from './screens/Coaching';
 import { ExportScreen, ImportAdjustScreen } from './screens/Exchange';
+import { BodyHistoryScreen } from './screens/Weight';
 import { SettingsScreen } from './screens/Settings';
 import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen, resetNutritionSpace } from './screens/Nutrition';
 import { AnalysesScreen } from './screens/NutritionAnalysis';
@@ -79,6 +80,7 @@ function Routed() {
       case 'importAdjust': return <ImportAdjustScreen />;
       case 'export': return <ExportScreen weekNumber={top.weekNumber} weekStart={top.weekStart} />;
       case 'settings': return <SettingsScreen section={top.section} />;
+      case 'bodyHistory': return <BodyHistoryScreen />;
       case 'versions': return <VersionsScreen />;
       case 'programs': return <ProgramsScreen />;
       case 'editSession': return <EditSessionScreen sessionId={top.sessionId} />;
@@ -109,7 +111,7 @@ export function App() {
   const nav = useNav();
   useAutoWeeklyReview();
   const top = nav.stack[nav.stack.length - 1];
-  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe', 'nutritionAnalyses', 'nutritionLibrary', 'libraryEntry', 'libraryEdit', 'libraryImport'].includes(top.name);
+  const hideTabs = top && ['workout', 'bodyHistory', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe', 'nutritionAnalyses', 'nutritionLibrary', 'libraryEntry', 'libraryEdit', 'libraryImport'].includes(top.name);
   const [, force] = useState(0);
   useEffect(() => { const h = () => force((x) => x + 1); window.addEventListener('focus', h); return () => window.removeEventListener('focus', h); }, []);
   return (

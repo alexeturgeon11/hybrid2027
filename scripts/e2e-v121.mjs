@@ -88,15 +88,15 @@ const healthTypes = await pg.locator('.sheet select option').allInnerTexts(); co
 await h.sub('Tendances'); await pg.locator('[aria-label=Tendances]').getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.waitForTimeout(300);
 const cross = await pg.locator('[data-cross]').count();
 await h.tab('Nutrition'); const nutDefault = await pg.locator('[data-nutrition-screen]').getAttribute('data-nutrition-space');
-await h.sub('Composition'); const body = await pg.locator('[data-nutrition-body]').innerText();
-await pg.screenshot({ path: join(shots, `v121-nutrition-composition${SFX}.png`), fullPage: true });
+await h.tab('Wellness'); await h.sub('Corps & Soins'); await h.sub('Poids'); const poids = await pg.locator('[data-weekly-weight]').innerText(); await pg.locator('[data-body-history-open]').click(); const body = await pg.locator('[data-body-history]').innerText();
+await pg.screenshot({ path: join(shots, `v121-donnees-historiques${SFX}.png`), fullPage: true });
 const refsStore = await h.idb('references');
 ok('J1', 'Nouvelle navigation : 5 onglets, fonctionnalités déplacées accessibles',
   JSON.stringify(tabs) === JSON.stringify(['Aujourd’hui', 'Programme', 'Nutrition', 'Wellness', 'Coaching']) && progDefault === 'plan' && progReset === 'plan' && /Séances|séance/i.test(hist)
   && JSON.stringify(perfChips) === JSON.stringify(['Force', 'Course', 'HYROX', 'Références']) && forceChart >= 1 && /VO2 max|tests/i.test(sportRefs) && !/physioth/i.test(sportRefs.split('\n').slice(1).join(' '))
   && /physioth/i.test(healthRefs) && JSON.stringify(healthTypes) === JSON.stringify(['Note de physiothérapie', 'Référence de santé']) && sensitiveDefault && cross === 1
-  && nutDefault === 'journal' && /CSV/.test(body) && Array.isArray(refsStore),
-  `(onglets : ${tabs.join(' · ')} ; Programme ouvre Planification ; Historique, Performances (${perfChips.join(' · ')}) ; références sport / santé (case « sensible » cochée d’office) sur le même store ; Sport & Wellness dans Tendances ; Composition et import CSV dans Nutrition)`);
+  && nutDefault === 'journal' && /Poids hebdomadaire/.test(poids) && /CSV/.test(body) && Array.isArray(refsStore),
+  `(onglets : ${tabs.join(' · ')} ; Programme ouvre Planification ; Historique, Performances (${perfChips.join(' · ')}) ; références sport / santé (case « sensible » cochée d’office) sur le même store ; Sport & Wellness dans Tendances ; poids hebdomadaire et import CSV historique dans Wellness (V1.2.7))`);
 
 /* ============ J2. Import d'un menu valide (Coaching) puis journal du jour ============ */
 await h.tab('Coaching'); await pg.getByRole('button', { name: /IMPORTER MON MENU DE LA SEMAINE/ }).click(); await pg.waitForSelector('[data-import-nutrition]');
@@ -310,7 +310,8 @@ for (const [w, hh, name] of sizes) {
   const over = []; const ovf = async (where) => { if (await P.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) over.push(where); };
   await HH.tab('Nutrition'); await ovf('Journal'); const chkSize = await P.locator('[data-check]').first().evaluate((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height));
   await P.screenshot({ path: join(shots, `v121-iphone-${name}-journal${SFX}.png`) });
-  await HH.sub('Menus'); await ovf('Menus'); await HH.sub('Composition'); await ovf('Composition');
+  await HH.sub('Menus'); await ovf('Menus'); const T3 = await P.getByRole('tab', { name: 'Composition', exact: true }).count(); if (T3) over.push('Composition encore présente');
+  await HH.tab('Wellness'); await HH.sub('Corps & Soins'); await HH.sub('Poids'); await ovf('Poids');
   await HH.tab('Programme'); await ovf('Planification'); await HH.sub('Historique'); await ovf('Historique'); await HH.sub('Performances'); await ovf('Performances');
   await HH.tab('Wellness'); await HH.sub('Tendances'); await ovf('Tendances');
   await HH.tab('Nutrition'); await P.locator('[data-journal-row] .journal-main').first().click(); await P.waitForSelector('[data-meal-sheet]');
@@ -337,7 +338,7 @@ if (V115 && existsSync(join(V115, 'index.html'))) {
   // Toutes les fonctionnalités déplacées restent accessibles avec les données migrées
   await HH.tab('Programme'); await HH.sub('Performances'); const perfOk = (await c.pg.locator('[data-performances] svg.chart').count()) >= 1;
   await HH.sub('Historique'); const histOk = (await c.pg.locator('[data-program-space=history]').innerText()).length > 50;
-  await HH.tab('Nutrition'); await HH.sub('Composition'); const bodyOk = /kg/.test(await c.pg.locator('[data-nutrition-body]').innerText());
+  await HH.tab('Wellness'); await HH.sub('Corps & Soins'); await HH.sub('Poids'); await c.pg.locator('[data-body-history-open]').click(); const bodyOk = /kg/.test(await c.pg.locator('[data-body-history]').innerText());
   await c.ctx.close(); rmSync(p2, { recursive: true, force: true });
   ok('J22', 'Migration depuis la V1.1.5 stable publiée, sans perte (IndexedDB v5 → v7)', m0.v === 5 && m1.v >= 7 && !diff.length && ['nutritionPlans', 'nutritionMeals', 'nutritionLogs'].every((s) => m1.stores.includes(s)) && perfOk && histOk && bodyOk,
     `(v${m0.v} → v${m1.v} : 3 magasins Nutrition ajoutés ; ${ST.length - 2} magasins Training et Wellness identiques${diff.length ? ' SAUF ' + diff.join(', ') : ''} ; performances, historique et composition accessibles)`);

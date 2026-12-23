@@ -2,7 +2,7 @@
  * Tests V1.2.0 — Nutrition Foundation & Meal Planning (Chromium, émulation iPhone, chemin GitHub Pages /hybrid2027/).
  *   node scripts/build.mjs && node scripts/e2e-v120.mjs [<build-1.1.5-rc.4>]
  * Couvre les 24 tests d'acceptation de la section 29 du cahier des charges (N1 → N24).
- * V1.2.1 : Nutrition est un onglet (Journal · Menus · Composition) ; la journée prévue est lue dans le journal, la planification dans « Modifier la planification ».
+ * V1.2.1 : Nutrition est un onglet (Journal · Menus) ; la journée prévue est lue dans le journal, la planification dans « Modifier la planification ».
  * N24 inclut la migration directe de la base v5 (RC4 en production) vers v6 lorsque le build RC4 est fourni.
  * Horloge fixée au mercredi 6 janvier 2027, 10 h (Toronto) : le menu exemple (4 → 10 janvier) est « en cours ».
  */

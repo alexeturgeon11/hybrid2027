@@ -16,7 +16,7 @@ import {
 
 interface Failure { key: string; label: string; reason: string; run: () => Promise<unknown> }
 /** Exécute une action ; si elle échoue, la garde pour « Réessayer » (même identifiant, donc aucun doublon). */
-function useFailures() {
+export function useFailures() {
   const [list, setList] = useState<Failure[]>([]);
   const attempt = async (label: string, run: () => Promise<unknown>, key = uid('essai')): Promise<boolean> => {
     try { await run(); setList((l) => l.filter((x) => x.key !== key)); return true; }

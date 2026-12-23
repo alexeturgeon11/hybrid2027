@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Banner, BarChart, FilePick, Icon, LineChart, NumField, Seg, Sheet, TextField, confirmDialog, toast, useData } from '../ui/kit';
-import { del, put, write } from '../db';
-import { addDays, formatDayShort, formatDuration, formatMonth, formatPace, formatShort, mondayOf, monthKey, todayISO, uid } from '../logic/dates';
+import { BarChart, Icon, LineChart, NumField, Seg, Sheet, TextField, confirmDialog, toast, useData } from '../ui/kit';
+import { del, put } from '../db';
+import { addDays, formatDayShort, formatDuration, formatPace, formatShort, mondayOf, todayISO, uid } from '../logic/dates';
 import { e1rm, normName } from '../logic/workout';
-import { parseBodyCompCSV } from '../logic/backup';
-import { avg } from '../logic/review';
-import type { BodyCompEntry, ExerciseResult, ReferenceEntry, ReferenceType, SessionLog } from '../types';
+import type { ExerciseResult, ReferenceEntry, ReferenceType, SessionLog } from '../types';
 import { REFERENCE_LABELS } from '../types';
 
 const MAIN_LIFTS = ['Back squat', 'Front squat', 'Deadlift', 'Bench press', 'Strict press', 'Pull-ups', 'Power clean', 'Snatch'];
@@ -34,7 +32,7 @@ const setsText = (r: ExerciseResult) => r.sets.filter((s) => s.done).map((s) => 
 /**
  * V1.2.1 (NAV-03, P-NAV-C) : Progression n'est plus un onglet. Ce module garde les vues existantes, sans changer leurs calculs :
  * - Programme › Performances : Force · Course · HYROX · Références sportives ;
- * - Nutrition › Composition : composition corporelle (écran et import CSV inchangés, P-NAV-A) ;
+ * - Wellness › Corps & Soins › Poids : pesées et données corporelles historiques (V1.2.7, screens/Weight.tsx) ;
  * - Wellness › Corps & Soins › Références santé (P-NAV-B, même store « references »).
  */
 type PerfTab = 'force' | 'run' | 'hyrox' | 'refs';
@@ -58,9 +56,6 @@ export function PerformancesView() {
     </div>
   );
 }
-
-/** Composition corporelle (déplacée telle quelle dans Nutrition, P-NAV-A). */
-export function BodyCompView() { return <Body />; }
 
 /* ------------------------------ Force ------------------------------ */
 
@@ -203,80 +198,6 @@ function Hyrox() {
         );
       })}
     </div>
-  );
-}
-
-/* ------------------------------ Composition corporelle ------------------------------ */
-
-const BC_FIELDS: { k: keyof BodyCompEntry; l: string; u: string }[] = [
-  { k: 'weightKg', l: 'Poids', u: 'kg' }, { k: 'muscleMassKg', l: 'Masse musculaire estimée', u: 'kg' }, { k: 'leanMassKg', l: 'Masse maigre estimée', u: 'kg' },
-  { k: 'bodyFatPct', l: 'Masse grasse', u: '%' }, { k: 'bodyWaterPct', l: 'Eau corporelle', u: '%' }, { k: 'skeletalMusclePct', l: 'Muscle squelettique', u: '%' },
-];
-
-function Body() {
-  const data = useData();
-  const [add, setAdd] = useState(false);
-  const [csv, setCsv] = useState<ReturnType<typeof parseBodyCompCSV> | null>(null);
-  const [metric, setMetric] = useState<keyof BodyCompEntry>('weightKg');
-  const entries = data.bodycomp.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const months = Array.from(new Set(entries.map((e) => monthKey(e.date)))).slice(-12);
-  const monthly = months.map((m) => ({ m, vals: Object.fromEntries(BC_FIELDS.map((f) => [f.k, avg(entries.filter((e) => monthKey(e.date) === m).map((e) => e[f.k] as number | undefined))])) as Record<string, number | null> }));
-  const f = BC_FIELDS.find((x) => x.k === metric)!;
-  return (
-    <>
-      <Banner>Les balances à impédancemétrie (ex. RENPHO) fournissent des <b>estimations</b>, sensibles à l’hydratation et à l’heure de mesure. Les tendances mensuelles sont plus fiables que les variations quotidiennes. Ce ne sont pas des mesures cliniques.</Banner>
-      <div className="hscroll mt12">{BC_FIELDS.map((x) => <button key={x.k} className={`toggle-chip${metric === x.k ? ' on' : ''}`} onClick={() => setMetric(x.k)}>{x.l}</button>)}</div>
-      <div className="card mt12">
-        <div className="row between"><h3>{f.l}</h3><span className="small muted">moyenne mensuelle</span></div>
-        <LineChart data={monthly.map((m) => ({ x: formatMonth(m.m), y: m.vals[metric] !== null ? Math.round((m.vals[metric] as number) * 10) / 10 : null }))} unit={f.u === '%' ? '%' : ''} />
-      </div>
-      {monthly.length > 0 && (
-        <div className="card mt12" style={{ overflowX: 'auto' }}>
-          <table className="t"><thead><tr><th>Mois</th><th>Poids</th><th>Gras %</th><th>Muscle kg</th></tr></thead><tbody>
-            {monthly.slice().reverse().map((m) => <tr key={m.m}><td>{formatMonth(m.m)}</td><td>{m.vals.weightKg?.toFixed(1) ?? '—'}</td><td>{m.vals.bodyFatPct?.toFixed(1) ?? '—'}</td><td>{m.vals.muscleMassKg?.toFixed(1) ?? '—'}</td></tr>)}
-          </tbody></table>
-        </div>
-      )}
-      <div className="btn-row mt12">
-        <button className="btn" onClick={() => setAdd(true)}><Icon name="plus" /> Saisie</button>
-        <FilePick accept=".csv,text/csv,text/plain" label="Import CSV" onStart={() => setCsv(null)} onText={(t) => setCsv(parseBodyCompCSV(t))} />
-      </div>
-      <details className="card tight mt12">
-        <summary className="row between"><span className="bold small">{entries.length} mesure(s)</span><Icon name="chev" size={16} /></summary>
-        {entries.slice().reverse().map((e) => (
-          <div key={e.id} className="list-item">
-            <div className="grow small"><b>{formatShort(e.date)}</b> {e.isDemo && <span className="chip demo">fictif</span>}<div className="muted">{[e.weightKg && `${e.weightKg} kg`, e.bodyFatPct && `${e.bodyFatPct} % gras`, e.muscleMassKg && `${e.muscleMassKg} kg muscle`].filter(Boolean).join(' · ')} · {e.source === 'csv' ? 'CSV' : 'manuel'}</div></div>
-            <button className="icon-btn plain" onClick={() => del('bodycomp', e.id)} aria-label="Supprimer"><Icon name="trash" size={18} /></button>
-          </div>
-        ))}
-      </details>
-      {add && <BodyCompSheet onClose={() => setAdd(false)} />}
-      {csv && (
-        <Sheet title="Import CSV" onClose={() => setCsv(null)}>
-          {csv.entries.length ? <Banner kind="ok">{csv.entries.length} mesure(s) reconnue(s) du {csv.entries[0]?.date} au {csv.entries[csv.entries.length - 1]?.date}.</Banner> : <Banner kind="err">Aucune mesure reconnue.</Banner>}
-          {csv.mapped.length > 0 && <div className="small mt12"><b>Colonnes reconnues :</b><ul style={{ paddingLeft: 18, margin: '4px 0' }}>{csv.mapped.map((m) => <li key={m}>{m}</li>)}</ul></div>}
-          {csv.errors.length > 0 && <div className="small mt8 muted">{csv.errors.join(' ')}</div>}
-          <p className="xs muted mt8">Les mesures déjà présentes à la même date ne sont pas remplacées.</p>
-          <button className="btn primary block mt16" disabled={!csv.entries.length} onClick={async () => {
-            const existing = new Set(data.bodycomp.map((b) => b.date));
-            const fresh = csv.entries.filter((e) => !existing.has(e.date));
-            await write([{ store: 'bodycomp', put: fresh }]);
-            toast(`${fresh.length} mesure(s) importée(s)`); setCsv(null);
-          }}>Importer</button>
-        </Sheet>
-      )}
-    </>
-  );
-}
-
-function BodyCompSheet({ onClose }: { onClose: () => void }) {
-  const [e, setE] = useState<BodyCompEntry>({ id: uid('bc'), date: todayISO(), source: 'manual' });
-  return (
-    <Sheet title="Nouvelle mesure" onClose={onClose}>
-      <div className="field"><label>Date</label><input type="date" value={e.date} onChange={(ev: any) => setE({ ...e, date: ev.target.value })} /></div>
-      <div className="grid2">{BC_FIELDS.map((f) => <NumField key={f.k} label={f.l} unit={f.u} value={e[f.k] as number | undefined} onChange={(v) => setE({ ...e, [f.k]: v })} />)}</div>
-      <button className="btn primary block mt16" onClick={async () => { await put('bodycomp', e); toast('Mesure enregistrée'); onClose(); }}>Enregistrer</button>
-    </Sheet>
   );
 }
 

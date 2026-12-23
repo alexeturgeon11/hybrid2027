@@ -114,11 +114,11 @@ ok('I8', 'Restauration refusée par la base : données actuelles intactes, messa
 /* CSV et photo : même traitement des lectures impossibles. */
 const out9 = {};
 try {
-  await tab('Nutrition'); await pg.getByRole('tab', { name: 'Composition' }).click(); const inp = pg.locator('input[type=file]').first(); const csv = file('mesures.csv', CSV);
+  await tab('Wellness'); await pg.getByRole('tab', { name: 'Corps & Soins', exact: true }).click(); await pg.getByRole('tab', { name: 'Poids', exact: true }).click(); await pg.locator('[data-body-history-open]').click(); await pg.waitForSelector('[data-body-history]'); const inp = pg.locator('input[type=file]').first(); const csv = file('mesures.csv', CSV);
   await pg.evaluate(() => { window.__fail = ['mesures.csv', 'photo.png']; }); await inp.setInputFiles(csv); out9['CSV signalé'] = await pg.locator('[data-file-error]').waitFor({ timeout: 4000 }).then(() => true, () => false);
   await pg.evaluate(() => { window.__fail = ['photo.png']; }); await inp.setInputFiles(csv); out9['CSV repris'] = await pg.getByText(/2 mesure\(s\) reconnue/).waitFor({ timeout: 4000 }).then(() => true, () => false);
   await pg.locator('.sheet').getByRole('button', { name: 'Fermer' }).first().click(); await pg.waitForTimeout(250);
-  await pg.getByRole('tab', { name: 'Journal' }).click(); await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="photo"]').click(); await pg.waitForSelector('[data-spontaneous]');
+  await pg.getByRole('button', { name: 'Retour' }).first().click(); await tab('Nutrition'); await pg.getByRole('tab', { name: 'Journal' }).click(); await pg.locator('[data-add-meal]').first().click(); await pg.locator('[data-add-choice="photo"]').click(); await pg.waitForSelector('[data-spontaneous]');
   const png = file('photo.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')); const ph = pg.locator('[data-spontaneous] [data-photo-input=meal]');
   await ph.setInputFiles(png); out9['photo signalée'] = await pg.getByText(/Impossible de lire cette photo/).waitFor({ timeout: 4000 }).then(() => true, () => false);
   await pg.evaluate(() => { window.__fail = []; }); await ph.setInputFiles(png); out9['photo reprise'] = await pg.locator('[data-spontaneous] [data-photo]').first().waitFor({ timeout: 4000 }).then(() => true, () => false);

@@ -16,7 +16,7 @@ Conventions :
 | `versions` (`id`) | `ProgramVersion` | 1.0 | Versions immuables d'un programme : contenu complet, source, journal des changements |
 | `logs` (`id`) | `SessionLog` | 1.0 | Séance réalisée : copie figée de la séance prévue, séries, check-in avant séance, bilan après séance. RC4 : aussi les **entraînements supplémentaires** (`kind: 'extra'`), voir plus bas |
 | `recovery` (`date`) | `RecoveryEntry` | 1.0 | Journée Wellness (une par date) : check-ins du matin et du soir, cycle, anciens champs v1.0 |
-| `bodycomp` (`id`) | `BodyCompEntry` | 1.0 | Composition corporelle (estimations par impédancemétrie) |
+| `bodycomp` (`id`) | `BodyCompEntry` | 1.0 | Pesées hebdomadaires (`weekly: true`, `weightKg` seul, `id` = `weigh:<date>`, depuis la 1.2.7) et données historiques (sans `weekly` : composition corporelle, saisie manuelle ou CSV). Toujours en kg ; les livres ne servent qu'à l'affichage |
 | `references` (`id`) | `ReferenceEntry` | 1.0 | Tests, compétitions, références de santé (champ `sensitive`) |
 | `reviews` (`id`) | `WeeklyReviewRecord` | 1.0 | Revue hebdomadaire : questions, réponses, contraintes |
 | `recoveryDefs` (`id`) | `RecoveryActivityDef` | 1.1.1 | Activités de récupération personnalisées ; les activités intégrées sont dans le code |
@@ -37,7 +37,7 @@ Conventions :
 | `hydrationLogs` (`id`) | `HydrationLog` | 1.2.6 | Un ajout d'eau : `date` locale, `seq` (ordre dans la journée), `ml` (entier, 0 = zéro réel), `at` (heure, seulement le jour même) |
 | `supplements` (`id` stable) | `SupplementDef` | 1.2.6 | Routine : `name`, `quantity` et `unit` facultatifs, `order`, `archived`. Jamais supprimé par l'app |
 | `supplementLogs` (`supp:<date>:<id>`) | `SupplementLog` | 1.2.6 | Prise confirmée : copie de `name`, `quantity`, `unit` au moment de la confirmation (`null` = non précisé) |
-| `kv` (`key`) | — | 1.0 | `settings` : réglages (dont les trois quantités d'eau rapides, `hydration`), règles des signaux de vigilance, favoris, préférences d'affichage |
+| `kv` (`key`) | — | 1.0 | `settings` : réglages (dont les trois quantités d'eau rapides, `hydration`, et le dimanche dont le rappel de pesée est ignoré, `weighIn.ignoredOn`), règles des signaux de vigilance, favoris, préférences d'affichage |
 
 ## Relations
 

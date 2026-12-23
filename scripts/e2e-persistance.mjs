@@ -135,13 +135,13 @@ await pg.locator('[data-lib-ingredients]').fill('500 g dinde hachée\n1 boîte h
 seen.recipe = (await idb('foodLibrary')).some((e) => e.name === 'Chili maison' && e.recipe?.servings === 6);
 ok('P9', 'Recette de la bibliothèque', seen.recipe);
 
-/* P10. Mesure corporelle */
-await tab('Nutrition'); await sub('Composition'); await closeAll();
-await pg.getByRole('button', { name: 'Saisie' }).first().click(); await pg.waitForSelector('.sheet');
-await pg.locator('.sheet .field', { hasText: 'Poids' }).first().locator('input').fill('63.4'); await closeAll();
-await pg.locator('.sheet').getByRole('button', { name: 'Enregistrer' }).click();
-seen.body = await toastSeen(/Mesure enregistrée/);
-ok('P10', 'Mesure corporelle', seen.body && (await idb('bodycomp')).some((b) => b.weightKg === 63.4));
+/* P10. Pesée hebdomadaire (V1.2.7 : remplace la saisie détaillée de composition corporelle) */
+await tab('Wellness'); await sub('Corps & Soins'); await sub('Poids'); await closeAll();
+await pg.locator('[data-weigh-add]').click(); await pg.waitForSelector('[data-weigh-sheet]');
+await pg.locator('[data-weigh-sheet] .field', { hasText: 'Poids' }).first().locator('input').fill('139.8'); await closeAll();
+await pg.locator('[data-weigh-save]').click();
+seen.body = await toastSeen(/Pesée enregistrée/);
+ok('P10', 'Pesée hebdomadaire', seen.body && (await idb('bodycomp')).some((b) => b.weekly && b.weightKg === 63.41));
 
 /* P11. Entraînement (saisie rapide) */
 await tab('Aujourd’hui'); await closeAll();
@@ -212,7 +212,7 @@ const checks = {
   photo: (await idb('foodPhotos')).length === 1,
   aliment: lib.some((e) => e.name === 'Flocons d’avoine'),
   recette: lib.some((e) => e.name === 'Chili maison'),
-  mesure: (await idb('bodycomp')).some((b) => b.weightKg === 63.4),
+  mesure: (await idb('bodycomp')).some((b) => b.weightKg === 63.41),
   checkin: (await idb('recovery')).some((r) => r.sleepHours === 7.25),
   soins: (await idb('careVisits')).some((v) => v.proType === 'physio'),
 };
