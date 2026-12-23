@@ -4,6 +4,7 @@
 
 1. **Dimanche** : onglet **Coaching** → lisez le bilan, répondez aux questions (4 au maximum), notez vos contraintes → **EXPORTER MON BILAN POUR MON COACH IA** → **Copier le rapport** → collez-le dans ChatGPT.
 2. ChatGPT répond avec un bloc JSON → copiez-le → **IMPORTER MA PROGRAMMATION AJUSTÉE** → collez → **Analyser** → vérifiez le comparatif → **Accepter**.
+   *Branche Nutrition (`1.2.8-rc.1`)* : le rapport copié relie déjà vos séances, votre récupération, vos repas et votre eau, jour par jour. ChatGPT peut aussi proposer un menu ajusté, dans un **second bloc JSON** : copiez-le à part → **IMPORTER MON MENU DE LA SEMAINE**. Si vous vous trompez de bouton, l'app vous indique le bon et n'enregistre rien. Une journée peu notée n'est pas un problème : elle est transmise comme « partielle » ou « non renseignée », jamais comme zéro.
 3. **Lundi, mardi, jeudi** : **Aujourd’hui** → **Commencer l’entraînement**.
 4. Dimanche : faites aussi la **sauvegarde** (⚙︎ → Sauvegarde complète).
 
@@ -129,7 +130,7 @@ Phases → semaines → séances. Touchez une séance pour son détail, ✎ pour
 Facultatif. **Le dimanche**, une carte dans Aujourd'hui propose « Enregistrer mon poids » ou « Ignorer » ; elle ne revient que le dimanche suivant. Pour ajouter une pesée un autre jour, la corriger ou la supprimer : **Wellness › Corps & Soins › Poids**. Vous saisissez en livres. S'il existe déjà une pesée à cette date, l'app vous le dit avant de la remplacer.
 **Données historiques** (au bas du même écran) : vos anciennes mesures détaillées et l'import d'un fichier CSV de balance.
 
-## Nutrition (branche Nutrition, `1.2.7-rc.1`)
+## Nutrition (branche Nutrition, `1.2.8-rc.1`)
 - **Hydratation** (Aujourd'hui et bas du Journal) : touchez une quantité pour l'ajouter. « Autre quantité » accepte de 0 à 5 000 ml ; « Annuler » retire le dernier ajout ; touchez le total pour corriger ou supprimer une saisie. Pour une autre journée, passez par le Journal. Sans saisie, la journée reste « non renseignée ».
 - **Suppléments** : créez votre routine dans ⚙︎ › Suppléments, puis cochez chaque jour ce que vous avez pris ; touchez de nouveau pour annuler. Changer ou archiver un supplément ne modifie pas les jours passés.
 - **« J'ai faim »** (Aujourd'hui et Journal du jour) : jusqu'à trois idées selon l'heure, votre menu du jour et votre bibliothèque. Touchez une idée pour voir sa fiche, ajuster la portion et confirmer. Tant que vous ne confirmez pas, rien n'est noté. L'app ne sait pas ce que vous avez à la maison : ce sont des idées, pas des consignes.

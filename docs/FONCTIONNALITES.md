@@ -1,4 +1,12 @@
-# Fonctionnalités — état réel (branche Nutrition, `1.2.7-rc.1` ; production : V1.1.7)
+# Fonctionnalités — état réel (branche Nutrition, `1.2.8-rc.1` ; production : V1.1.7)
+
+### Bilan consolidé et coaching intégré (`1.2.8-rc.1`, même branche, non publié)
+- Bilan **1.12** : tableau de 28 jours qui relie séances, charge, sommeil, énergie, repas notés, apports et eau, dans le JSON **et** dans le rapport à copier.
+- Journées complètes, partielles, sans menu, non renseignées ou en cours distinguées ; moyennes sur les journées complètes seulement, avec leur nombre.
+- Jours d'entraînement et de repos comparés à partir de 3 observations ; apports et eau dans la comparaison des semaines.
+- Consigne au coach pour une analyse conjointe et prudente ; ajustement du programme et menu dans deux blocs JSON distincts.
+- Le bilan rappelle les changements proposés par le coach et leurs raisons. Aucune application sans confirmation.
+- Pas de nouvel écran, de score nutritionnel ni de nouvelle saisie. Base v10 et sauvegarde 1.5 inchangées.
 
 ### Suivi corporel simplifié (`1.2.7-rc.1`, même branche, non publié)
 - **Wellness › Corps & Soins › Poids** : pesée hebdomadaire facultative, en livres ; historique, correction, saisie rétroactive, suppression confirmée, une seule pesée par date.

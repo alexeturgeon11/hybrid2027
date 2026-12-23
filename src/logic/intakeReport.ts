@@ -1,6 +1,6 @@
 /**
  * Sections Hydratation et Suppléments du bilan hebdomadaire (hybrid2027.weeklyReport 1.10, app 1.2.6).
- * Ajouts facultatifs et rétrocompatibles, exclus séparément à l'export. Aucun score, aucune cible, aucune analyse croisée (V1.2.8).
+ * Ajouts facultatifs et rétrocompatibles, exclus séparément à l'export. Aucun score, aucune cible. Croisement par jour : crossReport.ts.
  */
 import type { ISODate } from '../types';
 import { getState } from '../db';

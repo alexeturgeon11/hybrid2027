@@ -1,6 +1,6 @@
 # HYBRID 2027 — Spécification des formats JSON (référence pour le coach IA)
 
-Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.11** (§ 14 à § 14 quater ; la version est un texte : 1.10 et 1.11 viennent après 1.9). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Bibliothèque **`hybrid2027.foodLibrary` 1.0** (§ 16). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.5** (photos de repas, bibliothèque, eau, suppléments). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
+Version de référence : **bloc « Nutrition intelligente »** (V1.2.2 + V1.2.3, version candidate). Programme 1.0 et ajustement 1.0 inchangés. Bilan **1.12** (§ 14 à § 14 quinquies ; la version est un texte : 1.10 à 1.12 viennent après 1.9). Analyse alimentaire **`foodAnalysisRequest` / `foodAnalysisResult` 1.0** (§ 15). Bibliothèque **`hybrid2027.foodLibrary` 1.0** (§ 16). Menu hebdomadaire **`hybrid2027.nutritionPlan` 1.0** (§ 13) ; sauvegarde **1.5** (photos de repas, bibliothèque, eau, suppléments). Code source : `src/logic/importProgram.ts`, `src/logic/adjust.ts`, `src/logic/export.ts`, `src/logic/importNutrition.ts`.
 Chaque exemple est validé à la fois par son schéma et par l'application (`npm test`, étape « Contrats JSON »).
 
 ## Contrats stables (RC1)
@@ -9,7 +9,7 @@ Chaque exemple est validé à la fois par son schéma et par l'application (`npm
 |---|---|---|---|---|
 | `hybrid2027.program` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `program.schema.json` |
 | `hybrid2027.adjustment` | Coach → application | 1.0 | stable, inchangé depuis la V1.0 | `adjustment.schema.json` |
-| `hybrid2027.weeklyReport` | Application → coach | **1.11** | 1.6 (V1.1.5 stable) figé ; 1.7 (V1.2.1) : section facultative `nutrition` ; 1.8 (V1.2.2) : suivi des analyses ; 1.9 : avec ou sans programme ; 1.10 (V1.2.6) : hydratation et suppléments ; **1.11 (V1.2.7)** : poids hebdomadaire facultatif ; les bilans 1.5 à 1.10 restent valides (§ 12, § 14 à § 14 quater) | `weekly-report.schema.json` (1.11) · `historique/weekly-report-1.10.schema.json`, `-1.9`, `-1.8`, `-1.7`, `-1.6` et `-1.5` (figés) |
+| `hybrid2027.weeklyReport` | Application → coach | **1.12** | 1.6 (V1.1.5 stable) figé ; 1.7 (V1.2.1) : section facultative `nutrition` ; 1.8 (V1.2.2) : suivi des analyses ; 1.9 : avec ou sans programme ; 1.10 (V1.2.6) : hydratation et suppléments ; 1.11 (V1.2.7) : poids hebdomadaire facultatif ; **1.12 (V1.2.8)** : données croisées par jour ; les bilans 1.5 à 1.11 restent valides (§ 12, § 14 à § 14 quinquies) | `weekly-report.schema.json` (1.12) · `historique/weekly-report-1.11.schema.json`, `-1.10`, `-1.9`, `-1.8`, `-1.7`, `-1.6` et `-1.5` (figés) |
 | `hybrid2027.foodAnalysisRequest` | Application → coach | **1.0** | **nouveau (V1.2.2)** : demande d'analyse d'un ou plusieurs repas (§ 15) | `food-analysis-request.schema.json` |
 | `hybrid2027.foodAnalysisResult` | Coach → application | **1.0** | **nouveau (V1.2.2)** : valeurs estimées, hypothèses, incertitude, questions (§ 15) | `food-analysis-result.schema.json` |
 | `hybrid2027.foodLibrary` | Coach → application | **1.0** | **nouveau (V1.2.3)** : bibliothèque personnelle (aliments, produits, recettes, repas habituels) (§ 16) | `food-library.schema.json` |
@@ -543,6 +543,35 @@ Section **facultative** `weeklyWeight`, présente seulement si l'utilisatrice co
 Le poids n'entre ni dans la Readiness, ni dans l'adhérence, ni dans un calcul de besoins énergétiques.
 
 **Compatibilité** : les bilans 1.5 à 1.10 restent valides avec le schéma 1.11 ; un bilan 1.11 reste valide selon le schéma 1.10 figé. Exemple fictif : `examples/exemple-bilan-v1.11-poids.json` (+ `.md`).
+
+## 14 quinquies. Bilan 1.12 : Sport, Wellness et Nutrition par jour (application 1.2.8)
+
+Ajouts **facultatifs**, soumis aux mêmes options d'export que leurs sections : `included.nutrition` pour les repas, `included.hydration` pour l'eau, `included.results` pour les séances. Source décochée = champ absent. Code : `src/logic/crossReport.ts`.
+
+**`crossAnalysis.daily[]`** (28 dates locales) :
+
+| Champ | Sens |
+|---|---|
+| `inProgress` | `true` pour la journée de l'export, peut-être incomplète ; absent sinon |
+| `nutritionStatus` | `complete` : tous les repas prévus documentés · `partial` : une partie · `noReference` : repas notés sans menu ce jour-là, exhaustivité inconnue · `notLogged` : aucune saisie (**ni jeûne, ni zéro**) |
+| `mealsPlanned`, `mealsDocumented`, `mealsOffMenu` | Repas prévus, prévus et documentés, hors menu |
+| `mealsPendingAnalysis`, `mealsUnknownValues`, `mealsEstimated` | Repas en attente d'analyse, aux valeurs incomplètes, aux valeurs estimées par le coach |
+| `consumedKcal`, `consumedProteinG`, `consumedCarbsG`, `consumedFatG` | Somme des valeurs connues des repas **confirmés** ; `null` = inconnu |
+| `consumedComplete` | `true` : journée complète, terminée, valeurs toutes connues. `false` : les totaux sont un **minimum** |
+| `waterMl` | `null` = non noté ; 0 = zéro réellement noté |
+
+**`crossAnalysis.dayTypes`** : `training` et `rest` (`days`, `metrics` → `mean`, `n`), `minObservations` (3). `mean` = null si `n` est inférieur. Jour de repos = aucune séance enregistrée, à partir de la première séance connue ; la journée en cours sans séance est exclue. Descriptif, jamais causal.
+
+**Moyennes** (`summaries`, `dayTypes`, `comparison`) : apports des journées `consumedComplete` seulement ; eau des journées notées. La journée en cours est exclue de `summaries` et `dayTypes` ; pour l'eau, `comparison[].hydration` reprend la moyenne de la section `hydration`, qui l'inclut.
+
+**Autres ajouts**
+- `comparison[].nutrition` : `daysWithEntries`, `completeDays`, `avgKcal`, `avgProteinG`, `avgCarbsG`, `avgFatG` ; `comparison[].hydration` : `daysDocumented`, `avgMl`.
+- `programChanges[]` : versions du programme créées pendant la semaine (`version`, `date` locale, `source`, `summary`, `changes[]` avec `target`, `change`, `reason`). `modifications` est conservé. Absent sans programme.
+- `nutrition.menus[].importedAt`, `replacesVersion` ; `nutrition.upcomingMenus[]` (trois au plus).
+- `expectedResponse.nutrition` : format du menu, réponse facultative et distincte.
+- `coachInstruction` : consigne d'analyse conjointe, dans tous les bilans.
+
+Le poids n'entre pas dans ces données. **Compatibilité** : les bilans 1.5 à 1.11 restent valides avec le schéma 1.12 ; un bilan 1.12 reste valide selon le schéma 1.11 figé. Exemple fictif : `examples/exemple-bilan-v1.12-consolide.json` (+ `.md`).
 
 ## 15. Analyse alimentaire (`hybrid2027.foodAnalysisRequest` et `hybrid2027.foodAnalysisResult` 1.0)
 

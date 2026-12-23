@@ -1,6 +1,7 @@
 /**
  * Section Nutrition du bilan hebdomadaire (hybrid2027.weeklyReport 1.7, app 1.2.1 ; 1.8, app 1.2.2 : suivi des analyses).
- * Ajout facultatif et rétrocompatible : un bilan 1.6 reste valide ; 1.8 ajoute summary.analysis et meals[].analysis, facultatifs. Aucune analyse croisée nouvelle (V1.2.8).
+ * 1.12 (app 1.2.8) : date d'importation, version remplacée et menus déjà prévus pour la suite. Croisement par jour : crossReport.ts.
+ * Ajout facultatif et rétrocompatible : un bilan 1.6 reste valide ; 1.8 ajoute summary.analysis et meals[].analysis, facultatifs.
  * Distingue objectifs (fournis par le coach), valeurs prévues, valeurs consommées et valeurs inconnues (null, jamais 0).
  */
 import type { ISODate, MealConsumptionRecord, NutritionTarget, NutritionValues } from '../types';
@@ -29,7 +30,7 @@ export function nutritionReportJSON(start: ISODate, end: ISODate, today: ISODate
   const days = daysOf(start, end).map((date) => {
     const j = dayJournal(date);
     const { plan, day } = mealsOn(date);
-    if (plan) plans.set(plan.id, { planId: plan.planId, recordId: plan.id, name: plan.name, version: plan.importSeq, coachVersion: plan.content.version ?? null, startDate: plan.startDate, endDate: plan.endDate, goals: plan.content.goals, targetsSource: plan.content.targets?.source ?? null, isDemo: !!plan.isDemo });
+    if (plan) plans.set(plan.id, { planId: plan.planId, recordId: plan.id, name: plan.name, version: plan.importSeq, coachVersion: plan.content.version ?? null, startDate: plan.startDate, endDate: plan.endDate, goals: plan.content.goals, targetsSource: plan.content.targets?.source ?? null, isDemo: !!plan.isDemo, importedAt: plan.importedAt, replacesVersion: plan.importSeq > 1 ? plan.importSeq - 1 : null });
     const t = targetFor(plan, day?.profile);
     const c = j.counts;
     const documentable = date <= today;
@@ -57,6 +58,7 @@ export function nutritionReportJSON(start: ISODate, end: ISODate, today: ISODate
   return {
     note: NUTRITION_REPORT_NOTE,
     menus: [...plans.values()],
+    upcomingMenus: getState().nutritionPlans.filter((p) => !p.supersededBy && p.startDate > end).sort((a, b) => a.startDate.localeCompare(b.startDate)).slice(0, 3).map((p) => ({ planId: p.planId, name: p.name, version: p.importSeq, startDate: p.startDate, endDate: p.endDate })),
     summary: {
       daysWithMenu: days.filter((d) => d.planId).length,
       daysWithEntries: days.filter((d) => d.meals.documented + d.meals.spontaneous > 0).length,
@@ -124,7 +126,8 @@ export function nutritionReportMarkdown(start: ISODate, end: ISODate, today: ISO
   const n = nutritionReportJSON(start, end, today);
   const s = n.summary;
   const L: string[] = ['', '## Nutrition', '', `> ${NUTRITION_REPORT_NOTE}`, ''];
-  if (n.menus.length) L.push(`Menus : ${n.menus.map((m: any) => `« ${m.name} » (v${m.version}, ${m.startDate} → ${m.endDate})`).join(' ; ')}`);
+  if (n.menus.length) L.push(`Menus : ${n.menus.map((m: any) => `« ${m.name} » (v${m.version}, ${m.startDate} → ${m.endDate}${m.replacesVersion ? `, remplace la v${m.replacesVersion}` : ''})`).join(' ; ')}`);
+  if (n.upcomingMenus.length) L.push(`Menus déjà importés pour la suite : ${n.upcomingMenus.map((m) => `« ${m.name} » (${m.startDate} → ${m.endDate})`).join(' ; ')}`);
   const an = s.analysis;
   L.push(`Repas prévus : ${s.plannedMeals} · documentés : ${s.documentedMeals}${s.completenessPct !== null ? ` (${s.completenessPct} %)` : ''} · comme prévu ${s.eatenAsPlanned}, modifiés ${s.modified}, remplacés ${s.replaced}, pas mangés ${s.notEaten}, non renseignés ${s.notLogged} · hors menu ${s.spontaneous} · à analyser ${s.pendingAnalysis}`);
   L.push(`Données nutritionnelles : ${an.withValues}/${an.eatenEntries} repas mangés aux calories connues${an.coveragePct !== null ? ` (${an.coveragePct} %)` : ''} · analysés par le coach ${an.analyzed} · en attente ${an.pending} (à analyser ${an.toAnalyze}, demande transmise ${an.awaiting}, à préciser ${an.needsInfo}) · valeurs estimées ${an.estimated}`, '');

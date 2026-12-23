@@ -355,7 +355,7 @@ Principes du mandat : enregistrement immédiat, correction possible, journées p
 
 Le mandat confirme CORP-01 à CORP-08 et approuve P-CORP-A à P-CORP-D, avec ces précisions : saisie en **livres**, conservation en kilogrammes ; option de bilan **décochée par défaut** ; import CSV accessible seulement depuis l'historique ; aucun effet du poids sur la Readiness, un score d'adhérence ou les besoins énergétiques.
 
-### Choix d'implémentation (`1.2.7-rc.1`, **à valider**)
+### Choix d'implémentation (`1.2.7-rc.1`, **approuvés le 2026-12-23**)
 
 | N° | Choix |
 |---|---|
@@ -370,6 +370,40 @@ Le mandat confirme CORP-01 à CORP-08 et approuve P-CORP-A à P-CORP-D, avec ces
 | SC-09 | Bilan : douze semaines de pesées au plus, dates et poids (kg et lb). |
 | SC-10 | Les options « Poids hebdomadaire » et « Données corporelles historiques » se décochent à chaque export, comme les autres données sensibles. Un ancien choix « Composition corporelle » mémorisé n'active rien. |
 | SC-11 | La consigne au coach accompagne tout bilan qui contient un poids ; sans poids exporté, elle est omise. |
+
+## 3 undecies. Intelligence nutritionnelle et coaching intégré (V1.2.8, mandat du 2026-12-23)
+
+Principe directeur : **l'application collecte et structure ; ChatGPT analyse et recommande ; l'utilisatrice décide.** Pas d'objectif de poids, de score nutritionnel, de besoin énergétique calculé, de recommandation médicale, de saisie obligatoire ni d'API d'IA.
+
+### Audit préalable (sur la `1.2.7-rc.1`)
+
+| Domaine | Déjà disponible | Écart constaté | Suite |
+|---|---|---|---|
+| Bilan hebdomadaire | Sport, Wellness, Nutrition, eau, suppléments, analyses en attente, poids facultatif, avec ou sans programme | Aucune information demandée ne manque ; les sections sont juxtaposées, pas reliées | IN-01 à IN-05 |
+| Analyses croisées | 28 jours Sport et Wellness (`crossAnalysis.daily`) ; 9 analyses descriptives dans Wellness › Tendances | **Ni repas ni eau dans les données par jour** ; données absentes du rapport copié, réservées au JSON | IN-01, IN-02 |
+| Tendances | Résumés 7 et 28 jours, comparaison de 4 semaines | Nutrition et eau absentes | IN-04, IN-05 |
+| Échanges avec ChatGPT | Copier, télécharger, partager ; consignes par module | Consigne centrée sur le sport ; « un bloc JSON unique » empêchait de proposer aussi un menu | IN-07, IN-08 |
+| Ajustement sportif | Aperçu, comparatif, confirmation, séances réalisées protégées, versions | Aucun ; message peu clair si on y colle un menu | IN-10 |
+| Ajustement du menu | Import avec aperçu, versions, journal conservé | Aucun ; même remarque dans l'autre sens | IN-10 |
+| Traçabilité | Raisons du coach conservées dans l'historique du programme | Le bilan suivant ne citait que le résumé, pas les raisons | IN-09 |
+| Espace Coaching | Un export, un import sportif, un import de menu, dans cet ordre, sur un seul écran | Aucun doublon ni détour | Aucun changement (IN-11) |
+
+### Choix d'implémentation (`1.2.8-rc.1`, **à valider**)
+
+| N° | Choix |
+|---|---|
+| IN-01 | Repas et eau sont ajoutés aux **données par jour existantes**, selon la date locale. Seule la consommation confirmée y figure ; le menu prévu reste dans la section Nutrition. |
+| IN-02 | Le tableau par jour est aussi dans le **rapport à copier**. Les jours et les colonnes sans aucune valeur sont omis. |
+| IN-03 | Quatre états : **complète** (tous les repas prévus sont documentés), **partielle**, **sans menu** (on ne peut pas savoir si tout est noté), **non renseignée**. Un total incomplet est un **minimum** (« ≥ ») ; un « pas mangé » isolé donne un apport inconnu, pas zéro. |
+| IN-04 | Les moyennes d'apports ne retiennent que les journées **complètes, aux valeurs connues et terminées**. Conséquence : sans menu, les apports sont transmis jour par jour, mais sans moyenne. |
+| IN-05 | Chaque moyenne est accompagnée du **nombre de jours**. La journée en cours est exclue des moyennes par jour. |
+| IN-06 | Jours d'entraînement et de repos : moyennes côte à côte, **à partir de 3 observations**, sans interprétation. Un jour sans séance enregistrée compte comme repos. |
+| IN-07 | Consigne au coach : analyse conjointe, association sans causalité, couverture prise en compte, dire quand les données ne suffisent pas, peu d'ajustements, jamais le poids en priorité, l'utilisatrice décide. |
+| IN-08 | Deux réponses possibles, **deux blocs JSON distincts** : ajustement du programme et, si utile, menu. Chacun garde son format, son aperçu et sa confirmation. |
+| IN-09 | Traçabilité : le bilan rappelle les changements du programme proposés dans la semaine et leurs raisons, la date d'importation des menus, la version remplacée et les menus déjà prévus pour la suite. |
+| IN-10 | Un fichier importé au mauvais endroit est refusé avec l'indication du bon endroit. Pas d'import unique : il ajouterait un écran sans retirer d'étape. |
+| IN-11 | **Navigation inchangée.** Pas de nouvel écran d'analyse nutritionnelle dans l'application : l'analyse revient au coach. |
+| IN-12 | Le poids n'entre jamais dans les données croisées, même coché. Les suppléments restent dans leur section, sans croisement. |
 
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
@@ -406,3 +440,5 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-22 | Aperçu `1.1.7-rc.1` validé par l'utilisatrice sur son iPhone ; **publication de la V1.1.7 stable autorisée** (fusion dans `main`), après vérification de la sauvegarde (complète, confirmée par l'utilisatrice), de la compatibilité et de la CI. **BUG-IMPORT-001 clos.** Intégration de la 1.1.7 dans la branche Nutrition autorisée, avec résolution des conflits et tests de non-régression. Publication de Nutrition toujours prévue après la V1.2.9, avec l'autorisation finale de l'utilisatrice. | Validée |
 | 2026-12-23 | **V1.2.6 approuvée** : l'expérience correspond aux attentes de l'utilisatrice ; **P-HS-1 à P-HS-6 et HS-04 à HS-12 approuvés**, à la suite de la revue fonctionnelle de ChatGPT. Clôture demandée après l'intégration de la V1.1.7 et les tests complets (`1.2.6-rc.2`). La V1.2.7 attend son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée |
 | 2026-12-23 | Mandat **V1.2.7 « Simplification du suivi corporel »** : CORP-01 à CORP-08 confirmées, P-CORP-A à P-CORP-D approuvées avec précisions (§ 3 decies). Développé en `1.2.7-rc.1`. La V1.2.8 attend la revue de ChatGPT, la validation de l'utilisatrice et son mandat ; publication stable de Nutrition toujours après la V1.2.9. | Validée ; `1.2.7-rc.1` et SC-01 à SC-11 à valider |
+| 2026-12-23 | **V1.2.7 approuvée et clôturée** : validations fonctionnelles de l'utilisatrice terminées, tout fonctionne ; revue de ChatGPT favorable, **SC-01 à SC-11 approuvés**. Le rappel du dimanche sur un véritable iPhone reste une validation résiduelle, qui ne bloque pas la V1.2.8. | Validée |
+| 2026-12-23 | Mandat **V1.2.8 « Intelligence nutritionnelle et coaching intégré »** (§ 3 undecies). Développé en `1.2.8-rc.1`. La V1.2.9 attend la revue de ChatGPT et la validation de l'utilisatrice ; Renpho, Apple Health et l'automatisation des échanges restent en V1.3.x ; aucune publication sur `main`. | Validée ; `1.2.8-rc.1` et IN-01 à IN-12 à valider |

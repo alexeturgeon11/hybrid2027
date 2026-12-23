@@ -23,6 +23,8 @@ const sc19 = { ...sc('historique/weekly-report-1.9.schema.json'), $id: 'weekly-r
 ajv.addSchema(sc19, 'weekly-report-1.9');
 const sc110 = { ...sc('historique/weekly-report-1.10.schema.json'), $id: 'weekly-report-1.10' };
 ajv.addSchema(sc110, 'weekly-report-1.10');
+const sc111 = { ...sc('historique/weekly-report-1.11.schema.json'), $id: 'weekly-report-1.11' };
+ajv.addSchema(sc111, 'weekly-report-1.11');
 let bad = false;
 const chk = (f: string, s: string) => { const ok = ajv.validate(s, j(f)); console.log(`${ok ? "✅" : "❌"} schéma  ${f} → ${s}`); if (!ok) { bad = true; console.log(ajv.errors); } };
 chk('exemple-programme-1-semaine.json', 'program.schema.json');
@@ -48,6 +50,10 @@ chk('exemple-bilan-v1.10-hydratation.json', 'weekly-report-1.9');
 chk('exemple-bilan-v1.11-poids.json', 'weekly-report.schema.json');
 chk('exemple-bilan-v1.11-poids.json', 'weekly-report-1.10');
 chk('exemple-bilan-v1.10-hydratation.json', 'weekly-report-1.10');
+// V1.2.8 : bilan 1.12 consolidé (Sport, Wellness et Nutrition par jour) ; ajouts facultatifs, donc lisible aussi selon le schéma 1.11 figé
+chk('exemple-bilan-v1.12-consolide.json', 'weekly-report.schema.json');
+chk('exemple-bilan-v1.12-consolide.json', 'weekly-report-1.11');
+chk('exemple-bilan-v1.11-poids.json', 'weekly-report-1.11');
 // Rétrocompatibilité : les bilans 1.5 restent valides avec le schéma 1.6 ; le schéma 1.5 figé valide toujours ses exemples
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report.schema.json');
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report-1.5');

@@ -22,6 +22,7 @@
 | **1.2.3-rc.1** | **v9** | `foodLibrary` (bibliothèque personnelle) ; champs facultatifs `library`, `reusedFrom` sur les consommations ; sauvegarde 1.4 | aucune. Migration directe depuis v5 à v8 |
 | **1.2.6-rc.1** | **v10** | `hydrationLogs`, `supplements`, `supplementLogs` ; `settings.hydration` facultatif ; sauvegarde 1.5 | aucune. Migration directe depuis v1 à v9 |
 | **1.2.7-rc.1** | v10 (inchangée) | aucun store ; champs facultatifs `weekly` (bodycomp) et `settings.weighIn` ; sauvegarde 1.5 inchangée | aucune : les mesures existantes, sans `weekly`, deviennent les données historiques |
+| **1.2.8-rc.1** | v10 (inchangée) | aucun ; sauvegarde 1.5 inchangée. Seul le bilan exporté change (1.12) | aucune |
 
 **Retour arrière depuis la 1.2.1** (limites). La base v7 ne s'ouvre ni avec la 1.1.5 (v5) ni avec la 1.2.0 (v6) : ces versions passent en mode mémoire sans rien écrire. Pour revenir à la 1.1.5 : sauvegarde depuis la 1.2.1, suppression des données du site (ou réinstallation), installation de la 1.1.5, restauration de la sauvegarde. La 1.1.5 restaure Training et Wellness et **ignore** menus et journal (sections inconnues) ; une sauvegarde 1.2 restaurée dans une 1.2.0 perd le journal. Ces données ne sont reprises qu'en revenant à la 1.2.1 avec la même sauvegarde.
 
@@ -64,6 +65,7 @@ Le dépôt `alexeturgeon11/hybrid2027` (commit `48f88e2` du 13 décembre 2026) p
 | 1.1.7 en production (v5) | 1.2.6-rc.2 (v10) | contrôle ponctuel du 2026-12-23, `e2e-v126.mjs` H19 avec la build de `main` (`c8e5a56`) |
 | sauvegarde 1.4 | courante (1.5) | `e2e-v126.mjs` H15 |
 | 1.2.6-rc.2 (v10) et 1.1.5 stable (v5) | 1.2.7 (v10) | `e2e-v127.mjs` W20 et W21 (`tests/fixtures/build-1.2.6-rc.2.zip`) |
+| 1.2.7-rc.1 (v10) | 1.2.8 (v10) | `e2e-v128.mjs` C13 (`tests/fixtures/build-1.2.7-rc.1.zip`) |
 | sauvegardes 1.0 à 1.4 avec mesures corporelles | 1.2.7 | `test-poids.ts`, `e2e-v127.mjs` W17 |
 | sauvegardes 1.1 et 1.2 | 1.2.1 | `e2e-v121.mjs` J17 |
 | sauvegarde 1.0 | courante | `e2e-v111` à `e2e-v114` (restauration de `tests/fixtures/sauvegarde-v1.0-demo.json`) |

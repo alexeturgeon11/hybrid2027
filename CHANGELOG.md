@@ -1,7 +1,20 @@
 # Journal des versions
 
+## 1.2.8-rc.1 — Intelligence nutritionnelle et coaching intégré (V1.2.8)
+Mandat du 2026-12-23. Audit et choix IN-01 à IN-12 **à valider** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 undecies). **Non publié.** Aucun nouvel écran, onglet, score ni saisie.
+- **Données croisées par jour** : le tableau de 28 jours du bilan réunit maintenant séances, charge, sommeil, énergie, repas notés, énergie et macronutriments consommés, eau. Chaque journée est complète, partielle, sans menu ou non renseignée ; un total partiel est présenté comme un minimum et n'entre dans aucune moyenne.
+- **Rapport copié autonome** : ce tableau est aussi dans « Copier le rapport ». Avant, il n'existait que dans le fichier JSON.
+- **Jours d'entraînement et de repos** : moyennes côte à côte, avec le nombre de jours ; rien n'est affiché sous 3 observations.
+- **Tendances** : apports et eau ajoutés aux résumés 7 et 28 jours et à la comparaison des semaines, toujours avec leur couverture.
+- **Consigne au coach** : analyse conjointe, couverture des données, association sans causalité, énergie et performance avant le poids, propositions seulement. Le menu ajusté se donne dans un bloc JSON distinct.
+- **Suivi des recommandations** : le bilan rappelle les changements proposés par le coach et leurs raisons, la date d'importation du menu et la version remplacée.
+- **Importations** : un menu collé dans l'import sportif (ou l'inverse) est refusé avec l'indication du bon endroit.
+- **Correction** : les versions du programme créées en soirée étaient datées du lendemain dans le bilan (heure universelle au lieu de l'heure locale).
+- **Contrats** : bilan **1.12**, ajouts facultatifs ; schéma 1.11 figé. Base (v10) et sauvegarde (1.5) **inchangées**, aucune migration.
+- Tests : `test-croise.ts` (24 vérifications de logique), `e2e-v128.mjs` (14 vérifications d'interface).
+
 ## 1.2.7-rc.1 — Simplification du suivi corporel (V1.2.7)
-Mandat du 2026-12-23 (CORP-01 à CORP-08 confirmées, P-CORP-A à P-CORP-D approuvées). Choix SC-01 à SC-11 **à valider** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 decies). **Non publié.**
+Mandat du 2026-12-23 (CORP-01 à CORP-08 confirmées, P-CORP-A à P-CORP-D approuvées). Choix SC-01 à SC-11 **approuvés le 2026-12-23** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 decies). **Bloc clôturé, non publié.**
 - **Nutrition** : la pastille Composition est retirée ; il reste Journal et Menus.
 - **Wellness › Corps & Soins › Poids** : « Poids hebdomadaire ». Saisie et affichage en livres, conservation en kilogrammes, historique simple, correction, saisie rétroactive, suppression avec confirmation. Une seule pesée par date : un doublon est annoncé avant d'être remplacé. Ni graphique, ni objectif, ni commentaire.
 - **Aujourd'hui** : le dimanche seulement, carte « Pesée hebdomadaire » avec « Enregistrer mon poids » et « Ignorer ». Elle ne revient que le dimanche suivant ; ignorer ne crée aucune mesure.

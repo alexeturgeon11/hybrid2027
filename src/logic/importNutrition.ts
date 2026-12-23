@@ -75,7 +75,8 @@ export function parseNutritionPlan(data: any): NutritionParseResult {
   const fail = (e: string): NutritionParseResult => ({ ok: false, errors: [e], warnings });
   if (!data || typeof data !== 'object' || Array.isArray(data)) return fail('Le fichier doit contenir un objet JSON.');
   if (data.format === 'hybrid2027.program' || data.program) return fail('Ce fichier est un programme d’entraînement (hybrid2027.program). Importez-le depuis Programme, pas comme menu.');
-  if (data.format === 'hybrid2027.adjustment' || data.format === 'hybrid2027.backup' || data.format === 'hybrid2027.weeklyReport') return fail(`Ce fichier est au format ${data.format}, pas un menu (hybrid2027.nutritionPlan attendu).`);
+  if (data.format === 'hybrid2027.adjustment') return fail('Ce fichier est un ajustement du programme (hybrid2027.adjustment), pas un menu. Importez-le depuis Coaching › « Importer ma programmation ajustée ».');
+  if (data.format === 'hybrid2027.backup' || data.format === 'hybrid2027.weeklyReport') return fail(`Ce fichier est au format ${data.format}, pas un menu (hybrid2027.nutritionPlan attendu).`);
   if (data.format && data.format !== NUTRITION_PLAN_FORMAT) return fail(`Format « ${data.format} » inconnu (hybrid2027.nutritionPlan attendu).`);
   if (!data.format) warnings.push('Champ « format » absent : le fichier est lu comme un menu hybrid2027.nutritionPlan.');
   const sv = str(data.schemaVersion);

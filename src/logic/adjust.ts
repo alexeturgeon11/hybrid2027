@@ -28,6 +28,11 @@ export function parseAdjustment(data: any, current: ProgramContent, currentVersi
   const summary = typeof data.summary === 'string' ? data.summary : undefined;
   const basedOnVersion = typeof data.basedOnVersion === 'number' ? data.basedOnVersion : undefined;
 
+  // Réponse destinée à un autre import : on oriente, rien n'est modifié
+  if (data.format === 'hybrid2027.nutritionPlan') return { ok: false, errors: ['Ce fichier est un menu (hybrid2027.nutritionPlan). Importez-le depuis Coaching › « Importer mon menu de la semaine ».'], warnings, changes: [] };
+  if (data.format === 'hybrid2027.foodAnalysisResult') return { ok: false, errors: ['Ce fichier est une réponse d’analyse de repas (hybrid2027.foodAnalysisResult). Importez-le depuis Nutrition › Analyses.'], warnings, changes: [] };
+  if (data.format === 'hybrid2027.weeklyReport') return { ok: false, errors: ['Ce fichier est un bilan (hybrid2027.weeklyReport), pas une réponse du coach.'], warnings, changes: [] };
+
   // Cas 1 : programme complet
   if (data.format === 'hybrid2027.program' || (data.program && !data.weeks)) {
     const v = validateProgram(data);

@@ -197,6 +197,11 @@ Raccourci depuis Nutrition ajouté en `1.2.3-rc.4` (« Envoyer ma semaine au coa
 - **Nutrition** n'a plus que deux espaces, Journal et Menus. Le suivi du poids est dans Wellness : `src/logic/weight.ts` (règles, rappel, bilan) et `src/screens/Weight.tsx` (carte du dimanche, écran Poids, données historiques).
 - Même store `bodycomp`, aucun lien avec la Readiness, le journal ou les objectifs nutritionnels.
 
+## 4 decies. Croisement par jour (V1.2.8, `1.2.8-rc.1`)
+
+- `src/logic/crossReport.ts` calcule l'état nutritionnel d'une journée, les jours d'entraînement et de repos et les tableaux du rapport. Il lit le journal existant (`dayJournal`, `logTotals`) et n'écrit rien.
+- `src/logic/export.ts` l'ajoute aux lignes de `crossAnalysis.daily`. Aucun store, aucun écran.
+
 ## 5. Versionnement et historique
 
 | Situation | Comportement |

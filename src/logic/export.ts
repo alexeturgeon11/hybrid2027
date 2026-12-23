@@ -23,17 +23,18 @@ import { CATEGORY_LABEL as READINESS_CATEGORY_LABEL, CONFIDENCE_LABEL as READINE
 import { firstLogDate, runKm as runKmOf } from './insights';
 import { cycleEstimate } from './wellness';
 import type { Num, WeekMetrics } from './review';
+import { CONSUMED_KEYS, CROSS_DAY_NOTE, CROSS_NUTRITION_NOTE, CROSS_WATER_NOTE, JOINT_COACH_NOTE, crossMarkdown, dayTypes, nutritionDay, usable, waterDay, weekHydration, weekNutrition } from './crossReport';
 import { hasNutritionData, nutritionReportJSON, nutritionReportMarkdown } from './nutritionReport';
 import { INTAKE_COACH_NOTE, hasHydrationData, hasSupplementData, hydrationReportJSON, hydrationReportMarkdown, supplementsReportJSON, supplementsReportMarkdown } from './intakeReport';
 import { WEIGHT_COACH_NOTE, hasWeighInData, historicalMeasures, weeklyWeightReportJSON, weeklyWeightReportMarkdown } from './weight';
 
 export const REPORT_FORMAT = 'hybrid2027.weeklyReport';
-export const REPORT_SCHEMA_VERSION = '1.11'; // 1.11 (app 1.2.7) : section facultative weeklyWeight (dates et poids, décochée par défaut), modules.wellness.weeklyWeight ; bodyComposition limité aux données historiques ; 1.10 (app 1.2.6 ; texte, vient après 1.9) : sections facultatives hydration et supplements, modules.nutrition.hydration et .supplements ; 1.9 (app 1.2.3-rc.4) : bilan sans programme (program et champs d'adhérence à null, week.basis = calendar), modules (état de Training, Wellness, Nutrition), notApplicable ; // 1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (couverture et suivi des analyses), facultatifs ; 1.7 (app 1.2.1) : section facultative nutrition (objectifs, prévu, consommé, couverture) ; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
+export const REPORT_SCHEMA_VERSION = '1.12'; // 1.12 (app 1.2.8) : nutrition et hydratation par jour dans crossAnalysis.daily et summaries, crossAnalysis.dayTypes, comparison[].nutrition et .hydration, programChanges, dates d’importation des menus, expectedResponse.nutrition (ajouts facultatifs) ; 1.11 (app 1.2.7) : section facultative weeklyWeight (dates et poids, décochée par défaut), modules.wellness.weeklyWeight ; bodyComposition limité aux données historiques ; 1.10 (app 1.2.6 ; texte, vient après 1.9) : sections facultatives hydration et supplements, modules.nutrition.hydration et .supplements ; 1.9 (app 1.2.3-rc.4) : bilan sans programme (program et champs d'adhérence à null, week.basis = calendar), modules (état de Training, Wellness, Nutrition), notApplicable ; // 1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (couverture et suivi des analyses), facultatifs ; 1.7 (app 1.2.1) : section facultative nutrition (objectifs, prévu, consommé, couverture) ; // 1.6 (app 1.1.5) : entraînements supplémentaires (additionalSessions, summary.additional, summary.totals) — ajouts rétrocompatibles ; // 1.5 (app 1.1.4) : readiness, summaries, crossAnalysis ; // 1.1 : ajouts rétrocompatibles (plaisir, durées renseignées, exercices passés)
 
 export const COACH_INSTRUCTION = 'Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification.';
 
 export const EXTRA_NOTE = 'Les entraînements supplémentaires (additionalSessions) ont été ajoutés spontanément, hors prescription : ils comptent dans la charge, les volumes et la récupération, mais pas dans l’adhérence au programme.';
-export const NUTRITION_COACH_NOTE = 'La section nutrition décrit le menu prévu et les repas réellement documentés (contexte d’énergie et de récupération) ; un repas non renseigné n’est pas un repas manqué. Ne propose pas de restriction ni de compensation calorique ; un nouveau menu se transmet au format hybrid2027.nutritionPlan, séparément du programme. Les repas en attente d’analyse ont des valeurs inconnues (null, jamais 0) : leur estimation passe par une demande hybrid2027.foodAnalysisRequest et une réponse hybrid2027.foodAnalysisResult, jamais par le bilan.';
+export const NUTRITION_COACH_NOTE = 'La section nutrition décrit le menu prévu et les repas réellement documentés (contexte d’énergie et de récupération) ; un repas non renseigné n’est pas un repas manqué. Ne propose pas de restriction ni de compensation calorique ; un nouveau menu ou un menu ajusté se transmet au format hybrid2027.nutritionPlan, dans un bloc de code JSON distinct de celui du programme. Les repas en attente d’analyse ont des valeurs inconnues (null, jamais 0) : leur estimation passe par une demande hybrid2027.foodAnalysisRequest et une réponse hybrid2027.foodAnalysisResult, jamais par le bilan.';
 export const NO_PROGRAM_COACH_INSTRUCTION = 'Aucun programme d’entraînement actif cette semaine : il n’y a ni séance prescrite ni adhérence (champs à null, listés dans notApplicable ; aucun programme fictif). Analyse les modules présents (modules : Training, Wellness, Nutrition), les entraînements spontanés (additionalSessions : charge, volumes, récupération), la récupération, les douleurs et les tendances. Un module sans donnée n’est pas un échec. Pose uniquement les questions réellement nécessaires. Si un programme est souhaité, propose-le au format hybrid2027.program ; un menu se transmet au format hybrid2027.nutritionPlan.';
 const withNutrition = (m: WeekMetrics, o: ExportOptions) => !!o.nutrition && hasNutritionData(m.start, m.end);
 const withHydration = (m: WeekMetrics, o: ExportOptions) => !!o.hydration && hasHydrationData(m.start, m.end);
@@ -52,7 +53,7 @@ function bodyMarkdown(m: WeekMetrics, o: ExportOptions): string[] {
 }
 /** Sections Markdown Nutrition, Hydratation et Suppléments (bilan avec ou sans programme). */
 const intakeMarkdown = (m: WeekMetrics, o: ExportOptions) => [...(withHydration(m, o) ? hydrationReportMarkdown(m.start, m.end, todayISO()) : []), ...(withSupplements(m, o) ? supplementsReportMarkdown(m.start, m.end, todayISO()) : [])];
-const coachText = (m: WeekMetrics, o?: ExportOptions) => [m.basis === 'calendar' ? NO_PROGRAM_COACH_INSTRUCTION : COACH_INSTRUCTION, m.extra.rows.length && m.basis === 'program' ? EXTRA_NOTE : '', o && withNutrition(m, o) ? NUTRITION_COACH_NOTE : '', o && (withHydration(m, o) || withSupplements(m, o)) ? INTAKE_COACH_NOTE : '', o && (withWeight(m, o) || o.bodyComp) ? WEIGHT_COACH_NOTE : ''].filter(Boolean).join(' ');
+const coachText = (m: WeekMetrics, o?: ExportOptions) => [m.basis === 'calendar' ? NO_PROGRAM_COACH_INSTRUCTION : COACH_INSTRUCTION, m.extra.rows.length && m.basis === 'program' ? EXTRA_NOTE : '', JOINT_COACH_NOTE, o && withNutrition(m, o) ? NUTRITION_COACH_NOTE : '', o && (withHydration(m, o) || withSupplements(m, o)) ? INTAKE_COACH_NOTE : '', o && (withWeight(m, o) || o.bodyComp) ? WEIGHT_COACH_NOTE : ''].filter(Boolean).join(' ');
 
 /** Options sans objet quand il n'y a pas de programme (rien de prescrit, aucune semaine suivante, aucun ajustement attendu). */
 export const PROGRAM_ONLY_OPTIONS = ['plan', 'nextWeek', 'responseFormat'] as const;
@@ -122,6 +123,16 @@ export const EXPORT_LABELS: Record<keyof ExportOptions, string> = {
 };
 
 const v = (x: Num | undefined, unit = '', digits = 1): string => (x === null || x === undefined ? 'non renseigné' : `${Number.isInteger(x) ? x : x.toFixed(digits)}${unit}`);
+
+/** Date locale d'un horodatage ISO (l'app raisonne toujours en dates locales). */
+const localDay = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? iso.slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/* Bilan 1.12 : apports et eau dans la comparaison des semaines, toujours avec leur couverture */
+const intakeWeek = (w: WeekMetrics, o: ExportOptions) => ({ ...(o.nutrition ? { nutrition: weekNutrition(w.start, w.end, todayISO()) } : {}), ...(o.hydration ? { hydration: weekHydration(w.start, w.end, todayISO()) } : {}) });
+const nutHead = (o: ExportOptions) => `${o.nutrition ? ' kcal/jour (j. complets) | Protéines (g) |' : ''}${o.hydration ? ' Eau (ml, j. notés) |' : ''}`;
+const nutSep = (o: ExportOptions) => `${o.nutrition ? '---|---|' : ''}${o.hydration ? '---|' : ''}`;
+const nutCells = (w: WeekMetrics, o: ExportOptions) => { const x: any = intakeWeek(w, o); const r = (y: number | null) => (y === null ? '—' : String(Math.round(y))); return `${x.nutrition ? ` ${r(x.nutrition.avgKcal)} (${x.nutrition.completeDays} j) | ${r(x.nutrition.avgProteinG)} |` : ''}${x.hydration ? ` ${r(x.hydration.avgMl)} (${x.hydration.daysDocumented} j) |` : ''}`; };
+const nutLegend = (o: ExportOptions) => (o.nutrition || o.hydration ? ['', '_Entre parenthèses : nombre de jours dans la moyenne. Les journées partielles ou non renseignées en sont exclues ; peu de jours = tendance incertaine._'] : []);
 
 export interface ReportInput {
   /** null = aucun programme actif (bilan 1.9, semaine civile) */
@@ -240,10 +251,16 @@ function nextWeekOf(version: ProgramVersion, n: number): (Week & { phaseName: st
   return allWeeks(version.content).find((w) => w.number === n + 1);
 }
 
+/** Versions du programme créées pendant la semaine (mêmes bornes que « modifications »), avec les raisons fournies : le coach retrouve ce qu'il avait proposé. */
+function programChanges(version: ProgramVersion, m: WeekMetrics) {
+  return versionsOf(version.programId).filter((x) => { const d = localDay(x.createdAt); return x.version > 1 && d >= addDays(m.start, -1) && d <= addDays(m.end, 1); }).sort((a, b) => a.version - b.version)
+    .map((x) => ({ version: x.version, date: localDay(x.createdAt), source: x.source, summary: x.reason ?? null, changes: (x.changeLog || []).map((c) => ({ target: c.target ?? null, change: c.change, reason: c.reason ?? null })) }));
+}
+
 function modificationsDuring(version: ProgramVersion, m: WeekMetrics, review: WeeklyReviewRecord): string[] {
   const out: string[] = [];
   for (const ver of versionsOf(version.programId)) {
-    const d = ver.createdAt.slice(0, 10);
+    const d = localDay(ver.createdAt);
     if (d >= addDays(m.start, -1) && d <= addDays(m.end, 1) && ver.version > 1) out.push(`Version ${ver.version} du programme (${ver.source}) le ${d}${ver.reason ? ` : ${ver.reason}` : ''}`);
   }
   for (const r of m.sessions) r.log?.exercises.forEach((e) => { if (e.replaced) out.push(`${r.name} : ${e.plannedName} remplacé par ${e.actualName}${e.replaceReason ? ` (${e.replaceReason})` : ''}`); });
@@ -575,8 +592,9 @@ export function buildMarkdown(inp: ReportInput): string {
     L.push(`- Course : ${v(m.runKm, ' km', 2)}, allure moyenne ${m.runPaceSecKm ? formatPace(m.runPaceSecKm) : 'non renseignée'} (4 semaines précédentes : ${m.prevRunPaceSecKm ? formatPace(m.prevRunPaceSecKm) : 'non renseignée'})`);
   }
   if (o.comparison && prev.length) {
-    L.push('', '## 7. Comparaison avec les semaines précédentes', '', '| Semaine | Réalisées | Suppl. | Volume (kg) | Course (km) | RPE réel | Énergie avant | Sommeil |', '|---|---|---|---|---|---|---|---|');
-    [m, ...prev].forEach((w) => L.push(`| S${w.weekNumber} | ${w.completed + w.modified}/${w.planned} | ${w.totals.realizedExtra ? `+${w.totals.realizedExtra}` : '0'} | ${w.tonnageKg ?? '—'} | ${w.runKm ?? '—'} | ${w.avgActualRPE ?? '—'} | ${w.energyBefore ?? '—'} | ${w.sleepQuality ?? '—'} |`));
+    L.push('', '## 7. Comparaison avec les semaines précédentes', '', '| Semaine | Réalisées | Suppl. | Volume (kg) | Course (km) | RPE réel | Énergie avant | Sommeil |' + nutHead(o), '|---|---|---|---|---|---|---|---|' + nutSep(o));
+    [m, ...prev].forEach((w) => L.push(`| S${w.weekNumber} | ${w.completed + w.modified}/${w.planned} | ${w.totals.realizedExtra ? `+${w.totals.realizedExtra}` : '0'} | ${w.tonnageKg ?? '—'} | ${w.runKm ?? '—'} | ${w.avgActualRPE ?? '—'} | ${w.energyBefore ?? '—'} | ${w.sleepQuality ?? '—'} |${nutCells(w, o)}`));
+    L.push(...nutLegend(o));
   }
   if (o.questions) {
     L.push('', '## 8. Questions adaptatives et réponses', '');
@@ -585,6 +603,7 @@ export function buildMarkdown(inp: ReportInput): string {
   if (o.comments && m.comments.length) { L.push('', '## 9. Commentaires importants', ''); m.comments.forEach((x) => L.push(`- ${x}`)); }
   const mods = modificationsDuring(version, m, review);
   L.push('', '## 10. Modifications déjà effectuées', '', ...(mods.length ? mods.map((x) => `- ${x}`) : ['- Aucune']));
+  for (const x of programChanges(version, m)) if (x.changes.length) L.push('', `Détail de la version ${x.version} (${x.date}) :`, ...x.changes.map((c) => `- ${c.change}${c.reason ? ` — ${c.reason}` : ''}`));
   L.push('', '## 11. Contraintes de la semaine prochaine', '', review.constraintsNextWeek?.trim() || 'Aucune contrainte signalée.');
   L.push(...bodyMarkdown(m, o));
   if (withNutrition(m, o)) L.push(...nutritionReportMarkdown(m.start, m.end, todayISO()));
@@ -599,7 +618,7 @@ export function buildMarkdown(inp: ReportInput): string {
     if (nw) nw.sessions.forEach((s) => L.push(sessionToMarkdown(s), ''));
     else L.push('Aucune semaine suivante dans le programme (fin de programme). Propose une semaine supplémentaire si pertinent.');
   }
-  if (o.responseFormat) L.push('', '## Format de réponse attendu', '', RESPONSE_FORMAT_MD.replace('<id du programme>', c.id).replace('<version actuelle>', String(version.version)).replace('<n° de la semaine suivante>', String(m.weekNumber + 1)));
+  if (o.responseFormat) L.push('', '## Format de réponse attendu', '', RESPONSE_FORMAT_MD.replace('<id du programme>', c.id).replace('<version actuelle>', String(version.version))  .replace('<n° de la semaine suivante>', String(m.weekNumber + 1)), ...(withNutrition(m, o) ? ['', 'Si un menu ou un ajustement nutritionnel est utile, donne-le dans un second bloc de code JSON distinct, au format hybrid2027.nutritionPlan (menu complet, dates explicites). Chaque bloc est importé séparément, après vérification par l’utilisatrice.'] : []));
   return L.join('\n');
 }
 
@@ -628,6 +647,7 @@ export function buildReportJSON(inp: ReportInput): any {
       totals: { realizedProgrammed: m.totals.realizedProgrammed, realizedAdditional: m.totals.realizedExtra, realizedTotal: m.totals.realizedTotal, adherencePct: m.totals.adherencePct, durationMin: m.totals.durationMin, durationKnownSessions: m.totals.durationKnown, finishedSessions: m.totals.finished, load: m.totals.load, loadKnownSessions: m.totals.loadKnown, tonnageKg: m.totals.tonnageKg, setsDone: m.totals.setsDone, runKm: m.totals.runKm, ergKm: m.totals.ergKm },
     },
     modifications: modificationsDuring(version, m, review),
+    programChanges: programChanges(version, m),
     constraintsNextWeek: review.constraintsNextWeek?.trim() || null,
     nullMeans: NULL_MEANS,
     modules: modulesBlock(m, o),
@@ -644,12 +664,12 @@ export function buildReportJSON(inp: ReportInput): any {
   if (o.results) out.additionalSessions = m.extra.rows.map(extraResultJSON);
   Object.assign(out, wellnessJSON(m, o, indicator));
   if (o.progression) out.progression = { lifts: m.lifts, run: { km: m.runKm, paceSecPerKm: m.runPaceSecKm, prev4WeeksPaceSecPerKm: m.prevRunPaceSecKm } };
-  if (o.comparison) out.comparison = [m, ...prev].map((w) => ({ weekNumber: w.weekNumber, done: w.completed + w.modified, planned: w.planned, additional: w.totals.realizedExtra, tonnageKg: w.tonnageKg, runKm: w.runKm, avgActualRPE: w.avgActualRPE, energyBefore: w.energyBefore, sleepQuality: w.sleepQuality }));
+  if (o.comparison) out.comparison = [m, ...prev].map((w) => ({ weekNumber: w.weekNumber, done: w.completed + w.modified, planned: w.planned, additional: w.totals.realizedExtra, tonnageKg: w.tonnageKg, runKm: w.runKm, avgActualRPE: w.avgActualRPE, energyBefore: w.energyBefore, sleepQuality: w.sleepQuality, ...intakeWeek(w, o) }));
   if (o.questions) out.questions = exportQuestions(review, m, o).map((q) => ({ id: q.id, rule: q.rule, why: q.why, text: q.text, answer: review.answers[q.id] ?? null }));
   if (o.comments) out.comments = m.comments;
   if (o.nextWeek) out.nextWeek = nw ? strip({ ...nw, phaseName: undefined }) : null;
   Object.assign(out, commonTailJSON(m, o));
-  if (o.responseFormat) out.expectedResponse = { format: 'hybrid2027.adjustment', schemaVersion: '1.0', programId: c.id, basedOnVersion: version.version, nextWeekNumber: m.weekNumber + 1, note: 'Conserver les id existants. day: 1=lundi…7=dimanche. kg, mètres, secondes.' };
+  if (o.responseFormat) out.expectedResponse = { format: 'hybrid2027.adjustment', schemaVersion: '1.0', programId: c.id, basedOnVersion: version.version, nextWeekNumber: m.weekNumber + 1, note: 'Conserver les id existants. day: 1=lundi…7=dimanche. kg, mètres, secondes.', ...(withNutrition(m, o) ? { nutrition: { format: 'hybrid2027.nutritionPlan', schemaVersion: '1.0', optional: true, note: 'Seulement si un ajustement du menu est utile. Bloc JSON distinct, importé séparément.' } } : {}) };
   return out;
 }
 
@@ -693,7 +713,7 @@ export const weekMondayLabel = (d: string) => formatShort(mondayOf(d));
 export function exportDay(date: string, o: ExportOptions): Record<string, any> {
   const s = getState();
   const e = s.recovery.find((r) => r.date === date);
-  const row: Record<string, any> = { date };
+  const row: Record<string, any> = { date, ...(date === todayISO() ? { inProgress: true } : {}) };
   const num = (x: unknown) => (typeof x === 'number' ? x : null);
   if (o.dailyCheckins) {
     for (const k of ['hrv', 'restingHR', 'sleepHours', 'sleepQuality', 'wakeEnergy', 'fatigueMorning', 'muscleFatigue', 'wakePain', 'physicalEnergy', 'stress', 'mentalLoad', 'mood', 'fatigueEvening'] as const) row[k] = num(e?.[k]);
@@ -725,6 +745,8 @@ export function exportDay(date: string, o: ExportOptions): Record<string, any> {
   }
   if (o.recoveryActivities) row.recoveryActivities = s.recoveryLogs.filter((l) => l.date === date).length;
   if (o.rehab) { const c = s.rehabCompletions.filter((x) => x.date === date); row.rehabDone = c.filter((x) => x.status === 'done').length; row.rehabPartial = c.filter((x) => x.status === 'partial').length; row.rehabNotDone = c.filter((x) => x.status === 'not_done').length; }
+  if (o.nutrition) Object.assign(row, nutritionDay(date, todayISO())); // 1.12
+  if (o.hydration) row.waterMl = waterDay(date);
   return row;
 }
 
@@ -742,12 +764,12 @@ function readinessForExport(date: string, o: ExportOptions): { date: string; alg
   return { date, algorithmVersion: ro.snapshot.algorithmVersion, score: ro.snapshot.score, category: ro.snapshot.category, confidence: ro.snapshot.confidence, coverage: ro.snapshot.coverage, components: ro.snapshot.components, recomputedWithoutBodyMap: false, signals: cur.signals };
 }
 
-const SUMMARY_KEYS = ['readiness', 'hrv', 'restingHR', 'sleepHours', 'sleepQuality', 'wakeEnergy', 'fatigueMorning', 'muscleFatigue', 'wakePain', 'stress', 'mentalLoad', 'mood', 'bodyMapPainMax', 'trainingLoad', 'runKm', 'recoveryActivities'];
+const SUMMARY_KEYS = ['readiness', 'hrv', 'restingHR', 'sleepHours', 'sleepQuality', 'wakeEnergy', 'fatigueMorning', 'muscleFatigue', 'wakePain', 'stress', 'mentalLoad', 'mood', 'bodyMapPainMax', 'trainingLoad', 'runKm', 'recoveryActivities', ...CONSUMED_KEYS, 'waterMl'];
 function summarize(rows: Record<string, any>[]) {
   const out: Record<string, { mean: number | null; n: number; sum?: number }> = {};
   for (const k of SUMMARY_KEYS) {
     if (!rows.some((r) => k in r)) continue;
-    const v = rows.map((r) => r[k]).filter((x) => typeof x === 'number') as number[];
+    const v = rows.map((r) => usable(r, k)).filter((x) => x !== null) as number[];
     out[k] = { mean: v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null, n: v.length };
     if (k === 'trainingLoad' || k === 'runKm' || k === 'recoveryActivities') out[k].sum = Math.round(v.reduce((a, b) => a + b, 0) * 10) / 10;
   }
@@ -775,18 +797,19 @@ export function insightsBlocks(m: WeekMetrics, o: ExportOptions): Record<string,
   }
   if (o.readiness) {
     const rows = (from: string) => { const r: any[] = []; for (let d = from; d <= end; d = addDays(d, 1)) r.push(exportDay(d, o)); return r; };
-    out.summaries = { asOf: end, last7: { from: addDays(end, -6), to: end, metrics: summarize(rows(addDays(end, -6))) }, last28: { from: addDays(end, -27), to: end, metrics: summarize(rows(addDays(end, -27))) }, nature: 'computed', note: 'mean = moyenne des jours renseignés ; n = nombre de jours renseignés ; sum pour les cumuls.' };
+    out.summaries = { asOf: end, last7: { from: addDays(end, -6), to: end, metrics: summarize(rows(addDays(end, -6))) }, last28: { from: addDays(end, -27), to: end, metrics: summarize(rows(addDays(end, -27))) }, nature: 'computed', note: 'mean = moyenne des jours renseignés ; n = nombre de jours renseignés ; sum pour les cumuls.' + (o.nutrition ? ' Apports (consumed…) : journées complètes seulement.' : '') + (o.hydration ? ' Eau : journées notées, sans la journée en cours.' : '') };
   }
   if (o.crossData) {
     const daily: any[] = []; for (let d = addDays(end, -27); d <= end; d = addDays(d, 1)) daily.push(exportDay(d, o));
     out.crossAnalysis = {
       from: addDays(end, -27), to: end, daily,
+      ...(o.results ? { dayTypes: dayTypes(daily, firstLogDate()) } : {}),
       dataNature: {
-        observed: ['hrv', 'restingHR', 'sleepHours', 'sleepQuality', 'wakeEnergy', 'fatigueMorning', 'muscleFatigue', 'wakePain', 'physicalEnergy', 'stress', 'mentalLoad', 'mood', 'fatigueEvening', 'bodyMapPainMax', 'symptomObservations', 'sessionsRealized', 'runKm', 'sessionRPE', 'recoveryActivities', 'rehabDone', 'rehabPartial', 'rehabNotDone'],
-        computed: ['trainingLoad (durée réelle × RPE ; null si une séance du jour n’a pas l’un des deux ; null avant la première séance)', 'readiness', 'readinessConfidence'],
-        estimated: ['cyclePhase lorsque cyclePhaseSource = « estimated » (calendrier)'],
+        observed: ['hrv', 'restingHR', 'sleepHours', 'sleepQuality', 'wakeEnergy', 'fatigueMorning', 'muscleFatigue', 'wakePain', 'physicalEnergy', 'stress', 'mentalLoad', 'mood', 'fatigueEvening', 'bodyMapPainMax', 'symptomObservations', 'sessionsRealized', 'runKm', 'sessionRPE', 'recoveryActivities', 'rehabDone', 'rehabPartial', 'rehabNotDone', ...(o.nutrition ? ['nutritionStatus', 'mealsPlanned', 'mealsDocumented', 'mealsOffMenu', 'mealsPendingAnalysis', 'mealsUnknownValues'] : []), ...(o.hydration ? ['waterMl'] : [])],
+        computed: ['trainingLoad (durée réelle × RPE ; null si une séance du jour n’a pas l’un des deux ; null avant la première séance)', 'readiness', 'readinessConfidence', ...(o.nutrition ? ['consumedKcal, consumedProteinG, consumedCarbsG, consumedFatG (somme des repas confirmés aux valeurs connues)', 'consumedComplete'] : [])],
+        estimated: ['cyclePhase lorsque cyclePhaseSource = « estimated » (calendrier)', ...(o.nutrition ? ['valeurs nutritionnelles des mealsEstimated repas estimés par le coach'] : [])],
       },
-      note: 'Valeurs réalisées uniquement (jamais prévues). Champ absent = source non autorisée à l’export ; null = non renseigné ; 0 = valeur réellement nulle.',
+      note: 'Valeurs réalisées uniquement (jamais prévues). Champ absent = source non autorisée à l’export ; null = non renseigné ; 0 = valeur réellement nulle.' + (o.nutrition ? ` ${CROSS_NUTRITION_NOTE}` : '') + (o.hydration ? ` ${CROSS_WATER_NOTE}` : '') + ` ${CROSS_DAY_NOTE}`,
     };
   }
   if (notes.length) out.exclusionNotes = notes;
@@ -807,7 +830,7 @@ export function insightsMarkdown(m: WeekMetrics, o: ExportOptions): string[] {
     L.push('', '## Résumés 7 et 28 jours', '');
     for (const [k, x] of Object.entries(b.summaries.last28.metrics) as [string, any][]) { const a = b.summaries.last7.metrics[k]; L.push(`- ${k} : 7 j ${a?.mean ?? '—'} (n=${a?.n ?? 0}) · 28 j ${x.mean ?? '—'} (n=${x.n})`); }
   }
-  if (b.crossAnalysis) L.push('', '## Données pour analyses croisées', '', `${b.crossAnalysis.daily.length} jours de données sources (${b.crossAnalysis.from} → ${b.crossAnalysis.to}) dans le fichier JSON (\`crossAnalysis.daily\`).`);
+  if (b.crossAnalysis) L.push(...crossMarkdown(b.crossAnalysis));
   if (b.exclusionNotes) b.exclusionNotes.forEach((n: string) => L.push('', `_${n}_`));
   return L;
 }
@@ -894,7 +917,7 @@ function buildCalendarJSON(inp: ReportInput): any {
   if (o.results) out.additionalSessions = m.extra.rows.map(extraResultJSON);
   Object.assign(out, wellnessJSON(m, o, indicator));
   if (o.progression) out.progression = { lifts: m.lifts, run: { km: m.extra.runKm, paceSecPerKm: m.runPaceSecKm, prev4WeeksPaceSecPerKm: m.prevRunPaceSecKm } };
-  if (o.comparison) out.comparison = [m, ...prev].map((w) => ({ weekNumber: null, start: w.start, done: null, planned: null, additional: w.totals.realizedExtra, tonnageKg: w.totals.tonnageKg, runKm: w.totals.runKm, avgActualRPE: null, energyBefore: w.energyBefore, sleepQuality: w.sleepQuality }));
+  if (o.comparison) out.comparison = [m, ...prev].map((w) => ({ weekNumber: null, start: w.start, done: null, planned: null, additional: w.totals.realizedExtra, tonnageKg: w.totals.tonnageKg, runKm: w.totals.runKm, avgActualRPE: null, energyBefore: w.energyBefore, sleepQuality: w.sleepQuality, ...intakeWeek(w, o) }));
   if (o.questions) out.questions = exportQuestions(review, m, o).map((q) => ({ id: q.id, rule: q.rule, why: q.why, text: q.text, answer: review.answers[q.id] ?? null }));
   if (o.comments) out.comments = m.comments;
   Object.assign(out, commonTailJSON(m, o));
@@ -926,8 +949,9 @@ function buildCalendarMarkdown(inp: ReportInput): string {
   L.push(...insightsMarkdown(m, o));
   if (o.progression && m.lifts.length) { L.push('', '## Progression', ''); m.lifts.slice(0, 10).forEach((l) => L.push(`- ${l.name} : meilleure série ${l.topSet} → 1RM estimé ${v(l.bestE1RM, ' kg')} (précédent ${v(l.prevBestE1RM, ' kg')})`)); }
   if (o.comparison && prev.length) {
-    L.push('', '## Comparaison avec les semaines précédentes', '', '| Semaine du | Entraînements | Volume (kg) | Course (km) | Énergie avant | Sommeil |', '|---|---|---|---|---|---|');
-    [m, ...prev].forEach((w) => L.push(`| ${formatShort(w.start)} | ${w.totals.realizedExtra} | ${w.totals.tonnageKg ?? '—'} | ${w.totals.runKm ?? '—'} | ${w.energyBefore ?? '—'} | ${w.sleepQuality ?? '—'} |`));
+    L.push('', '## Comparaison avec les semaines précédentes', '', '| Semaine du | Entraînements | Volume (kg) | Course (km) | Énergie avant | Sommeil |' + nutHead(o), '|---|---|---|---|---|---|' + nutSep(o));
+    [m, ...prev].forEach((w) => L.push(`| ${formatShort(w.start)} | ${w.totals.realizedExtra} | ${w.totals.tonnageKg ?? '—'} | ${w.totals.runKm ?? '—'} | ${w.energyBefore ?? '—'} | ${w.sleepQuality ?? '—'} |${nutCells(w, o)}`));
+    L.push(...nutLegend(o));
   }
   if (o.questions) {
     L.push('', '## Questions adaptatives et réponses', '');

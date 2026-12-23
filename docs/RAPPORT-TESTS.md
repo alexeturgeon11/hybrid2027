@@ -1,5 +1,20 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 0000000000000000. Bilan consolidé et coaching intégré (`1.2.8-rc.1`, 2026-12-23)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **35/35 étapes, 669/669 vérifications** (aucun échec) |
+| **WebKit** | **35/35 étapes, 668/668 vérifications**, dont une étape relancée (voir plus bas) |
+| `npm run typecheck`, contrats JSON | OK |
+| CI GitHub (Chromium) | *En cours au moment du commit* |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 20 |
+
+- **Nouvelles étapes** : `test-croise.ts` (24 vérifications : données complètes, partielles, absentes, en attente et contradictoires ; avec et sans programme ou menu ; options d'export) et `e2e-v128.mjs` (14 vérifications ; 13 en WebKit, qui ne donne pas accès au presse-papiers dans les tests).
+- **Compatibilité** : tout le contenu du bilan 1.11 est retrouvé à l'identique dans le 1.12, sur les mêmes données de démo ; base et sauvegarde inchangées.
+- **Étape relancée** : au premier passage WebKit, `e2e-v124.mjs` s'est arrêté avant sa dernière vérification, parce que Windows verrouillait un dossier temporaire. Le nettoyage du script est maintenant tolérant ; l'étape complète passe (16/16) dans les deux moteurs. L'application n'était pas en cause.
+- **Non testé** : la qualité des réponses de ChatGPT à la nouvelle consigne, à juger en situation réelle.
+
 ## 000000000000000. Simplification du suivi corporel (`1.2.7-rc.1`, 2026-12-23)
 
 | Environnement | Résultat |

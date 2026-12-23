@@ -29,6 +29,8 @@ const srv = createServer((q, r) => {
 }).listen(PORT);
 const URL0 = `http://localhost:${PORT}${BASE}`;
 const NOW = '2027-01-06T17:30:00Z';
+// Nettoyage du profil temporaire : Windows peut garder un fichier verrouillé un instant ; ce n'est pas une vérification
+const cleanup = (p) => { try { rmSync(p, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { console.log(`(dossier temporaire laissé en place : ${e.code})`); } };
 const res = []; const ok = (n, l, c, x = '') => { res.push({ n, l, pass: !!c, x }); console.log(`${c ? '✅' : '❌'} ${n}. ${l} ${x}`); };
 const errs = []; const external = [];
 const opts = (w = 390, h = 844) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, locale: 'fr-CA', timezoneId: 'America/Toronto' });
@@ -258,7 +260,7 @@ await h.tab('Wellness'); const well = await pg.locator('.screen').first().innerT
 await h.tab('Coaching'); const coach = await pg.locator('.screen').first().innerText();
 await h.tab('Nutrition'); await h.sub('Journal'); const jr = await pg.locator('[data-journal]').count();
 ok('F14', 'Non-régression : entraînement et Wellness intacts, écrans principaux et Journal fonctionnels', trainingAfter === trainingBefore && today.length > 50 && well.length > 50 && coach.length > 50 && jr === 1);
-await ctx.close(); rmSync(prof, { recursive: true, force: true });
+await ctx.close(); cleanup(prof);
 
 /* ============ F15. Passage depuis la 1.2.3-rc.4 (même base v9) : données conservées, nouvelles fonctions disponibles ============ */
 if (OLD && existsSync(join(OLD, 'index.html'))) {
@@ -276,7 +278,7 @@ if (OLD && existsSync(join(OLD, 'index.html'))) {
   const m1 = await HH.meta(); const diff = []; for (const s of ST) if (JSON.stringify(await HH.idb(s)) !== bef[s]) diff.push(s);
   await HH.tab('Nutrition'); await HH.sub('Menus'); await HH.sub('Épicerie');
   const gen = await P.locator('[data-grocery-generate]').count();
-  await c.ctx.close(); rmSync(p2, { recursive: true, force: true });
+  await c.ctx.close(); cleanup(p2);
   ok('F15', 'Passage depuis la 1.2.3-rc.4 : base v9 → v10, données identiques, épicerie disponible', m0.v === 9 && m1.v === 10 && !diff.length && gen === 1,
     `(v${m0.v} → v${m1.v} ; menus, journal, bibliothèque, entraînement et Wellness identiques${diff.length ? ' SAUF ' + diff.join(', ') : ''})`);
 } else ok('F15', 'Passage depuis la 1.2.3-rc.4', false, '(build 1.2.3-rc.4 absent)');
@@ -286,7 +288,7 @@ ok('F16', 'Aucune donnée transmise à l’extérieur, aucune erreur', external.
 
 if (errs.length) console.log('Erreurs console :', errs.slice(0, 5));
 srv.close();
-rmSync(tmpFiles, { recursive: true, force: true });
+cleanup(tmpFiles);
 writeFileSync(join(shots, `e2e-v124${SFX}.json`), JSON.stringify({ engine: engineName, results: res, errors: errs, external }, null, 2));
 const failed = res.filter((r) => !r.pass).length;
 console.log(`\n${res.length - failed}/${res.length} tests « Organisation familiale » réussis (${engineName})${errs.length ? ` · ${errs.length} erreur(s) console` : ''}`);
