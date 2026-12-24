@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## 1.2.11 — Version stable : Meal Prep et organisation familiale
-**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`, fonctionnel et visuel). Publication autorisée par l'utilisatrice le 2026-12-24, après confirmation de sa sauvegarde complète.
+**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`, fonctionnel et visuel). **Publiée le 2026-12-24 (`main`, commit `ad97295`, étiquette `v1.2.11`)**, avec l'autorisation explicite de l'utilisatrice et sa sauvegarde complète confirmée.
 - Application **identique à la `1.2.11-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent. Aucune fonctionnalité ajoutée.
 - Par rapport à la 1.2.10 : base v10 → **v11**, sauvegarde 1.5 → **1.6**, menu `nutritionPlan` 1.0 → **1.1**. Anciens menus et anciennes sauvegardes toujours acceptés. Retour arrière : `docs/PUBLICATION-GITHUB.md` § 5 sexies.
 

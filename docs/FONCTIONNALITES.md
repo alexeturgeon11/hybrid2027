@@ -1,4 +1,4 @@
-# Fonctionnalités — état réel (V1.2.11 stable)
+# Fonctionnalités — état réel (V1.2.11 stable, en production depuis le 2026-12-24)
 
 ### Meal Prep (`1.2.11` stable)
 - Nutrition › Menus › **Planification** : blocs et préparations quotidiennes proposés par le menu, ajout manuel, déplacement, quantité, retrait et rétablissement.
