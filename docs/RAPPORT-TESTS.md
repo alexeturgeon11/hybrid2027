@@ -15,7 +15,7 @@ Suites complètes exécutées sur le **build à publier** (`1.2.9-my0s2xzv`), **
 | Hors ligne, mise à jour du service worker | OK : ancien cache remplacé, serveur en erreur (`e2e-migration` M5, et tests hors ligne par version) |
 | Non-régression Training, Wellness, Nutrition, Coaching | OK : étapes 1.0 à 1.2.9 |
 | Synchronisation avec `main` | `c8e5a56` entièrement contenue dans la branche, fusion sans conflit |
-| CI GitHub | En attente au moment du commit |
+| CI GitHub, commit `b33133c` | **Réussie** ([exécution 51467515520](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51467515520)) |
 | Vrai iPhone | **Validé par l'utilisatrice le 2026-12-23** (`1.2.9-rc.2`) |
 
 **Reste à voir en conditions réelles** : rappel de pesée le dimanche 27 décembre 2026 (non bloquant) ; mise à jour de l'app installée, seulement possible après la publication (`PUBLICATION-GITHUB.md` § 5 quater, C).
