@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Banner, FilePick, Icon, NumField, Sheet, TextField, TopBar, confirmDialog, toast, useData } from '../ui/kit';
-import { back, go, replace, resetTo } from '../nav';
+import { back, go, replace, resetTo, setTab } from '../nav';
 import { addDays, formatDayShort, formatShort, isoDow, mondayOf, todayISO } from '../logic/dates';
 import {
   activeContent, activeProgram, addVersion, allWeeks, cloneContent, createProgramFromContent, currentWeekNumber, deleteProgram,
@@ -9,20 +9,47 @@ import {
 import { parseJSONText, summarize, validateProgram, ValidationResult } from '../logic/importProgram';
 import { diffPrograms } from '../logic/adjust';
 import { downloadText } from '../logic/export';
-import { skipSession } from '../logic/workout';
+import { isEmptyStart, skipSession } from '../logic/workout';
 import { buildProgramJSON } from '../demo';
 import { saveSettings, getState } from '../db';
-import { Onboarding, RehabSection, startWorkout } from './Today';
+import { Onboarding, RehabSection, confirmCancelStart, startWorkout } from './Today';
 import { ExerciseWarning, RehabWeekLine, RestrictionsBanner, setCareTab } from './Care';
 import { openWellness } from './Wellness';
-import { AddWorkoutButton, ExtraRowItem } from './Extra';
+import { AddWorkoutButton, ExtraRowItem, SessionsHistory } from './Extra';
+import { PerformancesView } from './Progress';
 import { extrasInRange, isRealizedLog } from '../logic/extra';
 import type { Block, BlockFormat, Exercise, PlannedSet, ProgramContent, Session } from '../types';
 import { BLOCK_FORMAT_LABELS, STATUS_LABELS } from '../types';
 
 /* ------------------------------ Vue programme ------------------------------ */
 
+/** V1.2.1 (NAV-03, P-NAV-D) : Programme = Planification (par défaut, écran existant) · Historique · Performances. */
+type ProgramSpace = 'plan' | 'history' | 'perf';
+let programSpace: ProgramSpace = 'plan';
+const pl = new Set<() => void>();
+export function openProgramSpace(s: ProgramSpace) { programSpace = s; pl.forEach((f) => f()); setTab('program'); }
+/** Toucher l'onglet Programme ouvre la Planification (P-NAV-D). */
+export function resetProgramSpace() { programSpace = 'plan'; pl.forEach((f) => f()); }
 export function ProgramScreen() {
+  const [space, setSpace] = useState<ProgramSpace>(programSpace);
+  useEffect(() => { const f = () => setSpace(programSpace); pl.add(f); return () => { pl.delete(f); }; }, []);
+  const pick = (s: ProgramSpace) => { programSpace = s; setSpace(s); window.scrollTo(0, 0); };
+  const tabs = (
+    <div className="wtabs three mb12" role="tablist" aria-label="Espaces Programme" data-program-tabs>
+      {([['plan', 'Planification'], ['history', 'Historique'], ['perf', 'Performances']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={space === k} className={space === k ? 'on' : ''} onClick={() => pick(k)}>{l}</button>)}
+    </div>
+  );
+  if (space === 'plan') return <ProgramPlanning tabs={tabs} />;
+  return (
+    <div className="screen" data-program-space={space}>
+      <div className="topbar"><div><div className="eyebrow">{space === 'history' ? 'Séances programmées et supplémentaires' : 'Performances sportives'}</div><h1>Programme</h1></div></div>
+      {tabs}
+      {space === 'history' ? <SessionsHistory /> : <PerformancesView />}
+    </div>
+  );
+}
+
+function ProgramPlanning({ tabs }: { tabs: any }) {
   useData();
   const prog = activeProgram();
   const ver = activeContent();
@@ -34,13 +61,14 @@ export function ProgramScreen() {
       <button className="icon-btn" onClick={() => go({ name: 'importProgram' })} aria-label="Importer"><Icon name="upload" /></button>
     </div>
   );
-  if (!prog || !ver) return <div className="screen">{header}<Onboarding /></div>;
+  if (!prog || !ver) return <div className="screen" data-program-space="plan">{header}{tabs}<Onboarding /></div>;
   const c = ver.content;
   const cur = currentWeekNumber(c, today);
   const isOpen = (n: number) => open[n] ?? n === cur;
   return (
-    <div className="screen">
+    <div className="screen" data-program-space="plan">
       {header}
+      {tabs}
       <div className="card">
         <div className="row between">
           <h2 className="grow">{c.name}</h2>
@@ -176,6 +204,8 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
   const st = statusOf(s.id, ver.programId);
   const log = logFor(s.id, ver.programId);
   const locked = lockedSessionIds(ver.programId).has(s.id);
+  const emptyStart = !!log && isEmptyStart(log); // V1.2.9 : ouverte par erreur, sans saisie
+  const again = emptyStart && getState().logs.some((l) => l.id !== log.id && l.programId === ver.programId && l.sessionId === s.id);
   return (
     <div className="screen full">
       <TopBar title={`Semaine ${f.week.number}`} onBack={back} right={!locked ? <button className="icon-btn" onClick={() => go({ name: 'editSession', sessionId })} aria-label="Modifier"><Icon name="edit" /></button> : undefined} />
@@ -187,7 +217,8 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
         <div className="card tight"><div className="stat"><div className="v">{s.targetRPE ?? '—'}</div><div className="l">RPE cible</div></div></div>
         <div className="card tight"><div className="stat"><div className="v">{s.blocks.reduce((a, b) => a + b.exercises.length, 0)}</div><div className="l">Exercices</div></div></div>
       </div>
-      {locked && <div className="mt12"><Banner>Séance enregistrée : elle est verrouillée et ne sera jamais modifiée par une nouvelle version du programme.</Banner></div>}
+      {locked && <div className="mt12"><Banner>{emptyStart ? 'Séance ouverte, sans aucune saisie. Vous pouvez la reprendre, ou annuler le démarrage si c’était une erreur.' : 'Séance enregistrée : elle est verrouillée et ne sera jamais modifiée par une nouvelle version du programme.'}</Banner></div>}
+      {emptyStart && <button className="btn block mt12" data-cancel-start onClick={() => confirmCancelStart(s.name, [log.id], again ? 'La réalisation précédente est conservée telle quelle.' : 'Elle retrouvera son état d’avant.')}>Annuler le démarrage</button>}
       {s.date && <div className="mt12"><RestrictionsBanner date={s.date} title="Restrictions actives ce jour" /></div>}
       <div className="mt16"><SessionPlan s={s} date={s.date || todayISO()} /></div>
       {s.date && <RehabSection date={s.date} restrictions={false} />}
@@ -255,7 +286,7 @@ export function ImportProgramScreen() {
         await createProgramFromContent(res.content, 'import', 'Import initial');
       }
       toast('Programme importé');
-      resetTo('program');
+      resetProgramSpace(); resetTo('program');
     } catch (e: any) { toast(`Erreur : ${e.message}`); }
     setBusy(false);
   };
@@ -385,7 +416,7 @@ export function ProgramsScreen() {
               <p className="small muted">{v ? `${formatShort(v.content.startDate)} → ${v.content.endDate ? formatShort(v.content.endDate) : '—'} · v${p.activeVersion}` : ''}</p>
               <div className="btn-row mt12">
                 {p.id !== act?.id && <button className="btn sm" onClick={async () => { await saveSettings({ activeProgramId: p.id }); toast('Programme activé'); }}>Activer</button>}
-                <button className="btn sm danger" onClick={async () => {
+                <button className="btn sm danger" aria-label={`Supprimer « ${p.name} »`} onClick={async () => {
                   if (!(await confirmDialog(`Supprimer « ${p.name} » ?`, 'Le programme et ses versions seront supprimés. Les résultats des séances sont conservés dans l’historique.', { ok: 'Supprimer', danger: true }))) return;
                   await deleteProgram(p.id, false); toast('Programme supprimé');
                 }}><Icon name="trash" /></button>
@@ -428,7 +459,7 @@ export function NewProgramScreen() {
     if (!v.content) { toast(v.errors[0] || 'Erreur'); return; }
     await createProgramFromContent(v.content, 'manual', 'Création manuelle');
     toast('Programme créé — ajoutez vos exercices dans chaque séance');
-    resetTo('program');
+    resetProgramSpace(); resetTo('program');
   };
   return (
     <div className="screen full">
@@ -533,7 +564,7 @@ export function SessionEditorFields({ s, setS, extra = false }: { s: Session; se
 
       {s.blocks.map((b, bi) => (
         <div key={b.id} className="card mt16">
-          <div className="row between"><h3>Bloc {bi + 1}</h3><button className="btn sm danger" onClick={() => upd({ blocks: s.blocks.filter((_, i) => i !== bi) })}><Icon name="trash" /></button></div>
+          <div className="row between"><h3>Bloc {bi + 1}</h3><button className="btn sm danger" aria-label={`Supprimer le bloc ${bi + 1}`} onClick={() => upd({ blocks: s.blocks.filter((_, i) => i !== bi) })}><Icon name="trash" /></button></div>
           <TextField label="Nom du bloc" value={b.name} onChange={(v) => updBlock(bi, { name: v })} />
           <div className="field"><label>Format</label><select value={b.format} onChange={(e: any) => updBlock(bi, { format: e.target.value })}>{FORMATS.map((f) => <option key={f} value={f}>{BLOCK_FORMAT_LABELS[f]}</option>)}</select></div>
           <div className="grid3">

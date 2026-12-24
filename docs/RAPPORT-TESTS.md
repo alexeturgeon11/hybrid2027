@@ -1,5 +1,342 @@
-# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5 et le correctif 1.1.6-rc.1
+# Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 000000000000000000000. Version stable `1.2.9` : validation technique finale (2026-12-23)
+
+Suites complètes exécutées sur le **build à publier** (`1.2.9-my0s2xzv`), **sans aucune relance**. Comparé à la `1.2.9-rc.2` validée sur iPhone, ce build est identique une fois le numéro de version neutralisé (`index.html` et `sw.js`).
+
+| Contrôle | Résultat |
+|---|---|
+| **Chromium** | **40/40 étapes, 750/750 vérifications** |
+| **WebKit** | **40/40 étapes, 749/749 vérifications** (une de moins : presse-papiers non accessible) |
+| TypeScript, compilation | OK ; racine identique à `dist/` |
+| Contrats JSON | OK : schémas, exemples et validateurs (`verify-formats`, 33), fichiers abîmés (`test-contrats`, 15) |
+| Migration depuis la 1.1.7 en production, conservation des données | OK : `e2e-migration`, départ du fichier identique à celui en ligne (SHA-256 `a71918a4…`, revérifié le jour même) |
+| Sauvegarde et restauration | OK : 1.0 à 1.5, fichier abîmé refusé en entier (`e2e-migration` M9, `e2e-v117`, `e2e-import`) |
+| Hors ligne, mise à jour du service worker | OK : ancien cache remplacé, serveur en erreur (`e2e-migration` M5, et tests hors ligne par version) |
+| Non-régression Training, Wellness, Nutrition, Coaching | OK : étapes 1.0 à 1.2.9 |
+| Synchronisation avec `main` | `c8e5a56` entièrement contenue dans la branche, fusion sans conflit |
+| CI GitHub, commit `b33133c` | **Réussie** ([exécution 51467515520](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51467515520)) |
+| Vrai iPhone | **Validé par l'utilisatrice le 2026-12-23** (`1.2.9-rc.2`) |
+
+**Reste à voir en conditions réelles** : rappel de pesée le dimanche 27 décembre 2026 (non bloquant) ; mise à jour de l'app installée, seulement possible après la publication (`PUBLICATION-GITHUB.md` § 5 quater, C).
+
+## 00000000000000000000. Annuler un démarrage accidentel (`1.2.9-rc.2`, 2026-12-23)
+
+Suites complètes sur le **build livré exact** (`1.2.9-rc.2-my0qgvd8`), sans relance : **Chromium 40/40 étapes, 750/750 vérifications** ; **WebKit 40/40, 749/749**. Typecheck OK. CI GitHub du commit précédent `f1c210d` (exemples fictifs) : [réussie](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51456245111). CI de la `1.2.9-rc.2` (`0e279a8`) : [réussie](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51460314186).
+
+`e2e-ajustement.mjs`, nouveaux points : A15 action visible et lisible de 320 à 430 px, police large comprise ; A16 confirmation, refus et échec d'enregistrement ; A17 état initial, données et statistiques identiques, aussi après réouverture ; A18 absente dès qu'une série est cochée ; A19 « Refaire » par erreur, réalisation précédente intacte. L'action dans l'import reste couverte par A2, A3 et A12.
+
+Pendant le développement, A15 a révélé un bouton « Reprendre » trop étroit à 320 px ; l'action a été déplacée sous le message, avant la livraison. **Vrai iPhone : validé par l'utilisatrice le 2026-12-23** (`VALIDATION-MANUELLE-V1.2.0.md` § 22, C0).
+
+## 0000000000000000000. Consolidation finale (`1.2.9-rc.1`, 2026-12-23)
+
+Suites exécutées sur le **build livré exact** (`1.2.9-rc.1-my0nr7uz`), étapes en parallèle, **sans aucune relance**.
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **40/40 étapes, 745/745 vérifications** |
+| **WebKit** | **40/40 étapes, 744/744 vérifications** (une de moins : presse-papiers non accessible) |
+| `npm run typecheck`, contrats JSON (schémas, exemples, validateurs) | OK |
+| CI GitHub (Chromium), commit `6ce856f` | **Réussie** ([exécution 51446745099](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51446745099)) |
+| Vrai iPhone | **Non fait** : parcours unique `VALIDATION-MANUELLE-V1.2.0.md` § 22 |
+
+**Nouvelles étapes**
+- `e2e-migration.mjs` (13 vérifications dans deux étapes) : départ de la 1.1.7 **identique au fichier servi en ligne**, 251 enregistrements fictifs dans les 17 familles ; mise à niveau, interruption, réouverture, cache, hors ligne, serveur en erreur, retour arrière, version de secours, sauvegardes croisées, deux pages ouvertes, six versions Nutrition intermédiaires. Détail : `MIGRATIONS.md`.
+- `test-contrats.ts` (15) : environ 15 000 fichiers abîmés sur les six formats importables ; aucun plantage, aucune donnée modifiée à la lecture ; absence ≠ zéro ; ajustement partiel.
+- `e2e-ajustement.mjs` A14 : feuille de restriction à 320 px et boutons nommés.
+
+**Exploration automatique des écrans** (hors suites, démo et application vide) : environ 1 700 touchers en Chromium à 320 px et 400 en WebKit à 390 px. Recherche de débordements, textes « undefined / NaN », boutons ou champs sans nom, icônes géantes, erreurs JavaScript et écrans sans retour. Les anomalies trouvées sont corrigées (CF-05, CF-06). L'exploration est limitée en temps : elle ne parcourt pas toutes les combinaisons.
+
+**Régressions demandées par le mandat** : « Annuler le démarrage » et protection (`e2e-ajustement` A2, A3, A12), ajustement partiel (A9), persistance (A5) ; Remplacer et Interchanger (`e2e-v124-stabilisation` S9) ; rappel de pesée (`e2e-v127` W3 à W8, horloge simulée).
+
+**Après le remplacement des exemples publics (CF-09)** : application inchangée. Relancés et réussis : contrats JSON (33), contrats abîmés (15), bilan consolidé (34), nutrition (66), export du bilan, et dans les deux moteurs `e2e-v128`, `e2e-import`, `e2e-v117`. La partie C du parcours § 22 a été jouée automatiquement avec l'exemple fourni, du jeudi au dimanche (horloge simulée) : conforme. Les suites complètes seront relancées sur le commit stable.
+
+**Limite du banc d'essai trouvée** : sous Windows, WebKit n'active aucun service worker si le chemin du profil de test est trop long. C'est systématique, pas intermittent, et sans rapport avec l'application. Le nouveau test utilise un chemin court et exige que le service worker contrôle la page. Les anciens tests hors ligne utilisent des chemins sous la limite mesurée.
+
+**Non testé** : vrai iPhone, rappel un vrai dimanche, voix de VoiceOver, base réelle de l'utilisatrice (jamais demandée).
+
+## 000000000000000000. Ajustement du coach, BUG-ADJUST-001 (`1.2.8-rc.3`, 2026-12-23)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **37/37 étapes, 715/715 vérifications** |
+| **WebKit** | **37/37 étapes, 714/714 vérifications** |
+| `npm run typecheck`, contrats JSON | OK |
+| CI GitHub (Chromium), commit `a696ee3` | **Réussie** ([exécution 51432505934](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51432505934)) |
+| Vrai iPhone | **Réussi pour l'importation et l'application des ajustements** (utilisatrice, 2026-12-23). « Annuler le démarrage » **non essayé** : `VALIDATION-MANUELLE-V1.2.0.md` § 21 |
+
+- `test-ajustement.ts` (22) : séance future, semaine commencée, séances verrouillées, mixtes ou seules, ajustement identique, métadonnées de semaine, séance ouverte sans saisie contre 7 types de saisie et un symptôme relié, séance sautée, nouvelle version, historique intact, texte collé.
+- `e2e-ajustement.mjs` (13) : parcours réel avec la démo `demo-hybrid-4s`, de l'export du bilan S2 à la consultation du programme ajusté après réouverture. A2 reproduit le blocage. Le collage passe par le vrai presse-papiers en Chromium ; en WebKit, le texte est inséré dans le champ.
+- **Non testé** : l'état exact de la séance sur l'iPhone de l'utilisatrice (cause déduite, non observée).
+
+## 00000000000000000. Type de jour, IN-06 (`1.2.8-rc.2`, 2026-12-23)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **35/35 étapes, 680/680 vérifications** |
+| **WebKit** | **35/35 étapes, 679/679 vérifications** |
+| `npm run typecheck`, contrats JSON | OK |
+| CI GitHub (Chromium), commit `e7fb974` | **Réussie** ([exécution 51420790748](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51420790748)) |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 20 |
+
+- `test-croise.ts` (34) : repos prévu, séance prévue sans saisie, sautée ou commencée, journée en cours, absence de programme, programme importé après coup, séance déplacée (heure locale), deux programmes en désaccord, semaine vide, séance sans jour ; journées indéterminées absentes des moyennes ; bilans de la `rc.1` toujours valides.
+- `e2e-v128.mjs` (15 ; 14 en WebKit, sans presse-papiers) : C15 vérifie les trois types de jour dans le bilan exporté depuis l'interface.
+- Contenu du bilan 1.11 toujours conservé ; base et sauvegarde inchangées.
+
+## 0000000000000000. Bilan consolidé et coaching intégré (`1.2.8-rc.1`, 2026-12-23)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **35/35 étapes, 669/669 vérifications** (aucun échec) |
+| **WebKit** | **35/35 étapes, 668/668 vérifications**, dont une étape relancée (voir plus bas) |
+| `npm run typecheck`, contrats JSON | OK |
+| CI GitHub (Chromium), commit `aed627b` | **Réussie** ([exécution 51387859856](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51387859856)) |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 20 |
+
+- **Nouvelles étapes** : `test-croise.ts` (24 vérifications : données complètes, partielles, absentes, en attente et contradictoires ; avec et sans programme ou menu ; options d'export) et `e2e-v128.mjs` (14 vérifications ; 13 en WebKit, qui ne donne pas accès au presse-papiers dans les tests).
+- **Compatibilité** : tout le contenu du bilan 1.11 est retrouvé à l'identique dans le 1.12, sur les mêmes données de démo ; base et sauvegarde inchangées.
+- **Étape relancée** : au premier passage WebKit, `e2e-v124.mjs` s'est arrêté avant sa dernière vérification, parce que Windows verrouillait un dossier temporaire. Le nettoyage du script est maintenant tolérant ; l'étape complète passe (16/16) dans les deux moteurs. L'application n'était pas en cause.
+- **Non testé** : la qualité des réponses de ChatGPT à la nouvelle consigne, à juger en situation réelle.
+
+## 000000000000000. Simplification du suivi corporel (`1.2.7-rc.1`, 2026-12-23)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **33/33 étapes, 628/628 vérifications** (aucun échec) |
+| **WebKit** | **33/33 étapes, 628/628 vérifications** (aucun échec) |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium), commit `a94e7e0` | **Échec** : 1 vérification (W18), corrigée ensuite ([exécution 51367045878](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51367045878)) |
+| CI GitHub (Chromium), commit `7780272` | **Réussie** ([exécution 51373411965](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51373411965)) |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 19 |
+
+- Suites exécutées sur le build livré, compilé avant ce passage, étapes lancées en parallèle.
+- **Nouvelles étapes** : `test-poids.ts` (25 vérifications de logique) et `e2e-v127.mjs` (23 vérifications couvrant les 18 critères du mandat, plus la panne d'enregistrement, le hors-ligne et le passage depuis la 1.2.6-rc.2 et la 1.1.5).
+- **Rappel** testé avec une horloge simulée : deux dimanches et chaque jour entre les deux, à minuit et à 23 h, avec fermeture complète.
+- **Readiness** : scores identiques avant et après une pesée volontairement très différente.
+- **Anciens tests adaptés sans perte de couverture** : import CSV (`e2e-import`, `e2e-v117`), enregistrement après fermeture de la base (`e2e-persistance`, maintenant sur une pesée), navigation (`e2e-v121`, `e2e-v124`, `e2e-v124-stabilisation`), version du bilan (`e2e-bilan19`, `e2e-v126`). Les graphiques et la saisie détaillée de composition, retirés de l'app, ne sont plus testés.
+- **Rendu** contrôlé à 320, 375, 390 et 430 px, puis relu sur captures à 320 et 390 px. Corrigé : bouton du rappel sur deux lignes et onglets Wellness hors marge à 320 px.
+- **Échec de la CI au premier commit** : la correction des onglets à 320 px dépendait de la largeur de la police, plus large sur le serveur. Les onglets passent maintenant sur deux rangées à 350 px et moins, et les boutons du rappel peuvent passer à la ligne. Vérification ajoutée avec une police large (W18b) ; les deux suites complètes ont été relancées sur le nouveau build.
+- Données fictives seulement. WebKit pour Windows n'est pas Safari sur iPhone ; la saisie avec la virgule du clavier de l'iPhone reste à vérifier sur l'appareil.
+
+## 00000000000000. Intégration de la V1.1.7 et clôture de la V1.2.6 (`1.2.6-rc.2`, 2026-12-23)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **31/31 étapes, 577/577 vérifications** (aucun échec) |
+| **WebKit** | **31/31 étapes, 577/577 vérifications** (aucun échec) |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium), commit `0c711a1` | **Réussie** ([exécution 51359762994](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51359762994)) |
+
+- Suites exécutées sur le build livré, dans deux copies temporaires du dépôt, en trois lots parallèles par moteur. Ensuite, seule la documentation a changé.
+- **Migration depuis la V1.1.7 de production** (fichier de `main`, commit `c8e5a56`) : base v5 → v10, données identiques, eau utilisable, dans les deux moteurs. Contrôle ponctuel : `e2e-v126.mjs` H19 lancé avec cette build à la place de la 1.1.5 (même base v5).
+- Nouvelle étape de la production : `e2e-v117.mjs` (10 vérifications), en plus de `e2e-import.mjs`.
+- Données fictives seulement. WebKit pour Windows n'est pas Safari sur iPhone.
+
+## 0000000000000. Hydratation et suppléments (`1.2.6-rc.1`, 2026-12-22)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | 29/30 étapes, **566/567 vérifications** au passage complet ; l'étape en échec, corrigée, passe 19/19 |
+| **WebKit** | 29/30 étapes, **566/567 vérifications** au passage complet ; l'étape en échec, corrigée, passe 19/19 |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium), commit `240cf2b` | **Réussie** ([exécution 51238157829](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51238157829)) |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 18 |
+
+- Suites exécutées dans deux copies temporaires du dépôt, en trois lots parallèles par moteur, sur le build officiel.
+- **L'échec** (`e2e-v112` n° 14) venait du test : il comparait les versions du bilan comme du texte, et « 1.10 » passe avant « 1.3 ». Il compare maintenant le nombre après le point ; seule cette étape a été relancée ensuite. L'application ne compare pas les versions de bilan.
+- **Nouvelles étapes** : `test-hydratation.ts` (28 vérifications de logique) et `e2e-v126.mjs` (20 vérifications : les 14 critères du mandat, plus minuit et changement d'heure, panne d'enregistrement et reprise, migrations depuis la 1.2.5-rc.2 et la 1.1.5).
+- **Assertions adaptées** à la base v10, au bilan 1.10 et à la sauvegarde 1.5, sans en retirer.
+- **Délai mesuré** entre le toucher et le nouveau total : 2 à 19 ms. Exception, une fois : au premier démarrage après un chargement de la démo ou une migration depuis une version sans Readiness, le total peut s'afficher après environ 1 s, le temps du premier calcul des journées de Readiness ; l'ajout est déjà enregistré.
+
+## 000000000000. Fiabilité des importations : BUG-IMPORT-001 (`1.2.5-rc.2`, 2026-12-22)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **28/28 étapes, 516/516 vérifications** (aucun échec) |
+| **WebKit** | **28/28 étapes, 516/516 vérifications** (aucun échec) |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium), commit `8bc8ab6` | **Réussie** ([exécution 51129653123](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51129653123)) |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 16 et § 17 |
+
+- Suites exécutées dans une copie temporaire du dépôt, en trois lots parallèles par moteur. Seul un texte de diagnostic de `e2e-import.mjs` a changé ensuite ; l'application est restée la même.
+- **Stabilité, exécutions indépendantes** : `e2e-import` 6/6 (WebKit) et 3/3 (Chromium) sur le build officiel ; `e2e-v120` 4/4 et `e2e-v125` 5/5 (WebKit, copie temporaire). Avant : `e2e-v120` échouait 2 fois sur 3, `e2e-v125` aussi.
+- **Nouvelle étape `e2e-import.mjs`** (10 vérifications) : pour le programme, l'ajustement, le menu, la bibliothèque, les résultats d'analyse et la restauration : fichier valide, annulation, fichier tronqué, réimport, choix rapprochés, lecture impossible puis reprise, six imports successifs, aucune écriture avant confirmation ; confirmation après fermeture forcée des connexions IndexedDB (sauf analyses et restauration) ; fermeture complète et réouverture ; restauration refusée par la base ; CSV et photo ; 320 px. Pannes et lenteurs de lecture simulées. **La build `1.2.5-rc.1` échoue à 9 vérifications sur 10** (Chromium).
+- **Cause de l'intermittence** : date des fichiers de test et WebKit pour Windows ; mesures et pistes écartées dans `DECISIONS-FONCTIONNELLES.md` § 3 octies.
+- **Production 1.1.6** (build publiée, en local, données fictives) : restauration partielle reproduite avec une sauvegarde abîmée, sous Chromium et WebKit.
+- **V1.1.1** : l'arrêt pendant la restauration d'un fichier du dépôt correspond à la même cause. L'échec isolé du critère 1 (check-in) **n'a pas été reproduit** en 8 passages WebKit sous charge ; cause non établie.
+
+## 00000000000. « J'ai faim » (`1.2.5-rc.1`, 2026-12-21)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **27/27 étapes, 506/506 vérifications** (aucun échec) |
+| **WebKit** | **24/27 étapes** ; 497 vérifications réussies sur 498 exécutées. Trois étapes en échec : voir plus bas |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium), commit `8cdd2f8` | **Réussie** ([exécution 51122861328](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51122861328)) |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 16 |
+
+- Suites exécutées dans une copie temporaire du dépôt, en trois lots parallèles par moteur (six à la fois), avant un ajustement d'un pixel de la marge de la pastille. Relancé ensuite sur le **build officiel** : `e2e-v125` 12/12 (Chromium et WebKit), `e2e-v121` 23/23 et `e2e-v124` 16/16 (Chromium).
+- Nouvelles étapes : `test-faim.ts` (29/29 ; 123 entrées fictives : 0,4 ms par calcul) et `e2e-v125.mjs` (12 vérifications).
+- **Échecs WebKit** :
+  - **V1.2.0 (N3) et V1.2.5 (J8)** : l'import d'un fichier échoue par intermittence (`NotFoundError: The object can not be found here.` dans la console de V1.2.0, ou aperçu d'import jamais affiché). **Préexistant** : `e2e-v120`, relancé trois fois par version, échoue 2 fois sur 3 sur la `1.2.4-rc.3` comme sur la `1.2.5-rc.1`. `e2e-v125` : 12/12 une fois sur trois, arrêt à J8 les deux autres fois (J1 à J7 réussis) ; 12/12 aussi lors d'un passage antérieur. Cause établie depuis : section `1.2.5-rc.2` ci-dessus.
+  - **V1.1.1** : arrêt après 15 vérifications réussies (attente expirée), pendant les lots parallèles. Relancé trois fois ensuite : 18/18 chaque fois. Un autre essai, pendant les lots, avait échoué au critère 1 (check-in). Cause non établie.
+
+## 0000000000. Finalisation de la V1.2.4 : BUG-UI-001 (`1.2.4-rc.3`, 2026-12-21)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** | **26/26 étapes, 465/465 vérifications** (aucun échec) |
+| **WebKit** | **26/26 étapes, 465/465 vérifications** (aucun échec) |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium), commit `254ff50` | **Réussie** (toutes les étapes, aucun échec) |
+| Vrai iPhone | Validation manuelle de la V1.2.4 globalement concluante (utilisatrice, 2026-12-21) ; **rendu de la rc.3 à valider** : `VALIDATION-MANUELLE-V1.2.0.md` § 15 |
+
+- Étapes de `test-all.mjs` exécutées une fois par moteur, plusieurs à la fois (compilation faite une seule fois pour les deux moteurs).
+- `e2e-v124-stabilisation.mjs` (**10/10**) : S9 Remplacer et Interchanger à 390 et 320 px (pastilles de même largeur, 157 px de haut au plus, texte non coupé, aucun débordement, kcal, date et moment présents, toucher le coin d'une pastille interchange bien les deux repas) ; S10 aucune icône de plus de 48 px sur 12 écrans et sélecteurs. **Les deux échouent sur la `1.2.4-rc.2`** (icônes de 306 px ; carte « Déjà dans ma bibliothèque »).
+- Recherche dans tout le code des icônes sans taille ni règle CSS : trois endroits (Remplacer, Interchanger, « Déjà dans ma bibliothèque »), tous corrigés.
+
+## 000000000. Stabilisation de la V1.2.4 (`1.2.4-rc.2`, 2026-12-21)
+
+Retour de validation manuelle : BUG-OF-001, BUG-OF-002, OF-16 et les deux tests dépendants de la date.
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **26/26 étapes, 463/463 vérifications** (aucun échec) |
+| **WebKit**, `npm run test:webkit` | **26/26 étapes, 463/463 vérifications** (aucun échec) |
+| `npm run typecheck` | OK |
+| CI GitHub (Chromium), commit `5fca59b` | **Réussie** (toutes les étapes, aucun échec) |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 14 |
+
+- Nouvelle étape `e2e-v124-stabilisation.mjs` (**8/8** sous Chromium et WebKit, iPhone émulé, profils persistants) : S1 menu de démonstration après **fermeture complète et réouverture** (34 repas en base, dans le Menu et dans le Journal du jour) ; S2 démo **incomplète** (6 repas retirés de la base) → bannière dans le Menu et le Journal, « Rétablir » recrée seulement ces repas, un repas modifié et le journal restent inchangés ; S3 menu réel importé, fermeture et réouverture ; S4 **réimport identique** : reconnu, aucun second menu, repas manquants rétablis ; S5 **bibliothèque personnelle fictive** : import global en une opération, réimport sans doublon, complément et mise à jour par version ; S6 recette du menu déjà présente (même nom) → « Déjà dans ma bibliothèque », autre recette ajoutée une seule fois ; S7 **PDF de l'épicerie** : feuille de partage simulée (nom, type `application/pdf`, en-tête et fin valides) puis téléchargement (table xref exacte, accents encodés, fichier ASCII, bouton de 40 px, aucun débordement) ; S8 aucune erreur, aucune requête externe.
+- **Tests dépendants de la date corrigés** (tests seulement) : `e2e-v114` n° 13 cherchait le premier jour sans saisie (J-31 le 2026-12-21), avant le début de la restriction fictive (J-30) : la restriction couvre désormais J-120. `e2e-v112` n° 14 attendait dans le bilan des observations de J-2 et J-1, hors de la semaine du bilan le lundi et le mardi : les observations attendues sont celles de la semaine du bilan.
+- PDF vérifié visuellement (lecteur PDF d'Edge) : titres, rayons, cases cochées grisées, lignes longues coupées, ½, œ, tirets, pagination « page n / N ».
+- Limite : la feuille de partage iOS et la capacité « téléchargements » de l'aperçu Claude ne s'exécutent pas dans Playwright ; la feuille de partage est simulée. Validation sur iPhone requise.
+
+## 00000000. Organisation familiale (`1.2.4-rc.1`, 2026-12-21)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **22/24 étapes, 451/453 vérifications** au commit `2686a7f`, **453/455** après la validation avec la bibliothèque réelle : toutes les étapes Nutrition et familiales réussies ; 2 échecs **préexistants, liés à la date** (V1.1.2 n° 14, V1.1.4 n° 13), reproduits à l’identique avec la `1.2.3-rc.4` le 2026-12-21 (lundi) alors qu’ils passaient le 2026-12-20 : les données de démonstration tirées selon la date placent le « jour sans saisie » avant la restriction fictive. Aucun lien avec la V1.2.4 ; correctif de test proposé à part |
+| **WebKit**, `npm run test:webkit` | **22/24 étapes, 451/453 vérifications**, puis **453/455** après la validation avec la bibliothèque réelle : mêmes 2 échecs préexistants liés à la date ; toutes les autres étapes réussies, dont `famille-logic` 35/35 et `v1.2.4` 16/16 |
+| CI GitHub (Chromium), commit `2686a7f` | **Échec limité aux 2 mêmes tests préexistants** (annotations « Échec — v1.1.2 » n° 14 et « Échec — v1.1.4 » n° 13) ; toutes les autres étapes réussies |
+| `npm run typecheck` | OK |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 13 |
+
+- `test-famille.ts` (**33/33**, logique, données en mémoire) : rendement et portions familiales (ma portion et sa révision inchangées), quantités recalculées (règle de trois, quantité inconnue conservée), valeurs par portion et recette complète, restants comptés une fois (4 repas de restants, recette en lot), incohérences signalées sans blocage (restants > réservés, servies + réservées > préparées, restants avant la préparation, origine retirée), utilisation des restants modifiable, consolidation (g/kg, ml/l, pluriels, parenthèses), **unités incompatibles** séparées et signalées, quantité non précisée ≠ 0, arrondis, rayons, liste enregistrée et désuète, **actualisation avec cases conservées**, ingrédients retirés, remplacement refusé sur un repas confirmé (consommation intacte), recettes de la bibliothèque, **sauvegarde et restauration**.
+- `e2e-v124.mjs` (**16/16**, interface, iPhone émulé) : F1 navigation (Journal par défaut, pastilles) ; F2 recettes (ingrédients, instructions, temps, conservation, congélation, portions ajustables, par portion ≠ complète) ; F3 portions familiales et rendement depuis un repas ; F4 restants (préparé ↔ restants) ; F5 incohérence non bloquante ; F6 remplacement, repas confirmé protégé ; F7 épicerie (rayons, consolidation, restants, aucun débordement horizontal) ; F8 cases cochées après rechargement ; F9 liste désuète, actualisation, cases conservées ; F10 **impression** (feuille d'impression seule, rayons, cases ; PDF sous Chromium) ; F11 copie texte ; F12 recettes de la bibliothèque planifiées sans doublon ; F13 sauvegarde 1.4 et restauration à l'identique ; F14 non-régression entraînement, Wellness, Journal ; F15 **passage depuis la 1.2.3-rc.4** (base v9, données identiques) ; F16 aucun envoi extérieur, aucune erreur.
+- `test-famille.ts` complété (**35/35**) : sous-recette développée dans l'épicerie (aucune ligne « portions ») ; rayons des noms au pluriel ou invariables ; arrondi des petites quantités.
+
+### Validation avec la bibliothèque personnelle réelle (2026-12-21, fichier hors dépôt)
+
+Fichier `hybrid2027.foodLibrary` 1.0 préparé par le coach : **123 entrées** (72 aliments, 7 produits, 44 recettes ; 264 ingrédients de recette). Le fichier et les captures restent sur le laptop, **jamais dans le dépôt** ; les scripts de cette validation lisent le fichier en argument et ne sont pas versionnés. Aucune donnée nutritionnelle n'a été modifiée.
+
+| Vérification | Résultat |
+|---|---|
+| Schéma officiel `food-library.schema.json` | **Valide** ; 123 identifiants uniques, aucune référence manquante, aucun nom en double |
+| Cohérence interne | Totaux des 44 recettes = somme des ingrédients ; valeurs par portion = total ÷ rendement (aucun écart) |
+| Analyse par l'application | 123 lignes « nouvelle », 0 erreur, 0 avertissement (7 ms) |
+| Import (logique et écran, Chromium et WebKit) | 123 ajoutées en une opération ; **valeurs identiques au fichier** (kcal, macros, rendements, ingrédients) ; aperçu 40 à 130 ms, application 0,1 s (Chromium) à **2,4 s (WebKit)** |
+| Doublons | Réimport du même fichier : 123 « Identique », rien à importer ; mêmes aliments sous d'autres identifiants : « doublon probable », décochés |
+| Persistance | Bibliothèque identique après rechargement et après fermeture complète ; sauvegarde 1.4 (172 Ko) et restauration conformes |
+| Familial (semaine de 24 repas réels : déjeuners, collations, soupers de 5 portions, dîners et soupers en restants) | Rendement 5 ≠ portions préparées ; rendement doublé : ingrédients ×2, valeurs personnelles inchangées ; 6 repas de restants **comptés une fois** ; aucune incohérence signalée à tort |
+| Liste d'épicerie | 43 lignes (24 repas) ou 70 (avec le menu exemple), en 4 à 140 ms ; **aucune unité mixte**, aucune quantité inconnue ; actualisation avec cases conservées |
+| Ergonomie mobile (390 et 320 px, Chromium et WebKit) | Aucun débordement horizontal ; bibliothèque 123 entrées : ouverture 0,4 s, filtre 0,1 s, recherche 0,1 s ; pastille Recettes (53 tuiles) 0,3 s ; aucune erreur, aucun envoi extérieur |
+
+**Défauts trouvés grâce à ces données, corrigés en `1.2.4-rc.1`** : (1) une recette utilisant une autre recette (« 2 portions » d'une pâte) donnait une ligne « 2 portions » dans l'épicerie au lieu de ses ingrédients (OF-14) ; (2) rayons : 9 lignes sur 43 en « Autres » et 2 mal classées (« beurre d'arachide » en produits laitiers, « nouilles aux œufs » en viandes) → 0 en « Autres » ; (3) fausse précision (« 16,2 g ») ; (4) 53 tuiles de recettes sans recherche (OF-15) ; (5) « Recette complète (1 portions) » et « 657.5 kcal » sur les tuiles.
+
+**Observations sur le fichier (signalées, non corrigées : données de l'utilisatrice)** :
+- Aucune recette n'a de texte de **conservation** (`storage`) : seule la congélation (19 recettes) et les restants (25) s'affichent.
+- **Œufs en grammes** (« Œuf entier » 200 g) : l'épicerie affiche des grammes d'œufs ; à exprimer en unités si souhaité (aucune conversion g ↔ unités).
+- **Macros incohérentes avec les calories** (règle 4-4-9) pour 3 aliments : « Cacao non sucré » (228 kcal pour des macros qui en donnent environ 438), « Poudre à pâte » (53 contre environ 112), « Jus citron » (22 contre environ 31). Les légumes (écarts de 20 à 29 %) s'expliquent par les fibres. Impact négligeable aux quantités utilisées ; à faire vérifier par le coach.
+- Valeurs toutes « approximatives » (estimations du coach ou étiquettes) : cohérent avec le contrat.
+
+- Ajustements de tests existants (navigation seulement, couverture inchangée) : `e2e-v120` N7 et `e2e-v123` ouvrent les recettes depuis la pastille Recettes.
+
+## 0000000. Bilan hebdomadaire 1.9 avec ou sans programme (`1.2.3-rc.4`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **22/22 étapes, 404/404 vérifications** |
+| **WebKit**, `npm run test:webkit` | **22/22 étapes, 404/404 vérifications** |
+| CI GitHub (Chromium), commit `37e1c87` | **Succès** |
+| `npm run typecheck` | OK |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 12 |
+
+- Nouvelle étape `e2e-bilan19.mjs` (**9/9**), chaque scénario dans une application neuve : B1 semaine sans aucune donnée (bilan généré, `program` = null, aucune adhérence, modules « noData ») ; B2 Wellness seul ; B3 entraînement spontané seul (compté, jamais dans une adhérence) ; B4 Nutrition seule **sans menu**, valeurs inconnues à null, accès par le raccourci de Nutrition ; B5 combiné sans programme (trois modules, menu, contraintes, Markdown) ; B6 semaine précédente sans données (zéro réel ≠ inconnu) ; B7 **programme actif** : séances, adhérence et ajustement comme avant ; B8 compatibilité : bilans 1.5 à 1.8 valides avec le schéma 1.9 et leur schéma figé, bilan 1.9 avec programme valide selon le schéma 1.8 ; B9 aucun envoi extérieur, aucune erreur.
+- Couverture de DEC-03 : export sans programme (B1-B6), sans menu (B4), avec entraînements spontanés (B3, B5), Wellness seul (B2), Nutrition seule (B4), combiné (B5, B7), semaine sans données (B1, B6), compatibilité des contrats (B8, `verify-formats` : exemple 1.9, schéma 1.8 figé), non-régression des bilans existants (toutes les suites, dont `e2e-v121`, `e2e-v122` K12, `e2e-rc4` E13, `e2e-v114`).
+- **DEC-02** : correctif de fuseau horaire publié sur `main` (`2aeff67`, seul `scripts/test-all.mjs`) ; CI de la branche `correctif/ci-fuseau-horaire` (arbre identique à `main`) **verte** le 2026-12-21 à 03 h 14 UTC, soit 22 h 14 à Toronto, dans la fenêtre qui échouait.
+
+## 000000. Intégration de la V1.1.6 et audit des échanges nutritionnels (`1.2.3-rc.3`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **22/22 étapes, 393/393 vérifications** |
+| **WebKit**, `npm run test:webkit` | **22/22 étapes, 393/393 vérifications** |
+| CI GitHub (Chromium), commit `2edba6d` | **Succès** |
+| `npm run typecheck` | OK |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 11 |
+
+- Intégration de la V1.1.6 (étiquette `v1.1.6`) : toutes les suites Training, Wellness et Nutrition passent, dont les migrations (depuis la 1.0.0, la 1.1.x, la V1.1.5 stable, la 1.2.1-rc.1 et la 1.2.2-rc.1), les contrats JSON (`verify-formats`), la sauvegarde et la restauration, et `e2e-persistance` (19/19).
+- Nouvelle étape `e2e-echanges.mjs` (**8/8**) : application neuve **sans programme** ; E1-E2 accès (Nutrition, Coaching) ; E3 import d'un menu avec recettes ; E4 import de la bibliothèque (aliments, produits, recettes, repas habituels) ; E5 repas décrit sans macros puis export `foodAnalysisRequest` validé par son schéma ; E6 import `foodAnalysisResult` : valeurs appliquées et totalisées sans calcul manuel ; E7 persistance après réouverture ; E8 aucun envoi extérieur ni erreur.
+- Couverture du § 3 du mandat (validation fonctionnelle) : confirmation des repas planifiés (`e2e-v121` J3, `e2e-persistance` P4), portions (J5, P5), repas hors menu (`e2e-v123` L3, P6), description ou photo (`e2e-v122` K1-K2, P6-P7), aliments créés et modifiés (L2, L9, P8-P9), mesures corporelles (P10), import des menus (`e2e-v120`, P2, E3), persistance après fermeture (L15, K15, P17, E7), reprise après fermeture de la connexion (P1-P16).
+- Manque constaté (pas un défaut de code) : sans programme, pas d'export hebdomadaire du journal (P-NI-22, à décider).
+
+## 00000. Correctif `1.2.3-rc.2` : persistance (BUG-NUT-001) et accès aux analyses (GAP-NUT-001), 2026-12-20
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **20/20 étapes précédentes, 366/366 vérifications** ; nouvelle étape `e2e-persistance` **19/19** |
+| **WebKit**, `npm run test:webkit` | **20/20 étapes précédentes, 366/366 vérifications** ; `e2e-persistance` **19/19** |
+| Vrai iPhone | **Non fait** : `VALIDATION-MANUELLE-V1.2.0.md` § 10 |
+
+- **Reproduction** : en fermant réellement les connexions IndexedDB de la page (comme iOS), la build `1.2.3-rc.1` lève exactement « Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing » et ne garde rien après rechargement ; `e2e-persistance` échoue sur cette build dès P1, en WebKit.
+- `e2e-persistance.mjs` (19 vérifications) : P0 carte d'analyses visible sans repas en attente ; P1-P13 connexion fermée avant chaque enregistrement, pour les entraînements, l'import d'un menu, un repas planifié, la confirmation d'un repas, une portion, un repas spontané, une photo (connexion fermée pendant le choix), un aliment, une recette, une mesure corporelle, une saisie rapide d'entraînement, un check-in Wellness (enregistrement automatique) et une consultation ; P14 panne persistante : message clair, saisie conservée, nouvelle tentative sans doublon ; P15 retours d'arrière-plan et 12 changements d'onglet ; P16 deux pages ouvertes ; P17 tout est relu après rechargement (12 types de données) ; P18 aucune erreur inattendue.
+- Premier passage complet : l'étape de persistance a échoué pour une raison propre au test (après P0, l'écran Nutrition restait affiché et le bouton « Réglages et données » était introuvable). Corrigé dans le test ; étape relancée seule, 19/19 en Chromium et WebKit. Les 20 autres étapes n'ont pas été modifiées.
+
+## 0000. Bloc « Nutrition intelligente », incrément V1.2.3 (`1.2.3-rc.1`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **20/20 étapes, 366/366 vérifications** |
+| **WebKit**, `npm run test:webkit` | **20/20 étapes, 366/366 vérifications** (après correction de deux attentes de test sensibles au rythme de WebKit : aperçu d'import L6, mise en page J19 ; aucun défaut de l'application) |
+| Vrai iPhone | **Non fait** : validation fonctionnelle de fin de bloc (`VALIDATION-MANUELLE-V1.2.0.md` § 6 à 9) |
+
+Couverture du § 8 du mandat (V1.2.2 : voir la section suivante) :
+- `e2e-v123.mjs` (**19/19**) : L1 accès (Journal par défaut, bibliothèque à un toucher) ; L2 **création d'un aliment** ; L3 **réutilisation** dans le journal par l'ajout rapide, portion usuelle, instantané ; L4 **création et réutilisation d'une recette** (1 ½ portion) ; L5 **import groupé** (aperçu, doublon probable, dépendances, une transaction) ; L6 doublons, versions, fichier invalide refusé ; L7 recherche, filtres, favoris ; L8 **calcul des portions** (repas habituel composé, demi-barre, inconnu ≠ 0), recalculé indépendamment ; L9 **données historiques** (modification et archivage sans effet sur le passé) ; L10 repas récent ; L11 repas analysé → bibliothèque, sur proposition ; L12 recette de menu → bibliothèque sans doublon ; L13 noms sur deux lignes ; L14 **sauvegarde 1.4** et restauration ; L15 persistance ; L16 **Training & Wellness** intacts ; L17 **ergonomie iPhone** 3 tailles ; L18 **migration depuis la 1.2.2-rc.1** (v8 → v9, `tests/fixtures/build-1.2.2-rc.1.zip`) ; L19 aucune requête externe.
+- `test-nutrition.ts` : 66/66 (21 vérifications de la bibliothèque : import, versions, doublons, unités, références, atomicité, instantanés, archivage, recherche, recettes de menu, sauvegarde 1.4). `verify-formats.ts` : schéma et exemple `hybrid2027.foodLibrary`, validés aussi par l'application.
+- Non-régression : toutes les suites précédentes (Training, Wellness, Nutrition quotidienne, V1.2.2) passent ; `e2e-v121` et `e2e-v122` passent par le nouvel ajout rapide (« Description libre »).
+- Défauts trouvés et corrigés pendant les tests : la détection de doublon ne rapprochait pas « d’ » et « d' » (apostrophes typographique et droite) ; un import par défaut échouait quand un repas habituel utilisait une entrée décochée du même fichier (elle est maintenant cochée avec lui).
+
+## 000. Bloc « Nutrition intelligente », incrément V1.2.2 (`1.2.2-rc.1`, 2026-12-20)
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium**, `npm test` | **19/19 étapes, 325/325 vérifications** |
+| **WebKit**, `npm run test:webkit` | **19/19 étapes, 325/325 vérifications** |
+| Vrai iPhone | **Non fait** : validation fonctionnelle de fin de bloc |
+
+- `e2e-v122.mjs` (**18/18** sur les deux moteurs, photos fictives générées) : K1 saisie sans macros avec description, quantités et photos ; K2 repas du menu remplacé et photographié ; K3 suppression d'une photo ; K4 demande individuelle ; K5 demande groupée, photos séparées du JSON ; K6 aperçu puis application d'un résultat ; K7 doublon (même `resultId`) ; K8 « À préciser », questions et précisions ; K9 résultat obsolète ; K10 résultat invalide refusé sans modification ; K11 statuts et noms sur deux lignes ; K12 bilan 1.8 ; K13 sauvegarde 1.3 avec et sans photos ; K14 gestion de l'espace ; K15 persistance ; K16 3 tailles d'iPhone ; K17 **migration depuis la 1.2.1-rc.1** (v7 → v8, `tests/fixtures/build-1.2.1-rc.1.zip`) ; K18 aucune requête externe.
+- `test-nutrition.ts` : 46/46 (14 vérifications d'analyse ajoutées). `verify-formats.ts` : 19/19 (schémas de demande et de résultat, exemples, bilan 1.8, schéma 1.7 figé).
+- Suites précédentes : tolérances de version (bilan 1.5 à 1.8, sauvegarde 1.2 et plus, base v7 et plus), **couverture inchangée**.
+- **Défaut trouvé et corrigé** (présent aussi en production 1.1.5) : le **dimanche**, l'icône de la carte « Bilan hebdomadaire prêt » d'Aujourd'hui s'affichait en très grand et recouvrait la barre d'onglets (taille d'icône manquante). Visible uniquement le dimanche : les tests d'un jour de semaine ne le voyaient pas. `e2e-v112` et `e2e-v113` ouvrent les onglets par un clic direct, car les anciennes versions qu'ils migrent gardent ce défaut.
+
+## 00. Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, 2026-12-19)
+
+Les sections 0 à 6 ci-dessous décrivent les versions précédentes et ne sont pas réécrites.
+
+| Environnement | Résultat |
+|---|---|
+| **Chromium** (Playwright, émulation iPhone), `npm test` | **18/18 étapes, 287/287 vérifications** |
+| **WebKit** (Playwright 1.66, WebKit 27.2), `npm run test:webkit` | **18/18 étapes, 287/287 vérifications** |
+| Vrai iPhone | **Non fait** : validation fonctionnelle de fin de bloc (`VALIDATION-MANUELLE-V1.2.0.md`) |
+
+Nouvelles étapes et couverture du § 11 du mandat :
+- `e2e-v121.mjs` (**23/23** sur les deux moteurs) : J1 navigation à 5 onglets et fonctionnalités déplacées ; J2 import et journal ; J3 confirmation en un toucher ; J4 annulation ; J5 portion ; J6 confirmation groupée sans écrasement ni doublon ; J7 rétroactif et jour futur ; J8 « pas mangé » ; J9 remplacement, « À analyser », inconnu ≠ 0 ; J10 ajout d'aliment ; J11 correction avec historique ; J12 repas spontané ; J13 calcul des macros recalculé indépendamment ; J14 historique intact après nouvelle version puis suppression du menu ; J15 persistance après fermeture ; J16 bilan JSON 1.7 valide et option d'export ; J17 sauvegarde 1.2 et sauvegarde 1.1 ; J18 Aujourd'hui ; J19 ergonomie des menus ; J20 fuseau horaire (23 h 30 à Toronto) ; J21 3 tailles d'iPhone sans débordement ; J22 **migration depuis la V1.1.5 stable publiée** (v5 → v7, 16 magasins identiques) ; J23 aucune requête externe.
+- `test-nutrition.ts` : 31/31 (8 vérifications du journal ajoutées). `verify-formats.ts` : 14/14 (bilan 1.7, schéma 1.6 figé).
+- Suites précédentes adaptées à la navigation, **couverture inchangée** : `e2e.mjs` (critère 9 → Programme › Performances), `e2e-rc1` (R7 : 7 vues de Tendances ; R8 → Tendances › Sport & Wellness), `e2e-rc2`, `e2e-rc4` (Programme › Historique et Performances ; E13 accepte 1.7), `e2e-v113`, `e2e-v114` (bilan 1.5 à 1.7), `e2e-v120` (journal et « Modifier la planification » ; N17 : aucune consommation sans confirmation ; N19 sauvegarde 1.2 ; N22 bilan 1.7 ; N24 v5 → v7), `screens-rc1`.
+- Défaut trouvé et corrigé pendant les tests : « Pas mangé » était compté comme « sans valeur » au lieu d'un zéro réel.
+
+## 00 bis. Production : correctif `1.1.6-rc.1` puis `1.1.6` stable (branche `correctif/v1.1.6-persistance`, publiée le 2026-12-20)
 ## 000. Correctif `1.1.7-rc.1` : importations et restauration (BUG-IMPORT-001) (2026-12-22)
 
 | Environnement | Résultat |
@@ -31,6 +368,7 @@
 - Couverture : programme (démo), entraînement en saisie rapide, check-in Wellness (enregistrement automatique), consultation, mesure corporelle ; panne persistante : message clair, saisie conservée, nouvelle tentative sans doublon ; retours d'arrière-plan et 12 changements d'onglet ; deux pages ouvertes ; relecture après rechargement ; aucune erreur inattendue.
 - Exécuté un dimanche : `e2e-v112` et `e2e-v113` passent grâce au correctif de l'icône (les versions anciennes qu'ils migrent gardent le défaut : clic direct sur les onglets).
 - Exécution avec `TZ=America/Toronto` (même fuseau que les navigateurs).
+- **CI GitHub du commit `07cb7c9` (1.1.6 stable) en échec, sans défaut de l'application** : exécutée le 2026-12-20 à 20 h 30 (Toronto), soit lundi en UTC. `main` n'a pas encore le réglage `TZ=America/Toronto` de `scripts/test-all.mjs` (présent sur la branche Nutrition depuis `9395c0d`) : Node calcule « aujourd'hui » un jour trop tard. Reproduit en local avec `TZ=UTC` : 6 suites date-dépendantes échouent (V1.0, V1.1.1 à V1.1.4, RC1), la persistance passe ; avec `TZ=America/Toronto`, 16/16. Le réglage arrivera sur `main` avec la fusion Nutrition, ou plus tôt sur autorisation.
 
 ## 0. RC5 (`1.1.5-rc.5`) : correctif « sauna » et WebKit (2026-12-19)
 

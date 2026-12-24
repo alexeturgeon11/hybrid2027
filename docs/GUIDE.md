@@ -1,11 +1,15 @@
-# HYBRID 2027 — Guide d’utilisation (V1.1 Training & Wellness)
+# HYBRID 2027 — Guide d’utilisation (V1.1 Training & Wellness, V1.2 Nutrition)
 
 ## Le cycle de la semaine
 
 1. **Dimanche** : onglet **Coaching** → lisez le bilan, répondez aux questions (4 au maximum), notez vos contraintes → **EXPORTER MON BILAN POUR MON COACH IA** → **Copier le rapport** → collez-le dans ChatGPT.
 2. ChatGPT répond avec un bloc JSON → copiez-le → **IMPORTER MA PROGRAMMATION AJUSTÉE** → collez → **Analyser** → vérifiez le comparatif → **Accepter**.
+   *Bouton « Accepter » gris (depuis la V1.2)* : le message juste au-dessus dit pourquoi. Une séance réalisée, sautée ou commencée n'est jamais modifiée. Si vous avez seulement ouvert la séance sans rien y saisir, touchez **Annuler le démarrage** : elle redevient à venir et peut être ajustée.
+   *Branche Nutrition (`1.2.8-rc.2`)* : le rapport copié relie déjà vos séances, votre récupération, vos repas et votre eau, jour par jour. ChatGPT peut aussi proposer un menu ajusté, dans un **second bloc JSON** : copiez-le à part → **IMPORTER MON MENU DE LA SEMAINE**. Si vous vous trompez de bouton, l'app vous indique le bon et n'enregistre rien. Une journée peu notée n'est pas un problème : elle est transmise comme « partielle » ou « non renseignée », jamais comme zéro.
 3. **Lundi, mardi, jeudi** : **Aujourd’hui** → **Commencer l’entraînement**.
 4. Dimanche : faites aussi la **sauvegarde** (⚙︎ → Sauvegarde complète).
+
+*Sans programme d’entraînement (depuis la V1.2)* : Coaching propose le bilan de la **semaine du lundi au dimanche** (flèches pour les semaines précédentes), avec vos entraînements libres, votre Wellness et votre Nutrition. Exportez-le de la même façon ; il n’y a pas de programmation ajustée à importer. Depuis Nutrition › Journal, « Envoyer ma semaine au coach IA » y mène directement.
 
 ## Premier lancement
 - **Importer mon programme** : collez le JSON du coach ou choisissez un fichier. L’app valide le format, affiche un aperçu (semaines, dates, séances), signale les champs manquants, permet de corriger la date de début, puis demande confirmation.
@@ -40,6 +44,7 @@ Les actions du jour d’abord, l’analyse ensuite. Dans l’ordre :
 - **✎ sur un exercice** : remplacer (alternative en un geste), ajouter/retirer une série, RPE de l’exercice, FC moyenne (course, ergo), commentaire.
 - **Score du bloc** (facultatif) : rounds AMRAP, temps For Time, etc. Un **minuteur facultatif** reste disponible pour les blocs EMOM, AMRAP, For Time et intervalles, si vous en avez envie.
 - **Quitter** : la flèche ← sauvegarde tout. La carte « Séance en cours » sur Aujourd’hui permet de reprendre plus tard.
+- **Séance ouverte par erreur** : tant que rien n’est saisi, sa fiche (onglet Programme) propose **Annuler le démarrage**. Elle retrouve son état d’avant.
 - **Terminer l’entraînement** (bouton toujours visible en bas) : si des séries ne sont pas cochées, une confirmation propose **Revenir à la séance** ou **Terminer tel quel**.
 - **Bilan de la séance** : date de réalisation, RPE global, énergie après, plaisir (1-5), douleur et localisation, sensations, durée réelle (à saisir vous-même, facultative), FC moyenne et maximale, commentaire, statut (Complété / Modifié, suggéré). **Enregistrer et terminer** ramène à l’accueil.
 - **Saisir après coup** : sur une séance passée non réalisée, le bouton enregistre une séance déjà faite ; la date de réalisation proposée est la date prévue.
@@ -112,6 +117,8 @@ Une valeur touchée est enregistrée immédiatement ; touchez-la à nouveau pour
 - **Récupération**, **Symptômes** (carte de fréquence : touchez une région) et **Réhab** (prévu, réalisé, partiel, non réalisé, sans saisie ; les fréquences hebdomadaires sont suivies à la semaine).
 
 ## Progression
+> **Branche Nutrition (`1.2.1-rc.1`)** : Progression n'est plus un onglet. **Séances** → Programme › Historique ; **Force, Course, HYROX, Références sportives** → Programme › Performances ; **Composition corporelle** → remplacée depuis la `1.2.7-rc.1` par le **poids hebdomadaire** (Wellness › Corps & Soins › Poids), anciennes mesures dans « Données historiques » ; **Références santé** → Wellness › Corps & Soins ; **Sport & Wellness** → Wellness › Tendances.
+
 **Sport & Wellness** : 9 analyses croisées descriptives (charge et HRV, sommeil et énergie, course et symptômes, cycle et séances…). Une association n’est affichée qu’avec assez de données comparables, et n’indique jamais une cause.
 
 **Séances** (RC4) : toutes les séances réalisées, programmées ou supplémentaires (filtre), et statistiques par type d'activité sur 28 jours (nombre, durée réelle renseignée).
@@ -121,8 +128,26 @@ Force (1RM estimé par la formule d’Epley et charge maximale par séance, hist
 ## Programme
 Phases → semaines → séances. Touchez une séance pour son détail, ✎ pour la modifier (date, consignes, blocs, exercices, séries). **Modifier remplace la séance prescrite** : pour ajouter une séance, utilisez « Ajouter un entraînement ». Une séance datée hors de sa semaine porte la mention « Datée hors de la semaine n ». Chaque semaine liste aussi les entraînements supplémentaires réalisés à ses dates. Toute modification crée une version ; **Historique des versions** permet de consulter, télécharger ou restaurer une version. Les séances déjà réalisées ne sont plus modifiables.
 
+## Poids hebdomadaire (depuis la V1.2)
+Facultatif. **Le dimanche**, une carte dans Aujourd'hui propose « Enregistrer mon poids » ou « Ignorer » ; elle ne revient que le dimanche suivant. Pour ajouter une pesée un autre jour, la corriger ou la supprimer : **Wellness › Corps & Soins › Poids**. Vous saisissez en livres. S'il existe déjà une pesée à cette date, l'app vous le dit avant de la remplacer.
+**Données historiques** (au bas du même écran) : vos anciennes mesures détaillées et l'import d'un fichier CSV de balance.
+
+## Nutrition (depuis la V1.2)
+- **Hydratation** (Aujourd'hui et bas du Journal) : touchez une quantité pour l'ajouter. « Autre quantité » accepte de 0 à 5 000 ml ; « Annuler » retire le dernier ajout ; touchez le total pour corriger ou supprimer une saisie. Pour une autre journée, passez par le Journal. Sans saisie, la journée reste « non renseignée ».
+- **Suppléments** : créez votre routine dans ⚙︎ › Suppléments, puis cochez chaque jour ce que vous avez pris ; touchez de nouveau pour annuler. Changer ou archiver un supplément ne modifie pas les jours passés.
+- **« J'ai faim »** (Aujourd'hui et Journal du jour) : jusqu'à trois idées selon l'heure, votre menu du jour et votre bibliothèque. Touchez une idée pour voir sa fiche, ajuster la portion et confirmer. Tant que vous ne confirmez pas, rien n'est noté. L'app ne sait pas ce que vous avez à la maison : ce sont des idées, pas des consignes.
+- **Journal** (par défaut) : les repas prévus du jour. Touchez la case d'un repas pour confirmer que vous l'avez mangé comme prévu ; touchez-la de nouveau pour annuler. « Tout mangé comme prévu » confirme d'un coup les repas restants, sans toucher à ceux que vous avez corrigés. Touchez le nom d'un repas pour indiquer une autre portion, un remplacement, un ajout ou « Pas mangé ». « Ajouter un repas hors menu » propose quatre choix : **Ma bibliothèque**, **Repas récent**, **Description libre**, **Photo**. Une description ou une photo suffit : sans valeurs connues, le repas est marqué « À analyser » ; il n'est jamais compté comme 0.
+- **Menus** : trois pastilles.
+  - **Menu** : la semaine et l'historique des menus. Touchez un repas : « Préparation familiale » règle les portions préparées, servies et réservées (vos propres valeurs ne changent pas) ; un repas de restants indique d'où ils viennent (« Préparer plutôt ce repas » ou « Utiliser des restants » pour changer). « Remplacer » propose une recette du menu ou de votre bibliothèque.
+  - **Recettes** : les recettes du menu, puis celles de votre bibliothèque (recherche et catégories : Déjeuner, Souper…). Les boutons − et + changent le nombre de portions à préparer : les quantités se recalculent. Depuis un repas, « Enregistrer N portions pour ce repas ».
+  - **Épicerie** : « Créer la liste d'épicerie », puis cochez ce que vous avez déjà ou ce que vous avez acheté. Si le menu change, un bandeau l'indique : la liste reste telle quelle jusqu'à « Actualiser la liste » (les cases restent cochées si la quantité n'a pas changé). « PDF » crée un vrai fichier PDF sur l'appareil : sur l'iPhone, la feuille de partage s'ouvre (Enregistrer dans Fichiers, AirDrop, Mail, Imprimer) ; ailleurs, il est téléchargé. « Copier » donne la liste en texte ; « Imprimer avec le navigateur » reste offert.
+  - **Repas introuvables** : si des repas d'un menu importé manquent sur l'appareil, un bandeau l'indique dans le Menu et le Journal ; « Rétablir les repas » les recrée tels qu'ils étaient prévus, sans toucher à vos repas modifiés ni à votre journal. Réimporter le même fichier fait de même.
+  - « Modifier la planification » (portion prévue, déplacer, interchanger, remplacer, reporter, retirer) n'est possible que pour un repas pas encore documenté.
+- **Analyses des repas avec mon coach IA** (carte du Journal, toujours visible) : cochez les repas, préparez la demande, copiez-la ou téléchargez-la, partagez les photos (elles portent le nom cité dans la demande), puis collez la réponse de votre coach IA. Rien ne change avant « Appliquer ». Une réponse ancienne (repas modifié depuis) est signalée « Obsolète » ; une réponse déjà appliquée ne s'applique pas deux fois. « À préciser » : répondez aux questions, puis préparez une nouvelle demande.
+- **Ma bibliothèque** (icône livre de l'en-tête) : vos aliments, produits, recettes et repas habituels. Les valeurs portent sur une quantité de référence (ex. 100 g) ; les portions usuelles s'expriment dans la même unité. Touchez l'étoile pour un favori ; « Archiver » retire une entrée des recherches sans rien supprimer. Importer : fichier `hybrid2027.foodLibrary` de votre coach, avec aperçu. Une entrée utilisée dans le journal y est copiée : la modifier ensuite ne change pas le passé.
+
 ## Export : ce qui part, et où
-L’écran d’export liste les sections incluses (cochables). Le cycle menstruel et les données médicales sensibles sont **toujours décochés par défaut**. Rien n’est envoyé par l’app : vous copiez, téléchargez (Markdown / JSON) ou partagez via la feuille de partage de l’iPhone.
+L’écran d’export liste les sections incluses (cochables). Le cycle menstruel, les données médicales sensibles et, depuis la `1.2.7-rc.1`, le poids et les données corporelles historiques sont **toujours décochés par défaut**. Rien n’est envoyé par l’app : vous copiez, téléchargez (Markdown / JSON) ou partagez via la feuille de partage de l’iPhone.
 
 ## Sauvegarde
-⚙︎ → **Sauvegarde complète (JSON)** : toutes les données (entraînement, Wellness, symptômes, soins, réhabilitation, restrictions, scores Readiness, réglages). Voir `SAUVEGARDE-RESTAURATION.md`. **Restaurer** remplace les données de l’appareil après aperçu, contrôle d’intégrité et confirmation. Faites une sauvegarde avant toute restauration. Si la restauration est refusée, un message l’indique et vos données restent inchangées (1.1.7). Si un fichier ne peut pas être lu, l’app le dit : choisissez-le de nouveau.
+⚙︎ → **Sauvegarde complète (JSON)** : toutes les données (entraînement, Wellness, symptômes, soins, réhabilitation, restrictions, scores Readiness, réglages ; depuis la V1.2 : menus, journal, photos de repas, bibliothèque, eau, suppléments). « Sauvegarde sans photos » donne un fichier plus léger. Voir `SAUVEGARDE-RESTAURATION.md`. **Restaurer** remplace les données de l’appareil après aperçu, contrôle d’intégrité et confirmation. Faites une sauvegarde avant toute restauration. Si la restauration est refusée, un message l’indique et vos données restent inchangées (1.1.7). Si un fichier ne peut pas être lu, l’app le dit : choisissez-le de nouveau.

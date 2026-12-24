@@ -3,7 +3,7 @@
   "schemaVersion": "1.0",
   "programId": "hybrid2027-exemple-1s",
   "basedOnVersion": 1,
-  "summary": "Semaine 1 bien tolérée (RPE réel = prévu) : progression du squat, course allongée, strict press remplacé à cause d'une gêne à l'épaule.",
+  "summary": "EXEMPLE FICTIF. Semaine 1 bien tolérée (RPE réel = prévu) : progression du squat, course allongée, strict press remplacé à cause d'une gêne à l'épaule.",
   "changes": [
     { "target": "w2-tue-squat", "change": "Back squat 4 × 5 à 62,5 kg", "reason": "Toutes les séries réussies à RPE 8" },
     { "target": "w2-tue-landmine", "change": "Strict press remplacé par Landmine press 4 × 8 à 15 kg", "reason": "Gêne 2/10 à l'épaule droite" },

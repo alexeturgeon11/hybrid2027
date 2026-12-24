@@ -20,7 +20,7 @@ pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m
 pg.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://localhost:5303') && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); });
 const shot = (n, full = false) => pg.screenshot({ path: join(shots, `v112-${n}.png`), fullPage: full });
 const btn = (n, exact = false) => pg.getByRole('button', { name: n, exact }).first();
-// Le dimanche, les anciennes versions (≤ 1.1.5) affichent l'icône de la carte « Bilan hebdomadaire prêt » en très grand, par-dessus la barre d'onglets (corrigé en 1.1.6) : clic direct sur l'onglet.
+// Le dimanche, les anciennes versions (≤ 1.2.1) affichent l'icône de la carte « Bilan hebdomadaire prêt » en très grand, par-dessus la barre d'onglets (corrigé en 1.2.2) : clic direct sur l'onglet.
 const tab = (n) => pg.locator('.tabbar').getByRole('button', { name: n }).dispatchEvent('click');
 // RC1 : Wellness réorganisé en 4 espaces ; les anciens noms d'onglets sont traduits vers le nouveau chemin (couverture inchangée).
 const WMAP = { 'Carte corporelle': ['Corps & Soins', 'Carte corporelle'], 'Soins & Réhab': ['Corps & Soins', 'Soins & Réhab'], 'Historique': ['Récupération', 'Journal'], 'Récupération': ['Récupération', 'Activités'], 'Insights': ['Tendances'] };
@@ -204,7 +204,7 @@ const leak = ['Quadriceps droit', 'Lombaires', 'Mollet', 'Trapèze', 'Poignet dr
 // Le bilan ne contient que les observations de SA semaine : J-2 et J-1 tombent dans la semaine précédente le lundi et le mardi (test auparavant dépendant de la date).
 const wk = A.json.week || {}; const inWeek = (d) => (!wk.start || d >= wk.start) && (!wk.end || d <= wk.end);
 const expObs = qObs.filter((o) => inWeek(o.date)).length; const commentInWeek = inWeek(day(-2));
-const inc = A.json.schemaVersion >= '1.3' && bm && q && q.initialIntensity === 3 && q.lastIntensity === 1 && expObs >= 1 && q.observations.length === expObs && bm.activeEpisodeIds.includes(quad.id) && bm.resolvedEpisodeIds.length >= 1 && A.json.recovery.pains.some((p) => p.source === 'Carte corporelle') && /## Carte corporelle/.test(md) && (!commentInWeek || bm.episodes.some((e) => e.observations.some((o) => o.comment === 'après fractionné')));
+const inc = Number(A.json.schemaVersion.split('.')[1]) >= 3 && bm && q && q.initialIntensity === 3 && q.lastIntensity === 1 && expObs >= 1 && q.observations.length === expObs && bm.activeEpisodeIds.includes(quad.id) && bm.resolvedEpisodeIds.length >= 1 && A.json.recovery.pains.some((p) => p.source === 'Carte corporelle') && /## Carte corporelle/.test(md) && (!commentInWeek || bm.episodes.some((e) => e.observations.some((o) => o.comment === 'après fractionné')));
 const noComments = B.json.bodyMap.episodes.every((e) => e.observations.every((o) => o.comment === null));
 ok(14, 'Données incluses ou exclues du bilan selon les autorisations', inc && noComments && !('bodyMap' in C.json) && leak.length === 0, `(inclus : ${bm?.episodes.length} épisodes ; sans commentaires : commentaires nuls ; exclu : aucune trace${leak.length ? ` — FUITE : ${leak.join(', ')}` : ''})`);
 await pg.locator('.topbar-sticky .icon-btn').first().click(); await pg.waitForTimeout(200);

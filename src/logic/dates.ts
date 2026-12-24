@@ -21,6 +21,12 @@ export function addDays(s: ISODate, n: number): ISODate {
   return toISODate(d);
 }
 
+/** Date locale d'un horodatage ISO (l'app raisonne toujours en dates locales). */
+export function localDay(iso: string): ISODate {
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? iso.slice(0, 10) : toISODate(d);
+}
+
 /** 1 = lundi … 7 = dimanche */
 export function isoDow(s: ISODate): number {
   const g = parseISODate(s).getDay();

@@ -2,16 +2,19 @@ import { Component, useEffect, useState } from 'react';
 import { ConfirmHost, Icon, ToastHost, useData } from './ui/kit';
 import { Tab, setTab, useNav, back } from './nav';
 import { TodayScreen } from './screens/Today';
-import { EditSessionScreen, ImportProgramScreen, NewProgramScreen, ProgramScreen, ProgramsScreen, SessionDetail, VersionsScreen } from './screens/Program';
+import { EditSessionScreen, ImportProgramScreen, NewProgramScreen, ProgramScreen, ProgramsScreen, SessionDetail, VersionsScreen, resetProgramSpace } from './screens/Program';
 import { LogView, WorkoutScreen } from './screens/Workout';
 import { ExtraAddScreen, ExtraDuplicateScreen, ExtraEditScreen, ExtraQuickScreen } from './screens/Extra';
 import { OccurrenceSheetHost, WellnessScreen, openWellness } from './screens/Wellness';
 import { EpisodeSheetHost } from './screens/BodyMap';
 import { CareSheetHost } from './screens/Care';
-import { ProgressScreen } from './screens/Progress';
 import { CoachingScreen, ensureReview } from './screens/Coaching';
 import { ExportScreen, ImportAdjustScreen } from './screens/Exchange';
+import { BodyHistoryScreen } from './screens/Weight';
 import { SettingsScreen } from './screens/Settings';
+import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen, resetNutritionSpace } from './screens/Nutrition';
+import { AnalysesScreen } from './screens/NutritionAnalysis';
+import { LibraryEditScreen, LibraryEntryScreen, LibraryImportScreen, LibraryScreen } from './screens/NutritionLibrary';
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, weekStart } from './logic/program';
 import { previousWeeks, weekMetrics } from './logic/review';
 import { addDays, todayISO } from './logic/dates';
@@ -19,7 +22,7 @@ import { getState } from './db';
 
 const TABS: { t: Tab; l: string; i: string }[] = [
   { t: 'today', l: 'Aujourd’hui', i: 'today' }, { t: 'program', l: 'Programme', i: 'program' },
-  { t: 'progress', l: 'Progression', i: 'progress' }, { t: 'recovery', l: 'Wellness', i: 'recovery' },
+  { t: 'nutrition', l: 'Nutrition', i: 'bowl' }, { t: 'recovery', l: 'Wellness', i: 'recovery' },
   { t: 'coaching', l: 'Coaching', i: 'coach' },
 ];
 
@@ -75,8 +78,9 @@ function Routed() {
       case 'logView': return <LogView logId={top.logId} />;
       case 'importProgram': return <ImportProgramScreen />;
       case 'importAdjust': return <ImportAdjustScreen />;
-      case 'export': return <ExportScreen weekNumber={top.weekNumber} />;
-      case 'settings': return <SettingsScreen />;
+      case 'export': return <ExportScreen weekNumber={top.weekNumber} weekStart={top.weekStart} />;
+      case 'settings': return <SettingsScreen section={top.section} />;
+      case 'bodyHistory': return <BodyHistoryScreen />;
       case 'versions': return <VersionsScreen />;
       case 'programs': return <ProgramsScreen />;
       case 'editSession': return <EditSessionScreen sessionId={top.sessionId} />;
@@ -85,12 +89,19 @@ function Routed() {
       case 'extraQuick': return <ExtraQuickScreen key={top.logId || 'new'} date={top.date} logId={top.logId} />;
       case 'extraEdit': return <ExtraEditScreen key={(top.logId || '') + (top.fromSessionId || '') + (top.fromLogId || '')} date={top.date} logId={top.logId} fromSessionId={top.fromSessionId} fromLogId={top.fromLogId} />;
       case 'extraDuplicate': return <ExtraDuplicateScreen date={top.date} />;
+      case 'nutritionRecipe': return <RecipeScreen key={(top.mealId || '') + (top.recipeId || top.libraryId || '')} planRecordId={top.planRecordId} recipeId={top.recipeId} libraryId={top.libraryId} mealId={top.mealId} />;
+      case 'importNutrition': return <ImportNutritionScreen />;
+      case 'nutritionAnalyses': return <AnalysesScreen key={(top.select || []).join(',')} select={top.select} />;
+      case 'nutritionLibrary': return <LibraryScreen key={top.pick ? `pick:${top.pick.date}` : 'browse'} pick={top.pick} />;
+      case 'libraryEntry': return <LibraryEntryScreen key={top.id} id={top.id} category={top.category} />;
+      case 'libraryEdit': return <LibraryEditScreen key={(top.id || '') + (top.fromLog || '')} id={top.id} fromLog={top.fromLog} />;
+      case 'libraryImport': return <LibraryImportScreen />;
     }
   }
   switch (nav.tab) {
     case 'today': return <TodayScreen />;
     case 'program': return <ProgramScreen />;
-    case 'progress': return <ProgressScreen />;
+    case 'nutrition': return <NutritionScreen />;
     case 'recovery': return <WellnessScreen />;
     case 'coaching': return <CoachingScreen />;
   }
@@ -100,7 +111,7 @@ export function App() {
   const nav = useNav();
   useAutoWeeklyReview();
   const top = nav.stack[nav.stack.length - 1];
-  const hideTabs = top && ['workout', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate'].includes(top.name);
+  const hideTabs = top && ['workout', 'bodyHistory', 'importProgram', 'importAdjust', 'export', 'editSession', 'session', 'newProgram', 'logView', 'extraAdd', 'extraQuick', 'extraEdit', 'extraDuplicate', 'importNutrition', 'nutritionRecipe', 'nutritionAnalyses', 'nutritionLibrary', 'libraryEntry', 'libraryEdit', 'libraryImport'].includes(top.name);
   const [, force] = useState(0);
   useEffect(() => { const h = () => force((x) => x + 1); window.addEventListener('focus', h); return () => window.removeEventListener('focus', h); }, []);
   return (
@@ -110,7 +121,7 @@ export function App() {
         <nav className="tabbar" aria-label="Navigation principale">
           <div className="tabbar-inner">
             {TABS.map((t) => (
-              <button key={t.t} className={`tab${nav.tab === t.t && !top ? ' active' : ''}`} onClick={() => setTab(t.t)} aria-current={nav.tab === t.t ? 'page' : undefined}>
+              <button key={t.t} className={`tab${nav.tab === t.t && !top ? ' active' : ''}`} onClick={() => { if (t.t === 'program') resetProgramSpace(); if (t.t === 'nutrition') resetNutritionSpace(); setTab(t.t); }} aria-current={nav.tab === t.t ? 'page' : undefined}>
                 <Icon name={t.i} /><span>{t.l}</span>
               </button>
             ))}
@@ -120,6 +131,7 @@ export function App() {
       <OccurrenceSheetHost />
       <EpisodeSheetHost />
       <CareSheetHost />
+      <MealSheetHost />
       <ToastHost />
       <ConfirmHost />
     </div>

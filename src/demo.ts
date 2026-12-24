@@ -3,7 +3,8 @@
  * Toutes les données de démonstration portent isDemo = true et sont supprimables.
  */
 import type { BodyCompEntry, ProgramVersion, RecoveryEntry, SessionLog } from './types';
-import { addDays, mondayOf, todayISO, uid } from './logic/dates';
+import { addDays, isoDow, mondayOf, todayISO, uid } from './logic/dates';
+import { lbToKg, weighInId } from './logic/weight';
 import { validateProgram } from './logic/importProgram';
 import { createProgramFromContent, findSession } from './logic/program';
 import { startLog } from './logic/workout';
@@ -135,7 +136,7 @@ export async function loadDemo(): Promise<void> {
   const v = validateProgram(raw);
   if (!v.ok || !v.content) throw new Error('Démo invalide : ' + v.errors.join(' '));
   if (getState().programs.some((p) => p.id === v.content!.id)) return;
-  await createProgramFromContent(v.content, 'demo', 'Programme de démonstration (données fictives)', { isDemo: true });
+  await createProgramFromContent(v.content, 'demo', 'Programme de démonstration (données fictives)', { isDemo: true, createdAt: new Date(`${start}T00:00:00`).toISOString() }); // en vigueur dès son début : ses repos étaient prévus
   const version: ProgramVersion = getState().versions.find((x) => x.programId === v.content!.id)!;
   const rand = rng(42);
   const today = todayISO();
@@ -196,9 +197,15 @@ export async function loadDemo(): Promise<void> {
     });
   }
   const bodycomp: BodyCompEntry[] = [];
-  for (let i = 0; i < 12; i++) {
-    bodycomp.push({ id: uid('bc'), date: addDays(today, -i * 8 - 1), weightKg: Math.round((63.2 + i * 0.05 + (rand() - 0.5) * 0.8) * 10) / 10, bodyFatPct: Math.round((24 + i * 0.08 + (rand() - 0.5)) * 10) / 10, muscleMassKg: Math.round((45.5 - i * 0.04) * 10) / 10, bodyWaterPct: 54.1, skeletalMusclePct: 41.2, leanMassKg: 48.1, source: 'manual', isDemo: true });
+  // V1.2.7 : pesées du dimanche (aujourd'hui exclu, pour laisser voir le rappel) et trois anciennes mesures détaillées pour les « données historiques »
+  const lastSun = addDays(today, -(isoDow(today) % 7) - (isoDow(today) === 7 ? 7 : 0));
+  const weighed = new Set(getState().bodycomp.map((b) => b.id));
+  for (let i = 0; i < 6; i++) {
+    const date = addDays(lastSun, -7 * i);
+    if (i === 3 || weighed.has(weighInId(date))) continue; // une semaine sans pesée ; ne jamais écraser une pesée personnelle
+    bodycomp.push({ id: weighInId(date), date, weightKg: lbToKg(Math.round((139.4 + (rand() - 0.5) * 1.6) * 10) / 10), source: 'manual', weekly: true, isDemo: true });
   }
+  for (let i = 0; i < 3; i++) bodycomp.push({ id: uid('bc'), date: addDays(today, -150 - i * 30), weightKg: 63.4, bodyFatPct: 24.2, muscleMassKg: 45.3, bodyWaterPct: 54.1, skeletalMusclePct: 41.2, leanMassKg: 48.1, source: i === 1 ? 'csv' : 'manual', isDemo: true });
   await write([
     { store: 'logs', put: logs }, { store: 'recovery', put: recovery }, { store: 'bodycomp', put: bodycomp },
     { store: 'references', put: [{ id: uid('ref'), type: 'competition', date: addDays(today, -120), title: 'HYROX Women Open (fictif)', value: '1:24:10', sensitive: false, isDemo: true }] },

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hybrid2027.local/schemas/weekly-report.schema.json",
   "title": "HYBRID 2027 — Bilan hebdomadaire (export)",
-  "description": "Export structuré destiné à un coach IA. v1.1 : ajouts facultatifs rétrocompatibles (plaisir, localisation de la douleur après séance, exercices passés, séances avec durée renseignée). Convention : null = donnée non renseignée ; 0 = valeur réellement nulle. Les sections présentes dépendent des choix d'export (objet `included`). v1.2 (app 1.1.1) : check-ins quotidiens enrichis et activités de récupération (ajouts facultatifs). v1.3 (app 1.1.2) : carte corporelle (bodyMap), regionIds des activités de récupération. v1.4 (app 1.1.3) : careVisits, rehab, restrictions. v1.5 (app 1.1.4) : blocs facultatifs readiness, summaries, crossAnalysis, exclusionNotes. v1.6 (app 1.1.5) : entraînements supplémentaires — additionalSessions[], summary.additional, summary.totals, comparison[].additional. Ajouts facultatifs : un document 1.5 reste valide. Les champs historiques de summary (planned … finishedSessions, tonnageKg, runKm, ergKm, totalDurationMin) portent sur les séances programmées uniquement ; summary.totals couvre toutes les séances réalisées, sans double comptage. L'adhérence (summary.totals.adherencePct) exclut les supplémentaires du numérateur et du dénominateur.",
+  "description": "Export structuré destiné à un coach IA. v1.1 : ajouts facultatifs rétrocompatibles (plaisir, localisation de la douleur après séance, exercices passés, séances avec durée renseignée). Convention : null = donnée non renseignée ; 0 = valeur réellement nulle. Les sections présentes dépendent des choix d'export (objet `included`). v1.2 (app 1.1.1) : check-ins quotidiens enrichis et activités de récupération (ajouts facultatifs). v1.3 (app 1.1.2) : carte corporelle (bodyMap), regionIds des activités de récupération. v1.4 (app 1.1.3) : careVisits, rehab, restrictions. v1.5 (app 1.1.4) : blocs facultatifs readiness, summaries, crossAnalysis, exclusionNotes. v1.6 (app 1.1.5) : entraînements supplémentaires — additionalSessions[], summary.additional, summary.totals, comparison[].additional. Ajouts facultatifs : un document 1.5 reste valide. Les champs historiques de summary (planned … finishedSessions, tonnageKg, runKm, ergKm, totalDurationMin) portent sur les séances programmées uniquement ; summary.totals couvre toutes les séances réalisées, sans double comptage. L'adhérence (summary.totals.adherencePct) exclut les supplémentaires du numérateur et du dénominateur. v1.7 (app 1.2.1) : section facultative nutrition (menus, objectifs, valeurs prévues et consommées par journée, statut de chaque repas, repas hors menu, à analyser, complétude). Ajout facultatif : un document 1.6 reste valide. v1.8 (app 1.2.2) : nutrition.summary.analysis et nutrition.meals[].analysis (suivi des analyses). v1.9 (app 1.2.3-rc.4) : bilan possible SANS programme d'entraînement actif — program = null, week.basis = \"calendar\" (lundi → dimanche), week.number, champs de séances programmées de summary, summary.totals.realizedProgrammed, summary.totals.adherencePct, modifications et expectedResponse à null (jamais 0, jamais de programme fictif) ; modules (état de Training, Wellness, Nutrition : data / noData / excluded) ; notApplicable (chemins sans objet cette semaine). Avec un programme, le document est inchangé à part modules et notApplicable (vide) : un document 1.8 reste valide. v1.10 (app 1.2.6 ; la version est un texte : 1.10 vient après 1.9) : sections facultatives hydration (eau notée par jour) et supplements (prises confirmées), modules.nutrition.hydration et modules.nutrition.supplements. Ajouts facultatifs : un document 1.9 reste valide. v1.11 (app 1.2.7) : section facultative weeklyWeight (dates et poids des pesées hebdomadaires, 12 semaines au plus), présente seulement si l'utilisatrice la coche (décochée par défaut) ; modules.wellness.weeklyWeight ; bodyComposition ne contient que les données historiques. Ajouts facultatifs : un document 1.10 reste valide. v1.12 (app 1.2.8) : nutrition et hydratation par jour dans crossAnalysis.daily et dans summaries, crossAnalysis.dayTypes (jours d’entraînement et de repos), comparison[].nutrition et comparison[].hydration, programChanges, nutrition.menus[].importedAt et replacesVersion, nutrition.upcomingMenus, expectedResponse.nutrition. Ajouts facultatifs : un document 1.11 reste valide.",
   "type": "object",
   "required": [
     "format",
@@ -26,6 +26,103 @@
     "date": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "nutritionMacros": {
+      "type": "object",
+      "properties": {
+        "kcal": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/num"
+            },
+            "unknownItems": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "value",
+            "unknownItems"
+          ],
+          "additionalProperties": false
+        },
+        "proteinG": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/num"
+            },
+            "unknownItems": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "value",
+            "unknownItems"
+          ],
+          "additionalProperties": false
+        },
+        "carbsG": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/num"
+            },
+            "unknownItems": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "value",
+            "unknownItems"
+          ],
+          "additionalProperties": false
+        },
+        "fatG": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/num"
+            },
+            "unknownItems": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "value",
+            "unknownItems"
+          ],
+          "additionalProperties": false
+        },
+        "fiberG": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/num"
+            },
+            "unknownItems": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "value",
+            "unknownItems"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kcal",
+        "proteinG",
+        "carbsG",
+        "fatG"
+      ],
+      "additionalProperties": false
     }
   },
   "properties": {
@@ -121,7 +218,10 @@
       }
     },
     "program": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "required": [
         "id",
         "name",
@@ -176,7 +276,8 @@
             "type": "integer"
           }
         }
-      }
+      },
+      "description": "v1.9 : null quand aucun programme d'entraînement n'est actif (week.basis = \"calendar\")."
     },
     "week": {
       "type": "object",
@@ -187,7 +288,10 @@
       ],
       "properties": {
         "number": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "id": {
           "type": [
@@ -208,7 +312,17 @@
           ]
         },
         "isDeload": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "program",
+            "calendar"
+          ],
+          "description": "v1.9 — program : semaine du programme actif ; calendar : semaine civile lundi → dimanche, sans programme (absent avant 1.9 = program)"
         }
       }
     },
@@ -223,33 +337,57 @@
       ],
       "properties": {
         "planned": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "completed": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "modified": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "skipped": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "missed": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "Séances passées sans aucun enregistrement"
         },
         "inProgress": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "upcoming": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "tonnageKg": {
           "$ref": "#/$defs/num",
           "description": "Σ charge × répétitions des séries réalisées"
         },
         "setsDone": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "runKm": {
           "$ref": "#/$defs/num"
@@ -262,11 +400,17 @@
           "description": "Somme des seules durées réelles saisies ; null si aucune"
         },
         "durationKnownSessions": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "v1.1 — séances terminées dont la durée réelle a été saisie"
         },
         "finishedSessions": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "v1.1 — séances complétées ou modifiées"
         },
         "avgTargetRPE": {
@@ -326,7 +470,10 @@
           ],
           "properties": {
             "realizedProgrammed": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "realizedAdditional": {
               "type": "integer"
@@ -797,13 +944,22 @@
         "type": "object",
         "properties": {
           "weekNumber": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "done": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "planned": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "tonnageKg": {
             "$ref": "#/$defs/num"
@@ -823,6 +979,72 @@
           "additional": {
             "type": "integer",
             "description": "v1.6 — supplémentaires réalisés"
+          },
+          "start": {
+            "$ref": "#/$defs/date",
+            "description": "v1.9 — premier jour de la semaine comparée"
+          },
+          "nutrition": {
+            "type": "object",
+            "description": "v1.12 — moyennes des journées complètes seulement",
+            "required": [
+              "daysWithEntries",
+              "completeDays"
+            ],
+            "properties": {
+              "daysWithEntries": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "completeDays": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "avgKcal": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "avgProteinG": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "avgCarbsG": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "avgFatG": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "hydration": {
+            "type": "object",
+            "description": "v1.12 — moyenne des journées notées",
+            "required": [
+              "daysDocumented",
+              "avgMl"
+            ],
+            "properties": {
+              "daysDocumented": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "avgMl": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
           }
         }
       }
@@ -865,9 +1087,68 @@
       }
     },
     "modifications": {
-      "type": "array",
+      "type": [
+        "array",
+        "null"
+      ],
       "items": {
         "type": "string"
+      }
+    },
+    "programChanges": {
+      "type": "array",
+      "description": "v1.12 — versions du programme créées pendant la semaine, avec les raisons du coach (traçabilité des recommandations appliquées)",
+      "items": {
+        "type": "object",
+        "required": [
+          "version",
+          "date",
+          "source",
+          "changes"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "date": {
+            "$ref": "#/$defs/date"
+          },
+          "source": {
+            "type": "string"
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "change"
+              ],
+              "properties": {
+                "target": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "change": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
       }
     },
     "constraintsNextWeek": {
@@ -887,13 +1168,37 @@
       ]
     },
     "bodyComposition": {
-      "type": "object"
+      "type": "object",
+      "description": "Données corporelles historiques (anciennes mesures détaillées), option séparée et décochée par défaut. Les pesées hebdomadaires n’y figurent pas (v1.11)."
     },
     "references": {
       "type": "array"
     },
     "expectedResponse": {
-      "type": "object"
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "nutrition": {
+          "type": "object",
+          "description": "v1.12 — réponse facultative, dans un bloc JSON distinct",
+          "properties": {
+            "format": {
+              "const": "hybrid2027.nutritionPlan"
+            },
+            "schemaVersion": {
+              "type": "string"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
     },
     "dailyCheckins": {
       "type": "array",
@@ -2615,6 +2920,88 @@
                   "estimated",
                   null
                 ]
+              },
+              "inProgress": {
+                "type": "boolean",
+                "description": "v1.12 — journée de l’export, peut-être incomplète"
+              },
+              "nutritionStatus": {
+                "enum": [
+                  "complete",
+                  "partial",
+                  "noReference",
+                  "notLogged"
+                ],
+                "description": "v1.12 — complete = tous les repas prévus documentés ; partial = une partie ; noReference = repas notés sans menu ce jour-là ; notLogged = aucune saisie (jamais un zéro)"
+              },
+              "mealsPlanned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mealsDocumented": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mealsOffMenu": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mealsPendingAnalysis": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mealsUnknownValues": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mealsEstimated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "consumedKcal": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "consumedProteinG": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "consumedCarbsG": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "consumedFatG": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "consumedComplete": {
+                "type": "boolean",
+                "description": "v1.12 — false : consumed… est un minimum, exclu des moyennes"
+              },
+              "waterMl": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "v1.12 — null = non noté ; 0 = zéro réellement noté"
+              },
+              "dayType": {
+                "type": "string",
+                "enum": [
+                  "training",
+                  "plannedRest",
+                  "undetermined"
+                ],
+                "description": "v1.12 — training = au moins une séance réalisée ; plannedRest = repos prévu au programme en vigueur ce jour-là, sans séance enregistrée ; undetermined = activité non renseignée ou indéterminée. Présent si included.results."
               }
             }
           }
@@ -2635,6 +3022,109 @@
         },
         "note": {
           "type": "string"
+        },
+        "dayTypes": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "v1.12 — moyennes des jours d’entraînement (training) et de repos prévu (rest) ; undetermined = journées exclues de la comparaison ; mean = null si n < minObservations. Descriptif, jamais causal.",
+          "required": [
+            "training",
+            "rest",
+            "minObservations"
+          ],
+          "properties": {
+            "training": {
+              "type": "object",
+              "required": [
+                "days",
+                "metrics"
+              ],
+              "properties": {
+                "days": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "metrics": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "mean",
+                      "n"
+                    ],
+                    "properties": {
+                      "mean": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "n": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "rest": {
+              "type": "object",
+              "required": [
+                "days",
+                "metrics"
+              ],
+              "properties": {
+                "days": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "metrics": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "mean",
+                      "n"
+                    ],
+                    "properties": {
+                      "mean": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "n": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "minObservations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "note": {
+              "type": "string"
+            },
+            "undetermined": {
+              "type": "object",
+              "required": [
+                "days"
+              ],
+              "properties": {
+                "days": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2942,6 +3432,938 @@
                 "note": {
                   "type": "string"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "nutrition": {
+      "description": "Nutrition de la semaine (app 1.2.1+). planned = menu prévu ; consumed = repas documentés seulement ; null = inconnu ; un repas non renseigné n’est jamais compté comme consommé. Les objectifs viennent du coach. 1.8 (app 1.2.2) : summary.analysis (couverture et suivi des analyses) et meals[].analysis, facultatifs.",
+      "type": "object",
+      "required": [
+        "note",
+        "menus",
+        "summary",
+        "days",
+        "meals"
+      ],
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "menus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "planId",
+              "name",
+              "version",
+              "startDate",
+              "endDate"
+            ],
+            "properties": {
+              "planId": {
+                "type": "string"
+              },
+              "recordId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "coachVersion": {},
+              "startDate": {
+                "$ref": "#/$defs/date"
+              },
+              "endDate": {
+                "$ref": "#/$defs/date"
+              },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "targetsSource": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isDemo": {
+                "type": "boolean"
+              },
+              "importedAt": {
+                "type": "string",
+                "description": "v1.12"
+              },
+              "replacesVersion": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "v1.12 — version du même menu remplacée par cette importation"
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "daysWithMenu",
+            "plannedMeals",
+            "documentedMeals",
+            "notLogged",
+            "spontaneous",
+            "pendingAnalysis",
+            "completenessPct"
+          ],
+          "properties": {
+            "daysWithMenu": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "daysWithEntries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "plannedMeals": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "documentedMeals": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "eatenAsPlanned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "modified": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "replaced": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "notEaten": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "notLogged": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "spontaneous": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pendingAnalysis": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completenessPct": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "analysis": {
+              "type": "object",
+              "description": "Couverture des données nutritionnelles (1.8). withValues = repas mangés aux calories entièrement connues ; analyzed = estimés par le coach via une demande d’analyse ; pending = toAnalyze + awaiting + needsInfo (valeurs inconnues, jamais 0) ; estimated = valeurs de source ai_estimate ; coveragePct = withValues / eatenEntries.",
+              "required": [
+                "eatenEntries",
+                "withValues",
+                "analyzed",
+                "pending",
+                "coveragePct"
+              ],
+              "properties": {
+                "eatenEntries": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "withValues": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "analyzed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pending": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "toAnalyze": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "awaiting": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "needsInfo": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "estimated": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "withPhotos": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coveragePct": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          }
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "target",
+              "planned",
+              "consumed",
+              "meals",
+              "completenessPct"
+            ],
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "planId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "profile": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "training": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "target": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "kcal": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "proteinG": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "carbsG": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "fatG": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "fiberG": {
+                    "$ref": "#/$defs/num"
+                  }
+                }
+              },
+              "targetBasis": {
+                "enum": [
+                  "profile",
+                  "daily",
+                  null
+                ]
+              },
+              "planned": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/nutritionMacros"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "consumed": {
+                "$ref": "#/$defs/nutritionMacros"
+              },
+              "meals": {
+                "type": "object",
+                "properties": {
+                  "planned": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "documented": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "eatenAsPlanned": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "modified": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "replaced": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "notEaten": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "notLogged": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "upcoming": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "spontaneous": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pendingAnalysis": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "completenessPct": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        },
+        "meals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "category",
+              "name",
+              "origin",
+              "status",
+              "planned",
+              "consumed",
+              "pendingAnalysis"
+            ],
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "category": {
+                "type": "string"
+              },
+              "time": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "origin": {
+                "enum": [
+                  "planned",
+                  "spontaneous"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "eaten_as_planned",
+                  "eaten_modified",
+                  "replaced",
+                  "not_eaten",
+                  "eaten",
+                  "not_logged"
+                ]
+              },
+              "replacedMeal": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "plannedServings": {
+                "$ref": "#/$defs/num"
+              },
+              "consumedServings": {
+                "$ref": "#/$defs/num"
+              },
+              "planned": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/nutritionMacros"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "consumed": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/nutritionMacros"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ownValues": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "kcal": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "proteinG": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "carbsG": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "fatG": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "fiberG": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "source": {
+                    "type": "string"
+                  }
+                }
+              },
+              "pendingAnalysis": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "kcal": {
+                          "$ref": "#/$defs/num"
+                        },
+                        "proteinG": {
+                          "$ref": "#/$defs/num"
+                        },
+                        "carbsG": {
+                          "$ref": "#/$defs/num"
+                        },
+                        "fatG": {
+                          "$ref": "#/$defs/num"
+                        },
+                        "fiberG": {
+                          "$ref": "#/$defs/num"
+                        },
+                        "source": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "mealRevision": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "logRevision": {
+                "type": "integer"
+              },
+              "quantities": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "analysis": {
+                "type": "object",
+                "description": "Suivi de l’analyse (1.8). status : to_analyze, awaiting, analyzed, needs_info ou none.",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "to_analyze",
+                      "awaiting",
+                      "analyzed",
+                      "needs_info",
+                      "none"
+                    ]
+                  },
+                  "photos": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "uncertainty": {
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      null
+                    ]
+                  },
+                  "assumptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "openQuestions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "resultId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "upcomingMenus": {
+          "type": "array",
+          "description": "v1.12 — menus déjà importés pour la suite",
+          "items": {
+            "type": "object",
+            "required": [
+              "planId",
+              "name",
+              "version",
+              "startDate",
+              "endDate"
+            ],
+            "properties": {
+              "planId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "startDate": {
+                "$ref": "#/$defs/date"
+              },
+              "endDate": {
+                "$ref": "#/$defs/date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "object",
+      "description": "v1.9 — état de chaque module pour la semaine : data = au moins une donnée ; noData = rien d'enregistré (≠ 0) ; excluded = non coché à l'export.",
+      "required": [
+        "training",
+        "wellness",
+        "nutrition"
+      ],
+      "properties": {
+        "training": {
+          "type": "object",
+          "required": [
+            "status",
+            "program"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "data",
+                "noData",
+                "excluded"
+              ]
+            },
+            "program": {
+              "enum": [
+                "active",
+                "none"
+              ]
+            },
+            "programmedSessions": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "programmedLogged": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "spontaneousSessions": {
+              "type": "integer"
+            }
+          }
+        },
+        "wellness": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "data",
+                "noData",
+                "excluded"
+              ]
+            },
+            "daysLogged": {
+              "type": "integer"
+            },
+            "sessionCheckins": {
+              "type": "integer"
+            },
+            "recoveryActivities": {
+              "type": "integer"
+            },
+            "careVisits": {
+              "type": "integer"
+            },
+            "weeklyWeight": {
+              "type": "object",
+              "description": "v1.11 — état du poids hebdomadaire (status de wellness n’en tient pas compte).",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "data",
+                    "noData",
+                    "excluded"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "nutrition": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "data",
+                "noData",
+                "excluded"
+              ]
+            },
+            "menu": {
+              "type": "boolean"
+            },
+            "mealsLogged": {
+              "type": "integer"
+            },
+            "hydration": {
+              "type": "object",
+              "description": "v1.10 — état de l’hydratation (status de nutrition ne porte que sur les menus et repas).",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "data",
+                    "noData",
+                    "excluded"
+                  ]
+                }
+              }
+            },
+            "supplements": {
+              "type": "object",
+              "description": "v1.10 — état des suppléments.",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "data",
+                    "noData",
+                    "excluded"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "notApplicable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "v1.9 — chemins JSON sans objet cette semaine (valeur null). Sans programme : program, week.number, séances programmées, adhérence, modifications, plannedSessions, results, nextWeek, expectedResponse."
+    },
+    "hydration": {
+      "description": "v1.10 (app 1.2.6) — eau notée. totalMl null et documented false = aucune saisie (≠ 0) ; 0 = zéro réellement noté. Moyenne des journées documentées seulement. inProgress = journée de l’export. Absente si aucune donnée ou si exclue. Aucune cible.",
+      "type": "object",
+      "required": [
+        "note",
+        "unit",
+        "summary",
+        "days"
+      ],
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "unit": {
+          "const": "ml"
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "daysDocumented",
+            "averageMlDocumentedDays"
+          ],
+          "properties": {
+            "daysDocumented": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "averageMlDocumentedDays": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "documented",
+              "totalMl"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "documented": {
+                "type": "boolean"
+              },
+              "totalMl": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "inProgress": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "supplements": {
+      "description": "v1.10 (app 1.2.6) — prises confirmées, avec le nom et la quantité au moment de la confirmation. Une prise absente est non confirmée, pas « non prise ». Aucun score d’adhérence. Absente si aucune donnée ou si exclue.",
+      "type": "object",
+      "required": [
+        "note",
+        "days"
+      ],
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "confirmed"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "inProgress": {
+                "type": "boolean"
+              },
+              "confirmed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "supplementId",
+                    "name",
+                    "quantity",
+                    "unit"
+                  ],
+                  "properties": {
+                    "supplementId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "weeklyWeight": {
+      "description": "v1.11 (app 1.2.7) — pesées hebdomadaires facultatives, 12 semaines au plus. Indicateur contextuel : aucun objectif, aucune évaluation. Une semaine sans pesée est absente, jamais 0. Section absente si aucune pesée ou si l’option n’est pas cochée (défaut).",
+      "type": "object",
+      "required": [
+        "note",
+        "unit",
+        "period",
+        "entries"
+      ],
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "kg"
+          ]
+        },
+        "period": {
+          "type": "object",
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date"
+            },
+            "end": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "weightKg",
+              "weightLb"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "weightKg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "weightLb": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Même poids, en livres."
               }
             }
           }

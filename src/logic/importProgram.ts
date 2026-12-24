@@ -233,10 +233,10 @@ export function unwrapProgram(data: any): any {
 }
 
 export function parseJSONText(text: string): { data?: any; error?: string } {
-  const t = text.trim()
-    .replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '') // blocs de code ChatGPT
-    .replace(/[“”]/g, '"'); // guillemets typographiques
-  if (!t) return { error: 'Aucun contenu à importer.' };
+  const raw = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, ''); // blocs de code ChatGPT
+  if (!raw) return { error: 'Aucun contenu à importer.' };
+  try { return { data: JSON.parse(raw) }; } catch { /* second essai ci-dessous */ }
+  const t = raw.replace(/[“”]/g, '"'); // guillemets typographiques : seulement si le texte n'est pas déjà valide (ils peuvent figurer dans une phrase)
   try { return { data: JSON.parse(t) }; } catch (e: any) {
     const m = String(e?.message || '').match(/position (\d+)/);
     let hint = '';

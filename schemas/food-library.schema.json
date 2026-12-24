@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hybrid2027.local/schemas/food-library.schema.json",
+  "title": "HYBRID 2027 — Bibliothèque alimentaire personnelle (hybrid2027.foodLibrary 1.0)",
+  "description": "Entrées à importer dans la bibliothèque personnelle : aliments génériques, produits commerciaux, recettes personnelles, repas habituels. Une ou plusieurs entrées par fichier. Les valeurs portent sur la quantité de référence (reference) ; null = inconnu, jamais 0. L'application valide tout le fichier, présente un aperçu (nouvelle entrée, mise à jour, identique, doublon probable, modifiée sur l'appareil), puis importe les entrées choisies en une seule opération. Les id sont stables : un même id avec une version plus élevée est une mise à jour. Aucune conversion d'unités n'est faite : une portion, un ingrédient référencé ou un composant s'exprime dans l'unité de référence de l'entrée visée.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "entries"],
+  "properties": {
+    "format": { "const": "hybrid2027.foodLibrary" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+$" },
+    "libraryId": { "type": "string", "description": "Identifiant du lot (traçabilité)." },
+    "source": { "type": "string", "description": "Provenance du lot (ex. « Coach ChatGPT »)." },
+    "createdAt": { "type": "string" },
+    "entries": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "num": { "type": ["number", "null"], "minimum": 0 },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unités reconnues : g, kg, ml, l, oz, lb, unité, portion, repas, tasse, c. à soupe, c. à thé, tranche, barre, sachet, boîte, bouteille, canette, pot, œuf, poignée, pincée (quelques alias anglais et pluriels sont acceptés)."
+    },
+    "values": {
+      "type": "object",
+      "required": ["kcal", "proteinG", "carbsG", "fatG"],
+      "properties": {
+        "kcal": { "$ref": "#/$defs/num" },
+        "proteinG": { "$ref": "#/$defs/num" },
+        "carbsG": { "$ref": "#/$defs/num" },
+        "fatG": { "$ref": "#/$defs/num" },
+        "fiberG": { "$ref": "#/$defs/num" },
+        "source": { "enum": ["product_label", "ai_estimate", "recipe_calculated", "manual", "external", "unknown"], "description": "Provenance : étiquette, estimation IA, calcul de recette, saisie manuelle." },
+        "precision": { "enum": ["exact", "approximate", "rough"], "description": "Précision ou incertitude des valeurs." }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "type", "name"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:@-]{1,120}$", "description": "Identifiant stable, réutilisé pour les mises à jour." },
+        "version": { "type": "integer", "minimum": 1, "description": "Version de l'entrée chez le coach (1 par défaut)." },
+        "type": { "enum": ["food", "product", "recipe", "meal"], "description": "food = aliment générique ; product = produit commercial ; recipe = recette personnelle ; meal = repas habituel (composé d'autres entrées)." },
+        "name": { "type": "string", "minLength": 1 },
+        "brand": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "reference": {
+          "type": "object",
+          "required": ["quantity", "unit"],
+          "description": "Quantité à laquelle se rapportent les valeurs (ex. 100 g, 1 barre). Facultative pour une recette (1 portion) et un repas habituel (1 repas).",
+          "properties": { "quantity": { "type": "number", "exclusiveMinimum": 0 }, "unit": { "$ref": "#/$defs/unit" }, "label": { "type": "string" } }
+        },
+        "portions": {
+          "type": "array",
+          "description": "Portions usuelles, dans l'unité de référence.",
+          "items": { "type": "object", "required": ["label", "quantity"], "properties": { "label": { "type": "string", "minLength": 1 }, "quantity": { "type": "number", "exclusiveMinimum": 0 } } }
+        },
+        "values": { "$ref": "#/$defs/values" },
+        "recipe": { "$ref": "#/$defs/recipe" },
+        "components": {
+          "type": "array",
+          "description": "Repas habituel : entrées de la bibliothèque (ou du même fichier) et quantités, dans leur unité de référence.",
+          "items": { "type": "object", "required": ["ref", "quantity"], "properties": { "ref": { "type": "string" }, "name": { "type": "string" }, "quantity": { "type": "number", "exclusiveMinimum": 0 }, "unit": { "$ref": "#/$defs/unit" } } }
+        },
+        "notes": { "type": "string" },
+        "favorite": { "type": "boolean" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "enum": ["food", "product"] } } }, "then": { "required": ["reference"] } },
+        { "if": { "properties": { "type": { "const": "recipe" } } }, "then": { "required": ["recipe"] } }
+      ]
+    },
+    "recipe": {
+      "type": "object",
+      "required": ["servings", "ingredients"],
+      "description": "Même modèle que les recettes d'un menu (hybrid2027.nutritionPlan), pour être réutilisée par les menus futurs sans duplication.",
+      "properties": {
+        "servings": { "type": "number", "exclusiveMinimum": 0, "description": "Portions préparées." },
+        "personalServings": { "type": "number", "exclusiveMinimum": 0, "description": "Portion personnelle habituelle." },
+        "totalQuantity": { "type": "object", "required": ["amount", "unit"], "properties": { "amount": { "type": "number", "exclusiveMinimum": 0 }, "unit": { "type": "string" } } },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "quantity": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+              "unit": { "$ref": "#/$defs/unit" },
+              "ref": { "type": "string", "description": "Entrée de la bibliothèque correspondante (même unité que sa référence)." },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "instructions": { "type": "array", "items": { "type": "string" } },
+        "prepMin": { "type": "number", "minimum": 0 },
+        "cookMin": { "type": "number", "minimum": 0 },
+        "storage": { "type": "string", "description": "Conservation." },
+        "freezer": { "type": "boolean", "description": "Se congèle." },
+        "freezerNote": { "type": "string" },
+        "leftovers": { "type": "boolean", "description": "Restants possibles." },
+        "variants": { "type": "array", "items": { "type": "string" } },
+        "total": { "$ref": "#/$defs/values", "description": "Valeurs de la recette complète. values (racine) = une portion." }
+      }
+    }
+  }
+}

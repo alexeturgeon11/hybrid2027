@@ -59,7 +59,9 @@ const tab = async (n) => { for (let i = 0; i < 5 && !(await pg.locator('.tabbar'
 const dump = () => pg.evaluate(() => new Promise((done, ko) => { const r = indexedDB.open('hybrid2027'); r.onerror = () => ko(r.error); r.onsuccess = () => { const d = r.result; const S = [...d.objectStoreNames]; const t = d.transaction(S); const o = {}; for (const s of S) t.objectStore(s).getAll().onsuccess = (e) => { o[s] = e.target.result; }; t.oncomplete = () => { d.close(); for (const k of o.kv) if (k.value) delete k.value.lastBackupAt; done(o); }; }; }));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const settings = async () => { await tab('Aujourd’hui'); await pg.getByRole('button', { name: 'Réglages et données' }).click(); await pg.locator('input[type=file]').first().waitFor({ state: 'attached' }); };
-const composition = async () => { const prog = await pg.locator('.tabbar').getByRole('button', { name: 'Progression' }).count(); await tab(prog ? 'Progression' : 'Nutrition'); await pg.getByRole('tab', { name: 'Composition', exact: true }).first().click(); };
+/** 1.1.7 : Progression › Composition. Depuis la V1.2.7 : Wellness › Corps & Soins › Poids › Données historiques. */
+const composition = async () => { const prog = await pg.locator('.tabbar').getByRole('button', { name: 'Progression' }).count(); if (prog) { await tab('Progression'); await pg.getByRole('tab', { name: 'Composition', exact: true }).first().click(); return; }
+  await tab('Wellness'); await pg.getByRole('tab', { name: 'Corps & Soins', exact: true }).click(); await pg.getByRole('tab', { name: 'Poids', exact: true }).click(); await pg.locator('[data-body-history-open]').click(); };
 const RESTORE = 'text=Restaurer (remplace';
 const confirmRestore = async () => { await pg.getByRole('button', { name: /Restaurer \(remplace/ }).click(); await pg.locator('.sheet').getByRole('button', { name: 'Restaurer', exact: true }).click(); };
 const exportBackup = async () => { const [d] = await Promise.all([pg.waitForEvent('download'), pg.getByRole('button', { name: /Sauvegarde complète/ }).click()]); return JSON.parse(readFileSync(await d.path(), 'utf8')); };

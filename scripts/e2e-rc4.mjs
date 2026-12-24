@@ -91,7 +91,7 @@ if (PROD && existsSync(PROD)) {
   await fieldInput(pg, 'Nom').fill('Course libre après migration'); await pg.getByRole('radio', { name: 'Course' }).click();
   await h.btn('Enregistrer').click(); await pg.waitForTimeout(400);
   const ex = (await h.idb('logs')).filter((l) => l.kind === 'extra');
-  ok('M1', 'Migration directe 1.1.0 → RC4 sans version intermédiaire, données intactes', same && m0.v === 1 && m1.v === 5 && flag >= 1 && /Séance ajoutée/.test(todayTxt) && ex.length === 1,
+  ok('M1', 'Migration directe 1.1.0 → RC4 sans version intermédiaire, données intactes', same && m0.v === 1 && m1.v >= 5 && flag >= 1 && /Séance ajoutée/.test(todayTxt) && ex.length === 1,
     `(IndexedDB v${m0.v} → v${m1.v} ; programmes, versions, réalisations, suivis et bilans identiques ; séance déplacée signalée « Datée hors de la semaine 4 » ; ajout d’un supplémentaire possible immédiatement)`);
   await ctx.close(); rmSync(prof, { recursive: true, force: true });
 } else {
@@ -249,7 +249,7 @@ ok('E8', 'Fermer et rouvrir l’application sans perte', countBefore === countAf
   `(${countAfter} supplémentaires après fermeture complète du navigateur ; copie commencée reprise depuis « Séance en cours » puis terminée)`);
 
 /* E9. Historique et bonne semaine */
-await h.tab('Progression'); await pg.getByRole('tab', { name: 'Séances' }).click(); await pg.waitForTimeout(250);
+await h.tab('Programme'); await pg.getByRole('tab', { name: 'Historique' }).click(); await pg.waitForTimeout(250);
 const histAll = await pg.locator('[data-history-log]').count();
 await pg.locator('[data-sessions-history] .seg button', { hasText: 'Supplémentaires' }).click(); await pg.waitForTimeout(150);
 const histExtra = await pg.locator('[data-history-log]').count(); const histChips = await pg.locator('[data-history-log] [data-extra-chip]').count();
@@ -258,12 +258,13 @@ const wk = async (n) => { const open = await pg.locator(`[data-week-extras="${n}
 const w2 = await wk(2), w3 = await wk(3), w4c = await pg.locator('.card.tight > button.row', { hasText: 'Semaine 4' }).locator('[data-week-progress]').innerText();
 const realizedLogs = (await h.idb('logs')).filter((l) => l.status !== 'skipped').length;
 ok('E9', 'Retrouvée dans l’historique et dans la bonne semaine', histAll === realizedLogs && histExtra === 4 && histChips === 4 && w2 === 1 && w3 === 3 && !/\+/.test(w4c),
-  `(Progression › Séances : ${histAll} séances dont 4 « Supplémentaire » ; Programme : semaine 2 → 1 (9 déc.), semaine 3 → 3 (17 et 18 déc.), semaine 4 → 0)`);
+  `(Programme › Historique : ${histAll} séances dont 4 « Supplémentaire » ; Programme : semaine 2 → 1 (9 déc.), semaine 3 → 3 (17 et 18 déc.), semaine 4 → 0)`);
 
 /* E10. Statistiques et progression */
-await h.tab('Progression'); await pg.getByRole('tab', { name: 'Séances' }).click(); await pg.waitForTimeout(250);
+await h.tab('Programme'); await pg.getByRole('tab', { name: 'Historique' }).click(); await pg.waitForTimeout(250);
 const types = await pg.locator('[data-type-stats] tr[data-type]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-type')));
 const bikeRow = await pg.locator('[data-type-stats] tr[data-type=bike]').innerText();
+await pg.getByRole('tab', { name: 'Performances' }).click(); await pg.waitForTimeout(250); // V1.2.1 : Programme › Performances
 await pg.getByRole('tab', { name: 'Force' }).click(); await pg.waitForTimeout(250);
 const forceTxt = await pg.locator('.screen').innerText();
 const R1 = await exportWeek('rc4-bilan-apres.json');
@@ -293,7 +294,7 @@ const valid0 = ajv.validate('weekly-report.schema.json', JSON.parse(readFileSync
 const add = R1.json.additionalSessions || [];
 const plannedIds = new Set((R1.json.results || []).map((r) => r.sessionId));
 writeFileSync(join(shots, 'rc4-bilan-apres.md'), R1.md);
-ok('E13', 'Export JSON valide contre le schéma (1.6, rétrocompatible 1.5)', valid && valid0 && R1.json.schemaVersion === '1.6' && add.length === 3 && add.every((a) => a.kind === 'extra' && !plannedIds.has(a.sessionId)) && /Entraînements supplémentaires/.test(R1.md) && /additionalSessions/.test(R1.json.coachInstruction),
+ok('E13', 'Export JSON valide contre le schéma (1.7 depuis la V1.2.1, rétrocompatible 1.5)', valid && valid0 && Number(R1.json.schemaVersion.split('.')[1]) >= 6 && add.length === 3 && add.every((a) => a.kind === 'extra' && !plannedIds.has(a.sessionId)) && /Entraînements supplémentaires/.test(R1.md) && /additionalSessions/.test(R1.json.coachInstruction),
   valid ? `(bilan 1.6 : ${add.length} additionalSessions, summary.additional + summary.totals ; l’exemple 1.5 reste valide avec le schéma 1.6 ; Markdown avec section dédiée)` : JSON.stringify(vErr).slice(0, 400));
 
 /* E14. Sauvegarde / restauration */
@@ -346,7 +347,7 @@ for (const [w, hh, st, sb] of [[375, 667, 20, 0], [430, 932, 59, 34]]) {
     const radios = await pg.getByRole('radio').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height).filter((x) => x < 34).length);
     if (radios) small.push(`${radios} types d’activité < 34 px`);
     await pg.screenshot({ path: join(shots, 'rc4-saisie-rapide-375x667.png'), fullPage: true });
-    await h.back(); await h.tab('Progression'); await pg.getByRole('tab', { name: 'Séances' }).click(); await pg.waitForTimeout(200);
+    await h.back(); await h.tab('Programme'); await pg.getByRole('tab', { name: 'Historique' }).click(); await pg.waitForTimeout(200);
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) small.push('historique : débordement');
     await pg.screenshot({ path: join(shots, 'rc4-historique-375x667.png') });
   }

@@ -28,7 +28,7 @@ import type { ReadinessSnapshot } from '../types';
 export type InsightsTab = 'overview' | 'readiness' | 'trends' | 'recovery' | 'symptoms' | 'rehab' | 'cross';
 const TABS: { v: InsightsTab; l: string }[] = [
   { v: 'overview', l: 'Aperçu' }, { v: 'readiness', l: 'Readiness' }, { v: 'trends', l: 'Indicateurs' }, { v: 'recovery', l: 'Récupération' },
-  { v: 'symptoms', l: 'Symptômes' }, { v: 'rehab', l: 'Réhab' },
+  { v: 'symptoms', l: 'Symptômes' }, { v: 'rehab', l: 'Réhab' }, { v: 'cross', l: 'Sport & Wellness' },
 ];
 type Period = '7' | '28' | '90' | 'custom';
 let st = { tab: 'overview' as InsightsTab, period: '28' as Period, from: addDays(todayISO(), -27), to: todayISO(), rDate: todayISO(), pair: 'load_hrv' as PairId };
@@ -37,13 +37,8 @@ const emit = () => { rev++; ls.forEach((l) => l()); };
 function useInsights() { useSyncExternalStore((cb) => { ls.add(cb); return () => { ls.delete(cb); }; }, () => rev); return st; }
 const set = (p: Partial<typeof st>) => { st = { ...st, ...p }; emit(); };
 export function openInsights(tab: InsightsTab = 'overview', date?: string) {
-  // Les analyses croisées sont dans Progression (même moteur de calcul : logic/insights.ts).
-  if (tab === 'cross') { openCross(); return; }
   set({ tab, rDate: date || todayISO() }); openWellness('insights');
 }
-let crossOpener: () => void = () => {};
-export const registerCrossOpener = (fn: () => void) => { crossOpener = fn; };
-const openCross = () => crossOpener();
 
 function range(): { from: string; to: string } {
   const today = todayISO();
@@ -141,6 +136,7 @@ export function InsightsView() {
         {s.tab === 'recovery' && <RecoveryTab />}
         {s.tab === 'symptoms' && <SymptomsTab />}
         {s.tab === 'rehab' && <RehabTab />}
+        {s.tab === 'cross' && <CrossTab />}
       </div>
     </div>
   );
@@ -527,7 +523,7 @@ function RehabTab() {
 
 /* ------------------------------ Analyses croisées ------------------------------ */
 
-/** Analyses croisées : affichées dans Progression › Sport & Wellness (moteur unique logic/insights.ts). */
+/** Analyses croisées : Wellness › Tendances › Sport & Wellness depuis la V1.2.1 (NAV-05 ; moteur unique logic/insights.ts). */
 export function CrossTab() {
   useData();
   const s = useInsights();

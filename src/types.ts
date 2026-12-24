@@ -377,6 +377,7 @@ export interface BodyCompEntry {
   bodyWaterPct?: number;
   skeletalMusclePct?: number;
   source: 'manual' | 'csv';
+  weekly?: boolean; // v1.2.7 : pesée hebdomadaire (poids seul) ; absent = donnée historique
   isDemo?: boolean;
 }
 
@@ -416,6 +417,8 @@ export interface WeeklyReviewRecord {
   answers: Record<string, string>;
   constraintsNextWeek?: string;
   modificationsNote?: string;
+  /** Bilan 1.9 sans programme : lundi de la semaine civile (id `calendar:<lundi>`, programId '', weekNumber 0). */
+  weekStart?: ISODate;
   exportedAt?: ISODateTime;
   isDemo?: boolean;
 }
@@ -447,6 +450,8 @@ export interface Settings {
   onboarded?: boolean;
   recoveryPrefs?: RecoveryPreferences; // v1.1.1
   ui?: { symptomsCollapsed?: boolean }; // v1.1.3
+  hydration?: { quickMl: number[] };    // v1.2.6 : trois quantités d'eau rapides
+  weighIn?: { ignoredOn?: ISODate };    // v1.2.7 : dimanche dont le rappel de pesée est ignoré
 }
 
 /* ----------------------------- Body Map (v1.1.2) ----------------------------- */
@@ -631,4 +636,438 @@ export interface ReadinessSnapshot {
   components: { id: string; weight: number; subScore: number | null; inputs: { key: string; value: number; date: ISODate; nature: 'observed' | 'computed' | 'estimated' }[] }[];
   computedAt: ISODateTime;
   firstComputedAt?: ISODateTime;
+}
+
+/* ----------------------------- Nutrition (v1.2.0) ----------------------------- */
+/*
+ * Planification d'abord : un menu hebdomadaire (hybrid2027.nutritionPlan) est importé tel quel
+ * (contenu original immuable) et projeté en « repas prévus » modifiables (copies de travail).
+ * Un repas prévu n'est JAMAIS une consommation : le journal réel arrive en V1.2.1.
+ * Convention des valeurs : null (ou absent) = inconnu ; 0 = réellement nul. Jamais de micronutriments.
+ */
+
+/** Provenance d'une valeur nutritionnelle. */
+export type NutritionSource = 'ai_estimate' | 'product_label' | 'manual' | 'recipe_calculated' | 'external' | 'unknown';
+export const NUTRITION_SOURCE_LABELS: Record<NutritionSource, string> = {
+  ai_estimate: 'Estimation du coach IA', product_label: 'Valeur déclarée du produit', manual: 'Saisie manuelle',
+  recipe_calculated: 'Calculée à partir de la recette', external: 'Source externe', unknown: 'Provenance inconnue',
+};
+
+/** Valeurs nutritionnelles (une portion, une quantité, une recette entière ou un repas). */
+export interface NutritionValues {
+  kcal: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  fiberG?: number | null;      // facultatif
+  source: NutritionSource;
+}
+
+/** Catégories de repas (flexibles : aucun nombre fixe, plusieurs repas par catégorie possibles). */
+export type MealCategory = 'breakfast' | 'snack_am' | 'lunch' | 'snack_pm' | 'dinner' | 'snack_evening' | 'pre_workout' | 'during_workout' | 'post_workout' | 'other';
+export const MEAL_CATEGORIES: MealCategory[] = ['breakfast', 'snack_am', 'lunch', 'snack_pm', 'dinner', 'snack_evening', 'pre_workout', 'during_workout', 'post_workout', 'other'];
+export const MEAL_CATEGORY_LABELS: Record<MealCategory, string> = {
+  breakfast: 'Déjeuner', snack_am: 'Collation AM', lunch: 'Dîner', snack_pm: 'Collation PM', dinner: 'Souper',
+  snack_evening: 'Collation soirée', pre_workout: 'Avant entraînement', during_workout: 'Pendant entraînement', post_workout: 'Après entraînement', other: 'Autre',
+};
+
+/** Profil de journée (associé aux objectifs importés ; jamais déduit automatiquement). */
+export type DayProfile = 'rest' | 'endurance' | 'strength' | 'crossfit' | 'hyrox' | 'competition' | 'custom';
+export const DAY_PROFILES: DayProfile[] = ['rest', 'endurance', 'strength', 'crossfit', 'hyrox', 'competition', 'custom'];
+export const DAY_PROFILE_LABELS: Record<DayProfile, string> = { rest: 'Repos', endurance: 'Endurance', strength: 'Force', crossfit: 'CrossFit', hyrox: 'HYROX', competition: 'Compétition', custom: 'Personnalisé' };
+
+/** Objectif nutritionnel importé (aucune valeur calculée par l'application). */
+export interface NutritionTarget {
+  kcal: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  fiberG?: number | null;
+  note?: string;
+}
+export interface NutritionTargets {
+  source: 'coach' | 'manual';
+  daily?: NutritionTarget;
+  weekly?: NutritionTarget;
+  byProfile?: Partial<Record<DayProfile, NutritionTarget>>;
+}
+
+export interface Ingredient { id?: string; name: string; quantity?: number | null; unit?: string; note?: string }
+
+/** Recette du menu. perServing = valeurs d'UNE portion préparée ; total = recette entière (si fourni). */
+export interface Recipe {
+  id: string;
+  name: string;
+  description?: string;
+  servings: number;                     // portions préparées
+  totalQuantity?: { amount: number; unit: string };
+  prepMin?: number;
+  cookMin?: number;
+  ingredients: Ingredient[];
+  instructions: string[];
+  perServing: NutritionValues;
+  total?: NutritionValues;
+  storage?: string;                     // conservation / restants
+  tags?: string[];
+}
+
+/** Aliment ou produit hors recette, avec sa quantité et ses valeurs pour cette quantité. */
+export interface FoodItemPortion { name: string; quantity?: number | null; unit?: string; values: NutritionValues; libraryRef?: { entryId: string; version: number } }
+
+/** Membre du foyer (portions familiales). « isUser » = l'utilisatrice. */
+export interface HouseholdMember { id: string; label: string; isUser?: boolean }
+
+/** Portions familiales d'un repas : servies, par membre, mises de côté pour des restants. */
+export interface MealHousehold {
+  servingsServed?: number;                       // portions servies au repas (toutes personnes)
+  portions?: { memberId: string; servings: number }[]; // portions des autres membres (jamais supposées identiques)
+  leftoverServings?: number;                     // portions réservées pour des restants
+  leftoverFor?: string[];                        // identifiants des repas qui consommeront ces restants
+}
+
+/** Repas prévu tel qu'importé (contenu original). */
+export interface PlanMeal {
+  id: string;
+  category: MealCategory;
+  time?: string;                 // HH:MM, facultatif
+  name: string;
+  description?: string;
+  recipeId?: string;
+  personalServings?: number;     // portion personnelle prévue (fractions acceptées)
+  items?: FoodItemPortion[];
+  values?: NutritionValues;      // valeurs du repas complet pour la portion personnelle (prioritaires)
+  household?: MealHousehold;
+  leftoverFrom?: string;         // repas d'origine des restants
+  notes?: string;
+}
+export interface PlanDay {
+  date: ISODate;
+  profile?: DayProfile;
+  profileLabel?: string;
+  training?: string;             // contexte sportif facultatif (texte)
+  notes?: string;
+  meals: PlanMeal[];
+}
+/** Contenu normalisé d'un plan importé (immuable une fois enregistré). */
+export interface NutritionPlanContent {
+  id: string;                    // identifiant stable fourni par le coach
+  name: string;
+  version?: number | string;
+  createdAt?: ISODateTime;
+  startDate: ISODate;
+  endDate: ISODate;
+  goals: string[];
+  notes?: string;
+  sportContext?: { programId?: string; summary?: string };
+  household?: { members: HouseholdMember[] };
+  targets?: NutritionTargets;
+  recipes: Recipe[];
+  days: PlanDay[];
+}
+
+/** Store nutritionPlans : un import = un enregistrement (historique conservé, jamais écrasé). */
+export interface NutritionPlanRecord {
+  id: string;                    // interne : `${planId}#${importSeq}`
+  planId: string;
+  importSeq: number;             // 1, 2, 3… pour un même planId
+  name: string;
+  startDate: ISODate;
+  endDate: ISODate;
+  schemaVersion: string;
+  hash: string;                  // empreinte du contenu (détection d'un réimport identique)
+  importedAt: ISODateTime;
+  fileName?: string;
+  content: NutritionPlanContent;
+  /** Jours cédés à un autre menu (stratégie de chevauchement choisie à l'import). Réversible : supprimer le menu prioritaire rend ces jours. */
+  yields?: { to: string; dates: ISODate[]; at: ISODateTime }[];
+  /** Plan entièrement remplacé par une version plus récente (conservé dans l'historique). */
+  supersededBy?: string;
+  history?: { at: ISODateTime; change: string }[];
+  /** V1.2.4 : liste d'épicerie du menu, conservée telle quelle jusqu'à une actualisation manuelle (pas d'inventaire permanent). */
+  grocery?: GroceryList;
+  isDemo?: boolean;
+  updatedAt: ISODateTime;
+}
+
+/* ----------------------------- Organisation familiale (v1.2.4) ----------------------------- */
+
+export type GroceryCategory = 'produce' | 'protein' | 'dairy' | 'bakery' | 'pantry' | 'spices' | 'frozen' | 'other';
+export const GROCERY_CATEGORIES: GroceryCategory[] = ['produce', 'protein', 'dairy', 'bakery', 'pantry', 'spices', 'frozen', 'other'];
+export const GROCERY_CATEGORY_LABELS: Record<GroceryCategory, string> = {
+  produce: 'Fruits et légumes', protein: 'Viandes, poissons et œufs', dairy: 'Produits laitiers', bakery: 'Boulangerie',
+  pantry: 'Épicerie sèche et conserves', spices: 'Épices et condiments', frozen: 'Surgelés', other: 'Autres',
+};
+/** Ligne de la liste d'épicerie : un ingrédient consolidé (même nom, unités compatibles). quantity null = quantité non précisée (jamais 0). */
+export interface GroceryLine {
+  key: string;                   // nom normalisé + famille d'unités
+  name: string;
+  quantity: number | null;       // dans l'unité de base de la famille (g, ml, unité) ou l'unité d'origine
+  unit?: string;
+  family: 'mass' | 'volume' | 'count' | 'other' | 'none';
+  display: string;               // quantité arrondie pour les courses (« 1,05 kg », « 3 unités »)
+  unknownQty?: number;           // nombre de recettes où la quantité n'est pas précisée
+  mixedUnits?: boolean;          // même ingrédient dans des unités incompatibles : lignes séparées
+  category: GroceryCategory;
+  sources: string[];             // recettes ou repas d'origine
+  checked?: boolean;             // déjà disponible ou acheté
+  changed?: 'new' | 'quantity';  // depuis la dernière actualisation
+}
+export interface GroceryList {
+  generatedAt: ISODateTime;
+  refreshedAt?: ISODateTime;
+  hash: string;                  // empreinte des besoins au moment de la génération (détection d'une liste désuète)
+  lines: GroceryLine[];
+  incomplete: { mealId: string; name: string; date: ISODate }[]; // repas sans ingrédients connus
+  leftoverMeals: number;         // repas couverts par des restants (ingrédients non comptés deux fois)
+  removedOnRefresh?: string[];
+}
+
+/** États prévus d'un repas (seul « planned » est utilisé en V1.2.0 ; les autres arrivent avec le journal V1.2.1). */
+export type MealLogStatus = 'planned' | 'eaten_as_planned' | 'eaten_modified' | 'replaced' | 'not_eaten' | 'not_logged' | 'pending_analysis';
+
+/** Store nutritionMeals : copie de travail d'un repas prévu (déplaçable, portion modifiable…). */
+export interface PlannedMealRecord {
+  id: string;                    // `${planRecordId}:${sourceMealId}` ou identifiant généré (repas ajouté)
+  planRecordId: string;
+  sourceMealId?: string;         // identifiant du repas dans le plan importé
+  origin: 'import' | 'added';
+  plannedDate: ISODate;          // date d'origine (import) ou d'ajout
+  date: ISODate;                 // date actuelle (après déplacement)
+  category: MealCategory;
+  time?: string;
+  order: number;
+  name: string;
+  description?: string;
+  recipeId?: string;
+  personalServings?: number;     // portion personnelle prévue actuelle
+  originalServings?: number;     // portion personnelle à l'import
+  /** Copie figée des valeurs par portion de la recette au moment de l'import (une recette modifiée ensuite ne change pas ce repas). */
+  recipePerServing?: NutritionValues;
+  items?: FoodItemPortion[];
+  mealValues?: NutritionValues;  // valeurs du repas complet pour originalServings
+  household?: MealHousehold;
+  leftoverFrom?: string;
+  notes?: string;
+  removed?: boolean;             // retiré du menu (conservé pour l'historique, rétablissable)
+  /** V1.2.4 : portions préparées pour la famille (rendement choisi). Absent = portions servies + réservées. Ne change jamais la portion personnelle ni ses valeurs. */
+  preparedServings?: number;
+  /** V1.2.4 : recette de la bibliothèque personnelle utilisée par ce repas (ajout ou remplacement). */
+  libraryRecipe?: { entryId: string; version: number };
+  status: MealLogStatus;         // toujours « planned » : la consommation réelle vit dans nutritionLogs (V1.2.1)
+  revision: number;              // incrémenté à chaque modification (futures analyses IA : détection de version)
+  changes: { at: ISODateTime; kind: 'move' | 'swap' | 'portion' | 'add' | 'remove' | 'restore' | 'postpone' | 'replace' | 'yield' | 'household' | 'leftover'; detail: string }[];
+  isDemo?: boolean;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/* ----------------------------- Analyse alimentaire assistée (v1.2.2) ----------------------------- */
+
+/**
+ * États d'une analyse. Absence d'analyse et pendingAnalysis = à analyser (compatibilité 1.2.1).
+ * Un repas en attente reste une consommation réelle : ses valeurs inconnues restent null, jamais 0.
+ */
+export type AnalysisStatus = 'to_analyze' | 'awaiting' | 'analyzed' | 'needs_info';
+export const ANALYSIS_LABELS: Record<AnalysisStatus, string> = { to_analyze: 'À analyser', awaiting: 'En attente de résultat', analyzed: 'Analysé', needs_info: 'À préciser' };
+export type Uncertainty = 'low' | 'medium' | 'high';
+export const UNCERTAINTY_LABELS: Record<Uncertainty, string> = { low: 'faible', medium: 'moyenne', high: 'élevée' };
+
+/** Résultat d'analyse appliqué à un repas (copie de hybrid2027.foodAnalysisResult, après validation par l'utilisatrice). */
+export interface AppliedAnalysis {
+  resultId: string;
+  requestId?: string;
+  status: 'analyzed' | 'needs_info';
+  name?: string;                 // nom proposé par le coach (indicatif)
+  values: NutritionValues;       // source « ai_estimate »
+  items?: FoodItemPortion[];
+  assumptions: string[];
+  uncertainty?: Uncertainty;
+  questions: string[];
+  basis?: string[];              // description, quantities, photo, label…
+  analyst?: { name?: string; model?: string };
+  analyzedRevision: number;      // révision du repas analysée
+  createdAt?: ISODateTime;       // date du résultat (coach)
+  appliedAt: ISODateTime;
+}
+export interface MealAnalysis {
+  status: AnalysisStatus;
+  requestId?: string;
+  requestedAt?: ISODateTime;
+  requestedRevision?: number;    // révision du repas au moment de la demande
+  clarification?: string;        // réponses de l'utilisatrice aux questions (envoyées avec la demande suivante)
+  result?: AppliedAnalysis;
+  appliedResults?: string[];     // resultId déjà appliqués (anti-doublon)
+}
+
+/** Store foodPhotos (v8, app 1.2.2) : photo réduite, conservée localement, associée à un repas du journal. */
+export interface FoodPhotoRecord {
+  id: string;
+  logId: string;
+  kind: 'meal' | 'label';
+  ref: string;                   // nom de fichier transmis séparément du JSON (ex. hyb-ph-xxxx.jpg)
+  dataUrl: string;               // JPEG réduit (côté le plus long ≤ 1280 px)
+  width: number;
+  height: number;
+  bytes: number;
+  isDemo?: boolean;
+  createdAt: ISODateTime;
+}
+
+/* ----------------------------- Journal alimentaire (v1.2.1) ----------------------------- */
+
+/** Ce qui s'est réellement passé pour un repas. « eaten » = repas spontané (hors menu). Absence d'enregistrement = non renseigné. */
+export type ConsumptionStatus = 'eaten_as_planned' | 'eaten_modified' | 'replaced' | 'not_eaten' | 'eaten';
+export const CONSUMPTION_LABELS: Record<ConsumptionStatus, string> = {
+  eaten_as_planned: 'Mangé comme prévu', eaten_modified: 'Mangé, modifié', replaced: 'Remplacé', not_eaten: 'Pas mangé', eaten: 'Hors menu',
+};
+
+/** Instantané du repas prévu au moment de la confirmation : une modification ultérieure du menu ou de la recette ne change jamais la consommation. */
+export interface PlannedSnapshot {
+  name: string;
+  recipeId?: string;
+  recipePerServing?: NutritionValues;
+  mealValues?: NutritionValues;
+  items?: FoodItemPortion[];
+  plannedServings: number;       // portion personnelle prévue au moment de la confirmation
+  originalServings?: number;     // base de mealValues
+  revision: number;              // révision du repas prévu confirmée
+}
+
+/**
+ * Store nutritionLogs (v7, app 1.2.1) : consommation réelle, séparée du menu importé (nutritionPlans) et de la planification (nutritionMeals).
+ * Identifiant stable `eat:<id du repas prévu>` pour un repas du menu (une seule consommation par repas prévu, jamais de doublon),
+ * identifiant généré pour un repas spontané.
+ */
+export interface MealConsumptionRecord {
+  id: string;
+  date: ISODate;
+  origin: 'planned' | 'spontaneous';
+  plannedMealId?: string;
+  planRecordId?: string;
+  sourceMealId?: string;
+  category: MealCategory;
+  time?: string;
+  name: string;                  // nom affiché (repas prévu, remplacement ou repas spontané)
+  description?: string;          // description libre (repas remplacé ou spontané, valeurs inconnues)
+  status: ConsumptionStatus;
+  servings?: number;             // portion consommée du repas prévu (eaten_as_planned / eaten_modified)
+  planned?: PlannedSnapshot;
+  ownValues?: NutritionValues;   // valeurs du repas remplacé ou spontané, si connues (null = inconnu)
+  extras?: FoodItemPortion[];    // aliments ou compléments ajoutés
+  library?: LibrarySnapshot;     // v1.2.3 : entrée de la bibliothèque utilisée (instantané figé)
+  reusedFrom?: string;           // v1.2.3 : repas récent repris
+  pendingAnalysis?: boolean;     // vrai tant que l'analyse n'est pas faite (statuts to_analyze, awaiting, needs_info)
+  quantities?: string;           // V1.2.2 : quantités approximatives, en texte libre (« 1 bol », « environ 150 g »)
+  photoIds?: string[];           // V1.2.2 : photos locales (store foodPhotos), jamais dans les JSON d'échange
+  analysis?: MealAnalysis;       // V1.2.2 : suivi de l'analyse par le coach IA (échange manuel)
+  revision: number;
+  changes: { at: ISODateTime; detail: string }[];
+  isDemo?: boolean;
+  confirmedAt: ISODateTime;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/* ----------------------------- Bibliothèque alimentaire personnelle (v1.2.3) ----------------------------- */
+
+export type LibraryEntryType = 'food' | 'product' | 'recipe' | 'meal';
+/** Précision des valeurs : exact = étiquette ou mesure ; approximate = estimation raisonnable ; rough = estimation grossière. */
+export type ValuePrecision = 'exact' | 'approximate' | 'rough';
+
+/** Recette personnelle : même modèle que les recettes de menu (Recipe), avec la portion habituelle, la congélation, les restants et les variantes. */
+export interface LibraryRecipe {
+  servings: number;                                  // portions préparées
+  personalServings?: number;                         // portion personnelle habituelle
+  totalQuantity?: { amount: number; unit: string };
+  ingredients: { name: string; quantity?: number | null; unit?: string; ref?: string; note?: string }[]; // ref = autre entrée de la bibliothèque
+  instructions: string[];
+  prepMin?: number;
+  cookMin?: number;
+  storage?: string;                                  // conservation
+  freezer?: boolean;                                 // se congèle
+  freezerNote?: string;
+  leftovers?: boolean;                               // restants possibles
+  variants?: string[];
+  total?: NutritionValues;                           // recette complète
+}
+
+/** Store foodLibrary (v9, app 1.2.3). Valeurs pour la quantité de référence ; une recette a pour référence 1 portion. */
+export interface FoodLibraryEntry {
+  id: string;                                        // stable (fourni par le coach à l'import, généré sinon)
+  type: LibraryEntryType;
+  version: number;                                   // +1 à chaque modification
+  importedVersion?: number;                          // version du coach au dernier import
+  name: string;
+  brand?: string;
+  category?: string;
+  tags?: string[];
+  reference: { quantity: number; unit: string; label?: string };
+  portions: { label: string; quantity: number }[];  // portions usuelles, dans l'unité de référence
+  values: NutritionValues;                           // source = provenance (étiquette, estimation IA, calcul de recette, saisie manuelle)
+  precision?: ValuePrecision;
+  recipe?: LibraryRecipe;
+  components?: { ref?: string; name: string; quantity: number; unit: string }[]; // repas habituel
+  notes?: string;
+  favorite?: boolean;
+  archived?: boolean;
+  origin: 'manual' | 'import' | 'analysis' | 'menu';
+  sourceRef?: string;                                // `log:<id>` ou `menu:<planId>:<recipeId>`
+  importedFrom?: { libraryId?: string; source?: string; at: ISODateTime };
+  localEdit?: boolean;                               // modifiée sur l'appareil depuis le dernier import
+  hash: string;
+  useCount?: number;
+  lastUsedAt?: ISODateTime;
+  history: { at: ISODateTime; version: number; detail: string }[];
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/** Instantané d'une entrée utilisée dans le journal : modifier ou archiver l'entrée ne change jamais la consommation. */
+export interface LibrarySnapshot {
+  entryId: string;
+  version: number;
+  type: LibraryEntryType;
+  name: string;
+  brand?: string;
+  quantity: number;
+  unit: string;
+  label: string;
+  reference: { quantity: number; unit: string; label?: string };
+  values: NutritionValues;                           // pour la quantité de référence, au moment de l'utilisation
+}
+
+/* ----------------------------- Hydratation et suppléments (v1.2.6) ----------------------------- */
+
+/** Un ajout d'eau. Le total d'une journée est la somme de ses ajouts ; aucune saisie = non renseigné (≠ 0). */
+export interface HydrationLog {
+  id: string;
+  date: ISODate;                 // date locale au moment de la saisie, jamais recalculée
+  ml: number;                    // entier, 0 à 5000 (0 = zéro réellement noté)
+  seq: number;                   // rang dans la journée (dernier ajout = le plus grand)
+  at?: string;                   // HH:MM, seulement pour un ajout fait le jour même
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/** Un supplément de la routine quotidienne (configuré par l'utilisatrice). */
+export interface SupplementDef {
+  id: string;
+  name: string;
+  quantity?: number;
+  unit?: string;                 // libre ou prédéfinie
+  order: number;
+  archived?: boolean;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/** Prise confirmée : copie du supplément au moment de la confirmation (id = supp:<date>:<supplément>). */
+export interface SupplementLog {
+  id: string;
+  date: ISODate;
+  supplementId: string;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  confirmedAt: ISODateTime;
 }

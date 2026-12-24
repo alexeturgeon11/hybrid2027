@@ -32,6 +32,8 @@ export interface PainItem { date: string; source: string; location?: string; int
 
 export interface WeekMetrics {
   weekNumber: number; start: string; end: string; phaseName?: string; isDeload?: boolean;
+  /** Bilan 1.9 : 'program' = semaine d'un programme actif ; 'calendar' = semaine civile (lundi → dimanche) sans programme. */
+  basis: 'program' | 'calendar';
   planned: number; completed: number; modified: number; skipped: number; inProgress: number; missed: number; upcoming: number;
   sessions: SessionRow[];
   tonnageKg: Num; setsDone: number; runKm: Num; ergKm: Num; totalDurationMin: Num;
@@ -112,13 +114,17 @@ export function bestE1RMByExercise(logs: SessionLog[]): Map<string, { name: stri
   return m;
 }
 
-export function weekMetrics(c: ProgramContent, programId: string, n: number): WeekMetrics {
-  const weeks = allWeeks(c);
+/**
+ * Indicateurs d'une semaine. Avec un programme : semaine n du programme. Sans programme (c = null, bilan 1.9) :
+ * semaine civile commençant à `calendarStart` (un lundi) ; aucune séance prescrite, aucune adhérence (jamais de programme fictif).
+ */
+export function weekMetrics(c: ProgramContent | null, programId: string | null, n: number, calendarStart?: string): WeekMetrics {
+  const weeks = c ? allWeeks(c) : [];
   const w = weeks.find((x) => x.number === n);
-  const start = weekStart(c, n);
+  const start = c ? weekStart(c, n) : (calendarStart as string);
   const end = addDays(start, 6);
   const today = todayISO();
-  const logsAll = getState().logs.filter((l) => l.programId === programId);
+  const logsAll = c ? getState().logs.filter((l) => l.programId === programId) : [];
   // dernier log par séance de la semaine (séances planifiées) + logs de la semaine
   const plannedIds = new Set((w?.sessions || []).map((s) => s.id));
   const latest = new Map<string, SessionLog>();
@@ -211,7 +217,7 @@ export function weekMetrics(c: ProgramContent, programId: string, n: number): We
   };
 
   return {
-    weekNumber: n, start, end, phaseName: w?.phaseName, isDeload: w?.isDeload,
+    weekNumber: n, start, end, phaseName: w?.phaseName, isDeload: w?.isDeload, basis: c ? 'program' : 'calendar',
     planned: rows.length,
     completed: rows.filter((r) => r.status === 'completed').length,
     modified: rows.filter((r) => r.status === 'modified').length,
@@ -259,4 +265,12 @@ export function previousWeeks(c: ProgramContent, programId: string, n: number, c
     if (allWeeks(c).some((w) => w.number === k)) out.push(weekMetrics(c, programId, k));
   }
   return out;
+}
+
+/** Bilan 1.9 : semaine civile sans programme (lundi → dimanche). */
+export function calendarWeekMetrics(monday: string): WeekMetrics { return weekMetrics(null, null, 0, monday); }
+
+/** Bilan 1.9 : semaines civiles précédentes (jusqu'à `count`). */
+export function previousCalendarWeeks(monday: string, count = 3): WeekMetrics[] {
+  return Array.from({ length: count }, (_, i) => calendarWeekMetrics(addDays(monday, -7 * (i + 1))));
 }

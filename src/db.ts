@@ -9,13 +9,13 @@
  */
 import type {
   BodyCompEntry, ProgramRecord, ProgramVersion, RecoveryEntry, ReferenceEntry,
-  SessionLog, Settings, WeeklyReviewRecord, RecoveryActivityDef, RecoveryActivityLog, SymptomEpisode, SymptomObservation, CareVisit, RehabPrescription, RehabVersion, RehabCompletion, TrainingRestriction, ReadinessSnapshot,
+  SessionLog, Settings, WeeklyReviewRecord, RecoveryActivityDef, RecoveryActivityLog, SymptomEpisode, SymptomObservation, CareVisit, RehabPrescription, RehabVersion, RehabCompletion, TrainingRestriction, ReadinessSnapshot, NutritionPlanRecord, PlannedMealRecord, MealConsumptionRecord, FoodPhotoRecord, FoodLibraryEntry, HydrationLog, SupplementDef, SupplementLog,
 } from './types';
 import { DEFAULT_RULES } from './types';
 
 export const DB_NAME = 'hybrid2027';
 /** v2 (app 1.1.1) : ajout des stores recoveryDefs et recoveryLogs. La mise à niveau crée uniquement les stores manquants (non destructive). */
-export const DB_VERSION = 5; // v5 (app 1.1.4) : readiness ; v3 (app 1.1.2) : symptomEpisodes, symptomObservations ; v4 (app 1.1.3) : careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions
+export const DB_VERSION = 10; // v10 (app 1.2.6) : hydrationLogs, supplements, supplementLogs ; v9 (app 1.2.3) : foodLibrary ; v8 (app 1.2.2) : foodPhotos ; v7 (app 1.2.1) : nutritionLogs ; v6 (app 1.2.0) : nutritionPlans, nutritionMeals ; v5 (app 1.1.4) : readiness ; v3 (app 1.1.2) : symptomEpisodes, symptomObservations ; v4 (app 1.1.3) : careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions
 
 export const STORES = {
   programs: 'id',
@@ -35,6 +35,14 @@ export const STORES = {
   rehabCompletions: 'id',
   restrictions: 'id',
   readiness: 'date',
+  nutritionPlans: 'id', // v6 (app 1.2.0) : menus importés (contenu original immuable)
+  nutritionMeals: 'id', // v6 (app 1.2.0) : repas prévus (copies de travail modifiables)
+  nutritionLogs: 'id', // v7 (app 1.2.1) : consommation réelle (journal alimentaire)
+  foodPhotos: 'id', // v8 (app 1.2.2) : photos de repas et d'étiquettes (réduites, locales)
+  foodLibrary: 'id', // v9 (app 1.2.3) : bibliothèque alimentaire personnelle
+  hydrationLogs: 'id', // v10 (app 1.2.6) : ajouts d'eau
+  supplements: 'id', // v10 (app 1.2.6) : routine de suppléments
+  supplementLogs: 'id', // v10 (app 1.2.6) : prises confirmées (copie du nom et de la quantité)
   kv: 'key',
 } as const;
 
@@ -58,12 +66,20 @@ export interface DataState {
   rehabCompletions: RehabCompletion[];
   restrictions: TrainingRestriction[];
   readiness: ReadinessSnapshot[];
+  nutritionPlans: NutritionPlanRecord[];
+  nutritionMeals: PlannedMealRecord[];
+  nutritionLogs: MealConsumptionRecord[];
+  foodPhotos: FoodPhotoRecord[];
+  foodLibrary: FoodLibraryEntry[];
+  hydrationLogs: HydrationLog[];
+  supplements: SupplementDef[];
+  supplementLogs: SupplementLog[];
   settings: Settings;
 }
 
 type Row = Record<string, any>;
 
-/* Connexion IndexedDB (correctif BUG-NUT-001, 1.1.6-rc.1).
+/* Connexion IndexedDB (correctif BUG-NUT-001, 1.2.3-rc.2 ; même code publié en production 1.1.6).
  * Avant : une seule connexion ouverte au démarrage, jamais rouverte. Quand le navigateur la ferme
  * (iOS : app en arrière-plan, sélecteur de photos, visionneuse Claude ; autre onglet qui met la base à niveau),
  * chaque écriture échouait (« The database connection is closing ») et rien n'était enregistré.
@@ -78,7 +94,7 @@ export let storageMode: 'indexeddb' | 'memory' = 'memory';
 export let storageError: string | undefined;
 
 const state: DataState = {
-  programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [],
+  programs: [], versions: [], logs: [], recovery: [], bodycomp: [], references: [], reviews: [], recoveryDefs: [], recoveryLogs: [], symptomEpisodes: [], symptomObservations: [], careVisits: [], rehabPrescriptions: [], rehabVersions: [], rehabCompletions: [], restrictions: [], readiness: [], nutritionPlans: [], nutritionMeals: [], nutritionLogs: [], foodPhotos: [], foodLibrary: [], hydrationLogs: [], supplements: [], supplementLogs: [],
   settings: { rules: { ...DEFAULT_RULES } },
 };
 
@@ -185,26 +201,11 @@ export async function initDB(): Promise<void> {
     adopt(await openDB());
     persistent = true;
     storageMode = 'indexeddb';
-    const [programs, versions, logs, recovery, bodycomp, references, reviews, recoveryDefs, recoveryLogs, symptomEpisodes, symptomObservations, careVisits, rehabPrescriptions, rehabVersions, rehabCompletions, restrictions, readiness, kv] = await Promise.all(
-      (Object.keys(STORES) as StoreName[]).map(readAll),
-    );
-    state.programs = programs as ProgramRecord[];
-    state.versions = versions as ProgramVersion[];
-    state.logs = logs as SessionLog[];
-    state.recovery = recovery as RecoveryEntry[];
-    state.bodycomp = bodycomp as BodyCompEntry[];
-    state.references = references as ReferenceEntry[];
-    state.reviews = reviews as WeeklyReviewRecord[];
-    state.recoveryDefs = recoveryDefs as RecoveryActivityDef[];
-    state.recoveryLogs = recoveryLogs as RecoveryActivityLog[];
-    state.symptomEpisodes = symptomEpisodes as SymptomEpisode[];
-    state.symptomObservations = symptomObservations as SymptomObservation[];
-    state.careVisits = careVisits as CareVisit[];
-    state.rehabPrescriptions = rehabPrescriptions as RehabPrescription[];
-    state.rehabVersions = rehabVersions as RehabVersion[];
-    state.rehabCompletions = rehabCompletions as RehabCompletion[];
-    state.restrictions = restrictions as TrainingRestriction[];
-    state.readiness = readiness as ReadinessSnapshot[];
+    // Chargement générique : chaque store de STORES alimente la liste de même nom (v1.2.0 : nutritionPlans, nutritionMeals compris).
+    const names = Object.keys(STORES) as StoreName[];
+    const all = await Promise.all(names.map(readAll));
+    let kv: Row[] = [];
+    names.forEach((name, i) => { if (name === 'kv') kv = all[i]; else (state as any)[name] = all[i]; });
     const s = kv.find((r) => r.key === 'settings');
     if (s) state.settings = { ...state.settings, ...s.value, rules: { ...DEFAULT_RULES, ...(s.value?.rules || {}) } };
   } catch (e: any) {

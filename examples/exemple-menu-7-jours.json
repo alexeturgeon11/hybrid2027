@@ -1,0 +1,155 @@
+{
+  "format": "hybrid2027.nutritionPlan",
+  "schemaVersion": "1.0",
+  "createdAt": "2027-01-02T15:00:00-05:00",
+  "plan": {
+    "id": "exemple-menu-2027-s01",
+    "name": "Menu exemple — semaine du 4 janvier (fictif)",
+    "version": 1,
+    "startDate": "2027-01-04",
+    "endDate": "2027-01-10",
+    "goals": ["Énergie au quotidien", "Récupération", "Protéines à chaque repas", "Légumes à volonté"],
+    "notes": "Données fictives de démonstration : ce menu n’est pas une prescription. Repas simples d’inspiration méditerranéenne, 30 minutes ou moins. Manger selon sa faim.",
+    "valuesSource": "ai_estimate",
+    "sportContext": { "programId": "demo-hybrid-4s", "summary": "3 séances (lundi, mardi, jeudi) + course longue le samedi." },
+    "household": {
+      "members": [
+        { "id": "moi", "label": "Moi", "isUser": true },
+        { "id": "partenaire", "label": "Partenaire" },
+        { "id": "enfant", "label": "Enfant" }
+      ]
+    },
+    "targets": {
+      "source": "coach",
+      "daily": { "kcal": 2300, "proteinG": 125, "carbsG": 270, "fatG": 80, "fiberG": 30 },
+      "byProfile": {
+        "rest": { "kcal": 2100, "proteinG": 120, "carbsG": 230, "fatG": 75, "note": "Journée de repos : apports suffisants, pas de restriction." },
+        "endurance": { "kcal": 2500, "proteinG": 125, "carbsG": 320, "fatG": 80 },
+        "strength": { "kcal": 2400, "proteinG": 135, "carbsG": 280, "fatG": 80 },
+        "crossfit": { "kcal": 2500, "proteinG": 135, "carbsG": 300, "fatG": 85 }
+      }
+    },
+    "recipes": [
+      { "id": "r-poulet-citron", "name": "Poulet citron-origan, légumes rôtis et orzo", "description": "Plaque unique au four.", "servings": 4, "prepMin": 10, "cookMin": 20,
+        "ingredients": [ { "name": "Hauts de cuisse de poulet désossés", "quantity": 600, "unit": "g" }, { "name": "Orzo", "quantity": 240, "unit": "g" }, { "name": "Courgettes", "quantity": 2, "unit": "unités" }, { "name": "Poivrons rouges", "quantity": 2, "unit": "unités" }, { "name": "Oignon rouge", "quantity": 1, "unit": "unité" }, { "name": "Huile d’olive", "quantity": 30, "unit": "ml" }, { "name": "Citron (jus et zeste)", "quantity": 1, "unit": "unité" }, { "name": "Origan séché", "quantity": 2, "unit": "c. à thé" } ],
+        "instructions": ["Préchauffer le four à 220 °C.", "Couper les légumes, les mélanger avec le poulet, l’huile, le citron et l’origan.", "Rôtir 20 minutes sur une plaque.", "Pendant ce temps, cuire l’orzo ; mélanger le tout."],
+        "perServing": { "kcal": 560, "proteinG": 42, "carbsG": 52, "fatG": 18, "fiberG": 7, "source": "ai_estimate" },
+        "total": { "kcal": 2240, "proteinG": 168, "carbsG": 208, "fatG": 72, "fiberG": 28, "source": "ai_estimate" },
+        "storage": "Restants : 3 jours au réfrigérateur, dans des contenants individuels." },
+      { "id": "r-saumon-quinoa", "name": "Saumon au four, quinoa et brocoli", "servings": 4, "prepMin": 10, "cookMin": 18,
+        "ingredients": [ { "name": "Filets de saumon", "quantity": 500, "unit": "g" }, { "name": "Quinoa", "quantity": 200, "unit": "g" }, { "name": "Brocoli", "quantity": 1, "unit": "tête" }, { "name": "Huile d’olive", "quantity": 15, "unit": "ml" }, { "name": "Aneth, citron, sel, poivre" } ],
+        "instructions": ["Cuire le quinoa.", "Cuire le saumon 12 à 15 minutes à 200 °C.", "Cuire le brocoli à la vapeur 5 minutes."],
+        "perServing": { "kcal": 590, "proteinG": 38, "carbsG": 45, "fatG": 26, "fiberG": 6, "source": "ai_estimate" },
+        "storage": "Restants : 2 jours au réfrigérateur ; se mange froid en bol." },
+      { "id": "r-chili-lentilles", "name": "Chili de lentilles et dinde", "servings": 6, "prepMin": 10, "cookMin": 20,
+        "ingredients": [ { "name": "Dinde hachée maigre", "quantity": 450, "unit": "g" }, { "name": "Lentilles cuites", "quantity": 540, "unit": "ml" }, { "name": "Tomates en dés", "quantity": 796, "unit": "ml" }, { "name": "Haricots rouges", "quantity": 540, "unit": "ml" }, { "name": "Oignon, poivron, ail" }, { "name": "Épices à chili", "quantity": 2, "unit": "c. à soupe" } ],
+        "instructions": ["Faire revenir la dinde avec l’oignon, le poivron et l’ail.", "Ajouter le reste et mijoter 15 minutes."],
+        "perServing": { "kcal": 480, "proteinG": 36, "carbsG": 50, "fatG": 13, "fiberG": 13, "source": "ai_estimate" },
+        "storage": "Restants : 4 jours au réfrigérateur ou 3 mois au congélateur." },
+      { "id": "r-bol-grec", "name": "Bol grec au poulet, tzatziki et couscous", "servings": 2, "prepMin": 15, "cookMin": 10,
+        "ingredients": [ { "name": "Poitrine de poulet", "quantity": 300, "unit": "g" }, { "name": "Couscous de blé entier", "quantity": 120, "unit": "g" }, { "name": "Concombre, tomates cerises, oignon rouge" }, { "name": "Tzatziki", "quantity": 125, "unit": "ml" }, { "name": "Feta émiettée", "quantity": 40, "unit": "g" } ],
+        "instructions": ["Cuire le poulet en lanières à la poêle.", "Préparer le couscous.", "Assembler les bols."],
+        "perServing": { "kcal": 610, "proteinG": 45, "carbsG": 60, "fatG": 19, "fiberG": 8, "source": "ai_estimate" } },
+      { "id": "r-omelette", "name": "Omelette épinards et feta, pain complet", "servings": 1, "prepMin": 5, "cookMin": 7,
+        "ingredients": [ { "name": "Œufs", "quantity": 3, "unit": "unités" }, { "name": "Épinards", "quantity": 1, "unit": "tasse" }, { "name": "Feta", "quantity": 20, "unit": "g" }, { "name": "Pain complet", "quantity": 1, "unit": "tranche" } ],
+        "instructions": ["Faire tomber les épinards, ajouter les œufs battus et la feta.", "Servir avec le pain grillé."],
+        "perServing": { "kcal": 450, "proteinG": 30, "carbsG": 32, "fatG": 21, "fiberG": 5, "source": "ai_estimate" } },
+      { "id": "r-gruau", "name": "Gruau protéiné aux petits fruits", "servings": 1, "prepMin": 2, "cookMin": 5,
+        "ingredients": [ { "name": "Flocons d’avoine", "quantity": 60, "unit": "g" }, { "name": "Lait", "quantity": 250, "unit": "ml" }, { "name": "Yogourt grec", "quantity": 100, "unit": "g" }, { "name": "Petits fruits surgelés", "quantity": 0.5, "unit": "tasse" } ],
+        "instructions": ["Cuire l’avoine dans le lait.", "Ajouter le yogourt et les petits fruits."],
+        "perServing": { "kcal": 420, "proteinG": 28, "carbsG": 58, "fatG": 9, "fiberG": 8, "source": "ai_estimate" } },
+      { "id": "r-pates-thon", "name": "Pâtes au thon, tomates et olives", "servings": 4, "prepMin": 8, "cookMin": 12,
+        "ingredients": [ { "name": "Pâtes de blé entier", "quantity": 320, "unit": "g" }, { "name": "Thon en conserve", "quantity": 2, "unit": "boîtes de 170 g" }, { "name": "Tomates cerises", "quantity": 2, "unit": "tasses" }, { "name": "Olives Kalamata", "quantity": 60, "unit": "g" }, { "name": "Huile d’olive, ail, basilic" } ],
+        "instructions": ["Cuire les pâtes.", "Faire sauter l’ail et les tomates, ajouter le thon et les olives.", "Mélanger avec les pâtes."],
+        "perServing": { "kcal": 540, "proteinG": 34, "carbsG": 68, "fatG": 14, "fiberG": 7, "source": "ai_estimate" } },
+      { "id": "r-crevettes", "name": "Crevettes sautées à l’ail, riz et légumes", "servings": 3, "prepMin": 10, "cookMin": 12,
+        "ingredients": [ { "name": "Crevettes décortiquées", "quantity": 450, "unit": "g" }, { "name": "Riz basmati", "quantity": 180, "unit": "g" }, { "name": "Pois mange-tout, carottes", "quantity": 3, "unit": "tasses" }, { "name": "Ail, gingembre, sauce soya réduite en sodium" } ],
+        "instructions": ["Cuire le riz.", "Sauter les légumes puis les crevettes avec l’ail et le gingembre."],
+        "perServing": { "kcal": 510, "proteinG": 35, "carbsG": 62, "fatG": 12, "fiberG": 5, "source": "ai_estimate" } },
+      { "id": "r-muffins-oeufs", "name": "Muffins aux œufs et légumes", "description": "Préparés d’avance pour la semaine.", "servings": 6, "prepMin": 10, "cookMin": 20,
+        "ingredients": [ { "name": "Œufs", "quantity": 8, "unit": "unités" }, { "name": "Poivron, épinards, oignon vert" }, { "name": "Fromage râpé", "quantity": 40, "unit": "g" } ],
+        "instructions": ["Répartir les légumes dans 6 moules.", "Verser les œufs battus, ajouter le fromage.", "Cuire 20 minutes à 180 °C."],
+        "perServing": { "kcal": 160, "proteinG": 12, "carbsG": 4, "fatG": 10, "fiberG": 1, "source": "ai_estimate" },
+        "storage": "4 jours au réfrigérateur." }
+    ],
+    "days": [
+      { "date": "2027-01-04", "profile": "endurance", "training": "Endurance & Stability, 18 h", "meals": [
+        { "id": "d1-dej", "category": "breakfast", "time": "07:00", "name": "Gruau protéiné aux petits fruits", "recipeId": "r-gruau", "personalServings": 1 },
+        { "id": "d1-colam", "category": "snack_am", "time": "10:00", "name": "Yogourt grec et pomme", "items": [
+          { "name": "Yogourt grec 2 %", "quantity": 175, "unit": "g", "values": { "kcal": 140, "proteinG": 17, "carbsG": 7, "fatG": 4, "fiberG": 0, "source": "product_label" } },
+          { "name": "Pomme", "quantity": 1, "unit": "unité", "values": { "kcal": 95, "proteinG": 0.5, "carbsG": 25, "fatG": 0.3, "fiberG": 4.4 } } ] },
+        { "id": "d1-din", "category": "lunch", "time": "12:00", "name": "Muffins aux œufs et pita", "recipeId": "r-muffins-oeufs", "personalServings": 2, "items": [
+          { "name": "Pain pita de blé entier", "quantity": 1, "unit": "unité", "values": { "kcal": 170, "proteinG": 6, "carbsG": 34, "fatG": 1.5, "fiberG": 5 } } ] },
+        { "id": "d1-pre", "category": "pre_workout", "time": "16:30", "name": "Banane et beurre d’arachide", "values": { "kcal": 200, "proteinG": 5, "carbsG": 30, "fatG": 8, "fiberG": 4 } },
+        { "id": "d1-sou", "category": "dinner", "time": "19:00", "name": "Poulet citron-origan et orzo", "recipeId": "r-poulet-citron", "personalServings": 1,
+          "household": { "servingsServed": 2, "portions": [ { "memberId": "partenaire", "servings": 1 } ], "leftoverServings": 2, "leftoverFor": ["d2-din"] },
+          "notes": "Deux portions mises de côté : mon dîner de mardi et celui de mon partenaire." }
+      ] },
+      { "date": "2027-01-05", "profile": "strength", "training": "Strength & Power, 17 h 30", "meals": [
+        { "id": "d2-dej", "category": "breakfast", "time": "07:00", "name": "Omelette épinards et feta", "recipeId": "r-omelette", "personalServings": 1 },
+        { "id": "d2-din", "category": "lunch", "time": "12:00", "name": "Restants de poulet citron-origan", "recipeId": "r-poulet-citron", "personalServings": 1, "leftoverFrom": "d1-sou" },
+        { "id": "d2-colpm", "category": "snack_pm", "time": "15:30", "name": "Cottage et petits fruits", "items": [
+          { "name": "Fromage cottage 2 %", "quantity": 250, "unit": "ml", "values": { "kcal": 180, "proteinG": 25, "carbsG": 8, "fatG": 5, "source": "product_label" } },
+          { "name": "Petits fruits", "quantity": 1, "unit": "tasse", "values": { "kcal": 70, "proteinG": 1, "carbsG": 17, "fatG": 0.5, "fiberG": 4 } } ] },
+        { "id": "d2-post", "category": "post_workout", "time": "19:00", "name": "Lait au chocolat", "values": { "kcal": 190, "proteinG": 8, "carbsG": 30, "fatG": 5, "source": "product_label" } },
+        { "id": "d2-sou", "category": "dinner", "time": "19:30", "name": "Saumon, quinoa et brocoli", "recipeId": "r-saumon-quinoa", "personalServings": 1,
+          "household": { "servingsServed": 3, "portions": [ { "memberId": "partenaire", "servings": 1 }, { "memberId": "enfant", "servings": 1 } ], "leftoverServings": 1, "leftoverFor": ["d3-din"] } }
+      ] },
+      { "date": "2027-01-06", "profile": "rest", "meals": [
+        { "id": "d3-dej", "category": "breakfast", "time": "08:00", "name": "Bol de yogourt, granola et petits fruits", "items": [
+          { "name": "Yogourt grec 2 %", "quantity": 175, "unit": "g", "values": { "kcal": 140, "proteinG": 17, "carbsG": 7, "fatG": 4, "fiberG": 0, "source": "product_label" } },
+          { "name": "Granola", "quantity": 0.33, "unit": "tasse", "values": { "kcal": 150, "proteinG": 4, "carbsG": 22, "fatG": 5, "fiberG": 2 } },
+          { "name": "Petits fruits", "quantity": 1, "unit": "tasse", "values": { "kcal": 70, "proteinG": 1, "carbsG": 17, "fatG": 0.5, "fiberG": 4 } } ] },
+        { "id": "d3-din", "category": "lunch", "time": "12:00", "name": "Restants de saumon en bol", "recipeId": "r-saumon-quinoa", "personalServings": 1, "leftoverFrom": "d2-sou" },
+        { "id": "d3-colpm", "category": "snack_pm", "time": "15:30", "name": "Hummus et crudités", "items": [
+          { "name": "Hummus", "quantity": 0.25, "unit": "tasse", "values": { "kcal": 160, "proteinG": 5, "carbsG": 12, "fatG": 10, "fiberG": 4 } },
+          { "name": "Crudités", "quantity": 1, "unit": "tasse", "values": { "kcal": 30, "proteinG": 1, "carbsG": 6, "fatG": 0, "fiberG": 2 } } ] },
+        { "id": "d3-sou", "category": "dinner", "time": "18:00", "name": "Chili de lentilles et dinde", "recipeId": "r-chili-lentilles", "personalServings": 1,
+          "household": { "servingsServed": 3, "portions": [ { "memberId": "partenaire", "servings": 1.5 }, { "memberId": "enfant", "servings": 0.5 } ], "leftoverServings": 3, "leftoverFor": ["d4-din", "d5-din"] },
+          "notes": "Une portion de restants peut aller au congélateur." }
+      ] },
+      { "date": "2027-01-07", "profile": "crossfit", "training": "Hybrid CrossFit, 6 h 30", "meals": [
+        { "id": "d4-pre", "category": "pre_workout", "time": "06:00", "name": "Rôtie et miel", "values": { "kcal": 150, "proteinG": 4, "carbsG": 30, "fatG": 2, "fiberG": 2 } },
+        { "id": "d4-post", "category": "post_workout", "time": "07:45", "name": "Gruau protéiné aux petits fruits", "recipeId": "r-gruau", "personalServings": 1 },
+        { "id": "d4-din", "category": "lunch", "time": "12:00", "name": "Restants de chili", "recipeId": "r-chili-lentilles", "personalServings": 1, "leftoverFrom": "d3-sou" },
+        { "id": "d4-colpm", "category": "snack_pm", "time": "15:30", "name": "Muffin aux œufs et clémentines", "recipeId": "r-muffins-oeufs", "personalServings": 1, "items": [
+          { "name": "Clémentines", "quantity": 2, "unit": "unités", "values": { "kcal": 70, "proteinG": 1, "carbsG": 18, "fatG": 0, "fiberG": 2.5 } } ] },
+        { "id": "d4-sou", "category": "dinner", "time": "18:30", "name": "Pâtes au thon, tomates et olives", "recipeId": "r-pates-thon", "personalServings": 1.5,
+          "household": { "servingsServed": 4, "portions": [ { "memberId": "partenaire", "servings": 1.5 }, { "memberId": "enfant", "servings": 1 } ] },
+          "notes": "Portion personnelle plus généreuse les jours d’entraînement intense." }
+      ] },
+      { "date": "2027-01-08", "profile": "rest", "meals": [
+        { "id": "d5-dej", "category": "breakfast", "time": "07:30", "name": "Omelette épinards et feta", "recipeId": "r-omelette", "personalServings": 1 },
+        { "id": "d5-din", "category": "lunch", "time": "12:00", "name": "Restants de chili", "recipeId": "r-chili-lentilles", "personalServings": 1, "leftoverFrom": "d3-sou" },
+        { "id": "d5-colpm", "category": "snack_pm", "time": "15:30", "name": "Pomme et amandes", "items": [
+          { "name": "Pomme", "quantity": 1, "unit": "unité", "values": { "kcal": 95, "proteinG": 0.5, "carbsG": 25, "fatG": 0.3, "fiberG": 4.4 } },
+          { "name": "Amandes", "quantity": 23, "unit": "unités", "values": { "kcal": 160, "proteinG": 6, "carbsG": 6, "fatG": 14, "fiberG": 3.5 } } ] },
+        { "id": "d5-sou", "category": "dinner", "time": "18:30", "name": "Crevettes sautées à l’ail et riz", "recipeId": "r-crevettes", "personalServings": 1,
+          "household": { "servingsServed": 3, "portions": [ { "memberId": "partenaire", "servings": 1 }, { "memberId": "enfant", "servings": 1 } ] } },
+        { "id": "d5-soir", "category": "snack_evening", "time": "21:00", "name": "Tisane et chocolat noir", "values": { "kcal": 110, "proteinG": 1.5, "carbsG": 9, "fatG": 8, "fiberG": 2 } }
+      ] },
+      { "date": "2027-01-09", "profile": "endurance", "training": "Course longue 75 min, 9 h", "meals": [
+        { "id": "d6-pre", "category": "pre_workout", "time": "08:15", "name": "Banane", "values": { "kcal": 105, "proteinG": 1.3, "carbsG": 27, "fatG": 0.4, "fiberG": 3 } },
+        { "id": "d6-pend", "category": "during_workout", "time": "09:40", "name": "Dattes medjool", "items": [
+          { "name": "Dattes medjool", "quantity": 2, "unit": "unités", "values": { "kcal": 130, "proteinG": 1, "carbsG": 36, "fatG": 0, "fiberG": 3 } } ] },
+        { "id": "d6-post", "category": "post_workout", "time": "10:30", "name": "Lait au chocolat", "values": { "kcal": 190, "proteinG": 8, "carbsG": 30, "fatG": 5, "source": "product_label" } },
+        { "id": "d6-din", "category": "lunch", "time": "12:30", "name": "Bol grec au poulet", "recipeId": "r-bol-grec", "personalServings": 1,
+          "household": { "servingsServed": 2, "portions": [ { "memberId": "partenaire", "servings": 1 } ] } },
+        { "id": "d6-colpm", "category": "snack_pm", "time": "15:30", "name": "Muffin aux œufs", "recipeId": "r-muffins-oeufs", "personalServings": 1 },
+        { "id": "d6-sou", "category": "dinner", "time": "18:30", "name": "Souper chez des amis", "values": { "kcal": null, "proteinG": null, "carbsG": null, "fatG": null, "source": "unknown" },
+          "notes": "Valeurs inconnues : rien n’est estimé à leur place." }
+      ] },
+      { "date": "2027-01-10", "profile": "rest", "meals": [
+        { "id": "d7-dej", "category": "breakfast", "time": "09:00", "name": "Muffins aux œufs et pain complet", "recipeId": "r-muffins-oeufs", "personalServings": 2, "items": [
+          { "name": "Pain complet", "quantity": 1, "unit": "tranche", "values": { "kcal": 90, "proteinG": 4, "carbsG": 16, "fatG": 1.5, "fiberG": 2.5 } } ] },
+        { "id": "d7-din", "category": "lunch", "time": "12:30", "name": "Omelette épinards et feta", "recipeId": "r-omelette", "personalServings": 1 },
+        { "id": "d7-colpm", "category": "snack_pm", "time": "15:30", "name": "Yogourt grec et granola", "items": [
+          { "name": "Yogourt grec 2 %", "quantity": 175, "unit": "g", "values": { "kcal": 140, "proteinG": 17, "carbsG": 7, "fatG": 4, "fiberG": 0, "source": "product_label" } },
+          { "name": "Granola", "quantity": 0.33, "unit": "tasse", "values": { "kcal": 150, "proteinG": 4, "carbsG": 22, "fatG": 5, "fiberG": 2 } } ] },
+        { "id": "d7-sou", "category": "dinner", "time": "18:00", "name": "Saumon, quinoa et brocoli", "recipeId": "r-saumon-quinoa", "personalServings": 1,
+          "household": { "servingsServed": 3, "portions": [ { "memberId": "partenaire", "servings": 1 }, { "memberId": "enfant", "servings": 1 } ], "leftoverServings": 1 },
+          "notes": "Une portion de restants pour le dîner de lundi (menu suivant)." }
+      ] }
+    ]
+  }
+}

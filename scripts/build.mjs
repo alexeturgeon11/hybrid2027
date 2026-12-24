@@ -97,7 +97,11 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // Réseau d'abord pour la page (mises à jour), cache en secours (hors ligne)
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return r; }).catch(() => caches.match('./index.html')));
+    // Page d'erreur du serveur (404, 503…) : jamais mise en cache ; la dernière version enregistrée s'ouvre à la place
+    e.respondWith(fetch(req).then((r) => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return r; }
+      return r.status >= 400 ? caches.match('./index.html').then((hit) => hit || r) : r;
+    }).catch(() => caches.match('./index.html')));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));

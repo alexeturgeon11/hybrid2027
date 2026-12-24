@@ -1,4 +1,54 @@
-# Fonctionnalités — état réel (V1.1 Training & Wellness, RC4 `1.1.5-rc.4`)
+# Fonctionnalités — état réel (V1.2.9 stable, prête à publier ; en production jusqu'à la publication : V1.1.7)
+
+### Consolidation finale (`1.2.9` stable, validée le 2026-12-23)
+- Séance ouverte par erreur, sans saisie : « Annuler le démarrage » sur sa fiche, avec confirmation (`1.2.9-rc.2`).
+- Aucune nouvelle fonctionnalité. Fichiers mal formés refusés avec un message, séances conservées si le coach les omet, app protégée d'une page d'erreur du serveur, feuilles de soins ajustées aux petits iPhone.
+- Mise à niveau depuis la 1.1.7 publiée vérifiée sans perte (`MIGRATIONS.md`).
+
+### Bilan consolidé et coaching intégré (`1.2.8-rc.3`, même branche, validé le 2026-12-23, non publié)
+- Bilan **1.12** : tableau de 28 jours qui relie séances, charge, sommeil, énergie, repas notés, apports et eau, dans le JSON **et** dans le rapport à copier.
+- Journées complètes, partielles, sans menu, non renseignées ou en cours distinguées ; moyennes sur les journées complètes seulement, avec leur nombre.
+- Jours d'entraînement et repos **prévus** comparés à partir de 3 observations ; une journée sans séance ni repos prévu est « indéterminée » et exclue ; apports et eau dans la comparaison des semaines.
+- Consigne au coach pour une analyse conjointe et prudente ; ajustement du programme et menu dans deux blocs JSON distincts.
+- Le bilan rappelle les changements proposés par le coach et leurs raisons. Aucune application sans confirmation.
+- Pas de nouvel écran, de score nutritionnel ni de nouvelle saisie. Base v10 et sauvegarde 1.5 inchangées.
+
+### Suivi corporel simplifié (`1.2.7-rc.1`, même branche, non publié)
+- **Wellness › Corps & Soins › Poids** : pesée hebdomadaire facultative, en livres ; historique, correction, saisie rétroactive, suppression confirmée, une seule pesée par date.
+- **Aujourd'hui** : carte de rappel le dimanche seulement (« Enregistrer mon poids », « Ignorer »), sans relance ni notification.
+- **Données historiques** : anciennes mesures détaillées et import CSV (en-têtes RENPHO et français), hors du parcours quotidien.
+- Bilan **1.11** : « Poids hebdomadaire » décoché par défaut ; export historique distinct. Base v10 et sauvegarde 1.5 inchangées.
+- Pas de graphique, d'objectif, de commentaire sur les variations, ni d'effet sur la Readiness.
+
+### Hydratation et suppléments (`1.2.6-rc.1`, même branche, non publié)
+- **Eau** : ajout en un toucher (trois quantités personnalisables), quantité libre, annulation, correction, suppression ; Aujourd'hui et Journal, journées passées comprises.
+- **Suppléments** : routine (nom, quantité et unité facultatives, ordre, archivage) et cases du jour ; les prises confirmées gardent leur nom et leur quantité d'origine.
+- « Non renseigné », zéro réel et prise non confirmée restent distincts, à l'écran comme dans le bilan.
+- Échec d'enregistrement : saisie gardée et « Réessayer » sans doublon.
+- Bilan **1.10** (deux options d'export), base **v10**, sauvegarde **1.5**.
+- Pas de cible, de rappel, d'inventaire ni de conseil de dosage.
+
+### Bloc « Nutrition intelligente » (`1.2.3-rc.1`, même branche, non publié)
+- **Ajout rapide d'un repas hors menu** : Ma bibliothèque · Repas récent · Description libre · Photo.
+- **Repas sans macros** (V1.2.2) : description, quantités approximatives, photos du repas ou de l'étiquette (réduites, 6 par repas, stockées sur l'appareil, supprimables). Statuts **À analyser**, **En attente de résultat**, **Analysé**, **À préciser** ; une valeur inconnue n'est jamais comptée comme zéro.
+- **Nutrition › Journal › Analyses des repas** : demande individuelle ou groupée (`hybrid2027.foodAnalysisRequest`), photos transmises séparément (partage iOS ou téléchargement) ; réponse du coach (`hybrid2027.foodAnalysisResult`) vérifiée, présentée ligne par ligne, appliquée en une fois ; doublons et résultats obsolètes détectés ; questions du coach et précisions ; suppression groupée des photos des repas analysés.
+- **Bibliothèque personnelle** (V1.2.3, icône livre de l'en-tête Nutrition) : aliments, produits (marque), recettes (portions, ingrédients, préparation, temps, conservation, congélation, restants, variantes) et repas habituels (composés d'autres entrées). Valeurs pour une quantité de référence, portions usuelles, provenance, précision, date. Recherche, filtres, favoris, modification (versionnée), archivage sans perte, historique. Import groupé `hybrid2027.foodLibrary` avec aperçu (nouvelles, mises à jour, identiques, doublons probables, modifiées sur l'appareil).
+- Réutilisation dans le journal avec **instantané figé** : modifier ou archiver une entrée ne change jamais un repas passé. Un repas analysé ou une recette de menu peut être **enregistré dans la bibliothèque, sur proposition** (jamais automatiquement).
+- Noms de repas sur **deux lignes** (Journal, Menus, Analyses).
+- Bilan **1.8** (couverture des données, analyses), base **v9**, sauvegarde **1.4** (avec ou sans photos).
+- `1.2.3-rc.2` : enregistrements fiables même après une fermeture de la base par iOS (arrière-plan, photos) ; carte « Analyses des repas avec mon coach IA » toujours visible dans le Journal.
+- Détail : `NUTRITION-ARCHITECTURE.md`, `SPECIFICATION-FORMATS.md` § 15-16.
+
+### Bloc « Nutrition quotidienne » (`1.2.1-rc.1`, branche `amelioration/nutrition-v1.2.0`, non publié)
+- **Navigation à 5 onglets** : Aujourd'hui · Programme · Nutrition · Wellness · Coaching. Progression n'est plus un onglet ; ses fonctionnalités sont redistribuées :
+  - Programme › **Planification** (par défaut), **Historique** (séances), **Performances** (Force · Course · HYROX · Références sportives : VO2 max, compétitions, tests) ;
+  - Nutrition › **Composition** (composition corporelle et import CSV, inchangés) ; *retirée en `1.2.7-rc.1`, voir plus haut* ;
+  - Wellness › Corps & Soins › **Références santé** (physio, santé) ; Wellness › Tendances › **Sport & Wellness** (analyses croisées).
+- **Nutrition › Journal** : repas du jour à cocher (confirmation en un toucher de la portion prévue), « Tout mangé comme prévu » (sans écraser ni dupliquer), confirmation rétroactive, annulation avec « Rétablir », portion mangée, remplacement (description libre, « À analyser » si valeurs inconnues), ajouts (aliment, complément), « Pas mangé », repas hors menu. Résumé consommé / prévu / objectif ; une valeur inconnue n'est jamais comptée comme 0.
+- **Nutrition › Menus** : menus importés (V1.2.0), liste compacte de tous les menus, tableau des portions (moi, foyer, restants, recette), planification dans « Modifier la planification » (verrouillée pour un repas déjà documenté).
+- Aujourd'hui : ligne Nutrition compacte (confirmations, consommé, prochain repas), accès direct au journal.
+- Bilan **1.7** : section Nutrition facultative (option d'export). Base **v7**, sauvegarde **1.2**.
+- Détail : `NUTRITION-ARCHITECTURE.md`, `SPECIFICATION-FORMATS.md` § 13-14.
 
 Toutes les fonctionnalités listées comme opérationnelles sont branchées sur les données réelles (IndexedDB). Elles sont vérifiées par les étapes de `npm test` (détail et nombre exact de vérifications dans `RAPPORT-TESTS.md`), sur des écrans iPhone émulés dans Chromium, sans erreur dans la console. Aucun bouton n’est simulé.
 
@@ -85,12 +135,22 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Régions sur les activités de récupération ; douleurs anciennes conservées et convertibles
 - Export bilan 1.3 contrôlé par l’option « Carte corporelle »
 
-**Progression**
+**Progression** *(V1.1.5 ; dans le bloc Nutrition, réparti entre Programme › Performances, et Wellness, voir plus haut)*
 - Force : 1RM estimé (Epley, ≤ 12 répétitions), charge maximale, historique avec RPE, exercices personnalisés détectés automatiquement ; exercices au poids du corps suivis en répétitions
 - Course : km par semaine (12 semaines), allure, allure à FC comparable (plage réglable), historique
 - HYROX : 8 stations reconnues par leur nom, historique
-- Composition corporelle : saisie manuelle, import CSV (en-têtes RENPHO et français reconnus), moyennes mensuelles, avertissement sur les estimations par impédancemétrie
+- Composition corporelle *(production ; remplacée par le poids hebdomadaire en `1.2.7-rc.1`)* : saisie manuelle, import CSV (en-têtes RENPHO et français reconnus), moyennes mensuelles, avertissement sur les estimations par impédancemétrie
 - Références : VO2 max, compétitions, tests, physio, santé, marquage « sensible »
+
+**Nutrition › Menus : organisation familiale** (branche Nutrition, `1.2.4-rc.1`)
+- Pastilles **Menu · Recettes · Épicerie** ; le Journal reste l’écran par défaut
+- Fiche d’un repas : **préparation familiale** (portions préparées, servies, réservées) distincte de ma portion ; **restants** reliés au repas d’origine, utilisation modifiable ; incohérences signalées sans blocage ; **remplacer** par une recette du menu ou de ma bibliothèque
+- Recettes : ingrédients recalculés selon les portions à préparer, instructions, temps, conservation, congélation, valeurs par portion et recette complète ; recettes de ma bibliothèque planifiables, avec recherche et catégories ; une recette qui en utilise une autre est développée en ingrédients dans l’épicerie
+- **Liste d’épicerie** : tous les repas et collations, quantités familiales, restants comptés une fois, consolidation, rayons, cases « déjà disponible ou acheté », liste conservée jusqu’à une actualisation manuelle, impression ou PDF, copie en texte ; aucun inventaire
+- Remplacer ou interchanger un repas : pastilles de recettes compactes, entièrement sélectionnables (`1.2.4-rc.3`)
+- **PDF de l’épicerie** généré sur l’appareil, sans dépendance ni réseau (`1.2.4-rc.2`) : feuille de partage iOS ou téléchargement ; « Copier » et l’impression du navigateur conservés
+- **Menu incomplet** (`1.2.4-rc.2`) : repas importés introuvables signalés (Menu, Journal) et rétablis depuis le menu original, sans doublon ni perte ; réimport identique = même récupération
+- Fiche d’une recette du menu : « Déjà dans ma bibliothèque » quand elle y est (même nom compris), sinon « Ajouter à ma bibliothèque », jamais de doublon
 
 **Coaching**
 - Bilan hebdomadaire complet (séances, volume, durée, RPE prévu vs réel, énergie, sommeil, stress, charge mentale, récupération musculaire, douleurs, charges, course, HRV et FC au repos par rapport à votre référence, comparaison avec les 3 semaines précédentes, commentaires)
@@ -98,10 +158,18 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Jusqu’à 4 questions adaptatives par règles transparentes (déclencheur affiché), réponses à choix + précision, contraintes de la semaine suivante
 - Export Markdown + JSON versionné, choix des sections, sections sensibles désactivées par défaut, Copier / Télécharger MD / Télécharger JSON / Partager (feuille de partage iOS)
 - Instruction au coach intégrée + format de réponse attendu
-- Import d’ajustement : validation, comparatif actuel / proposé, ajouts, suppressions, charges, volumes, raisons, protection des séances réalisées, confirmation obligatoire
+- **Sans programme d’entraînement** (branche Nutrition, bilan 1.9) : bilan de la semaine civile (lundi → dimanche) avec entraînements libres, Wellness et Nutrition ; aucune adhérence ni séance prescrite ; état de chaque module (données présentes, aucune donnée, exclu). Raccourci depuis Nutrition › Journal « Envoyer ma semaine au coach IA ».
+- Import d’ajustement : validation, comparatif actuel / proposé, ajouts, suppressions, charges, volumes, raisons, protection des séances réalisées, confirmation obligatoire. *Branche Nutrition (`1.2.8-rc.3`)* : raisons appliquées et ignorées séparées, séances protégées nommées avec leur état, explication quand rien n'est applicable, « Annuler le démarrage » d'une séance ouverte sans saisie, changements de titre, de note et de semaine allégée détectés
 
 **PWA**
 - Installable depuis Safari (manifeste, icônes, plein écran), hors ligne via service worker (en HTTPS)
+
+**Importations de fichiers** (branche Nutrition, `1.2.5-rc.2`) : fichier illisible signalé et réessayable, dernier fichier choisi retenu, restauration refusée sans perte des données actuelles
+
+**« J'ai faim »** (branche Nutrition, `1.2.5-rc.1`)
+- Pastille dans Aujourd'hui et dans le Journal du jour : jusqu'à trois suggestions selon l'heure, le menu du jour, la bibliothèque, les favoris et le temps de préparation connu ; prochain repas prévu affiché
+- Autres suggestions et recherche dans la bibliothèque ; consulter n'enregistre rien, la portion se confirme explicitement, un repas prévu n'est jamais compté deux fois
+- Calcul local, hors ligne ; aucune donnée de faim conservée
 
 ### Soins & Réhabilitation (v1.1.3)
 - Consultations (7 types, saisie rapide ou détaillée, à venir / réalisées, filtres), liées à une seule activité de récupération.
@@ -128,6 +196,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Un entraînement supplémentaire en saisie rapide n'a pas d'exercices : il compte dans la charge, la durée et la Readiness, mais pas dans la progression par exercice. Utilisez la séance détaillée pour suivre des charges.
 - L’allure n’est calculée que si distance **et** durée sont saisies.
 - Sans `@types/react` (build hors ligne), le typage React repose sur `src/shims.d.ts`.
+- Nutrition (branche) : les photos sont stockées en JPEG réduit dans la base locale et dans la sauvegarde complète (qui peut devenir lourde : « Sauvegarde sans photos » disponible). La bibliothèque ne convertit pas les unités (g ↔ tasse) : une portion s'exprime dans l'unité de référence de l'entrée. Les ingrédients d'une recette saisie à la main sont du texte (quantité, unité, nom) : ses valeurs sont celles saisies, pas recalculées.
 
 ## 🔜 Fonctionnalités futures (non implémentées, prévues par l’architecture)
 - Synchronisation infonuagique et authentification (brancher un adaptateur sur `db.ts`)
@@ -136,7 +205,7 @@ Toutes les fonctionnalités listées comme opérationnelles sont branchées sur 
 - Import RENPHO automatique (aujourd’hui : export CSV depuis l’app RENPHO, puis import)
 - Connexion directe à un coach IA par API (clé fournie par l’utilisatrice, avec consentement explicite à chaque envoi)
 - Notifications hebdomadaires (Web Push, possible sur iOS 16.4 et plus pour une PWA installée, mais nécessite un serveur)
-- Module Nutrition (prochaine étape, après publication)
+- Module Nutrition : planification familiale, épicerie et restants (V1.2.4)… voir `ROADMAP.md`
 - Import Markdown ou texte structuré
 - Bibliothèque d’exercices avec vidéos, modèles de séances réutilisables
 - Mode sombre, widgets

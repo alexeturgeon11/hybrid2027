@@ -1,12 +1,25 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getRevision, getState, subscribe } from '../db';
 import type { DataState } from '../db';
+import { todayISO } from '../logic/dates';
 
 /* ------------------------------ Données réactives ------------------------------ */
 
 export function useData(): DataState {
   useSyncExternalStore(subscribe, getRevision);
   return getState();
+}
+
+/** Date locale du jour, mise à jour si l'application reste ouverte après minuit ou revient au premier plan (V1.2.6). */
+export function useToday(): string {
+  const [day, setDay] = useState(todayISO);
+  useEffect(() => {
+    const check = () => setDay(todayISO());
+    const timer = setInterval(check, 30000);
+    document.addEventListener('visibilitychange', check); addEventListener('pageshow', check); addEventListener('focus', check);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); removeEventListener('pageshow', check); removeEventListener('focus', check); };
+  }, []);
+  return day;
 }
 
 /* ------------------------------ Icônes (traits fins) ------------------------------ */
@@ -65,11 +78,20 @@ const P: Record<string, string> = {
   up: 'M6 15l6-6 6 6',
   archive: 'M3 5h18v4H3zM5 9v10h14V9M10 13h4',
   down: 'M6 9l6 6 6-6',
+  // Nutrition v1.2.0
+  meal: 'M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2 1.2-3 3.5-3 6.5 0 2 1 3 3 3',
+  apple: 'M12 7.5c-1.6-1.1-5.2-1.4-6.6 1.6-1.3 2.8-.3 7.4 2.4 10.2 1.3 1.3 2.7 1.3 4.2.5 1.5.8 2.9.8 4.2-.5 2.7-2.8 3.7-7.4 2.4-10.2-1.4-3-5-2.7-6.6-1.6zM12 7.5c0-2 .8-3.5 2.5-4.5',
+  // Nutrition v1.2.2
+  camera: 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',
+  book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6',
+  bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7.5c0-1.4 1-1.8 1-3.2M12 7.5c0-1.4 1-1.8 1-3.2M16 7.5c0-1.4 1-1.8 1-3.2',
 };
 
+/** Sans `size` ni règle CSS du conteneur, une icône mesure 20 px : les attributs width/height cèdent à toute règle CSS (BUG-UI-001). */
 export function Icon({ name, size }: { name: keyof typeof P | string; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={size ? { width: size, height: size } : undefined} aria-hidden="true">
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={size ? { width: size, height: size } : undefined} aria-hidden="true">
       <path d={P[name] || P.info} />
     </svg>
   );

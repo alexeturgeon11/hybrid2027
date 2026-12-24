@@ -1,0 +1,5024 @@
+{
+  "format": "hybrid2027.weeklyReport",
+  "schemaVersion": "1.12",
+  "generatedAt": "2027-01-11T01:00:00.000Z",
+  "app": "HYBRID 2027",
+  "coachInstruction": "Analyse les résultats de cette semaine en tenant compte des objectifs du programme, de la récupération, des douleurs, des performances et des tendances historiques. Identifie les éléments à maintenir, augmenter, réduire ou remplacer. Pose uniquement les questions réellement nécessaires. Propose ensuite une programmation ajustée pour la semaine suivante dans le format JSON compatible avec HYBRID 2027. Explique brièvement les raisons de chaque modification. Les entraînements supplémentaires (additionalSessions) ont été ajoutés spontanément, hors prescription : ils comptent dans la charge, les volumes et la récupération, mais pas dans l’adhérence au programme. Analyse ensemble l’entraînement, la récupération et la nutrition lorsque ces données sont présentes et suffisantes, en les reliant par date. Décris des faits et des tendances : une association n’est jamais une preuve de cause. Tiens compte de la couverture : une journée non renseignée, partielle ou en attente d’analyse n’est ni un jeûne ni un oubli, et un total partiel est un minimum. Un jour sans séance enregistrée n’est un repos que s’il était prévu ; sinon, l’activité est indéterminée. Si les données ne suffisent pas, dis-le au lieu de conclure. Priorités : performance, énergie, récupération, santé et plaisir, jamais le poids. Propose peu d’ajustements, réalistes, chacun relié à une observation du bilan, sans recommandation médicale. Ce sont des propositions : l’utilisatrice décide. La section nutrition décrit le menu prévu et les repas réellement documentés (contexte d’énergie et de récupération) ; un repas non renseigné n’est pas un repas manqué. Ne propose pas de restriction ni de compensation calorique ; un nouveau menu ou un menu ajusté se transmet au format hybrid2027.nutritionPlan, dans un bloc de code JSON distinct de celui du programme. Les repas en attente d’analyse ont des valeurs inconnues (null, jamais 0) : leur estimation passe par une demande hybrid2027.foodAnalysisRequest et une réponse hybrid2027.foodAnalysisResult, jamais par le bilan. L’hydratation et les suppléments sont fournis comme contexte : ne calcule pas de besoins hydriques, ne propose pas de dose et n’interprète pas une absence de saisie comme un oubli.",
+  "included": {
+    "plan": false,
+    "results": true,
+    "recovery": true,
+    "comparison": true,
+    "progression": true,
+    "questions": true,
+    "comments": true,
+    "nextWeek": false,
+    "responseFormat": true,
+    "bodyComp": false,
+    "cycle": false,
+    "references": false,
+    "sensitiveReferences": false,
+    "dailyCheckins": true,
+    "recoveryActivities": true,
+    "bodyMap": true,
+    "careVisits": true,
+    "rehab": true,
+    "restrictions": true,
+    "readiness": true,
+    "crossData": true,
+    "nutrition": true,
+    "hydration": true,
+    "supplements": true,
+    "weeklyWeight": false
+  },
+  "program": {
+    "id": "exemple-fictif-12s",
+    "name": "EXEMPLE FICTIF — Programme 12 semaines",
+    "version": 2,
+    "goals": [
+      "Illustrer le format hybrid2027.program (exemple fictif)"
+    ],
+    "startDate": "2027-01-04",
+    "endDate": "2027-03-28",
+    "totalWeeks": 12,
+    "generalInstructions": "EXEMPLE FICTIF, sans lien avec une programmation réelle. Sert seulement à montrer le format et aux tests.",
+    "progressionCriteria": [
+      "Règle d’exemple : augmenter si la séance est plus facile que prévu"
+    ],
+    "deloadWeeks": [
+      4,
+      8,
+      12
+    ]
+  },
+  "week": {
+    "basis": "program",
+    "number": 1,
+    "id": "w1",
+    "start": "2027-01-04",
+    "end": "2027-01-10",
+    "phase": "Phase 1 (exemple)",
+    "isDeload": false
+  },
+  "summary": {
+    "planned": 3,
+    "completed": 0,
+    "modified": 0,
+    "skipped": 0,
+    "missed": 3,
+    "inProgress": 0,
+    "upcoming": 0,
+    "tonnageKg": null,
+    "setsDone": 0,
+    "runKm": null,
+    "ergKm": null,
+    "totalDurationMin": null,
+    "durationKnownSessions": 0,
+    "finishedSessions": 0,
+    "avgTargetRPE": null,
+    "avgActualRPE": null,
+    "rpeGap": null,
+    "additional": {
+      "count": 4,
+      "inProgress": 0,
+      "durationMin": 190,
+      "durationKnownSessions": 3,
+      "load": 1120,
+      "loadKnownSessions": 3,
+      "tonnageKg": 0,
+      "setsDone": 0,
+      "runKm": null
+    },
+    "totals": {
+      "realizedProgrammed": 0,
+      "realizedAdditional": 4,
+      "realizedTotal": 4,
+      "adherencePct": 0,
+      "durationMin": 190,
+      "durationKnownSessions": 3,
+      "finishedSessions": 4,
+      "load": 1120,
+      "loadKnownSessions": 3,
+      "tonnageKg": 0,
+      "setsDone": 0,
+      "runKm": null,
+      "ergKm": null
+    }
+  },
+  "modifications": [
+    "Version 2 du programme (coach_adjustment) le 2027-01-10 : Semaine allégée (fictif)"
+  ],
+  "programChanges": [
+    {
+      "version": 2,
+      "date": "2027-01-10",
+      "source": "coach_adjustment",
+      "summary": "Semaine allégée (fictif)",
+      "changes": [
+        {
+          "target": "w2",
+          "change": "Volume réduit de 10 %",
+          "reason": "Fatigue notée jeudi"
+        }
+      ]
+    }
+  ],
+  "constraintsNextWeek": null,
+  "nullMeans": "null = donnée inconnue ou non renseignée ; 0 = valeur réellement nulle ; un champ listé dans notApplicable est sans objet cette semaine (null) ; un module sans aucune donnée a modules.<module>.status = \"noData\" ; un module non coché à l’export a le statut \"excluded\".",
+  "modules": {
+    "training": {
+      "status": "data",
+      "program": "active",
+      "programmedSessions": 3,
+      "programmedLogged": 0,
+      "spontaneousSessions": 4
+    },
+    "wellness": {
+      "status": "data",
+      "daysLogged": 6,
+      "sessionCheckins": 0,
+      "recoveryActivities": 0,
+      "careVisits": 0,
+      "weeklyWeight": {
+        "status": "excluded"
+      }
+    },
+    "nutrition": {
+      "status": "data",
+      "menu": true,
+      "mealsLogged": 25,
+      "hydration": {
+        "status": "data"
+      },
+      "supplements": {
+        "status": "noData"
+      }
+    }
+  },
+  "notApplicable": [],
+  "results": [
+    {
+      "sessionId": "w1-a",
+      "name": "Séance A (exemple)",
+      "plannedDate": "2027-01-04",
+      "status": "missed",
+      "date": null,
+      "programVersion": null,
+      "skipReason": null,
+      "targetRPE": 5,
+      "checkin": null,
+      "post": null,
+      "exercises": [],
+      "blockScores": []
+    },
+    {
+      "sessionId": "w1-b",
+      "name": "Séance B (exemple)",
+      "plannedDate": "2027-01-05",
+      "status": "missed",
+      "date": null,
+      "programVersion": null,
+      "skipReason": null,
+      "targetRPE": 6,
+      "checkin": null,
+      "post": null,
+      "exercises": [],
+      "blockScores": []
+    },
+    {
+      "sessionId": "w1-c",
+      "name": "Séance C (exemple)",
+      "plannedDate": "2027-01-07",
+      "status": "missed",
+      "date": null,
+      "programVersion": null,
+      "skipReason": null,
+      "targetRPE": 6,
+      "checkin": null,
+      "post": null,
+      "exercises": [],
+      "blockScores": []
+    }
+  ],
+  "additionalSessions": [
+    {
+      "sessionId": "extra-2027-01-04",
+      "kind": "extra",
+      "name": "Course facile (fictive)",
+      "activityType": "run",
+      "activityLabel": "Course",
+      "date": "2027-01-04",
+      "status": "completed",
+      "entryMode": null,
+      "duplicatedFrom": null,
+      "context": null,
+      "load": 360,
+      "checkin": null,
+      "post": {
+        "rpe": 6,
+        "durationMin": 60
+      },
+      "plannedDefinition": null,
+      "exercises": [],
+      "blockScores": []
+    },
+    {
+      "sessionId": "extra-2027-01-05",
+      "kind": "extra",
+      "name": "Course facile (fictive)",
+      "activityType": "run",
+      "activityLabel": "Course",
+      "date": "2027-01-05",
+      "status": "completed",
+      "entryMode": null,
+      "duplicatedFrom": null,
+      "context": null,
+      "load": 385,
+      "checkin": null,
+      "post": {
+        "rpe": 7,
+        "durationMin": 55
+      },
+      "plannedDefinition": null,
+      "exercises": [],
+      "blockScores": []
+    },
+    {
+      "sessionId": "extra-2027-01-07",
+      "kind": "extra",
+      "name": "Course facile (fictive)",
+      "activityType": "run",
+      "activityLabel": "Course",
+      "date": "2027-01-07",
+      "status": "completed",
+      "entryMode": null,
+      "duplicatedFrom": null,
+      "context": null,
+      "load": null,
+      "checkin": null,
+      "post": {
+        "rpe": 8
+      },
+      "plannedDefinition": null,
+      "exercises": [],
+      "blockScores": []
+    },
+    {
+      "sessionId": "extra-2027-01-09",
+      "kind": "extra",
+      "name": "Course facile (fictive)",
+      "activityType": "run",
+      "activityLabel": "Course",
+      "date": "2027-01-09",
+      "status": "completed",
+      "entryMode": null,
+      "duplicatedFrom": null,
+      "context": null,
+      "load": 375,
+      "checkin": null,
+      "post": {
+        "rpe": 5,
+        "durationMin": 75
+      },
+      "plannedDefinition": null,
+      "exercises": [],
+      "blockScores": []
+    }
+  ],
+  "recovery": {
+    "indicator": {
+      "level": "green",
+      "reasons": [
+        "Aucun signal d'alerte sur 10 relevé(s) des 7 derniers jours."
+      ],
+      "disclaimer": "Règles indicatives configurables, non validées médicalement."
+    },
+    "averages": {
+      "energyBefore": null,
+      "energyAfter": null,
+      "enjoyment": null,
+      "mood": null,
+      "fatigueMorning": null,
+      "fatigueEvening": null,
+      "muscleFatigue": null,
+      "wakePain": null,
+      "sleepQuality": 4,
+      "sleepHours": 7.5,
+      "stress": null,
+      "mentalLoad": null,
+      "muscleRecovery": null,
+      "motivation": null,
+      "restingHR": null,
+      "hrv": null,
+      "baselineRestingHR": null,
+      "baselineHRV": null
+    },
+    "pains": [],
+    "unusualSymptoms": [],
+    "daysLogged": 6,
+    "checkins": 0,
+    "daily": [
+      {
+        "date": "2027-01-04",
+        "wakeEnergy": 4,
+        "physicalEnergy": 4,
+        "sleepHours": 7,
+        "sleepQuality": 4
+      },
+      {
+        "date": "2027-01-05",
+        "wakeEnergy": 4,
+        "physicalEnergy": 4,
+        "sleepHours": 7.5,
+        "sleepQuality": 4
+      },
+      {
+        "date": "2027-01-06",
+        "wakeEnergy": 3,
+        "physicalEnergy": 3,
+        "sleepHours": 8,
+        "sleepQuality": 4
+      },
+      {
+        "date": "2027-01-07",
+        "wakeEnergy": 4,
+        "physicalEnergy": 4,
+        "sleepHours": 7,
+        "sleepQuality": 4
+      },
+      {
+        "date": "2027-01-08",
+        "wakeEnergy": 3,
+        "physicalEnergy": 3,
+        "sleepHours": 7.5,
+        "sleepQuality": 4
+      },
+      {
+        "date": "2027-01-10",
+        "wakeEnergy": 4,
+        "physicalEnergy": 4,
+        "sleepHours": 8,
+        "sleepQuality": 4
+      }
+    ]
+  },
+  "recoveryActivities": {
+    "period": {
+      "start": "2027-01-04",
+      "end": "2027-01-10"
+    },
+    "totalOccurrences": 0,
+    "byActivity": [],
+    "occurrences": []
+  },
+  "bodyMap": {
+    "regionsReference": "hybrid2027.bodyRegions.v1",
+    "disclaimer": "Suivi personnel déclaré par l’utilisatrice ; aucune interprétation médicale.",
+    "activeEpisodeIds": [],
+    "newEpisodeIds": [],
+    "resolvedEpisodeIds": [],
+    "episodes": []
+  },
+  "careVisits": {
+    "textFieldsIncluded": false,
+    "visits": [],
+    "upcoming": []
+  },
+  "rehab": {
+    "prescriptions": [],
+    "completions": [],
+    "note": "notRecorded = occurrences prévues sans saisie (≠ non réalisé). Ces exercices ne sont pas inclus dans le volume, le 1RM ni les statistiques HYROX."
+  },
+  "restrictions": {
+    "activeIds": [],
+    "newIds": [],
+    "modifiedIds": [],
+    "liftedIds": [],
+    "restrictions": [],
+    "disclaimer": "Restrictions consignées par l’utilisatrice. La programmation n’est jamais modifiée automatiquement ; l’absence d’avertissement n’est pas une confirmation médicale."
+  },
+  "readiness": {
+    "algorithmVersion": "readiness-1.1",
+    "method": {
+      "doc": "docs/READINESS.md",
+      "dimensions": [
+        {
+          "id": "autonomic",
+          "label": "HRV et FC au repos",
+          "weight": 25
+        },
+        {
+          "id": "sleep",
+          "label": "Sommeil",
+          "weight": 15
+        },
+        {
+          "id": "energy",
+          "label": "Énergie et fatigue générale",
+          "weight": 15
+        },
+        {
+          "id": "muscle",
+          "label": "Fatigue musculaire",
+          "weight": 10
+        },
+        {
+          "id": "pain",
+          "label": "Douleurs",
+          "weight": 15
+        },
+        {
+          "id": "psych",
+          "label": "Stress et charge mentale",
+          "weight": 10
+        },
+        {
+          "id": "load",
+          "label": "Charge d’entraînement récente",
+          "weight": 10
+        }
+      ],
+      "minCoverage": 40,
+      "minBaselineObservations": 7,
+      "categories": {
+        "good": "80-100",
+        "moderate": "60-79",
+        "recover": "40-59",
+        "low": "0-39",
+        "na": "non calculable"
+      }
+    },
+    "days": [
+      {
+        "date": "2027-01-04",
+        "algorithmVersion": "readiness-1.1",
+        "score": null,
+        "category": "na",
+        "confidence": "none",
+        "coverage": 30,
+        "components": [
+          {
+            "id": "autonomic",
+            "weight": 25,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "sleep",
+            "weight": 15,
+            "subScore": 78,
+            "inputs": [
+              {
+                "key": "sleepHours",
+                "value": 7,
+                "date": "2027-01-04",
+                "nature": "observed"
+              },
+              {
+                "key": "sleepQuality",
+                "value": 4,
+                "date": "2027-01-04",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "energy",
+            "weight": 15,
+            "subScore": 75,
+            "inputs": [
+              {
+                "key": "wakeEnergy",
+                "value": 4,
+                "date": "2027-01-04",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "muscle",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "pain",
+            "weight": 15,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "psych",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "load",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          }
+        ],
+        "recomputedWithoutBodyMap": false,
+        "signals": [],
+        "nature": "computed"
+      },
+      {
+        "date": "2027-01-05",
+        "algorithmVersion": "readiness-1.1",
+        "score": null,
+        "category": "na",
+        "confidence": "none",
+        "coverage": 30,
+        "components": [
+          {
+            "id": "autonomic",
+            "weight": 25,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "sleep",
+            "weight": 15,
+            "subScore": 83,
+            "inputs": [
+              {
+                "key": "sleepHours",
+                "value": 7.5,
+                "date": "2027-01-05",
+                "nature": "observed"
+              },
+              {
+                "key": "sleepQuality",
+                "value": 4,
+                "date": "2027-01-05",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "energy",
+            "weight": 15,
+            "subScore": 75,
+            "inputs": [
+              {
+                "key": "wakeEnergy",
+                "value": 4,
+                "date": "2027-01-05",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "muscle",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "pain",
+            "weight": 15,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "psych",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "load",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          }
+        ],
+        "recomputedWithoutBodyMap": false,
+        "signals": [],
+        "nature": "computed"
+      },
+      {
+        "date": "2027-01-06",
+        "algorithmVersion": "readiness-1.1",
+        "score": null,
+        "category": "na",
+        "confidence": "none",
+        "coverage": 30,
+        "components": [
+          {
+            "id": "autonomic",
+            "weight": 25,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "sleep",
+            "weight": 15,
+            "subScore": 88,
+            "inputs": [
+              {
+                "key": "sleepHours",
+                "value": 8,
+                "date": "2027-01-06",
+                "nature": "observed"
+              },
+              {
+                "key": "sleepQuality",
+                "value": 4,
+                "date": "2027-01-06",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "energy",
+            "weight": 15,
+            "subScore": 50,
+            "inputs": [
+              {
+                "key": "wakeEnergy",
+                "value": 3,
+                "date": "2027-01-06",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "muscle",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "pain",
+            "weight": 15,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "psych",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "load",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          }
+        ],
+        "recomputedWithoutBodyMap": false,
+        "signals": [],
+        "nature": "computed"
+      },
+      {
+        "date": "2027-01-07",
+        "algorithmVersion": "readiness-1.1",
+        "score": null,
+        "category": "na",
+        "confidence": "none",
+        "coverage": 30,
+        "components": [
+          {
+            "id": "autonomic",
+            "weight": 25,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "sleep",
+            "weight": 15,
+            "subScore": 78,
+            "inputs": [
+              {
+                "key": "sleepHours",
+                "value": 7,
+                "date": "2027-01-07",
+                "nature": "observed"
+              },
+              {
+                "key": "sleepQuality",
+                "value": 4,
+                "date": "2027-01-07",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "energy",
+            "weight": 15,
+            "subScore": 75,
+            "inputs": [
+              {
+                "key": "wakeEnergy",
+                "value": 4,
+                "date": "2027-01-07",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "muscle",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "pain",
+            "weight": 15,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "psych",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "load",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          }
+        ],
+        "recomputedWithoutBodyMap": false,
+        "signals": [],
+        "nature": "computed"
+      },
+      {
+        "date": "2027-01-08",
+        "algorithmVersion": "readiness-1.1",
+        "score": null,
+        "category": "na",
+        "confidence": "none",
+        "coverage": 30,
+        "components": [
+          {
+            "id": "autonomic",
+            "weight": 25,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "sleep",
+            "weight": 15,
+            "subScore": 83,
+            "inputs": [
+              {
+                "key": "sleepHours",
+                "value": 7.5,
+                "date": "2027-01-08",
+                "nature": "observed"
+              },
+              {
+                "key": "sleepQuality",
+                "value": 4,
+                "date": "2027-01-08",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "energy",
+            "weight": 15,
+            "subScore": 50,
+            "inputs": [
+              {
+                "key": "wakeEnergy",
+                "value": 3,
+                "date": "2027-01-08",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "muscle",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "pain",
+            "weight": 15,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "psych",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "load",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          }
+        ],
+        "recomputedWithoutBodyMap": false,
+        "signals": [],
+        "nature": "computed"
+      },
+      {
+        "date": "2027-01-09",
+        "algorithmVersion": "readiness-1.1",
+        "score": null,
+        "category": "na",
+        "confidence": "none",
+        "coverage": 0,
+        "components": [],
+        "recomputedWithoutBodyMap": false,
+        "signals": [],
+        "nature": "computed"
+      },
+      {
+        "date": "2027-01-10",
+        "algorithmVersion": "readiness-1.1",
+        "score": null,
+        "category": "na",
+        "confidence": "none",
+        "coverage": 30,
+        "components": [
+          {
+            "id": "autonomic",
+            "weight": 25,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "sleep",
+            "weight": 15,
+            "subScore": 88,
+            "inputs": [
+              {
+                "key": "sleepHours",
+                "value": 8,
+                "date": "2027-01-10",
+                "nature": "observed"
+              },
+              {
+                "key": "sleepQuality",
+                "value": 4,
+                "date": "2027-01-10",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "energy",
+            "weight": 15,
+            "subScore": 75,
+            "inputs": [
+              {
+                "key": "wakeEnergy",
+                "value": 4,
+                "date": "2027-01-10",
+                "nature": "observed"
+              }
+            ]
+          },
+          {
+            "id": "muscle",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "pain",
+            "weight": 15,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "psych",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          },
+          {
+            "id": "load",
+            "weight": 10,
+            "subScore": null,
+            "inputs": []
+          }
+        ],
+        "recomputedWithoutBodyMap": false,
+        "signals": [],
+        "nature": "computed"
+      }
+    ],
+    "references": {
+      "hrv": {
+        "unit": "ms",
+        "date": "2027-01-10",
+        "baseline": null,
+        "baselineObservations": 0,
+        "baselineWindow": {
+          "from": "2026-12-13",
+          "to": "2027-01-09"
+        },
+        "trend7": null,
+        "trend7Observations": 0,
+        "valueOnDate": null,
+        "status": "none",
+        "nature": "computed"
+      },
+      "restingHR": {
+        "unit": "bpm",
+        "date": "2027-01-10",
+        "baseline": null,
+        "baselineObservations": 0,
+        "baselineWindow": {
+          "from": "2026-12-13",
+          "to": "2027-01-09"
+        },
+        "trend7": null,
+        "trend7Observations": 0,
+        "valueOnDate": null,
+        "status": "none",
+        "nature": "computed"
+      },
+      "sleepHours": {
+        "unit": "h",
+        "date": "2027-01-10",
+        "baseline": null,
+        "baselineObservations": 5,
+        "baselineWindow": {
+          "from": "2026-12-13",
+          "to": "2027-01-09"
+        },
+        "trend7": 7.5,
+        "trend7Observations": 6,
+        "valueOnDate": 8,
+        "status": "building",
+        "nature": "computed"
+      }
+    },
+    "excluded": [
+      "activités de récupération",
+      "phase du cycle",
+      "restrictions (affichées séparément, prioritaires)"
+    ],
+    "disclaimer": "Outil personnel d’aide à la décision ; pondérations = hypothèses de conception ; ni diagnostic, ni autorisation médicale."
+  },
+  "summaries": {
+    "asOf": "2027-01-10",
+    "last7": {
+      "from": "2027-01-04",
+      "to": "2027-01-10",
+      "metrics": {
+        "readiness": {
+          "mean": null,
+          "n": 0
+        },
+        "hrv": {
+          "mean": null,
+          "n": 0
+        },
+        "restingHR": {
+          "mean": null,
+          "n": 0
+        },
+        "sleepHours": {
+          "mean": 7.5,
+          "n": 6
+        },
+        "sleepQuality": {
+          "mean": 4,
+          "n": 6
+        },
+        "wakeEnergy": {
+          "mean": 3.7,
+          "n": 6
+        },
+        "fatigueMorning": {
+          "mean": null,
+          "n": 0
+        },
+        "muscleFatigue": {
+          "mean": null,
+          "n": 0
+        },
+        "wakePain": {
+          "mean": null,
+          "n": 0
+        },
+        "stress": {
+          "mean": null,
+          "n": 0
+        },
+        "mentalLoad": {
+          "mean": null,
+          "n": 0
+        },
+        "mood": {
+          "mean": null,
+          "n": 0
+        },
+        "bodyMapPainMax": {
+          "mean": null,
+          "n": 0
+        },
+        "trainingLoad": {
+          "mean": 186.7,
+          "n": 6,
+          "sum": 1120
+        },
+        "runKm": {
+          "mean": 0,
+          "n": 7,
+          "sum": 0
+        },
+        "recoveryActivities": {
+          "mean": 0,
+          "n": 7,
+          "sum": 0
+        },
+        "consumedKcal": {
+          "mean": 1855,
+          "n": 3
+        },
+        "consumedProteinG": {
+          "mean": 122.8,
+          "n": 3
+        },
+        "consumedCarbsG": {
+          "mean": 185.7,
+          "n": 3
+        },
+        "consumedFatG": {
+          "mean": 64.9,
+          "n": 3
+        },
+        "waterMl": {
+          "mean": 2100,
+          "n": 4
+        }
+      }
+    },
+    "last28": {
+      "from": "2026-12-14",
+      "to": "2027-01-10",
+      "metrics": {
+        "readiness": {
+          "mean": null,
+          "n": 0
+        },
+        "hrv": {
+          "mean": null,
+          "n": 0
+        },
+        "restingHR": {
+          "mean": null,
+          "n": 0
+        },
+        "sleepHours": {
+          "mean": 7.5,
+          "n": 6
+        },
+        "sleepQuality": {
+          "mean": 4,
+          "n": 6
+        },
+        "wakeEnergy": {
+          "mean": 3.7,
+          "n": 6
+        },
+        "fatigueMorning": {
+          "mean": null,
+          "n": 0
+        },
+        "muscleFatigue": {
+          "mean": null,
+          "n": 0
+        },
+        "wakePain": {
+          "mean": null,
+          "n": 0
+        },
+        "stress": {
+          "mean": null,
+          "n": 0
+        },
+        "mentalLoad": {
+          "mean": null,
+          "n": 0
+        },
+        "mood": {
+          "mean": null,
+          "n": 0
+        },
+        "bodyMapPainMax": {
+          "mean": null,
+          "n": 0
+        },
+        "trainingLoad": {
+          "mean": 186.7,
+          "n": 6,
+          "sum": 1120
+        },
+        "runKm": {
+          "mean": 0,
+          "n": 7,
+          "sum": 0
+        },
+        "recoveryActivities": {
+          "mean": 0,
+          "n": 28,
+          "sum": 0
+        },
+        "consumedKcal": {
+          "mean": 1855,
+          "n": 3
+        },
+        "consumedProteinG": {
+          "mean": 122.8,
+          "n": 3
+        },
+        "consumedCarbsG": {
+          "mean": 185.7,
+          "n": 3
+        },
+        "consumedFatG": {
+          "mean": 64.9,
+          "n": 3
+        },
+        "waterMl": {
+          "mean": 1650,
+          "n": 6
+        }
+      }
+    },
+    "nature": "computed",
+    "note": "mean = moyenne des jours renseignés ; n = nombre de jours renseignés ; sum pour les cumuls. Apports (consumed…) : journées complètes seulement. Eau : journées notées, sans la journée en cours."
+  },
+  "crossAnalysis": {
+    "from": "2026-12-14",
+    "to": "2027-01-10",
+    "daily": [
+      {
+        "date": "2026-12-14",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-15",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-16",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-17",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-18",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-19",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-20",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-21",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-22",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-23",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-24",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-25",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-26",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-27",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-28",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-29",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-30",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2026-12-31",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2027-01-01",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2027-01-02",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "noReference",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 1,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": 700,
+        "consumedProteinG": 35,
+        "consumedCarbsG": 80,
+        "consumedFatG": 20,
+        "consumedComplete": false,
+        "waterMl": 1500
+      },
+      {
+        "date": "2027-01-03",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": null,
+        "runKm": null,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "notLogged",
+        "mealsPlanned": 0,
+        "mealsDocumented": 0,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": 0
+      },
+      {
+        "date": "2027-01-04",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": 7,
+        "sleepQuality": 4,
+        "wakeEnergy": 4,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": 4,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 1,
+        "dayType": "training",
+        "trainingLoad": 360,
+        "runKm": 0,
+        "sessionRPE": [
+          6
+        ],
+        "readiness": null,
+        "readinessConfidence": "none",
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "complete",
+        "mealsPlanned": 5,
+        "mealsDocumented": 5,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 4,
+        "consumedKcal": 1905,
+        "consumedProteinG": 122.5,
+        "consumedCarbsG": 214,
+        "consumedFatG": 60.8,
+        "consumedComplete": true,
+        "waterMl": 2000
+      },
+      {
+        "date": "2027-01-05",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": 7.5,
+        "sleepQuality": 4,
+        "wakeEnergy": 4,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": 4,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 1,
+        "dayType": "training",
+        "trainingLoad": 385,
+        "runKm": 0,
+        "sessionRPE": [
+          7
+        ],
+        "readiness": null,
+        "readinessConfidence": "none",
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "complete",
+        "mealsPlanned": 5,
+        "mealsDocumented": 5,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 3,
+        "consumedKcal": 2040,
+        "consumedProteinG": 144,
+        "consumedCarbsG": 184,
+        "consumedFatG": 75.5,
+        "consumedComplete": true,
+        "waterMl": 2200
+      },
+      {
+        "date": "2027-01-06",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": 8,
+        "sleepQuality": 4,
+        "wakeEnergy": 3,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": 3,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "plannedRest",
+        "trainingLoad": 0,
+        "runKm": 0,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": "none",
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "complete",
+        "mealsPlanned": 4,
+        "mealsDocumented": 4,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 2,
+        "consumedKcal": 1620,
+        "consumedProteinG": 102,
+        "consumedCarbsG": 159,
+        "consumedFatG": 58.5,
+        "consumedComplete": true,
+        "waterMl": 1600
+      },
+      {
+        "date": "2027-01-07",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": 7,
+        "sleepQuality": 4,
+        "wakeEnergy": 4,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": 4,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 1,
+        "dayType": "training",
+        "trainingLoad": null,
+        "runKm": 0,
+        "sessionRPE": [
+          8
+        ],
+        "readiness": null,
+        "readinessConfidence": "none",
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "partial",
+        "mealsPlanned": 5,
+        "mealsDocumented": 1,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 1,
+        "consumedKcal": 150,
+        "consumedProteinG": 4,
+        "consumedCarbsG": 30,
+        "consumedFatG": 2,
+        "consumedComplete": false,
+        "waterMl": 2600
+      },
+      {
+        "date": "2027-01-08",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": 7.5,
+        "sleepQuality": 4,
+        "wakeEnergy": 3,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": 3,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "plannedRest",
+        "trainingLoad": 0,
+        "runKm": 0,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": "none",
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "complete",
+        "mealsPlanned": 5,
+        "mealsDocumented": 5,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 1,
+        "mealsUnknownValues": 1,
+        "mealsEstimated": 3,
+        "consumedKcal": 1325,
+        "consumedProteinG": 73,
+        "consumedCarbsG": 134,
+        "consumedFatG": 55.3,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2027-01-09",
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": null,
+        "sleepQuality": null,
+        "wakeEnergy": null,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": null,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 1,
+        "dayType": "training",
+        "trainingLoad": 375,
+        "runKm": 0,
+        "sessionRPE": [
+          5
+        ],
+        "readiness": null,
+        "readinessConfidence": null,
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "partial",
+        "mealsPlanned": 6,
+        "mealsDocumented": 1,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 0,
+        "consumedKcal": null,
+        "consumedProteinG": null,
+        "consumedCarbsG": null,
+        "consumedFatG": null,
+        "consumedComplete": false,
+        "waterMl": null
+      },
+      {
+        "date": "2027-01-10",
+        "inProgress": true,
+        "hrv": null,
+        "restingHR": null,
+        "sleepHours": 8,
+        "sleepQuality": 4,
+        "wakeEnergy": 4,
+        "fatigueMorning": null,
+        "muscleFatigue": null,
+        "wakePain": null,
+        "physicalEnergy": 4,
+        "stress": null,
+        "mentalLoad": null,
+        "mood": null,
+        "fatigueEvening": null,
+        "bodyMapPainMax": null,
+        "symptomObservations": 0,
+        "sessionsRealized": 0,
+        "dayType": "undetermined",
+        "trainingLoad": 0,
+        "runKm": 0,
+        "sessionRPE": [],
+        "readiness": null,
+        "readinessConfidence": "none",
+        "recoveryActivities": 0,
+        "rehabDone": 0,
+        "rehabPartial": 0,
+        "rehabNotDone": 0,
+        "nutritionStatus": "complete",
+        "mealsPlanned": 4,
+        "mealsDocumented": 4,
+        "mealsOffMenu": 0,
+        "mealsPendingAnalysis": 0,
+        "mealsUnknownValues": 0,
+        "mealsEstimated": 3,
+        "consumedKcal": 1740,
+        "consumedProteinG": 117,
+        "consumedCarbsG": 130,
+        "consumedFatG": 77.5,
+        "consumedComplete": false,
+        "waterMl": 500
+      }
+    ],
+    "dayTypes": {
+      "training": {
+        "days": 4,
+        "metrics": {
+          "trainingLoad": {
+            "mean": 373.3,
+            "n": 3
+          },
+          "consumedKcal": {
+            "mean": null,
+            "n": 2
+          },
+          "consumedProteinG": {
+            "mean": null,
+            "n": 2
+          },
+          "consumedCarbsG": {
+            "mean": null,
+            "n": 2
+          },
+          "consumedFatG": {
+            "mean": null,
+            "n": 2
+          },
+          "waterMl": {
+            "mean": 2266.7,
+            "n": 3
+          },
+          "wakeEnergy": {
+            "mean": 4,
+            "n": 3
+          },
+          "physicalEnergy": {
+            "mean": 4,
+            "n": 3
+          },
+          "fatigueEvening": {
+            "mean": null,
+            "n": 0
+          },
+          "sleepHours": {
+            "mean": 7.2,
+            "n": 3
+          },
+          "sleepQuality": {
+            "mean": 4,
+            "n": 3
+          },
+          "readiness": {
+            "mean": null,
+            "n": 0
+          }
+        }
+      },
+      "rest": {
+        "days": 2,
+        "metrics": {
+          "trainingLoad": {
+            "mean": null,
+            "n": 2
+          },
+          "consumedKcal": {
+            "mean": null,
+            "n": 1
+          },
+          "consumedProteinG": {
+            "mean": null,
+            "n": 1
+          },
+          "consumedCarbsG": {
+            "mean": null,
+            "n": 1
+          },
+          "consumedFatG": {
+            "mean": null,
+            "n": 1
+          },
+          "waterMl": {
+            "mean": null,
+            "n": 1
+          },
+          "wakeEnergy": {
+            "mean": null,
+            "n": 2
+          },
+          "physicalEnergy": {
+            "mean": null,
+            "n": 2
+          },
+          "fatigueEvening": {
+            "mean": null,
+            "n": 0
+          },
+          "sleepHours": {
+            "mean": null,
+            "n": 2
+          },
+          "sleepQuality": {
+            "mean": null,
+            "n": 2
+          },
+          "readiness": {
+            "mean": null,
+            "n": 0
+          }
+        }
+      },
+      "undetermined": {
+        "days": 22
+      },
+      "minObservations": 3,
+      "note": "training = au moins une séance réalisée ; rest = repos prévu au programme, sans séance enregistrée ; undetermined = activité non renseignée ou indéterminée, exclue des deux moyennes. mean = null si n < 3. Différences descriptives : elles ne prouvent aucune cause."
+    },
+    "dataNature": {
+      "observed": [
+        "hrv",
+        "restingHR",
+        "sleepHours",
+        "sleepQuality",
+        "wakeEnergy",
+        "fatigueMorning",
+        "muscleFatigue",
+        "wakePain",
+        "physicalEnergy",
+        "stress",
+        "mentalLoad",
+        "mood",
+        "fatigueEvening",
+        "bodyMapPainMax",
+        "symptomObservations",
+        "sessionsRealized",
+        "runKm",
+        "sessionRPE",
+        "recoveryActivities",
+        "rehabDone",
+        "rehabPartial",
+        "rehabNotDone",
+        "nutritionStatus",
+        "mealsPlanned",
+        "mealsDocumented",
+        "mealsOffMenu",
+        "mealsPendingAnalysis",
+        "mealsUnknownValues",
+        "waterMl"
+      ],
+      "computed": [
+        "trainingLoad (durée réelle × RPE ; null si une séance du jour n’a pas l’un des deux ; null avant la première séance)",
+        "readiness",
+        "readinessConfidence",
+        "dayType (séances enregistrées et programme en vigueur à cette date)",
+        "consumedKcal, consumedProteinG, consumedCarbsG, consumedFatG (somme des repas confirmés aux valeurs connues)",
+        "consumedComplete"
+      ],
+      "estimated": [
+        "cyclePhase lorsque cyclePhaseSource = « estimated » (calendrier)",
+        "valeurs nutritionnelles des mealsEstimated repas estimés par le coach"
+      ]
+    },
+    "note": "Valeurs réalisées uniquement (jamais prévues). Champ absent = source non autorisée à l’export ; null = non renseigné ; 0 = valeur réellement nulle. dayType : training = au moins une séance réalisée ; plannedRest = repos prévu au programme en vigueur ce jour-là, sans séance enregistrée ; undetermined = on ignore s’il y a eu une activité (sessionsRealized et trainingLoad à 0 signifient alors « rien d’enregistré », pas « repos »). Nutrition par jour : consommation confirmée seulement. nutritionStatus : complete = tous les repas prévus documentés ; partial = une partie ; noReference = repas notés sans menu ce jour-là (exhaustivité inconnue) ; notLogged = aucune saisie (ni jeûne, ni zéro). consumed… = total des valeurs connues ; si consumedComplete = false, c’est un minimum, exclu des moyennes. waterMl = null : eau non notée. inProgress = journée de l’export, peut-être incomplète. Sommeil, HRV et énergie au réveil décrivent la nuit qui précède la date."
+  },
+  "progression": {
+    "lifts": [],
+    "run": {
+      "km": null,
+      "paceSecPerKm": null,
+      "prev4WeeksPaceSecPerKm": null
+    }
+  },
+  "comparison": [
+    {
+      "weekNumber": 1,
+      "done": 0,
+      "planned": 3,
+      "additional": 4,
+      "tonnageKg": null,
+      "runKm": null,
+      "avgActualRPE": null,
+      "energyBefore": null,
+      "sleepQuality": 4,
+      "nutrition": {
+        "daysWithEntries": 7,
+        "completeDays": 3,
+        "avgKcal": 1855,
+        "avgProteinG": 122.8,
+        "avgCarbsG": 185.7,
+        "avgFatG": 64.9
+      },
+      "hydration": {
+        "daysDocumented": 5,
+        "avgMl": 1780
+      }
+    }
+  ],
+  "questions": [],
+  "comments": [],
+  "nutrition": {
+    "note": "Nutrition : planned = menu prévu (portions personnelles actuelles) ; consumed = repas réellement documentés seulement. Un repas non renseigné n’est jamais compté comme consommé. null = inconnu (jamais 0) ; unknownItems = nombre d’éléments aux valeurs inconnues dans le total. Les objectifs viennent du coach et ne sont jamais recalculés par l’application. analysis : renseignés = valeurs connues ; analysés = estimés par le coach à partir d’une demande d’analyse ; en attente = à analyser, demande transmise ou précisions demandées (valeurs inconnues, jamais 0) ; estimés = valeurs de source ai_estimate ; coveragePct = part des repas mangés dont les calories sont entièrement connues.",
+    "menus": [
+      {
+        "planId": "exemple-menu-2027-s01",
+        "recordId": "exemple-menu-2027-s01#2",
+        "name": "Menu exemple — semaine du 4 janvier (fictif)",
+        "version": 2,
+        "coachVersion": 2,
+        "startDate": "2027-01-04",
+        "endDate": "2027-01-10",
+        "goals": [
+          "Énergie au quotidien",
+          "Récupération",
+          "Protéines à chaque repas",
+          "Légumes à volonté"
+        ],
+        "targetsSource": "coach",
+        "isDemo": false,
+        "importedAt": "2027-01-11T01:00:00.000Z",
+        "replacesVersion": 1
+      }
+    ],
+    "upcomingMenus": [
+      {
+        "planId": "menu-suivant",
+        "name": "Menu suivant (fictif)",
+        "version": 1,
+        "startDate": "2027-01-11",
+        "endDate": "2027-01-17"
+      }
+    ],
+    "summary": {
+      "daysWithMenu": 7,
+      "daysWithEntries": 7,
+      "plannedMeals": 34,
+      "documentedMeals": 25,
+      "eatenAsPlanned": 23,
+      "modified": 0,
+      "replaced": 1,
+      "notEaten": 1,
+      "notLogged": 9,
+      "spontaneous": 0,
+      "pendingAnalysis": 1,
+      "completenessPct": 74,
+      "analysis": {
+        "eatenEntries": 24,
+        "withValues": 23,
+        "analyzed": 0,
+        "pending": 1,
+        "toAnalyze": 1,
+        "awaiting": 0,
+        "needsInfo": 0,
+        "estimated": 16,
+        "withPhotos": 0,
+        "coveragePct": 96
+      }
+    },
+    "days": [
+      {
+        "date": "2027-01-04",
+        "planId": "exemple-menu-2027-s01",
+        "profile": "endurance",
+        "training": "Endurance & Stability, 18 h",
+        "target": {
+          "kcal": 2500,
+          "proteinG": 125,
+          "carbsG": 320,
+          "fatG": 80,
+          "fiberG": null
+        },
+        "targetBasis": "profile",
+        "planned": {
+          "kcal": {
+            "value": 1905,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 122.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 214,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 60.8,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 30.4,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 1905,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 122.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 214,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 60.8,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 30.4,
+            "unknownItems": 0
+          }
+        },
+        "meals": {
+          "planned": 5,
+          "documented": 5,
+          "eatenAsPlanned": 5,
+          "modified": 0,
+          "replaced": 0,
+          "notEaten": 0,
+          "notLogged": 0,
+          "upcoming": 0,
+          "spontaneous": 0,
+          "pendingAnalysis": 0
+        },
+        "completenessPct": 100
+      },
+      {
+        "date": "2027-01-05",
+        "planId": "exemple-menu-2027-s01",
+        "profile": "strength",
+        "training": "Strength & Power, 17 h 30",
+        "target": {
+          "kcal": 2400,
+          "proteinG": 135,
+          "carbsG": 280,
+          "fatG": 80,
+          "fiberG": null
+        },
+        "targetBasis": "profile",
+        "planned": {
+          "kcal": {
+            "value": 2040,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 144,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 184,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 75.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 22,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 2040,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 144,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 184,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 75.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 22,
+            "unknownItems": 0
+          }
+        },
+        "meals": {
+          "planned": 5,
+          "documented": 5,
+          "eatenAsPlanned": 5,
+          "modified": 0,
+          "replaced": 0,
+          "notEaten": 0,
+          "notLogged": 0,
+          "upcoming": 0,
+          "spontaneous": 0,
+          "pendingAnalysis": 0
+        },
+        "completenessPct": 100
+      },
+      {
+        "date": "2027-01-06",
+        "planId": "exemple-menu-2027-s01",
+        "profile": "rest",
+        "training": null,
+        "target": {
+          "kcal": 2100,
+          "proteinG": 120,
+          "carbsG": 230,
+          "fatG": 75,
+          "fiberG": null
+        },
+        "targetBasis": "profile",
+        "planned": {
+          "kcal": {
+            "value": 1620,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 102,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 159,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 58.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 31,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 1620,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 102,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 159,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 58.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 31,
+            "unknownItems": 0
+          }
+        },
+        "meals": {
+          "planned": 4,
+          "documented": 4,
+          "eatenAsPlanned": 4,
+          "modified": 0,
+          "replaced": 0,
+          "notEaten": 0,
+          "notLogged": 0,
+          "upcoming": 0,
+          "spontaneous": 0,
+          "pendingAnalysis": 0
+        },
+        "completenessPct": 100
+      },
+      {
+        "date": "2027-01-07",
+        "planId": "exemple-menu-2027-s01",
+        "profile": "crossfit",
+        "training": "Hybrid CrossFit, 6 h 30",
+        "target": {
+          "kcal": 2500,
+          "proteinG": 135,
+          "carbsG": 300,
+          "fatG": 85,
+          "fiberG": null
+        },
+        "targetBasis": "profile",
+        "planned": {
+          "kcal": {
+            "value": 2090,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 132,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 262,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 55,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 37,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 150,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 4,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 2,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 2,
+            "unknownItems": 0
+          }
+        },
+        "meals": {
+          "planned": 5,
+          "documented": 1,
+          "eatenAsPlanned": 1,
+          "modified": 0,
+          "replaced": 0,
+          "notEaten": 0,
+          "notLogged": 4,
+          "upcoming": 0,
+          "spontaneous": 0,
+          "pendingAnalysis": 0
+        },
+        "completenessPct": 20
+      },
+      {
+        "date": "2027-01-08",
+        "planId": "exemple-menu-2027-s01",
+        "profile": "rest",
+        "training": null,
+        "target": {
+          "kcal": 2100,
+          "proteinG": 120,
+          "carbsG": 230,
+          "fatG": 75,
+          "fiberG": null
+        },
+        "targetBasis": "profile",
+        "planned": {
+          "kcal": {
+            "value": 1805,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 109,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 184,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 68.3,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 32.9,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 1325,
+            "unknownItems": 1
+          },
+          "proteinG": {
+            "value": 73,
+            "unknownItems": 1
+          },
+          "carbsG": {
+            "value": 134,
+            "unknownItems": 1
+          },
+          "fatG": {
+            "value": 55.3,
+            "unknownItems": 1
+          },
+          "fiberG": {
+            "value": 19.9,
+            "unknownItems": 0
+          }
+        },
+        "meals": {
+          "planned": 5,
+          "documented": 5,
+          "eatenAsPlanned": 4,
+          "modified": 0,
+          "replaced": 1,
+          "notEaten": 0,
+          "notLogged": 0,
+          "upcoming": 0,
+          "spontaneous": 0,
+          "pendingAnalysis": 1
+        },
+        "completenessPct": 100
+      },
+      {
+        "date": "2027-01-09",
+        "planId": "exemple-menu-2027-s01",
+        "profile": "endurance",
+        "training": "Course longue 75 min, 9 h",
+        "target": {
+          "kcal": 2500,
+          "proteinG": 125,
+          "carbsG": 320,
+          "fatG": 80,
+          "fiberG": null
+        },
+        "targetBasis": "profile",
+        "planned": {
+          "kcal": {
+            "value": 1195,
+            "unknownItems": 1
+          },
+          "proteinG": {
+            "value": 67.3,
+            "unknownItems": 1
+          },
+          "carbsG": {
+            "value": 157,
+            "unknownItems": 1
+          },
+          "fatG": {
+            "value": 34.4,
+            "unknownItems": 1
+          },
+          "fiberG": {
+            "value": 15,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 0,
+            "unknownItems": 0
+          }
+        },
+        "meals": {
+          "planned": 6,
+          "documented": 1,
+          "eatenAsPlanned": 0,
+          "modified": 0,
+          "replaced": 0,
+          "notEaten": 1,
+          "notLogged": 5,
+          "upcoming": 0,
+          "spontaneous": 0,
+          "pendingAnalysis": 0
+        },
+        "completenessPct": 17
+      },
+      {
+        "date": "2027-01-10",
+        "planId": "exemple-menu-2027-s01",
+        "profile": "rest",
+        "training": null,
+        "target": {
+          "kcal": 2100,
+          "proteinG": 120,
+          "carbsG": 230,
+          "fatG": 75,
+          "fiberG": null
+        },
+        "targetBasis": "profile",
+        "planned": {
+          "kcal": {
+            "value": 1740,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 117,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 130,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 77.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 17.5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 1740,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 117,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 130,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 77.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 17.5,
+            "unknownItems": 0
+          }
+        },
+        "meals": {
+          "planned": 4,
+          "documented": 4,
+          "eatenAsPlanned": 4,
+          "modified": 0,
+          "replaced": 0,
+          "notEaten": 0,
+          "notLogged": 0,
+          "upcoming": 0,
+          "spontaneous": 0,
+          "pendingAnalysis": 0
+        },
+        "completenessPct": 100
+      }
+    ],
+    "meals": [
+      {
+        "date": "2027-01-04",
+        "category": "breakfast",
+        "time": "07:00",
+        "name": "Gruau protéiné aux petits fruits",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 420,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 28,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 58,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 9,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 8,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 420,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 28,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 58,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 9,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 8,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-04",
+        "category": "snack_am",
+        "time": "10:00",
+        "name": "Yogourt grec et pomme",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 235,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 17.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 4.3,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4.4,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 235,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 17.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 4.3,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4.4,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-04",
+        "category": "lunch",
+        "time": "12:00",
+        "name": "Muffins aux œufs et pita",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 2,
+        "consumedServings": 2,
+        "planned": {
+          "kcal": {
+            "value": 490,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 42,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 490,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 42,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-04",
+        "category": "pre_workout",
+        "time": "16:30",
+        "name": "Banane et beurre d’arachide",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 200,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 8,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 200,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 8,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-04",
+        "category": "dinner",
+        "time": "19:00",
+        "name": "Poulet citron-origan et orzo",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 560,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 42,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 52,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 18,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 560,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 42,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 52,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 18,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-05",
+        "category": "breakfast",
+        "time": "07:00",
+        "name": "Omelette épinards et feta",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 450,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 450,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-05",
+        "category": "lunch",
+        "time": "12:00",
+        "name": "Restants de poulet citron-origan",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 560,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 42,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 52,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 18,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 560,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 42,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 52,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 18,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-05",
+        "category": "snack_pm",
+        "time": "15:30",
+        "name": "Cottage et petits fruits",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 250,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 25,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 5.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 250,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 25,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 5.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-05",
+        "category": "post_workout",
+        "time": "19:00",
+        "name": "Lait au chocolat",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 190,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 8,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": null,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 190,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 8,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": null,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-05",
+        "category": "dinner",
+        "time": "19:30",
+        "name": "Saumon, quinoa et brocoli",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 590,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 38,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 45,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 590,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 38,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 45,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-06",
+        "category": "breakfast",
+        "time": "08:00",
+        "name": "Bol de yogourt, granola et petits fruits",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 360,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 22,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 46,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 9.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 360,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 22,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 46,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 9.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-06",
+        "category": "lunch",
+        "time": "12:00",
+        "name": "Restants de saumon en bol",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 590,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 38,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 45,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 590,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 38,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 45,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-06",
+        "category": "snack_pm",
+        "time": "15:30",
+        "name": "Hummus et crudités",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 190,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 6,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 18,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 10,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 190,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 6,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 18,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 10,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-06",
+        "category": "dinner",
+        "time": "18:00",
+        "name": "Chili de lentilles et dinde",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 480,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 36,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 50,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 13,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 13,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 480,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 36,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 50,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 13,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 13,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-07",
+        "category": "pre_workout",
+        "time": "06:00",
+        "name": "Rôtie et miel",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 150,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 4,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 2,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 2,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 150,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 4,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 2,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 2,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-07",
+        "category": "post_workout",
+        "time": "07:45",
+        "name": "Gruau protéiné aux petits fruits",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 420,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 28,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 58,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 9,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 8,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-07",
+        "category": "lunch",
+        "time": "12:00",
+        "name": "Restants de chili",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 480,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 36,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 50,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 13,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 13,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-07",
+        "category": "snack_pm",
+        "time": "15:30",
+        "name": "Muffin aux œufs et clémentines",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 230,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 13,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 22,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 10,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 3.5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-07",
+        "category": "dinner",
+        "time": "18:30",
+        "name": "Pâtes au thon, tomates et olives",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1.5,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 810,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 51,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 102,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 10.5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-08",
+        "category": "breakfast",
+        "time": "07:30",
+        "name": "Omelette épinards et feta",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 450,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 450,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-08",
+        "category": "lunch",
+        "time": "12:00",
+        "name": "Restaurant (fictif)",
+        "origin": "planned",
+        "status": "replaced",
+        "replacedMeal": "Restants de chili",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 480,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 36,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 50,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 13,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 13,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "proteinG": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "carbsG": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "fatG": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "fiberG": {
+            "value": null,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": true,
+        "description": "Plat inconnu",
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 2,
+        "quantities": null,
+        "analysis": {
+          "status": "to_analyze",
+          "photos": 0,
+          "uncertainty": null,
+          "assumptions": [],
+          "openQuestions": [],
+          "source": null,
+          "resultId": null
+        }
+      },
+      {
+        "date": "2027-01-08",
+        "category": "snack_pm",
+        "time": "15:30",
+        "name": "Pomme et amandes",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 255,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 6.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 31,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 14.3,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7.9,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 255,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 6.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 31,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 14.3,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 7.9,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-08",
+        "category": "dinner",
+        "time": "18:30",
+        "name": "Crevettes sautées à l’ail et riz",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 510,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 35,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 62,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 12,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 510,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 35,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 62,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 12,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-08",
+        "category": "snack_evening",
+        "time": "21:00",
+        "name": "Tisane et chocolat noir",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 110,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 1.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 9,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 8,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 2,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 110,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 1.5,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 9,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 8,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 2,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-09",
+        "category": "pre_workout",
+        "time": "08:15",
+        "name": "Banane",
+        "origin": "planned",
+        "status": "not_eaten",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 105,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 1.3,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 27,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 0.4,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 3,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 0,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-09",
+        "category": "during_workout",
+        "time": "09:40",
+        "name": "Dattes medjool",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 130,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 1,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 36,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 0,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 3,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-09",
+        "category": "post_workout",
+        "time": "10:30",
+        "name": "Lait au chocolat",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 190,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 8,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": null,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-09",
+        "category": "lunch",
+        "time": "12:30",
+        "name": "Bol grec au poulet",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 610,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 45,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 60,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 19,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 8,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-09",
+        "category": "snack_pm",
+        "time": "15:30",
+        "name": "Muffin aux œufs",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": 160,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 12,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 4,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 10,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 1,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-09",
+        "category": "dinner",
+        "time": "18:30",
+        "name": "Souper chez des amis",
+        "origin": "planned",
+        "status": "not_logged",
+        "plannedServings": 1,
+        "consumedServings": null,
+        "planned": {
+          "kcal": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "proteinG": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "carbsG": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "fatG": {
+            "value": null,
+            "unknownItems": 1
+          },
+          "fiberG": {
+            "value": null,
+            "unknownItems": 0
+          }
+        },
+        "consumed": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": []
+      },
+      {
+        "date": "2027-01-10",
+        "category": "breakfast",
+        "time": "09:00",
+        "name": "Muffins aux œufs et pain complet",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 2,
+        "consumedServings": 2,
+        "planned": {
+          "kcal": {
+            "value": 410,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 28,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 24,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4.5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 410,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 28,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 24,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21.5,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 4.5,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-10",
+        "category": "lunch",
+        "time": "12:30",
+        "name": "Omelette épinards et feta",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 450,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 450,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 30,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 32,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 5,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-10",
+        "category": "snack_pm",
+        "time": "15:30",
+        "name": "Yogourt grec et granola",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 290,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 29,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 9,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 2,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 290,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 21,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 29,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 9,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 2,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      },
+      {
+        "date": "2027-01-10",
+        "category": "dinner",
+        "time": "18:00",
+        "name": "Saumon, quinoa et brocoli",
+        "origin": "planned",
+        "status": "eaten_as_planned",
+        "plannedServings": 1,
+        "consumedServings": 1,
+        "planned": {
+          "kcal": {
+            "value": 590,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 38,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 45,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "consumed": {
+          "kcal": {
+            "value": 590,
+            "unknownItems": 0
+          },
+          "proteinG": {
+            "value": 38,
+            "unknownItems": 0
+          },
+          "carbsG": {
+            "value": 45,
+            "unknownItems": 0
+          },
+          "fatG": {
+            "value": 26,
+            "unknownItems": 0
+          },
+          "fiberG": {
+            "value": 6,
+            "unknownItems": 0
+          }
+        },
+        "ownValues": null,
+        "pendingAnalysis": false,
+        "description": null,
+        "extras": [],
+        "mealRevision": 1,
+        "logRevision": 1,
+        "quantities": null
+      }
+    ]
+  },
+  "hydration": {
+    "note": "Hydratation : eau notée par l’utilisatrice, en ml. totalMl = null et documented = false : aucune saisie ce jour-là (ce n’est pas 0) ; 0 = zéro réellement noté. La moyenne porte seulement sur les journées documentées. inProgress = journée de l’export, peut-être incomplète. Aucune cible n’est définie dans l’application.",
+    "unit": "ml",
+    "summary": {
+      "daysDocumented": 5,
+      "averageMlDocumentedDays": 1780
+    },
+    "days": [
+      {
+        "date": "2027-01-04",
+        "documented": true,
+        "totalMl": 2000
+      },
+      {
+        "date": "2027-01-05",
+        "documented": true,
+        "totalMl": 2200
+      },
+      {
+        "date": "2027-01-06",
+        "documented": true,
+        "totalMl": 1600
+      },
+      {
+        "date": "2027-01-07",
+        "documented": true,
+        "totalMl": 2600
+      },
+      {
+        "date": "2027-01-08",
+        "documented": false,
+        "totalMl": null
+      },
+      {
+        "date": "2027-01-09",
+        "documented": false,
+        "totalMl": null
+      },
+      {
+        "date": "2027-01-10",
+        "documented": true,
+        "totalMl": 500,
+        "inProgress": true
+      }
+    ]
+  },
+  "expectedResponse": {
+    "format": "hybrid2027.adjustment",
+    "schemaVersion": "1.0",
+    "programId": "exemple-fictif-12s",
+    "basedOnVersion": 2,
+    "nextWeekNumber": 2,
+    "note": "Conserver les id existants. day: 1=lundi…7=dimanche. kg, mètres, secondes.",
+    "nutrition": {
+      "format": "hybrid2027.nutritionPlan",
+      "schemaVersion": "1.0",
+      "optional": true,
+      "note": "Seulement si un ajustement du menu est utile. Bloc JSON distinct, importé séparément."
+    }
+  }
+}

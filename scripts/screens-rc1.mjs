@@ -19,7 +19,7 @@ await pg.reload(); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(
 await tab('Aujourd’hui'); await shot('01-aujourdhui'); await shot('01b-aujourdhui-suite', 900);
 await tab('Programme'); await shot('02-programme');
 await pg.locator('.list-item').filter({ hasText: 'Hybrid CrossFit' }).first().click().catch(() => {}); await pg.waitForTimeout(400); await shot('02b-seance-restriction', 250); await pg.locator('.topbar-sticky .icon-btn').first().click().catch(() => {}); await pg.waitForTimeout(300);
-await tab('Progression'); await shot('03-progression'); await pg.getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.locator('[data-period] .seg button', { hasText: '90 j' }).click(); await shot('03b-progression-sport-wellness');
+await tab('Programme'); await pg.getByRole('tab', { name: 'Performances' }).click(); await shot('03-progression'); await tab('Wellness'); await pg.getByRole('tab', { name: 'Tendances' }).click(); await pg.locator('[aria-label=Tendances]').getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.locator('[data-period] .seg button', { hasText: '90 j' }).click(); await shot('03b-progression-sport-wellness');
 await tab('Wellness'); await wtab('Aujourd’hui'); await shot('04-wellness-aujourdhui');
 await wtab('Récupération'); await shot('05-wellness-recuperation');
 await wtab('Corps & Soins'); await wtab('Carte corporelle'); await pg.getByRole('button', { name: 'Dos', exact: true }).first().click(); await shot('06-body-map');
@@ -29,7 +29,7 @@ await pg.locator('[aria-label=Tendances] [role=tab]', { hasText: 'Indicateurs' }
 await tab('Coaching'); await shot('10-coaching');
 // Bilan complet : toutes les options cochées (données fictives)
 await btn('EXPORTER MON BILAN').click(); await pg.waitForSelector('text=Données incluses');
-for (const l of ['Composition corporelle', 'Cycle menstruel', 'Références non sensibles', 'Données médicales sensibles']) await pg.locator('label.list-item', { hasText: l }).locator('input').check();
+for (const l of ['Poids hebdomadaire', 'Données corporelles historiques', 'Cycle menstruel', 'Références non sensibles', 'Données médicales sensibles']) await pg.locator('label.list-item', { hasText: l }).locator('input').check();
 const dl = pg.waitForEvent('download'); await btn('JSON', true).click(); await (await dl).saveAs(join(out, 'bilan-complet.json'));
 await btn('Afficher l’aperçu Markdown').click(); writeFileSync(join(out, 'bilan-complet.md'), await pg.locator('pre').innerText());
 console.log('erreurs', errs); await b.close(); srv.close();

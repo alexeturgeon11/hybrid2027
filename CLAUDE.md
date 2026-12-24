@@ -1,7 +1,9 @@
 # HYBRID 2027
 
-> **Point d'entrée permanent du projet**, pour Claude Code, ChatGPT et l'utilisatrice. Mis à jour le 2026-12-19.
+> **Point d'entrée permanent du projet**, pour Claude Code, ChatGPT et l'utilisatrice. Mis à jour le 2026-12-23.
 > **GitHub est la source de vérité** (décision DEV-05) : ce qui n'est pas dans le dépôt n'est pas une référence.
+
+> **Principe directeur de conception (PD-01, validé le 2026-12-21)** : *une donnée ne mérite d'être suivie que si elle contribue à une meilleure décision.* On privilégie systématiquement la réduction de la charge mentale, la simplicité de saisie, la valeur réelle des données, l'autonomie de l'utilisatrice, l'absence de culpabilisation et la réutilisation des informations déjà disponibles.
 
 ## C'est quoi l'application
 
@@ -13,7 +15,7 @@ Elle est **local-first** : pas de serveur ni de compte. Toutes les données rest
 
 - **Aujourd'hui** : la séance du jour à réaliser et à noter, les check-ins, les favoris.
 - **Programme** : le programme par semaines, séances, blocs et exercices, modifiable.
-- **Progression** : historique, composition corporelle, références et records.
+- **Progression** : historique, composition corporelle, références et records. *(Branche Nutrition : répartie entre Programme et Wellness ; la composition corporelle détaillée n'est plus suivie depuis la V1.2.7, seul le poids hebdomadaire facultatif reste.)*
 - **Wellness** : check-ins (sommeil, énergie, stress, HRV, FC au repos, douleurs, cycle…), récupération, corps et soins, tendances.
 - **Coaching** : bilan de semaine et ajustement du programme.
 
@@ -26,7 +28,7 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 3. En fin de semaine, l'app génère un **bilan** (`hybrid2027.weeklyReport`, en JSON et en Markdown) à coller dans l'IA.
 4. L'IA répond avec un **ajustement** en JSON (`hybrid2027.adjustment`), qu'on importe. L'app crée alors une nouvelle version du programme.
 5. Les **sauvegardes et restaurations** complètes se font en JSON (`hybrid2027.backup`).
-6. Sur la branche Nutrition seulement : le **menu de la semaine** (`hybrid2027.nutritionPlan`).
+6. Sur la depuis la V1.2 : le **menu de la semaine** (`hybrid2027.nutritionPlan`).
 
 ### Contrats JSON en vigueur
 
@@ -34,9 +36,11 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 |---|---|---|---|
 | `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
 | `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
-| `hybrid2027.weeklyReport` | 1.6 (relit 1.5 et avant) | `schemas/weekly-report.schema.json` | ancien schéma 1.5 dans `schemas/historique/` |
-| `hybrid2027.backup` | 1.0 (production) · 1.1 (branche Nutrition) | aucun schéma, structure des stores | la 1.0 reste acceptée |
-| `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | branche Nutrition seulement |
+| `hybrid2027.weeklyReport` | 1.6 (production) · 1.12 (V1.2 : section `nutrition`, suivi des analyses, bilan avec ou sans programme, `modules`, `notApplicable`, `hydration`, `supplements`, `weeklyWeight`, données croisées par jour ; 1.10 à 1.12 viennent après 1.9) | `schemas/weekly-report.schema.json` | schémas 1.5 à 1.11 figés dans `schemas/historique/` |
+| `hybrid2027.backup` | 1.0 (production) · 1.5 (V1.2, journal, photos, bibliothèque, eau, suppléments) | aucun schéma, structure des stores | 1.0 à 1.4 restent acceptées |
+| `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | depuis la V1.2 |
+| `hybrid2027.foodAnalysisRequest` / `foodAnalysisResult` | 1.0 | `schemas/food-analysis-request.schema.json`, `food-analysis-result.schema.json` | depuis la V1.2 (V1.2.2) |
+| `hybrid2027.foodLibrary` | 1.0 | `schemas/food-library.schema.json` | depuis la V1.2 (V1.2.3) |
 
 Ces formats sont un **contrat** avec l'IA et avec les anciennes sauvegardes. Les spécifications (`docs/SPECIFICATION-FORMATS.md`, `docs/FORMATS.md`), les schémas (`schemas/`) et les exemples (`examples/`) sont les **références officielles**.
 
@@ -95,7 +99,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 - Les incréments techniques **restent** : une version et des commits par incrément, et tous les tests automatiques à chaque étape (`npm test`, `npm run test:webkit`, typecheck, CI).
 - Les validations **fonctionnelles et manuelles** de l'utilisatrice sont **regroupées par bloc** : une seule validation sur l'aperçu puis sur l'iPhone, à la fin du bloc, puis une publication.
 - Un bloc commence par un **mandat fonctionnel consolidé** (ChatGPT, validé par l'utilisatrice). Rapports intermédiaires synthétiques ; rapport complet en fin de bloc.
-- Prochain bloc : **Nutrition quotidienne** (V1.2.0 + V1.2.1, nouvelle navigation comprise). Ne pas commencer avant son mandat. Détail : `docs/ROADMAP.md`.
+- Blocs : **Nutrition quotidienne** (V1.2.0 + V1.2.1) et **Nutrition intelligente** (V1.2.2 + V1.2.3, validé sur iPhone le 2026-12-21) ; **Organisation familiale** (V1.2.4) développée en `1.2.4-rc.1`, stabilisée en `1.2.4-rc.2` puis `1.2.4-rc.3` (BUG-UI-001) ; **clôturée le 2026-12-23** ; **« J'ai faim »** (V1.2.5) développé en `1.2.5-rc.1`, stabilisé en `1.2.5-rc.2` (BUG-IMPORT-001), **validé sur iPhone et clôturé le 2026-12-22** (JF-01 à JF-12 approuvés) ; **Hydratation et suppléments** (V1.2.6), mandat du 2026-12-22, développé en `1.2.6-rc.1`, V1.1.7 intégrée en `1.2.6-rc.2`, **approuvé et clôturé le 2026-12-23** (P-HS-1 à P-HS-6, HS-04 à HS-12). **Simplification du suivi corporel** (V1.2.7, CORP-01 à 08), mandat du 2026-12-23, développée en `1.2.7-rc.1`, **approuvée et clôturée le 2026-12-23** (SC-01 à SC-11 ; rappel du dimanche à vérifier sur un vrai iPhone, non bloquant). **Intelligence nutritionnelle et coaching intégré** (V1.2.8), mandat du 2026-12-23, développée en `1.2.8-rc.1`, revue de ChatGPT favorable, IN-06 ajusté en `1.2.8-rc.2`, BUG-ADJUST-001 corrigé en `1.2.8-rc.3`, **approuvée et clôturée le 2026-12-23** (IN-01 à IN-12, AJ-01 à AJ-05 ; « Annuler le démarrage » validé sur iPhone le 2026-12-23). **Consolidation finale** (V1.2.9), mandat du 2026-12-23, développée en `1.2.9-rc.1`, démarrage accidentel annulable en `1.2.9-rc.2` (CF-01 à CF-10) , **validée sur iPhone le 2026-12-23**, version stable **`1.2.9`** prête ; plan de publication `docs/PUBLICATION-GITHUB.md` § 5 quater. **Publication de Nutrition sur `main` seulement après l'autorisation explicite. Ne pas commencer la V1.3.x.** Détail : `docs/ROADMAP.md`.
 
 ### Les quatre états d'une version
 
@@ -136,20 +140,22 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Côté technique
 
-- Version en production : **1.1.7** (stable, publication autorisée le 2026-12-22 : correctif des importations et de la restauration). En cours : blocs Nutrition (branche `amelioration/nutrition-v1.2.0`). Voir `package.json` de chaque branche.
+- Version en production : **1.1.7** (stable, publiée le 2026-12-22 : correctif des importations et de la restauration). Branche Nutrition `amelioration/nutrition-v1.2.0` (qui intègre la 1.1.7) : **`1.2.9` stable**, validée par l'utilisatrice, prête à publier après son autorisation explicite. Voir `package.json` de chaque branche.
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
-- **IndexedDB**, base `hybrid2027` : v5 en production, v6 sur la branche Nutrition. Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
+- **IndexedDB**, base `hybrid2027` : v5 en production, v10 depuis la V1.2 (journal `nutritionLogs`, photos `foodPhotos`, bibliothèque `foodLibrary`, eau `hydrationLogs`, suppléments `supplements` et `supplementLogs`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
 - Le service worker ne s'active qu'en HTTPS. En local (http), l'app marche, mais pas le mode hors ligne.
 - **Aperçu** pour l'utilisatrice : artefact Claude (DEV-03). Pas de téléchargement, pas de service worker.
 
 ## Points ouverts
 
-- **V1.1.7 stable** : publication autorisée le 2026-12-22 (branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (BUG-IMPORT-001, clos). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` : à poser avec l'accord de l'utilisatrice.
+- **V1.1.7 stable** : publiée le 2026-12-22 (commit `c8e5a56`, branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (**BUG-IMPORT-001, clos**). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` créée le 2026-12-23. Intégrée à la branche Nutrition en `1.2.6-rc.2`.
 - **V1.1.6 stable** : publiée le 2026-12-20 (étiquette `v1.1.6`, branche `correctif/v1.1.6-persistance`) : persistance IndexedDB (BUG-NUT-001 : « The database connection is closing ») et icône du dimanche. Aperçu validé par l'utilisatrice sur son iPhone.
 - **V1.1.5 stable** : publiée le 2026-12-19 (commit `a3efc9a`, étiquette `v1.1.5`), validée par l'utilisatrice dans l'application publiée sur son iPhone. Correctif sauna inclus (DEV-02).
-- **Bloc Nutrition quotidienne** : attendre le mandat fonctionnel consolidé de ChatGPT avant tout développement.
-- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
+- **Bloc Nutrition quotidienne** : mandat reçu le 2026-12-19, développé en `1.2.1-rc.1` (tests 18/18 Chromium et WebKit). Validé avec la `1.2.9-rc.2` le 2026-12-23 ; aucune publication sans autorisation.
+- **Bloc Nutrition intelligente** : mandat reçu le 2026-12-20, développé en `1.2.2-rc.1` puis `1.2.3-rc.1` ; bloc approuvé pour poursuivre par l'utilisatrice le 2026-12-21. Publication Nutrition prévue après la consolidation de la V1.2.9 (décision du 2026-12-21). Défaut trouvé : le dimanche, l'icône de la carte « Bilan hebdomadaire prêt » recouvre la barre d'onglets ; **corrigé** sur la branche Nutrition et en production depuis la 1.1.6.
+- **BUG-NUT-001** (validation iPhone du 2026-12-20) : enregistrements perdus, « The database connection is closing ». Connexion IndexedDB jamais rouverte après sa fermeture par iOS ; **corrigé en `1.2.3-rc.2`** sur la branche Nutrition (`src/db.ts`, test `e2e-persistance`). Même correctif publié en **production 1.1.6** le 2026-12-20, puis intégré à la branche Nutrition en `1.2.3-rc.3`.
+- **WebKit** : installé sur le laptop (Playwright 1.66, WebKit 27.2). `npm run test:webkit` : 15/15 étapes, 204/204 vérifications en 1.1.5 ; 18/18 étapes, 287/287 sur la branche Nutrition `1.2.1-rc.1` (DEV-06). Analyse des écarts du premier passage : `docs/RAPPORT-TESTS.md` § 0.
 - **Intégration continue** : `.github/workflows/tests.yml` lance les tests sur les branches de travail et les pull requests, jamais sur `main`.
 - **Visibilité du dépôt** : décision à prendre (DEV-01).

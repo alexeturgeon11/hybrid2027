@@ -1,0 +1,69 @@
+{
+ "format": "hybrid2027.adjustment",
+ "schemaVersion": "1.0",
+ "programId": "demo-hybrid-4s",
+ "basedOnVersion": 1,
+ "summary": "EXEMPLE FICTIF pour la validation avec la démo.",
+ "changes": [
+  {
+   "target": "w3-mon",
+   "change": "Lundi modifié",
+   "reason": "Test : séance protégée, doit être ignoré"
+  },
+  {
+   "target": "w3-thu",
+   "change": "Jeudi devient une récupération active",
+   "reason": "Test : doit être appliqué"
+  }
+ ],
+ "weeks": [
+  {
+   "id": "w3",
+   "number": 3,
+   "sessions": [
+    {
+     "id": "w3-mon",
+     "day": 1,
+     "name": "Lundi modifié (ne doit pas apparaître)",
+     "blocks": [
+      {
+       "id": "w3-mon-x",
+       "name": "Marche",
+       "format": "recovery",
+       "exercises": [
+        {
+         "id": "w3-mon-x1",
+         "name": "Marche facile",
+         "category": "other",
+         "sets": 1,
+         "durationSec": 600
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "w3-thu",
+     "day": 4,
+     "name": "Récupération active (ajustement fictif)",
+     "blocks": [
+      {
+       "id": "w3-thu-x",
+       "name": "Marche",
+       "format": "recovery",
+       "exercises": [
+        {
+         "id": "w3-thu-x1",
+         "name": "Marche facile",
+         "category": "other",
+         "sets": 1,
+         "durationSec": 1200
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -20,7 +20,7 @@ pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m
 pg.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://localhost:5304') && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); });
 const shot = (n) => pg.screenshot({ path: join(shots, `v113-${n}.png`) });
 const btn = (n, exact = false) => pg.getByRole('button', { name: n, exact }).first();
-// Le dimanche, les anciennes versions (≤ 1.1.5) affichent l'icône de la carte « Bilan hebdomadaire prêt » en très grand, par-dessus la barre d'onglets (corrigé en 1.1.6) : clic direct sur l'onglet.
+// Le dimanche, les anciennes versions (≤ 1.2.1) affichent l'icône de la carte « Bilan hebdomadaire prêt » en très grand, par-dessus la barre d'onglets (corrigé en 1.2.2) : clic direct sur l'onglet.
 const tab = async (n) => { await pg.locator('.tabbar').getByRole('button', { name: n }).dispatchEvent('click'); await pg.waitForTimeout(250); };
 // RC1 : Wellness réorganisé en 4 espaces ; les anciens noms d'onglets sont traduits vers le nouveau chemin (couverture inchangée).
 const WMAP = { 'Carte corporelle': ['Corps & Soins', 'Carte corporelle'], 'Soins & Réhab': ['Corps & Soins', 'Soins & Réhab'], 'Historique': ['Récupération', 'Journal'], 'Récupération': ['Récupération', 'Activités'], 'Insights': ['Tendances'] };
@@ -241,7 +241,7 @@ ok(17, 'La programmation sportive n’est pas modifiée automatiquement', JSON.s
 
 /* ---------- 18. Statistiques sportives non faussées ---------- */
 await pg.locator('.topbar-sticky .icon-btn').first().click().catch(() => {});
-await tab('Progression'); await pg.waitForTimeout(300);
+await tab('Programme'); await pg.getByRole('tab', { name: 'Performances' }).click(); await pg.waitForTimeout(300); // V1.2.1 : Progression → Programme › Performances
 const chips = await pg.locator('.toggle-chips .toggle-chip').allInnerTexts();
 const tonAfter = await tonnageLogs();
 ok(18, 'Les données de réhabilitation ne faussent pas les statistiques sportives', tonAfter === tonBefore && !chips.some((c) => /Tibialis|Calf raises|Isométrie|Activation/.test(c)), '(volume, 1RM et listes d’exercices calculés uniquement sur les séances)');
@@ -261,7 +261,7 @@ await toggle('Réhabilitation', false); await toggle('Restrictions', false); con
 const j = A.json;
 const visitsWeek = j.careVisits?.visits || [];
 const tibEx = j.rehab?.prescriptions.find((p) => p.id === tib.id);
-const exportOk = j.schemaVersion >= '1.4' && visitsWeek.length >= 2 && j.careVisits.upcoming.some((v) => v.id === fut.id) && tibEx?.modifiedThisWeek && tibEx.versionsThisWeek[0].version === 2 && j.rehab.completions.some((c) => c.status === 'partial' && c.actual.sets === 2) && j.restrictions.newIds.length === 2 && j.restrictions.liftedIds.includes(wb.id) && j.restrictions.activeIds.includes(run.id) && /## Réhabilitation/.test(md) && /## Restrictions/.test(md) && /## Consultations/.test(md);
+const exportOk = Number(j.schemaVersion.split('.')[1]) >= 4 && visitsWeek.length >= 2 && j.careVisits.upcoming.some((v) => v.id === fut.id) && tibEx?.modifiedThisWeek && tibEx.versionsThisWeek[0].version === 2 && j.rehab.completions.some((c) => c.status === 'partial' && c.actual.sets === 2) && j.restrictions.newIds.length === 2 && j.restrictions.liftedIds.includes(wb.id) && j.restrictions.activeIds.includes(run.id) && /## Réhabilitation/.test(md) && /## Restrictions/.test(md) && /## Consultations/.test(md);
 ok(19, 'Les nouvelles données sont exportables dans le bilan hebdomadaire', exportOk, `(bilan 1.4 : ${visitsWeek.length} consultations, ${j.rehab?.prescriptions.length} prescriptions, ${j.rehab?.completions.length} réalisations, ${j.restrictions?.restrictions.length} restrictions)`);
 const leakSens = ['Gêne tibiale', 'Réduire le volume', 'Bilan cheville'].filter((w) => A.txt.includes(w));
 const sensOk = S.txt.includes('Réduire le volume') && S.json.careVisits.textFieldsIncluded === true;

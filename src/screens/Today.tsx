@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Banner, Icon, Sheet, confirmDialog, toast, useData } from '../ui/kit';
+import { Banner, Icon, Sheet, confirmDialog, toast, useData, useToday } from '../ui/kit';
 import { go, setTab } from '../nav';
 import { storageMode } from '../db';
 import { addDays, formatDayShort, formatLong, formatShort, isoDow, mondayOf, todayISO } from '../logic/dates';
 import { activeContent, activeProgram, allWeeks, currentWeekNumber, hasDemoData, isWithinProgram, logFor, statusOf, deleteDemoData, weekStart } from '../logic/program';
 import { CATEGORY_LABEL, CONFIDENCE_LABEL, MIN_COVERAGE, computeReadiness } from '../logic/readiness';
 import { Gauge, openInsights, useReadinessSync } from './Insights';
-import { saveLog, startLog } from '../logic/workout';
+import { cancelEmptyStarts, saveLog, startLog } from '../logic/workout';
 import { loadDemo } from '../demo';
 import type { ProgramContent, Session, SessionStatus } from '../types';
 import { STATUS_LABELS } from '../types';
@@ -17,6 +17,9 @@ import { activeRestrictions, rehabForDate, restrictionWarnings } from '../logic/
 import { extrasInRange, extrasOn, isRealizedLog } from '../logic/extra';
 import { AddWorkoutButton, ExtraRowItem } from './Extra';
 import type { SessionLog } from '../types';
+import { TodayNutritionLine } from './Nutrition';
+import { HydrationCard, SupplementsCard } from './DailyIntake';
+import { WeighInReminder } from './Weight';
 
 /** Réhabilitation du jour + restrictions actives (affichées même sans séance prévue). */
 export function RehabSection({ date, restrictions = true }: { date: string; restrictions?: boolean }) {
@@ -47,6 +50,13 @@ export async function startWorkout(sessionId: string) {
   const log = startLog(ver, sessionId);
   await saveLog(log);
   go({ name: 'workout', logId: log.id });
+}
+
+/** Annule un démarrage sans saisie après confirmation (AJ-02) : fiche de la séance et import d'un ajustement. La règle est revérifiée au moment d'écrire. */
+export async function confirmCancelStart(name: string, logIds: string[], after: string) {
+  const ok = await confirmDialog('Annuler le démarrage ?', `« ${name} » a été ouverte, mais rien n’y a été saisi. ${after} Aucune séance réalisée n’est touchée.`, { ok: 'Annuler le démarrage' });
+  if (!ok) return;
+  try { toast(await cancelEmptyStarts(logIds) ? 'Démarrage annulé' : 'Cette séance contient des données : elle reste protégée'); } catch (e: any) { toast(`Erreur : ${e.message}`); }
 }
 
 export function Onboarding() {
@@ -299,13 +309,15 @@ export function TodayScreen() {
   const data = useData();
   const prog = activeProgram();
   const ver = activeContent();
-  const today = todayISO();
+  const today = useToday();
   const inProgress = data.logs.filter((l) => l.status === 'in_progress').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 
   const header = (
     <div className="topbar compact">
       <div><div className="eyebrow">{formatLong(today)}</div><h1>Aujourd’hui</h1></div>
-      <button className="icon-btn" onClick={() => go({ name: 'settings' })} aria-label="Réglages et données"><Icon name="gear" /></button>
+      <div className="row" style={{ gap: 8 }}>
+        <button className="icon-btn" onClick={() => go({ name: 'settings' })} aria-label="Réglages et données"><Icon name="gear" /></button>
+      </div>
     </div>
   );
   const banners = (
@@ -320,6 +332,7 @@ export function TodayScreen() {
   );
   const secondary = (
     <>
+      <div className="section tsec" data-today-section="intake"><HydrationCard date={today} live /><SupplementsCard date={today} live /></div>
       <TodayRestrictions today={today} />
       <RehabSection date={today} restrictions={false} />
       <ActiveSymptomsSection date={today} onLocate={() => openWellness('body', today)} />
@@ -328,7 +341,7 @@ export function TodayScreen() {
     </>
   );
 
-  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} />{secondary}<DayChooser /></div>;
+  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} /><WeighInReminder today={today} /><TodayNutritionLine today={today} />{secondary}<DayChooser /></div>;
 
   const c = ver.content;
   const n = currentWeekNumber(c, today);
@@ -354,7 +367,8 @@ export function TodayScreen() {
           <div className="row"><Icon name="coach" size={22} /><div className="grow small"><b>Bilan hebdomadaire prêt</b> · répondez aux questions et exportez-le</div><Icon name="chev" size={16} /></div>
         </button>
       )}
-      <CheckinCards today={today} />
+      <CheckinCards today={today} /><WeighInReminder today={today} />
+      <TodayNutritionLine today={today} />
       {secondary}
       <DayChooser />
     </div>

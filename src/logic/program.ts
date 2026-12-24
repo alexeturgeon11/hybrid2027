@@ -72,8 +72,8 @@ export function statusOf(sessionId: string, programId?: string): SessionStatus {
 
 /* ------------------------------ Création / versions ------------------------------ */
 
-export async function createProgramFromContent(content: ProgramContent, source: VersionSource, reason: string, opts: { isDemo?: boolean } = {}): Promise<ProgramRecord> {
-  const now = new Date().toISOString();
+export async function createProgramFromContent(content: ProgramContent, source: VersionSource, reason: string, opts: { isDemo?: boolean; createdAt?: string } = {}): Promise<ProgramRecord> {
+  const now = opts.createdAt || new Date().toISOString();
   const rec: ProgramRecord = { id: content.id, name: content.name, createdAt: now, updatedAt: now, activeVersion: 1, isDemo: opts.isDemo };
   const ver: ProgramVersion = { id: `${content.id}@v1`, programId: content.id, version: 1, createdAt: now, source, reason, content };
   await write([{ store: 'programs', put: [rec] }, { store: 'versions', put: [ver] }]);
@@ -89,6 +89,12 @@ export function lockedSessionIds(programId: string): Set<string> {
   return new Set(getState().logs.filter((l) => l.programId === programId).map((l) => l.sessionId));
 }
 
+/** Même contenu, quel que soit l'ordre des champs (un champ absent équivaut à undefined). */
+export function sameContent(a: unknown, b: unknown): boolean {
+  const canon = (x: any): any => (Array.isArray(x) ? x.map(canon) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).filter((k) => x[k] !== undefined).sort().map((k) => [k, canon(x[k])])) : x);
+  return JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+}
+
 /**
  * Applique le verrouillage : toute séance verrouillée de la nouvelle version est
  * remplacée par sa définition dans la version actuelle. Renvoie les séances protégées.
@@ -100,7 +106,7 @@ export function protectLocked(prev: ProgramContent, next: ProgramContent, progra
     w.sessions = w.sessions.map((s) => {
       if (!locked.has(s.id)) return s;
       const old = findSession(prev, s.id)?.session;
-      if (old && JSON.stringify(old) !== JSON.stringify(s)) { protectedIds.push(s.id); return old; }
+      if (old && !sameContent(old, s)) { protectedIds.push(s.id); return old; }
       return s;
     });
     // Séances verrouillées supprimées par la nouvelle version : on les réintègre
@@ -167,13 +173,18 @@ export async function deleteDemoData() {
     { store: 'rehabCompletions', del: s.rehabCompletions.filter((r) => r.isDemo || s.rehabPrescriptions.some((p) => p.isDemo && p.id === r.prescriptionId)).map((r) => r.id) },
     { store: 'restrictions', del: s.restrictions.filter((r) => r.isDemo).map((r) => r.id) },
     { store: 'readiness', del: s.readiness.filter((r) => r.algorithmVersion === READINESS_VERSION).map((r) => r.date) },
+    // V1.2.0 : menu de démonstration et ses repas prévus (les menus personnels ne sont jamais touchés)
+    { store: 'nutritionPlans', del: s.nutritionPlans.filter((r) => r.isDemo).map((r) => r.id) },
+    { store: 'nutritionLogs', del: s.nutritionLogs.filter((r) => r.isDemo).map((r) => r.id) },
+    { store: 'foodPhotos', del: s.foodPhotos.filter((p) => p.isDemo || s.nutritionLogs.some((l) => l.isDemo && l.id === p.logId)).map((p) => p.id) },
+    { store: 'nutritionMeals', del: s.nutritionMeals.filter((r) => r.isDemo || s.nutritionPlans.some((p) => p.isDemo && p.id === r.planRecordId)).map((r) => r.id) },
   ]);
   if (demoProgIds.includes(s.settings.activeProgramId || '')) await saveSettings({ activeProgramId: getState().programs[0]?.id });
 }
 
 export function hasDemoData(): boolean {
   const s = getState();
-  return s.programs.some((p) => p.isDemo) || s.logs.some((l) => l.isDemo) || s.recovery.some((r) => r.isDemo) || s.bodycomp.some((b) => b.isDemo) || s.recoveryLogs.some((r) => r.isDemo) || s.symptomEpisodes.some((r) => r.isDemo) || s.careVisits.some((r) => r.isDemo) || s.rehabPrescriptions.some((r) => r.isDemo) || s.restrictions.some((r) => r.isDemo);
+  return s.programs.some((p) => p.isDemo) || s.logs.some((l) => l.isDemo) || s.recovery.some((r) => r.isDemo) || s.bodycomp.some((b) => b.isDemo) || s.recoveryLogs.some((r) => r.isDemo) || s.symptomEpisodes.some((r) => r.isDemo) || s.careVisits.some((r) => r.isDemo) || s.rehabPrescriptions.some((r) => r.isDemo) || s.restrictions.some((r) => r.isDemo) || s.nutritionPlans.some((r) => r.isDemo) || s.nutritionLogs.some((r) => r.isDemo);
 }
 
 export function cloneContent(c: ProgramContent): ProgramContent {

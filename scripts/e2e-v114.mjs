@@ -21,10 +21,10 @@ pg.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://localhost
 const shot = (n, full = false) => pg.screenshot({ path: join(shots, `v114-${n}.png`), fullPage: full });
 const btn = (n, exact = false) => pg.getByRole('button', { name: n, exact }).first();
 const tab = async (n) => { await pg.locator('.tabbar').getByRole('button', { name: n }).click(); await pg.waitForTimeout(250); };
-// RC1 : Insights → Wellness › Tendances (grille de 6 vues) ; analyses croisées → Progression › Sport & Wellness.
+// RC1 : Insights → Wellness › Tendances ; V1.2.1 : analyses croisées → Wellness › Tendances › Sport & Wellness.
 const IMAP = { 'Vue d’ensemble': 'Aperçu', 'Tendances': 'Indicateurs', 'Réhabilitation': 'Réhab' };
 const itab = async (n) => {
-  if (n === 'Croisées') { await pg.locator('.tabbar').getByRole('button', { name: 'Progression' }).click(); await pg.getByRole('tab', { name: 'Sport & Wellness' }).click(); await pg.waitForTimeout(350); return; }
+  if (n === 'Croisées') n = 'Sport & Wellness';
   if (!(await pg.locator('[aria-label=Tendances]').count())) { await pg.locator('.tabbar').getByRole('button', { name: 'Wellness' }).click(); await pg.getByRole('tab', { name: 'Tendances', exact: true }).first().click(); }
   await pg.locator('[aria-label=Tendances]').getByRole('tab', { name: IMAP[n] || n, exact: true }).click(); await pg.waitForTimeout(350);
 };
@@ -60,7 +60,7 @@ const versionsBefore = JSON.stringify(await idb('versions'));
 root = NEW; await pg.reload(); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(600);
 const meta = await pg.evaluate(() => new Promise((res) => { const r = indexedDB.open('hybrid2027'); r.onsuccess = () => { res({ v: r.result.version, s: Array.from(r.result.objectStoreNames) }); r.result.close(); }; }));
 const after = Object.fromEntries(await Promise.all(Object.keys(before).map(async (s) => [s, (await idb(s)).length])));
-ok('M1', 'Migration non destructive 1.1.3 → 1.1.4 (IndexedDB v4 → v5)', meta.v === 5 && meta.s.includes('readiness') && JSON.stringify(before) === JSON.stringify(after), `(base v${meta.v}, ${Object.values(after).reduce((a, b) => a + b, 0)} enregistrements conservés)`);
+ok('M1', 'Migration non destructive 1.1.3 → 1.1.4 (IndexedDB v4 → v5)', meta.v >= 5 && meta.s.includes('readiness') && JSON.stringify(before) === JSON.stringify(after), `(base v${meta.v}, ${Object.values(after).reduce((a, b) => a + b, 0)} enregistrements conservés)`);
 
 /* ---------- 17. Aucune saisie obligatoire : sans check-in, rien ne bloque ---------- */
 await tab('Aujourd’hui');
@@ -205,7 +205,7 @@ await toggle('Readiness, références', false); await toggle('Données quotidien
 await toggle('Cycle menstruel', true); const CY = await exportJSON('v114-bilan-cycle.json'); await toggle('Cycle menstruel', false);
 const j = A.json;
 const hasDays = j.readiness?.days?.length > 0 && j.readiness.days.every((d) => d.algorithmVersion);
-const exportOk = /^1\.[56]$/.test(j.schemaVersion) && hasDays && j.readiness.references.hrv.baseline !== undefined && j.summaries?.last7 && j.summaries?.last28 && j.crossAnalysis?.daily?.length === 28 && j.crossAnalysis.dataNature.estimated.length && /## Readiness/.test(md) && j.rehab && j.restrictions && j.bodyMap && j.recoveryActivities;
+const exportOk = Number(j.schemaVersion.split('.')[1]) >= 5 && hasDays && j.readiness.references.hrv.baseline !== undefined && j.summaries?.last7 && j.summaries?.last28 && j.crossAnalysis?.daily?.length === 28 && j.crossAnalysis.dataNature.estimated.length && /## Readiness/.test(md) && j.rehab && j.restrictions && j.bodyMap && j.recoveryActivities;
 ok(14, 'Le bilan contient les nouvelles informations autorisées', exportOk, `(bilan ${j.schemaVersion} : ${j.readiness?.days?.length} jours de Readiness avec version, références, résumés 7/28 j, ${j.crossAnalysis?.daily?.length} jours de données sources)`);
 const wellKeys = ['hrv', 'restingHR', 'sleepHours', 'stress', 'mood', 'wakePain'];
 const leakC = !('readiness' in NC.json) && NC.json.crossAnalysis.daily.every((d) => wellKeys.every((k) => !(k in d)) && !('readiness' in d)) && !Object.keys(NC.json.summaries.last28.metrics).some((k) => wellKeys.includes(k) || k === 'readiness') && NC.json.exclusionNotes?.length;

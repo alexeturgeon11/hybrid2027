@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hybrid2027.local/schemas/food-analysis-result.schema.json",
+  "title": "HYBRID 2027 — Résultat d'analyse alimentaire (hybrid2027.foodAnalysisResult 1.0)",
+  "description": "Réponse du coach IA à une demande hybrid2027.foodAnalysisRequest. Valeurs pour la quantité réellement mangée ; null = impossible à estimer (jamais 0 par défaut). L'application valide le fichier, le présente, puis n'applique que les lignes choisies par l'utilisatrice, en une seule opération. Un même resultId n'est jamais appliqué deux fois ; une ligne dont revision ne correspond plus au repas est présentée comme obsolète.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "resultId", "results"],
+  "properties": {
+    "format": { "const": "hybrid2027.foodAnalysisResult" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+$" },
+    "resultId": { "type": "string", "minLength": 1, "description": "Identifiant stable et unique de ce résultat (anti-doublon)." },
+    "requestId": { "type": "string", "description": "requestId de la demande d'origine." },
+    "createdAt": { "type": "string" },
+    "analyst": { "type": "object", "properties": { "name": { "type": "string" }, "model": { "type": "string" } }, "description": "Provenance de l'estimation (ex. ChatGPT)." },
+    "results": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/result" } }
+  },
+  "$defs": {
+    "num": { "type": ["number", "null"], "minimum": 0 },
+    "values": {
+      "type": "object",
+      "properties": { "kcal": { "$ref": "#/$defs/num" }, "proteinG": { "$ref": "#/$defs/num" }, "carbsG": { "$ref": "#/$defs/num" }, "fatG": { "$ref": "#/$defs/num" }, "fiberG": { "$ref": "#/$defs/num" } }
+    },
+    "result": {
+      "type": "object",
+      "required": ["mealRef", "revision", "status", "values"],
+      "properties": {
+        "mealRef": { "type": "string", "minLength": 1 },
+        "revision": { "type": "integer", "minimum": 1 },
+        "status": { "enum": ["analyzed", "needs_info"], "description": "analyzed = estimation fournie (au moins une valeur) ; needs_info = informations insuffisantes, questions obligatoires." },
+        "name": { "type": "string", "description": "Nom proposé pour le repas (indicatif)." },
+        "values": { "$ref": "#/$defs/values" },
+        "items": { "type": "array", "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "quantity": { "type": ["number", "null"], "exclusiveMinimum": 0 }, "unit": { "type": "string" }, "values": { "$ref": "#/$defs/values" } } } },
+        "assumptions": { "type": "array", "items": { "type": "string" }, "description": "Hypothèses utilisées (portions, cuisson, recette type…)." },
+        "uncertainty": { "enum": ["low", "medium", "high"] },
+        "questions": { "type": "array", "items": { "type": "string" }, "description": "Questions de clarification." },
+        "basis": { "type": "array", "items": { "type": "string" }, "description": "Éléments utilisés : description, quantities, photo, label, library, plan, other." }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "needs_info" } } }, "then": { "required": ["questions"], "properties": { "questions": { "minItems": 1 } } } }
+      ]
+    }
+  }
+}
