@@ -229,7 +229,7 @@ ok('Recette d’un menu ajoutée à la bibliothèque, sans doublon ; réutilisab
 ok('Saisie manuelle invalide refusée (unité inconnue)', await throws(() => saveEntry({ type: 'food', name: 'Test', reference: { quantity: 100, unit: 'boisseau' }, portions: [], values: { kcal: 1, proteinG: null, carbsG: null, fatG: null, source: 'manual' } })));
 const bk12 = buildBackup(); const ck12 = checkBackup(JSON.parse(JSON.stringify(bk12)));
 const old12 = JSON.parse(JSON.stringify(bk12)); old12.schemaVersion = '1.3'; delete old12.data.foodLibrary;
-ok('Sauvegarde : bibliothèque comprise ; une sauvegarde 1.3 se restaure (bibliothèque vide)', bk12.schemaVersion === '1.5' && ck12.ok && ck12.data!.foodLibrary.length === getState().foodLibrary.length && checkBackup(old12).ok && checkBackup(old12).data!.foodLibrary.length === 0);
+ok('Sauvegarde : bibliothèque comprise ; une sauvegarde 1.3 se restaure (bibliothèque vide)', bk12.schemaVersion === '1.6' && ck12.ok && ck12.data!.foodLibrary.length === getState().foodLibrary.length && checkBackup(old12).ok && checkBackup(old12).data!.foodLibrary.length === 0);
 
 console.log(`\n${failed ? `${failed} échec(s)` : 'Tous les tests de logique Nutrition sont réussis'}`);
 process.exit(failed ? 1 : 0);

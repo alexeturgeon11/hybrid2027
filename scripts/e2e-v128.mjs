@@ -102,7 +102,7 @@ ok('C9', 'Menu ajusté : importé après confirmation, version remplacée indiqu
 /* C10. Sauvegarde */
 await settings(); const bk = await dl(pg.getByRole('button', { name: 'Sauvegarde complète (JSON)' })); const stores = ['versions', 'nutritionPlans', 'nutritionLogs', 'hydrationLogs']; const snap = async () => JSON.stringify(await Promise.all(stores.map(async (s) => (await idb(s)).sort((a, b) => a.id.localeCompare(b.id))))); const s0 = await snap(); const c0 = JSON.stringify(r9.j.crossAnalysis);
 await settings(); await pg.locator('input[type=file]').setInputFiles(bk.p); await pg.getByRole('button', { name: /^Restaurer \(remplace/ }).click(); await pg.locator('.sheet').getByRole('button', { name: 'Restaurer', exact: true }).click(); await pg.waitForSelector('.tabbar'); await wait(500); await exportScreen(); const r10 = await files();
-ok('C10', 'Sauvegarde 1.5 inchangée : après restauration, mêmes données et mêmes données croisées', JSON.parse(bk.text).schemaVersion === '1.5' && await snap() === s0 && JSON.stringify(r10.j.crossAnalysis) === c0);
+ok('C10', 'Sauvegarde 1.6 : après restauration, mêmes données et mêmes données croisées', JSON.parse(bk.text).schemaVersion === '1.6' && await snap() === s0 && JSON.stringify(r10.j.crossAnalysis) === c0);
 /* C11. Rendu */
 const over = () => pg.evaluate(() => { let n = document.documentElement.scrollWidth - innerWidth > 1 ? 1 : 0; for (const e of document.querySelectorAll('.screen .btn')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || e.scrollWidth > e.clientWidth + 1)) n++; } return n; });
 const bad11 = []; for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932]]) for (const font of w === 320 ? [0, 1] : [0]) {

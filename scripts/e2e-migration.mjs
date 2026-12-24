@@ -2,7 +2,7 @@
  * V1.2.9 — Migration et conservation des données, de la véritable build de production 1.1.7 à la version à publier.
  *   node scripts/build.mjs && node scripts/e2e-migration.mjs <dossier contenant les builds : 1.1.7, 1.2.1-rc.1, …>
  * PW_ENGINE=webkit pour WebKit ; MIG_PORT pour le port. Données fictives seulement.
- * Couvre : mise à niveau v5 → v10, préférences, sauvegardes 1.0 et 1.5, interruption, deux pages ouvertes, hors ligne,
+ * Couvre : mise à niveau v5 → v11, préférences, sauvegardes 1.0 et 1.6, interruption, deux pages ouvertes, hors ligne,
  * page d'erreur du serveur, retour arrière à la 1.1.7, version de secours, versions Nutrition intermédiaires.
  */
 import { createServer } from 'node:http';
@@ -96,7 +96,7 @@ const enrich = async () => {
   });
 };
 const TW = ['programs', 'versions', 'logs', 'recovery', 'bodycomp', 'references', 'reviews', 'recoveryDefs', 'recoveryLogs', 'symptomEpisodes', 'symptomObservations', 'careVisits', 'rehabPrescriptions', 'rehabVersions', 'rehabCompletions', 'restrictions', 'readiness'];
-const NUT = ['nutritionPlans', 'nutritionMeals', 'nutritionLogs', 'foodPhotos', 'foodLibrary', 'hydrationLogs', 'supplements', 'supplementLogs'];
+const NUT = ['nutritionPlans', 'nutritionMeals', 'nutritionLogs', 'foodPhotos', 'foodLibrary', 'hydrationLogs', 'supplements', 'supplementLogs', 'mealPreps'];
 const prefs = (d) => { const v = d.kv.find((k) => k.key === 'settings')?.value || {}; return { rules: v.rules, recoveryPrefs: v.recoveryPrefs, ui: v.ui, onboarded: v.onboarded, activeProgramId: v.activeProgramId }; };
 const visit = async () => { for (const n of ['Programme', 'Nutrition', 'Wellness', 'Coaching', 'Aujourd’hui']) { await pg.locator('.tabbar').getByRole('button', { name: n }).click(); await wait(250); if (await pg.getByText('Une erreur est survenue').count()) return `écran en erreur : ${n}`; } return true; };
 
@@ -116,9 +116,9 @@ const cut = await (async () => { const o = { 'message affiché': await memoryBan
 ok('M2', 'Mise à niveau interrompue : rien n’est modifié, message affiché', cut);
 errs.length = 0; // l'erreur de création de store est celle de la coupure provoquée ici ; toute erreur ultérieure compte (M12)
 
-/* M3. Mise à niveau v5 → v10 */
+/* M3. Mise à niveau v5 → v11 */
 await reload(); await wait(600); const m1 = await meta(); const up = await dump();
-ok('M3', 'Mise à niveau reprise à l’ouverture suivante : base v10, chaque enregistrement identique', { 'base v10': m1.v === 10, 'données identiques': kept(before, up, TW), 'aucun enregistrement en trop': TW.every((s) => up[s].length === before[s].length) || TW.filter((s) => up[s].length !== before[s].length).map((s) => `${s} ${before[s].length}→${up[s].length}`).join(), 'préférences identiques': eq(prefs(before), prefs(up)), 'Nutrition vide, sans valeur inventée': NUT.every((s) => m1.s.includes(s) && up[s].length === 0), 'pas de mode mémoire': !(await memoryBanner()) });
+ok('M3', 'Mise à niveau reprise à l’ouverture suivante : base v11, chaque enregistrement identique', { 'base v11': m1.v === 11, 'données identiques': kept(before, up, TW), 'aucun enregistrement en trop': TW.every((s) => up[s].length === before[s].length) || TW.filter((s) => up[s].length !== before[s].length).map((s) => `${s} ${before[s].length}→${up[s].length}`).join(), 'préférences identiques': eq(prefs(before), prefs(up)), 'Nutrition vide, sans valeur inventée': NUT.every((s) => m1.s.includes(s) && up[s].length === 0), 'pas de mode mémoire': !(await memoryBanner()) });
 
 /* M4. Utilisation : écrans, historique affiché, puis fermeture et réouverture */
 { const o = { écrans: await visit() }; o['après navigation'] = kept(before, await dump(), TW); await ctx.close(); await launch('a'); await load(); o['après fermeture complète'] = kept(before, await dump(), TW); o['préférences'] = eq(prefs(before), prefs(await dump())); ok('M4', 'Tous les onglets s’ouvrent ; données inchangées après navigation, fermeture et réouverture', o); }
@@ -130,29 +130,29 @@ ok('M3', 'Mise à niveau reprise à l’ouverture suivante : base v10, chaque en
   await pg.reload().catch(() => {}); down = 0; await ctx.setOffline(true); await pg.reload().catch(() => {}); o['la page d’erreur n’a pas remplacé l’app en cache'] = await pg.waitForSelector('.tabbar', { timeout: 10000 }).then(() => true, () => false); await ctx.setOffline(false); down = 0; await load();
   ok('M5', 'Mise à jour du cache, ouverture hors ligne, page d’erreur du serveur jamais mise en cache', o); }
 
-/* M6. Retour arrière à la 1.1.7 sur une base v10, puis version de secours, puis retour à la nouvelle version */
+/* M6. Retour arrière à la 1.1.7 sur une base v11, puis version de secours, puis retour à la nouvelle version */
 await inject({ hydrationLogs: [{ id: 'm-eau', date: '2026-12-22', ml: 500, at: '10:00', seq: 1, createdAt: T, updatedAt: T }], supplements: [{ id: 'm-sup', name: 'Supplément fictif', order: 1, createdAt: T, updatedAt: T }] }); await reload();
-const v10 = await dump(); const b15 = await backup();
-{ root = PROD; await load(); await reload(); const o = { 'avertissement affiché': await memoryBanner(), 'base v10 non touchée': kept(v10, await dump()) && (await meta()).v === 10 }; o['données intactes'] = kept(v10, await dump()); ok('M6', 'Retour arrière simple à la 1.1.7 : base illisible par l’ancienne version (avertissement), mais rien n’est effacé', o); }
-{ const f = join(tmp, 'secours', 'index.html'); const h = readFileSync(f, 'utf8'); const n = h.split('PC=5,').length - 1; writeFileSync(f, h.replace('PC=5,', 'PC=10,')); root = join(tmp, 'secours'); await load(); await reload();
-  const o = { 'numéro de base modifié une seule fois': n === 1, 'pas de mode mémoire': !(await memoryBanner()), 'données intactes': kept(v10, await dump()), écrans: true };
+const v11 = await dump(); const b16 = await backup();
+{ root = PROD; await load(); await reload(); const o = { 'avertissement affiché': await memoryBanner(), 'base v11 non touchée': kept(v11, await dump()) && (await meta()).v === 11 }; o['données intactes'] = kept(v11, await dump()); ok('M6', 'Retour arrière simple à la 1.1.7 : base illisible par l’ancienne version (avertissement), mais rien n’est effacé', o); }
+{ const f = join(tmp, 'secours', 'index.html'); const h = readFileSync(f, 'utf8'); const n = h.split('PC=5,').length - 1; writeFileSync(f, h.replace('PC=5,', 'PC=11,')); root = join(tmp, 'secours'); await load(); await reload();
+  const o = { 'numéro de base modifié une seule fois': n === 1, 'pas de mode mémoire': !(await memoryBanner()), 'données intactes': kept(v11, await dump()), écrans: true };
   for (const t of ['Programme', 'Wellness', 'Coaching', 'Aujourd’hui']) { await pg.locator('.tabbar').getByRole('button', { name: t }).click(); await wait(200); if (await pg.getByText('Une erreur est survenue').count()) o.écrans = t; }
-  await settings(); const b = await backup(); o['sauvegarde possible, Training & Wellness complet'] = TW.every((s) => eq(keyed(b.data[s]), keyed(v10[s])));
-  o['Nutrition conservée, seulement masquée'] = kept(v10, await dump(), NUT); ok('M7', 'Version de secours (code 1.1.7, base v10) : s’ouvre normalement, aucune perte', o); }
-{ root = NEW; await load(); await reload(); ok('M8', 'Retour à la nouvelle version après le secours : tout est là', { 'données identiques': kept(v10, await dump(), [...TW, ...NUT]), 'pas de mode mémoire': !(await memoryBanner()), écrans: await visit() }); }
+  await settings(); const b = await backup(); o['sauvegarde possible, Training & Wellness complet'] = TW.every((s) => eq(keyed(b.data[s]), keyed(v11[s])));
+  o['Nutrition conservée, seulement masquée'] = kept(v11, await dump(), NUT); ok('M7', 'Version de secours (code 1.1.7, base v11) : s’ouvre normalement, aucune perte', o); }
+{ root = NEW; await load(); await reload(); ok('M8', 'Retour à la nouvelle version après le secours : tout est là', { 'données identiques': kept(v11, await dump(), [...TW, ...NUT]), 'pas de mode mémoire': !(await memoryBanner()), écrans: await visit() }); }
 await ctx.close();
 
 /* M9. Sauvegardes entre versions */
 { const o = {}; root = NEW; await launch('b'); await load(); await restore(b117); const d = await dump(); o['sauvegarde 1.1.7 → nouvelle version'] = kept(before, d, TW); o['sans ajout'] = TW.every((s) => d[s].length === before[s].length); o['préférences'] = eq(prefs(before).recoveryPrefs, prefs(d).recoveryPrefs) && eq(prefs(before).rules, prefs(d).rules);
-  await restore(b15); const e = await dump(); o['sauvegarde 1.5 → aller-retour'] = kept(v10, e, [...TW, ...NUT]);
-  const bad = JSON.parse(JSON.stringify(b15)); bad.data.logs[3] = { ...bad.data.logs[3], id: { abime: true } }; const p = join(tmp, 'bad.json'); writeFileSync(p, JSON.stringify(bad)); await settings(); await pg.locator('input[type=file]').first().setInputFiles(p); await wait(500); const go = pg.getByRole('button', { name: /^Restaurer \(remplace/ }); if (await go.count()) { await go.click(); await pg.getByRole('button', { name: 'Restaurer', exact: true }).last().click(); await wait(800); }
+  await restore(b16); const e = await dump(); o['sauvegarde 1.6 → aller-retour'] = kept(v11, e, [...TW, ...NUT]);
+  const bad = JSON.parse(JSON.stringify(b16)); bad.data.logs[3] = { ...bad.data.logs[3], id: { abime: true } }; const p = join(tmp, 'bad.json'); writeFileSync(p, JSON.stringify(bad)); await settings(); await pg.locator('input[type=file]').first().setInputFiles(p); await wait(500); const go = pg.getByRole('button', { name: /^Restaurer \(remplace/ }); if (await go.count()) { await go.click(); await pg.getByRole('button', { name: 'Restaurer', exact: true }).last().click(); await wait(800); }
   o['sauvegarde abîmée : refusée en entier'] = kept(e, await dump()); await ctx.close();
-  root = PROD; await launch('c'); await load(); await restore(b15); const g = await dump(); o['sauvegarde 1.5 → 1.1.7 : Training & Wellness repris'] = kept(v10, g, TW); await ctx.close(); ok('M9', 'Sauvegardes : 1.1.7 → nouvelle, aller-retour 1.5, fichier abîmé, 1.5 relue par la 1.1.7', o); }
+  root = PROD; await launch('c'); await load(); await restore(b16); const g = await dump(); o['sauvegarde 1.6 → 1.1.7 : Training & Wellness repris'] = kept(v11, g, TW); await ctx.close(); ok('M9', 'Sauvegardes : 1.1.7 → nouvelle, aller-retour 1.6, fichier abîmé, 1.6 relue par la 1.1.7', o); }
 
 }
 if (PART !== 'base') {
 /* M10. Une page 1.1.7 encore ouverte pendant la mise à niveau */
-{ const o = {}; root = PROD; await launch('d'); await load(); await demo(); const a = await dump(); const old = pg; root = NEW; pg = await ctx.newPage(); wire(pg); await load(); o['mise à niveau non bloquée'] = (await meta()).v === 10 && !(await memoryBanner()); o['données identiques'] = kept(a, await dump(), TW);
+{ const o = {}; root = PROD; await launch('d'); await load(); await demo(); const a = await dump(); const old = pg; root = NEW; pg = await ctx.newPage(); wire(pg); await load(); o['mise à niveau non bloquée'] = (await meta()).v === 11 && !(await memoryBanner()); o['données identiques'] = kept(a, await dump(), TW);
   await old.bringToFront(); await old.locator('.tabbar').getByRole('button', { name: 'Wellness' }).click().catch(() => {}); await old.waitForTimeout(400); o['ancienne page : aucune perte'] = kept(a, await dump(), TW); await old.reload(); await old.waitForSelector('.tabbar'); o['ancienne page rechargée'] = (await old.getByText(/Stockage persistant indisponible/).count()) === 0; await ctx.close(); ok('M10', 'Deux pages ouvertes : la mise à niveau passe et l’ancienne page ne perd rien', o); }
 
 /* M11. Versions Nutrition intermédiaires (aperçus) */
@@ -160,7 +160,7 @@ if (PART !== 'base') {
   for (const v of ['1.2.1-rc.1', '1.2.2-rc.1', '1.2.3-rc.4', '1.2.5-rc.2', '1.2.6-rc.2', '1.2.7-rc.1']) {
     if (!existsSync(join(BUILDS, v))) { o[v] = 'build absente'; continue; }
     root = join(BUILDS, v); await launch(`i${v}`); await load(); await demo(); const a = await dump(); const va = (await meta()).v; root = NEW; await reload(); await wait(300); const b = await dump(); const stores = Object.keys(a).filter((s) => s !== 'kv');
-    const k = kept(a, b, stores); const vb = (await meta()).v; o[v] = k === true && vb === 10 && eq(prefs(a).rules, prefs(b).rules) ? true : `v${va}→v${vb} ${k}`; const seen = await visit(); if (seen !== true) o[`${v} écrans`] = seen; info.push(`${v} v${va}`); await ctx.close(); }
+    const k = kept(a, b, stores); const vb = (await meta()).v; o[v] = k === true && vb === 11 && eq(prefs(a).rules, prefs(b).rules) ? true : `v${va}→v${vb} ${k}`; const seen = await visit(); if (seen !== true) o[`${v} écrans`] = seen; info.push(`${v} v${va}`); await ctx.close(); }
   ok('M11', `Depuis les versions Nutrition intermédiaires (${info.join(', ')}) : données identiques`, o); }
 
 }

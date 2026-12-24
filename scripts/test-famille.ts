@@ -131,7 +131,7 @@ await saveEntry({ type: 'recipe', name: 'Soupe test', reference: { quantity: 1, 
 const bk = buildBackup(); const ck = checkBackup(JSON.parse(JSON.stringify(bk)));
 const restoredPlan = ck.data!.nutritionPlans.find((p: any) => p.id === plan0.id);
 const restoredMeal = ck.data!.nutritionMeals.find((m: any) => m.id === M('d1-sou').id);
-ok('Sauvegarde et restauration : liste d’épicerie, cases cochées, rendements et restants conservés', bk.schemaVersion === '1.5' && ck.ok && restoredPlan.grocery.lines.length === P().grocery!.lines.length && restoredPlan.grocery.lines.filter((l: any) => l.checked).length === P().grocery!.lines.filter((l) => l.checked).length && restoredMeal.preparedServings === 8 && ck.data!.nutritionMeals.find((m: any) => m.id === M('d4-din').id).leftoverFrom === 'd3-sou');
+ok('Sauvegarde et restauration : liste d’épicerie, cases cochées, rendements et restants conservés', bk.schemaVersion === '1.6' && ck.ok && restoredPlan.grocery.lines.length === P().grocery!.lines.length && restoredPlan.grocery.lines.filter((l: any) => l.checked).length === P().grocery!.lines.filter((l) => l.checked).length && restoredMeal.preparedServings === 8 && ck.data!.nutritionMeals.find((m: any) => m.id === M('d4-din').id).leftoverFrom === 'd3-sou');
 
 console.log(`\n${failed ? `${failed} échec(s)` : 'Tous les tests de l’organisation familiale sont réussis'}`);
 process.exit(failed ? 1 : 0);

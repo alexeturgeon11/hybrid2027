@@ -65,7 +65,7 @@ ok('Semaine vide : aucune section', !hasHydrationData('2020-01-06', '2020-01-12'
 const snap = () => JSON.stringify([getState().hydrationLogs, getState().supplements, getState().supplementLogs, getState().settings.hydration]);
 const s0 = snap(); const bk = JSON.parse(JSON.stringify(buildBackup())); await wipeAll(); const wiped = getState().hydrationLogs.length + getState().supplements.length + getState().supplementLogs.length;
 const ck = checkBackup(bk); await restoreBackup(ck.data!);
-ok('Sauvegarde 1.5 : aller-retour à l’identique, quantités rapides comprises', bk.schemaVersion === '1.5' && ck.ok && !ck.warnings!.length && wiped === 0 && snap() === s0);
+ok('Sauvegarde 1.6 : aller-retour à l’identique, quantités rapides comprises', bk.schemaVersion === '1.6' && ck.ok && !ck.warnings!.length && wiped === 0 && snap() === s0);
 const old = JSON.parse(JSON.stringify(bk)); old.schemaVersion = '1.4'; for (const k of ['hydrationLogs', 'supplements', 'supplementLogs']) delete old.data[k];
 const cko = checkBackup(old); ok('Sauvegarde 1.4 acceptée, avec un avertissement si des données seraient effacées', cko.ok && cko.data!.hydrationLogs.length === 0 && cko.warnings!.some((w) => /ni hydratation ni suppléments/.test(w)));
 await replaceAll(cko.data!); ok('Après une sauvegarde 1.4 : sections vides, aucune erreur', waterTotal(Y3) === null && supplementRows(T).length === 0 && !checkBackup(old).warnings!.length);

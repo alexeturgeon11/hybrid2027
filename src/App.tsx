@@ -12,6 +12,7 @@ import { CoachingScreen, ensureReview } from './screens/Coaching';
 import { ExportScreen, ImportAdjustScreen } from './screens/Exchange';
 import { BodyHistoryScreen } from './screens/Weight';
 import { SettingsScreen } from './screens/Settings';
+import { PrepSheetHost } from './screens/MealPrep';
 import { ImportNutritionScreen, MealSheetHost, NutritionScreen, RecipeScreen, resetNutritionSpace } from './screens/Nutrition';
 import { AnalysesScreen } from './screens/NutritionAnalysis';
 import { LibraryEditScreen, LibraryEntryScreen, LibraryImportScreen, LibraryScreen } from './screens/NutritionLibrary';
@@ -132,6 +133,7 @@ export function App() {
       <EpisodeSheetHost />
       <CareSheetHost />
       <MealSheetHost />
+      <PrepSheetHost />
       <ToastHost />
       <ConfirmHost />
     </div>

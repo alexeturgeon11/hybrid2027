@@ -32,6 +32,7 @@ extract(join(root, 'tests/fixtures/build-1.2.5-rc.2.zip')); // V1.2.6 : 1.2.5-rc
 extract(join(root, 'tests/fixtures/build-1.2.6-rc.2.zip')); // V1.2.7 : 1.2.6-rc.2 (base v10, bilan 1.10), passage sans migration
 extract(join(root, 'tests/fixtures/build-1.2.7-rc.1.zip')); // V1.2.8 : 1.2.7-rc.1 (base v10, bilan 1.11), passage sans migration
 extract(join(root, 'tests/fixtures/build-1.1.7.zip')); // V1.2.9 : 1.1.7 telle que publiée sur main (base v5), migration v5 → v10 et retour arrière
+extract(join(root, 'tests/fixtures/build-1.2.10.zip')); // V1.2.11 : 1.2.10 telle que publiée sur main (base v10), migration v10 → v11, retour arrière et version de secours
 const B = (v) => join(fx, 'builds', v);
 const backup = join(root, 'tests/fixtures/sauvegarde-v1.0-demo.json');
 const steps = [];
@@ -73,6 +74,9 @@ steps.push(
   { id: 'ajustement-logic', label: 'BUG-ADJUST-001 — Ajustement : logique (séances protégées, séance ouverte sans saisie, raisons appliquées ou ignorées, métadonnées de semaine, ajustement identique, nouvelle version)', cmd: 'npx tsx scripts/test-ajustement.ts' },
   { id: 'ajustement', label: 'BUG-ADJUST-001 — Parcours réel (bilan S2, réponse JSON du coach, import par fichier et par collage, comparaison, acceptation, programme ajusté, réouverture)', cmd: 'node scripts/e2e-ajustement.mjs' },
   { id: 'affichage', label: 'V1.2.10 — BUG-UI-002 : textes longs sans débordement ni dézoom (objectifs du programme, profil de journée, tous les onglets ; 320 à 430 px)', cmd: 'node scripts/e2e-affichage.mjs' },
+  { id: 'mealprep-logic', label: 'V1.2.11 — Meal Prep : logique (contrat 1.1, refus, anciens menus, changements au menu, protection, réimportation sans doublon, épicerie, macros, suppression, sauvegarde 1.6)', cmd: 'npx tsx scripts/test-mealprep.ts' },
+  { id: 'v1.2.11', label: 'V1.2.11 — Meal Prep : parcours (Planification, Aujourd’hui, déplacements, ajout manuel, menu modifié, réimportation, suppression, sauvegarde, affichage, migration depuis la 1.2.10, récupération)', cmd: `node scripts/e2e-v1211.mjs "${B('1.2.10')}"`, env: { MP_PART: 'parcours', MP_PORT: '5347' } },
+  { id: 'v1.2.11-affichage', label: 'V1.2.11 — Meal Prep : affichage de 320 à 430 px, police large, textes longs, sans menu', cmd: `node scripts/e2e-v1211.mjs "${B('1.2.10')}"`, env: { MP_PART: 'affichage', MP_PORT: '5348' } },
   { id: 'v1.2.9-contrats', label: 'V1.2.9 — Contrats JSON : fichiers abîmés, valeurs absentes, ajustement partiel (logique)', cmd: 'npx tsx scripts/test-contrats.ts' },
   { id: 'v1.2.9-migration', label: 'V1.2.9 — Migration depuis la 1.1.7 publiée (conservation, interruption, cache, retour arrière, version de secours, sauvegardes)', cmd: `node scripts/e2e-migration.mjs "${fx}/builds"`, env: { MIG_PART: 'base', MIG_PORT: '5344' } },
   { id: 'v1.2.9-versions', label: 'V1.2.9 — Deux pages ouvertes et versions Nutrition intermédiaires', cmd: `node scripts/e2e-migration.mjs "${fx}/builds"`, env: { MIG_PART: 'versions', MIG_PORT: '5345' } },

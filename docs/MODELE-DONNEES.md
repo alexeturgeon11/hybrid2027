@@ -1,6 +1,6 @@
-# Modèle de données — base v10 (branche Nutrition, V1.2) ; v5 en production (1.1.7)
+# Modèle de données — base v11 (V1.2.11)
 
-Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 10 depuis la V1.2.6 : eau et suppléments ; version 9 depuis la V1.2.3 : bibliothèque `foodLibrary` ; version 8 depuis la V1.2.2 : photos de repas `foodPhotos` ; version 7 depuis la V1.2.1 : journal alimentaire `nutritionLogs`). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
+Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 11 depuis la V1.2.11 : préparations `mealPreps` ; version 10 depuis la V1.2.6 : eau et suppléments ; version 9 depuis la V1.2.3 : bibliothèque `foodLibrary` ; version 8 depuis la V1.2.2 : photos de repas `foodPhotos` ; version 7 depuis la V1.2.1 : journal alimentaire `nutritionLogs`). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
 
 Conventions :
 - dates locales `AAAA-MM-JJ` ; horodatages ISO 8601 ;
@@ -37,6 +37,7 @@ Conventions :
 | `hydrationLogs` (`id`) | `HydrationLog` | 1.2.6 | Un ajout d'eau : `date` locale, `seq` (ordre dans la journée), `ml` (entier, 0 = zéro réel), `at` (heure, seulement le jour même) |
 | `supplements` (`id` stable) | `SupplementDef` | 1.2.6 | Routine : `name`, `quantity` et `unit` facultatifs, `order`, `archived`. Jamais supprimé par l'app |
 | `supplementLogs` (`supp:<date>:<id>`) | `SupplementLog` | 1.2.6 | Prise confirmée : copie de `name`, `quantity`, `unit` au moment de la confirmation (`null` = non précisé) |
+| `mealPreps` (`prep:<menu>:<tâche>`, ou identifiant propre si manuelle) | `MealPrepRecord` | 1.2.11 | Préparation culinaire : `origin` (menu ou manuelle), `date`, nom, `quantity`, `unit`, durée, bloc, recette, repas liés avec une copie de leur état (`links`, pour détecter un changement), `done`, `edited`, `removed`, historique `changes`. N'écrit jamais dans les repas, le journal ni l'épicerie |
 | `kv` (`key`) | — | 1.0 | `settings` : réglages (dont les trois quantités d'eau rapides, `hydration`, et le dimanche dont le rappel de pesée est ignoré, `weighIn.ignoredOn`), règles des signaux de vigilance, favoris, préférences d'affichage |
 
 ## Relations

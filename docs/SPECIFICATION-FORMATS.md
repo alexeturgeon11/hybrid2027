@@ -450,9 +450,9 @@ Quand la semaine contient des supplémentaires, `coachInstruction` se termine pa
 
 
 
-## 13. Menu hebdomadaire (`hybrid2027.nutritionPlan` 1.0) — `nutrition-plan.schema.json`
+## 13. Menu hebdomadaire (`hybrid2027.nutritionPlan` 1.1) — `nutrition-plan.schema.json`
 
-Importé dans **Coaching › Importer mon menu de la semaine**. Exemple complet : `examples/exemple-menu-7-jours.json` (données fictives). Architecture : `docs/NUTRITION-ARCHITECTURE.md`.
+Importé dans **Coaching › Importer mon menu de la semaine**. Exemples complets, fictifs : `examples/exemple-menu-meal-prep.json` (1.1, avec préparations) et `examples/exemple-menu-7-jours.json` (1.0, toujours valide). Architecture : `docs/NUTRITION-ARCHITECTURE.md`.
 
 ### 13.1 Structure
 ```
@@ -479,6 +479,24 @@ Bloc ```json collé, guillemets typographiques ; catégories et profils en fran�
 
 ### 13.3 bis Utilisation familiale (application 1.2.4)
 Le contrat 1.0 ne change pas. L'application lit `recipes[].servings` (rendement), `ingredients[]` (quantité et unité, facultatives), `storage`, `household.servingsServed`, `portions`, `leftoverServings`, `leftoverFor` et `leftoverFrom` pour la préparation familiale et la liste d'épicerie. Pour une épicerie juste, le coach indique les quantités d'ingrédients **pour le rendement de la recette**, avec des unités simples (g, kg, ml, l, unités ; sinon tasse, c. à soupe…), et relie les restants (`leftoverFrom`) à leur repas d'origine. Les rayons sont déduits du nom de l'ingrédient.
+
+### 13.3 ter Préparations culinaires (`plan.mealPrep`, contrat 1.1, application 1.2.11)
+Section **facultative**. Sans elle, le menu s'importe exactement comme en 1.0. Schéma 1.0 figé : `schemas/historique/nutrition-plan-1.0.schema.json`.
+```
+mealPrep: { blocks: [{ id, date, title?, kind?: main|daily, totalMinutes?, notes?,
+  tasks: [{ id, name, type?, quantity?, unit?, minutes?, recipeId?, mealIds?[], forDates?[], instructions?[], storage?, optional? }] }] }
+storage: { refrigeration?, freezing?, thawing?, duration?, notes? }   (ou un simple texte)
+```
+- `type` : `recipe` recette complète, `portion` portion individuelle, `family_batch` lot familial, `ingredients` ingrédients à préparer, `leftovers` restants à portionner, `thaw` décongélation, `other`.
+- **Dates** : de 7 jours avant `startDate` jusqu'à `endDate`. Deux blocs peuvent partager une journée.
+- **Identifiants** : `blocks[].id` uniques ; `tasks[].id` uniques dans tout le menu, et **stables d'une version à l'autre**.
+- **Références** : `recipeId` et `mealIds` doivent exister dans le même menu. Ne pas recopier la recette dans la préparation.
+- **Refus du fichier entier** : identifiant absent ou en double, date invalide ou hors période, quantité ou durée nulle ou négative, recette ou repas introuvable, nom absent.
+- **Avertissement seulement** : préparation après le repas concerné, quantité ou durée absente, aucun repas associé, type inconnu.
+- **Épicerie** : calculée sur les repas (portions personnelles, familiales et restants), jamais sur les préparations. La quantité préparée doit donc correspondre aux portions des repas liés.
+- **Conservation** : seulement ce qui est connu. L'application ne calcule et n'invente aucune durée.
+- `totalMinutes` : durée réelle du bloc quand des étapes se chevauchent ; sinon l'application additionne les `minutes`. Une durée absente n'est jamais comptée zéro.
+- **Nouvelle version** : les préparations terminées, manuelles ou modifiées sont conservées, sans doublon ; les autres sont remplacées. Section absente = préparations en place conservées ; `"blocks": []` = le menu n'en prévoit plus. Règles complètes : `DECISIONS-FONCTIONNELLES.md` § 3 quindecies.
 
 ### 13.4 Import
 Vérification → aperçu (période, journées, repas et collations, recettes, repas familiaux et restants, données manquantes, chevauchements) → confirmation explicite. **Atomique** (une transaction) ; un fichier invalide ne crée rien ; un réimport identique ne crée aucun doublon. Chevauchement avec un autre menu : « le nouveau s'applique » ou « garder l'ancien » sur les jours communs ; rien n'est écrasé et les jours cédés sont rendus si le menu prioritaire est supprimé. Tous les repas importés sont **prévus** : aucune consommation n'est créée.

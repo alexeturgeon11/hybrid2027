@@ -1,8 +1,52 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 0000000000000000000000000. Version stable `1.2.11` (2026-12-24)
+
+Build publié : `1.2.11-my1xv9fe`. Code source, schémas et exemples identiques à la `1.2.11-rc.1` validée sur iPhone ; seul le numéro de version change.
+
+| Contrôle | Résultat |
+|---|---|
+| Suite complète Chromium (locale) | **44/44 étapes, 838/838 vérifications**, sans relance |
+| Suite complète WebKit (locale) | **44/44 étapes, 837/837 vérifications**, sans relance |
+| TypeScript, contrats JSON (schémas et validation par l'application) | conformes (étapes `typecheck`, `formats`, `v1.2.9-contrats`) |
+| Anciens menus 1.0 | acceptés, sans champ ajouté ; menu 1.0 déjà en place complété sans déplacer les repas (`test-mealprep.ts`) |
+| Sauvegardes 1.0 à 1.5 | acceptées ; 1.5 de la vraie 1.2.10 restaurée (`e2e-v1211.mjs` P18) ; 1.6 restaurée à l'identique |
+| Mise à niveau depuis la 1.2.10 publiée, et récupération | conformes (P1, P19) |
+| CI GitHub (Chromium) | commit `6b06940` : **réussie** ([exécution 51651781797](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51651781797)) |
+
+Limite : WebKit ne remplace pas un vrai iPhone ; l'app installée est à vérifier par l'utilisatrice après la publication.
+
+## 000000000000000000000000. Meal Prep (`1.2.11-rc.1`, 2026-12-24)
+
+Suites complètes, sans relance, sur le build `1.2.11-rc.1-my1tpo81` : **Chromium 44/44 étapes, 838/838 vérifications** ; **WebKit 44/44, 837/837**. TypeScript OK.
+
+Le build livré (`my1u2anu`) ajoute ensuite trois retouches visuelles de la fiche d'une préparation (alignement de deux champs, double point, hauteur d'un bouton). Relancés sur ce build, dans les deux moteurs : Meal Prep (23/23) et affichage (9/9). Puis, sur ce même build livré : suite **WebKit complète 44/44, 837/837** en local, et suite **Chromium complète** par la CI GitHub du commit `97a24ab` : **réussie** ([exécution 51634518070](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51634518070) ; la CI ne lance que Chromium).
+
+- **`test-mealprep.ts`** (logique) : contrat 1.1 et 12 refus, menus 1.0, fusion sans doublon, protection des réalisées, suppression, sauvegardes 1.5 et 1.6. A révélé deux défauts, corrigés avant livraison : réimporter le même menu sans section `mealPrep` effaçait les préparations, et l'avertissement manquait à la restauration d'une sauvegarde 1.5.
+- **`e2e-v1211.mjs`** (parcours, P1 à P22) :
+
+| Test du mandat | Vérification |
+|---|---|
+| 1 ancien menu ; 2 plusieurs blocs ; 3 bonnes dates | P2, P3 |
+| 4 à 6 confirmation des deux côtés, synchronisation | P4 (P5 : place de la carte) |
+| 7, 8 déplacement d'une préparation, d'un bloc | P6 |
+| 9 ajout manuel ; 10 quantités | P7, P21 (sans menu) ; P8 |
+| 11 persistance | P11 |
+| 12 menu modifié ; 13 réalisées protégées | P12, P13, P16, P17 |
+| 14 épicerie ; 15 macros et journal | P14, P15 |
+| 16 sauvegarde et restauration | P18 |
+| 17 migration depuis la stable, récupération | P1 (vraie 1.2.10 publiée), P19 |
+| 18 aucun débordement, 320 à 430 px | P20 (40 vues, police large, textes longs) |
+| 19 non-régression | suites 1.0 à 1.2.10 |
+
+- **Tests existants adaptés** : numéros attendus seulement (base 11, sauvegarde 1.6, quatre pastilles). Aucune vérification retirée.
+- **Limite** : WebKit ne remplace pas un vrai iPhone (DEV-06).
+
 ## 00000000000000000000000. Version stable `1.2.10` (2026-12-24)
 
-Suites complètes sur le **build à publier** (`1.2.10-my1o3gm7`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41 étapes, 758/758 vérifications**. TypeScript et compilation OK. CI GitHub : en attente au moment du commit.
+Suites complètes sur le **build à publier** (`1.2.10-my1o3gm7`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41 étapes, 758/758 vérifications**. TypeScript et compilation OK. CI GitHub du commit `d8fdd37` : **réussie** ([exécution 51608081876](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51608081876)).
+
+**Après la publication (2026-12-24)** : fichiers en ligne identiques, octet pour octet, au commit `554f4f4`. Site réel ouvert dans Chromium et WebKit avec des profils vides : 1.2.10, base v10, objectif long sur plusieurs lignes sans débordement, relance hors ligne, aucune erreur ni requête externe.
 
 - **Identique à la `1.2.10-rc.1` validée sur iPhone par l'utilisatrice le 2026-12-24**, une fois le numéro neutralisé (`index.html` et `sw.js`).
 - Par rapport à la 1.2.9 en production : aucun changement dans `schemas/`, `src/db.ts`, `src/logic/` ni `src/types.ts`.

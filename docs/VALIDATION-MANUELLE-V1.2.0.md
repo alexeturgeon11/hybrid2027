@@ -1,5 +1,22 @@
 # Validations manuelles
 
+## 24. Meal Prep `1.2.11-rc.1`, environ 8 minutes
+
+> **Résultat : conforme**, validations fonctionnelles et visuelles de l'utilisatrice sur iPhone le 2026-12-24. La version stable `1.2.11` est la même application, au numéro près.
+
+Dans l'**aperçu**, sur l'iPhone, avec des données fictives. Votre vraie application (1.2.10) n'est pas touchée.
+
+- [ ] ⚙︎ : la version est **1.2.11-rc.1**. Supprimer les données fictives déjà présentes, s'il y en a.
+- [ ] Nutrition › Menus › **Planification**, avant tout menu : ajouter une préparation pour aujourd'hui (nom, quantité, date).
+- [ ] Nutrition › **Charger un menu de démonstration (fictif)**, puis Planification : préparations par journée et par bloc, durées et quantités lisibles, quatre pastilles sans coupure.
+- [ ] Déplacer un bloc vers aujourd'hui, puis une seule préparation vers demain.
+- [ ] **Aujourd'hui** : la carte « Préparations culinaires » montre celles du jour. En cocher une ; Planification montre le même état. Annuler, puis cocher de nouveau.
+- [ ] Ouvrir une préparation : recette, conservation, changer la quantité.
+- [ ] Nutrition › Menu : ouvrir un repas à venir lié à une préparation, « Modifier la planification », le retirer. Dans Planification, la préparation indique « À vérifier » : essayer Garder ou Retirer.
+- [ ] Épicerie et total des macros : inchangés après avoir coché des préparations.
+- [ ] Fermer complètement l'aperçu, le rouvrir : tout est conservé.
+- [ ] Programme, Wellness et Coaching ont leur apparence habituelle.
+
 ## 23. Correctif d'affichage `1.2.10-rc.1` (BUG-UI-002), environ 3 minutes
 
 > **Résultat : conforme**, validé par l'utilisatrice sur iPhone le 2026-12-24. La version stable `1.2.10` est la même application, au numéro près.

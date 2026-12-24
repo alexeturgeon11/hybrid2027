@@ -89,7 +89,7 @@ const def2 = await pg.locator('[data-nutrition-screen]').getAttribute('data-nutr
 await h.sub('Menus'); const back2 = await pg.locator('[data-menu-view]').getAttribute('data-menu-view');
 const compo = await pg.getByRole('tab', { name: 'Composition', exact: true }).count();
 await pg.screenshot({ path: join(shots, `v124-pastilles${SFX}.png`) });
-ok('F1', 'Journal par défaut ; Menus › pastilles Menu, Recettes, Épicerie', def1 === 'journal' && def2 === 'journal' && pills.join(' ') === 'menu:true recipes:false grocery:false' && pillH >= 34 && back2 === 'menu' && compo === 0,
+ok('F1', 'Journal par défaut ; Menus › pastilles Menu, Planification, Recettes, Épicerie', def1 === 'journal' && def2 === 'journal' && pills.join(' ') === 'menu:true planning:false recipes:false grocery:false' && pillH >= 34 && back2 === 'menu' && compo === 0,
   `(${pills.join(', ')} ; hauteur ${Math.round(pillH)} px ; retour sur Menu ; Composition retirée en V1.2.7)`);
 
 /* ============ F2. Recettes : ingrédients, étapes, temps, conservation, congélation, portions ajustables, valeurs par portion et totales ============ */
@@ -251,7 +251,7 @@ const full = await download(() => h.btn('Sauvegarde complète').click()); const 
 await pg.locator('input[type=file]').first().setInputFiles(full.path); await pg.waitForSelector('text=Restaurer (remplace');
 await h.btn('Restaurer (remplace').click(); await pg.locator('.sheet .btn').filter({ hasText: 'Restaurer' }).last().click(); await pg.getByText('Données restaurées').first().waitFor({ timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(500);
 const s1 = await snap();
-ok('F13', 'Sauvegarde et restauration à l’identique (liste d’épicerie, cases, rendements, restants)', bk.schemaVersion === '1.5' && !!bk.data.nutritionPlans.find((p) => p.id === EX).grocery && s0 === s1, `(${bk.data.nutritionPlans.find((p) => p.id === EX).grocery.lines.length} lignes sauvegardées et restaurées)`);
+ok('F13', 'Sauvegarde et restauration à l’identique (liste d’épicerie, cases, rendements, restants)', bk.schemaVersion === '1.6' && !!bk.data.nutritionPlans.find((p) => p.id === EX).grocery && s0 === s1, `(${bk.data.nutritionPlans.find((p) => p.id === EX).grocery.lines.length} lignes sauvegardées et restaurées)`);
 
 /* ============ F14. Non-régression Training, Wellness et Nutrition ============ */
 const trainingAfter = JSON.stringify({ p: await h.idb('programs'), l: await h.idb('logs'), r: await h.idb('recovery'), rl: await h.idb('recoveryLogs') });
@@ -279,7 +279,7 @@ if (OLD && existsSync(join(OLD, 'index.html'))) {
   await HH.tab('Nutrition'); await HH.sub('Menus'); await HH.sub('Épicerie');
   const gen = await P.locator('[data-grocery-generate]').count();
   await c.ctx.close(); cleanup(p2);
-  ok('F15', 'Passage depuis la 1.2.3-rc.4 : base v9 → v10, données identiques, épicerie disponible', m0.v === 9 && m1.v === 10 && !diff.length && gen === 1,
+  ok('F15', 'Passage depuis la 1.2.3-rc.4 : base v9 → v11, données identiques, épicerie disponible', m0.v === 9 && m1.v === 11 && !diff.length && gen === 1,
     `(v${m0.v} → v${m1.v} ; menus, journal, bibliothèque, entraînement et Wellness identiques${diff.length ? ' SAUF ' + diff.join(', ') : ''})`);
 } else ok('F15', 'Passage depuis la 1.2.3-rc.4', false, '(build 1.2.3-rc.4 absent)');
 

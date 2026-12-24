@@ -148,7 +148,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 ### 5 quinquies. Publier le correctif `1.2.10`
 
-**Préparé, non exécuté** : autorisation explicite de l'utilisatrice requise (fusion, GitHub Pages, étiquette `v1.2.10`).
+**Exécuté le 2026-12-24**, avec l'autorisation explicite de l'utilisatrice : fusion `554f4f4` (contenu identique au commit validé `d8fdd37`), fichiers en ligne identiques, étiquette `v1.2.10` envoyée. **Étape 3 : validée par l'utilisatrice le 2026-12-24**, tout est conforme dans son application installée.
 
 1. **Utilisatrice** : sauvegarde complète depuis l'app installée (étape A, version affichée 1.2.9).
 2. **Claude** : étape B, avec `main` attendu à `4532540`, branche `correctif/v1.2.10-affichage`, cache `hybrid2027-1.2.10-` et étiquette **`v1.2.10`** sur le commit de fusion.
@@ -156,6 +156,27 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 4. **Retour arrière** : republier la 1.2.9 suffit et ne présente pas de risque pour les données (même base v10, mêmes formats). Le tableau D reste valable pour les autres cas.
 
 **Étiquettes** : `v1.2.9` à l'étape B4, pas avant. `v1.1.7` : créée et envoyée le 2026-12-23 sur `c8e5a56`, avec l'accord de l'utilisatrice. Les versions candidates n'ont pas d'étiquette.
+
+## 5 sexies. Publier la V1.2.11 et récupérer en cas de problème
+
+**Fusion et publication autorisées par l'utilisatrice le 2026-12-24**, à condition que sa sauvegarde complète (étape 1) soit confirmée. Candidate validée sur iPhone le même jour. Version stable testée : `RAPPORT-TESTS.md`.
+
+1. **Utilisatrice** : sauvegarde complète depuis l'app installée (étape A du § 5 quater, version affichée 1.2.10), gardée au moins un mois.
+2. **Claude** : étape B du § 5 quater, avec `main` attendu à `554f4f4`, cache `hybrid2027-1.2.11-` et étiquette `v1.2.11`.
+3. **Utilisatrice, 10 minutes après** : ⚙︎ affiche 1.2.11, sans bandeau rouge ; données présentes ; faire une nouvelle sauvegarde (1.6).
+
+**La base passe de v10 à v11 : republier la 1.2.10 telle quelle ne suffit pas.** Elle afficherait un écran vide et un bandeau rouge, sans rien effacer.
+
+| Situation | Réponse |
+|---|---|
+| Défaut limité | Garder la 1.2.11 et publier un correctif. **Réponse normale.** |
+| App inutilisable | **Version de secours** : à partir de `v1.2.10`, changer seulement `DB_VERSION` de 10 à 11 dans `src/db.ts` et la version (numéro supérieur, suffixe `-secours`), rebuild, tests, publication avec autorisation. Training, Wellness, Nutrition et Coaching reviennent avec toutes les données ; les préparations sont masquées mais conservées. |
+| Après correction | Publier la nouvelle version : les préparations réapparaissent. |
+| Données absentes ou abîmées | ⚙︎ › Restaurer la sauvegarde de l'étape 1 ou 3. |
+
+Scénario testé avec la vraie 1.2.10 publiée (`e2e-v1211.mjs` P19).
+
+**Limites de la version de secours** : ses sauvegardes sont au format 1.5, sans les préparations ; y **restaurer** une sauvegarde ne touche pas aux préparations déjà enregistrées. Un menu importé pendant ce temps n'aura pas ses préparations tant qu'il n'est pas réimporté dans la 1.2.11.
 
 ## 6. Points de vigilance
 

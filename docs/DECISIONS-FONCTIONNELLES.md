@@ -498,6 +498,92 @@ Numéro : l'utilisatrice l'a signalé comme BUG-UI-001, déjà utilisé en V1.2.
 | UI-03 | Audit de toute l'app avec 625 textes fictifs allongés : avant correction, seules les pastilles d'objectifs élargissaient la page. Corrigés aussi : profil de journée, pastille de restriction, onglets de Programme à 320 px. | Demande de vérifier les composants similaires. |
 | UI-04 | Un mot de plus de 60 lettres **sans espace** dans un nom de séance, d'exercice ou de menu peut encore dépasser à 320 px. Non corrigé. | Cas artificiel ; le corriger toucherait tous les écrans déjà validés. |
 
+## 3 quindecies. Meal Prep et organisation familiale (V1.2.11, mandat du 2026-12-24)
+
+**État : validé par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`), version stable `1.2.11` identique au numéro près. Arbitrages MP-A1 à MP-A6 approuvés le même jour. Publication autorisée par l'utilisatrice le 2026-12-24, après confirmation de sa sauvegarde complète.
+
+### Décisions validées par l'utilisatrice
+
+| N° | Décision |
+|---|---|
+| MP-01 | **Planification flexible.** ChatGPT propose les journées de préparation avec le menu. L'utilisatrice déplace une préparation ou un bloc complet. Deux ou trois blocs par semaine en général, sans journée imposée. |
+| MP-02 | **Préparations quotidiennes** incluses : smoothie du lendemain, overnight oats, portionnement des restants, ingrédients du souper, décongélation. |
+| MP-03 | **Carte dans Aujourd'hui**, seulement si une préparation est prévue ce jour ; on peut y consulter et y cocher les préparations. |
+| MP-04 | **Ajout manuel** hors plan : au minimum un nom, une quantité et une date. |
+
+Cadre du mandat : pastilles Menu · Planification · Recettes · Épicerie ; une préparation cochée n'est jamais une consommation ; aucun indicateur d'adhérence ; aucun double compte dans l'épicerie ; anciens menus toujours importables. Hors périmètre : inventaire, dates de péremption, notifications, connexion à ChatGPT, génération de menus.
+
+### Audit (V1.2.10)
+
+| Constat | Conséquence |
+|---|---|
+| Menu en trois couches : importé (`nutritionPlans`, immuable), planifié (`nutritionMeals`), consommé (`nutritionLogs`). | Une préparation est une quatrième notion : elle référence les repas et n'écrit dans aucune des trois couches. |
+| L'import accepte toute version 1.x et ignore les champs inconnus. Vérifié : un menu enrichi s'importe en 1.2.10 sans erreur, préparations simplement absentes, et l'empreinte d'un ancien menu ne change pas. | `nutritionPlan` **1.1**, champ facultatif : compatible dans les deux sens. |
+| L'épicerie calcule les besoins depuis les repas et leurs portions préparées ; les restants ne comptent pas deux fois. | L'épicerie reste calculée **sur les repas seulement** : une préparation liée au menu n'y ajoute rien, donc aucun double compte possible. |
+| Réimporter un menu modifié crée une nouvelle version : les repas repartent de l'import et les déplacements manuels sont perdus. | Règle MP-T6, sinon l'ajout de préparations à un menu en cours effacerait ces déplacements. |
+| Les recettes d'un menu importé sont figées ; seules celles de la bibliothèque changent. | « Recette modifiée » ne concerne que les repas liés à la bibliothèque (numéro de version comparé). |
+| L'espace Menus affiche un écran vide sans menu. | Planification doit rester accessible sans menu, pour l'ajout manuel. |
+| La grille de pastilles actuelle a trois libellés ; « Planification » est le plus long. | À vérifier à 320 px avec une police large (BUG-UI-002). |
+
+### Choix techniques proposés (DEV-07)
+
+| N° | Choix | Raison |
+|---|---|---|
+| MP-T1 | Contrat : section facultative `plan.mealPrep.blocks[]` (id, date, titre, type principal ou quotidien, durée totale facultative), chaque bloc contenant ses `tasks[]` (id, nom, type, quantité, unité, minutes, recette, repas concernés, instructions, conservation, facultatif). | Un seul fichier ; tâches dans leur bloc : aucune référence orpheline possible entre les deux. |
+| MP-T2 | Types : recette complète, portion individuelle, lot familial, ingrédients, portionnement des restants, décongélation, autre tâche. | Distinctions demandées au § 8 du mandat. |
+| MP-T3 | Refus du fichier entier si : identifiant en double, date invalide ou hors période, quantité négative, recette ou repas introuvable. Avertissement si : préparation prévue après le repas concerné, durée ou quantité absente. | Import atomique, comme aujourd'hui. |
+| MP-T4 | Date de préparation acceptée de **7 jours avant** le début du menu jusqu'à sa fin. | Préparer le dimanche un menu qui commence le lundi. |
+| MP-T5 | Durée d'un bloc : celle du coach si fournie et si le bloc n'a pas changé (des cuissons se chevauchent) ; sinon la somme des tâches. Une durée inconnue n'est jamais comptée zéro (« 35 min + ? »). | Pas de fausse précision. |
+| MP-T6 | Réimport où **seules les préparations changent** : elles sont mises à jour dans le menu en place, sans nouvelle version ni effet sur les repas. | Protéger les déplacements et modifications de repas. |
+| MP-T7 | Déplacer un bloc : seules les préparations non réalisées suivent ; les réalisées restent à leur date. | Mandat § 9. |
+| MP-T8 | Changement au menu détecté en comparant chaque préparation à une copie des repas concernés (date, recette, portions, retrait, restants), prise à l'import ou à la dernière confirmation. | Détection fiable sans modifier les repas. |
+| MP-T9 | Compteur « 0/3 » : toutes les préparations du jour, les facultatives étant étiquetées. Conservation : texte fourni par le menu, jamais déduit. | Exemple du mandat ; aucune durée inventée. |
+| MP-T10 | Carte placée après la programmation, les check-ins et Nutrition. | Priorités de l'accueil conservées. |
+
+### Arbitrages (recommandations toutes approuvées le 2026-12-24)
+
+Précisions données avec l'approbation : préserver les préparations réalisées et les modifications manuelles, aucun changement silencieux (A1) ; approche non punitive, aucune accumulation de tâches non réalisées sur l'accueil (A2) ; aucun doublon à la réimportation (A3) ; ajout explicite à l'épicerie consigné comme amélioration future, AF-05 (A4) ; conséquences affichées avant la suppression d'un menu, historique conservé (A5) ; procédure de récupération compatible avec la nouvelle base (A6 : `PUBLICATION-GITHUB.md` § 5 sexies).
+
+| N° | Question | Recommandation | Autre possibilité |
+|---|---|---|---|
+| MP-A1 | Un changement au menu touche une préparation non réalisée. | **Toujours demander** : étiquette « À vérifier » avec Mettre à jour, Garder ou Retirer. Une préparation réalisée reçoit seulement une note. | Ajuster seul les préparations jamais modifiées. |
+| MP-A2 | Une préparation d'hier n'est pas cochée. | **Elle reste à sa date dans Planification**, sans alerte, avec « Reporter à aujourd'hui ». La carte d'accueil ne montre que le jour même. | La reporter seule, ou la rappeler sur l'accueil. |
+| MP-A3 | Nouvelle version du menu importée en cours de semaine. | **Conserver** les préparations réalisées, manuelles ou modifiées ; remplacer seulement celles restées intactes. | Tout remplacer. |
+| MP-A4 | Préparation manuelle avec des ingrédients hors menu. | **Limite affichée en V1.2.11** : « Non ajouté à l'épicerie ». | Bouton explicite « Ajouter à l'épicerie » pour une recette liée. |
+| MP-A5 | Suppression d'un menu. | Supprimer ses préparations à faire, **garder les réalisées et les manuelles**. La confirmation l'indique. | Tout supprimer. |
+| MP-A6 | Où enregistrer les préparations ? | **Nouvelle famille `mealPreps`** : base v10 → **v11** par simple ajout, sauvegarde 1.5 → **1.6**. Contrepartie : revenir à la 1.2.10 après publication exigerait une version de secours, comme pour la 1.2.9. | Les ranger dans le menu, sans changer la base : retour arrière simple, mais aucune préparation possible sans menu (contraire à MP-04). |
+
+### Impacts
+
+| Élément | Impact |
+|---|---|
+| Contrats | `nutritionPlan` 1.0 → 1.1 (1.0 accepté). `backup` 1.5 → 1.6 (1.0 à 1.5 acceptées). `weeklyReport`, `program`, `adjustment`, `foodLibrary`, `foodAnalysis*` : **aucun**. |
+| Migration | Ajout d'une famille vide ; aucune donnée existante lue ni réécrite. |
+| Épicerie, journal, macros, bilan, adhérence, Readiness | **Aucun changement**, vérifié par des tests avant et après confirmation. |
+| Navigation | Une pastille de plus dans Nutrition › Menus ; navigation principale inchangée. |
+
+### Règles de synchronisation menu ↔ préparations (`1.2.11-rc.1`)
+
+| Situation | Ce que fait l'application |
+|---|---|
+| Repas déplacé, remplacé, retiré, portions ou restants modifiés | La préparation à faire est étiquetée « À vérifier », avec la raison. Rien ne change avant le choix : Mettre à jour (quantité et date proposées, modifiables), Garder ou Retirer. Sans repas restant : Garder ou Retirer. |
+| La même chose, préparation terminée | Simple note dans sa fiche. Elle n'est ni déplacée, ni modifiée, ni retirée. |
+| Nouvelle version du menu | Réalisées, manuelles, déplacées, retirées ou modifiées : conservées. Intactes : remplacées par celles du nouveau menu. L'aperçu d'import donne les nombres avant confirmation. |
+| Doublons à la réimportation | Reconnus par identifiant, puis par nom avec la même journée ou un même repas. Une préparation conservée n'est pas recréée. |
+| Même menu, préparations différentes | Mise à jour sur place : aucune nouvelle version, les repas déplacés restent déplacés. |
+| Même menu ou nouvelle version **sans** section `mealPrep` | Préparations en place conservées. Pour les enlever, le menu doit fournir une section vide (`"blocks": []`). |
+| Suppression d'un menu | Confirmation avec le nombre de préparations supprimées et conservées. Les réalisées et les manuelles restent. |
+| Autre menu prioritaire les mêmes jours | Les préparations de l'ancien menu quittent l'accueil, mais restent consultables dans Planification. |
+
+### Choix d'implémentation (DEV-07)
+
+| N° | Choix |
+|---|---|
+| MP-I1 | Une préparation déplacée vers une journée qui a déjà un bloc du même menu le rejoint ; sinon elle s'affiche sous « Autres préparations ». |
+| MP-I2 | Déplacer, modifier ou retirer une préparation terminée est refusé : il faut d'abord annuler la confirmation. |
+| MP-I3 | Une préparation retirée peut être rétablie depuis Planification. |
+| MP-I4 | La démo utilise maintenant le nouveau menu fictif avec préparations. |
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -508,6 +594,7 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | AF-02 | Agrandir le petit bouton « Détails » des activités favorites (26 px ; l'appui long fait déjà la même chose). | Audit V1.2.9 | Consignée le 2026-12-23. Non bloquant. |
 | AF-03 | Réimporter un ancien menu déjà remplacé : l'app répond « déjà importé » sans proposer de le réactiver. | Audit V1.2.9 | Consignée le 2026-12-23. Contournement : donner un nouvel identifiant au menu. |
 | AF-04 | Bloquer la saisie quand l'app est en mode mémoire (page plus ancienne que les données), au lieu d'un simple bandeau. | Audit V1.2.9 (CF-07) | Consignée le 2026-12-23. |
+| AF-05 | **Ajouter explicitement à l'épicerie** les ingrédients d'une préparation manuelle liée à une recette. En V1.2.11, l'app affiche « Non ajouté à l'épicerie ». | V1.2.11 (MP-A4) | Consignée le 2026-12-24. **Ne pas implémenter maintenant.** |
 
 ## 4. Historique
 
@@ -548,3 +635,9 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-23 | **Publication de la V1.2.9 autorisée** par l'utilisatrice (fusion dans `main`, GitHub Pages, étiquette `v1.2.9`), après la revue finale favorable de ChatGPT sur `aac9ed9` et une sauvegarde complète vérifiée. Publiée le même jour (`4532540`). V1.3.x et améliorations futures non commencées. | Validée et exécutée |
 | 2026-12-24 | **V1.2.9 validée en production** par l'utilisatrice, sur son iPhone et avec ses données réelles, sauf un défaut d'affichage. Mandat V1.2.10 limité à ce correctif visuel (BUG-UI-002) ; aperçu à valider avant publication. | Validée ; correctif en cours |
 | 2026-12-24 | **Correctif BUG-UI-002 validé** par l'utilisatrice sur iPhone (`1.2.10-rc.1`). Version stable `1.2.10` à préparer ; publication soumise à son autorisation finale. V1.3.x et améliorations futures non commencées. | Validée |
+| 2026-12-24 | **Publication de la V1.2.10 autorisée** par l'utilisatrice (fusion dans `main`, GitHub Pages, étiquette `v1.2.10`). Publiée le même jour (`554f4f4`). | Validée et exécutée |
+| 2026-12-24 | **V1.2.10 validée en production** par l'utilisatrice dans son application installée. BUG-UI-002 clos. | Validée |
+| 2026-12-24 | Mandat **V1.2.11 « Meal Prep et organisation familiale »** (§ 3 quindecies) : MP-01 à MP-04 validées. Audit et analyse d'impacts faits ; arbitrages MP-A1 à MP-A6 soumis avant tout développement. | Analyse faite, arbitrages en attente |
+| 2026-12-24 | **MP-A1 à MP-A6 approuvés** par l'utilisatrice, avec précisions. Développement de la V1.2.11 autorisé ; aucune publication avant la revue de ChatGPT, la validation sur iPhone et son autorisation explicite. Développée en `1.2.11-rc.1`. AF-05 consignée. | Validée |
+| 2026-12-24 | **V1.2.11-rc.1 validée sur iPhone** par l'utilisatrice (fonctionnel et visuel). **Publication de la V1.2.11 stable sur `main` autorisée**, après confirmation de sa sauvegarde complète. Aucune nouvelle fonctionnalité. | Validée |
+| 2026-12-24 | **Priorité à l'utilisation quotidienne en conditions réelles.** Les améliorations futures restent au backlog (AF-01 à AF-05, V1.3.x), sans amorcer leur développement. | Validée |
