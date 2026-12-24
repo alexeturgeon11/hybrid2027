@@ -1,5 +1,21 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 0000000000000000000000000. Version stable `1.2.11` (2026-12-24)
+
+Build publié : `1.2.11-my1xv9fe`. Code source, schémas et exemples identiques à la `1.2.11-rc.1` validée sur iPhone ; seul le numéro de version change.
+
+| Contrôle | Résultat |
+|---|---|
+| Suite complète Chromium (locale) | **44/44 étapes, 838/838 vérifications**, sans relance |
+| Suite complète WebKit (locale) | **44/44 étapes, 837/837 vérifications**, sans relance |
+| TypeScript, contrats JSON (schémas et validation par l'application) | conformes (étapes `typecheck`, `formats`, `v1.2.9-contrats`) |
+| Anciens menus 1.0 | acceptés, sans champ ajouté ; menu 1.0 déjà en place complété sans déplacer les repas (`test-mealprep.ts`) |
+| Sauvegardes 1.0 à 1.5 | acceptées ; 1.5 de la vraie 1.2.10 restaurée (`e2e-v1211.mjs` P18) ; 1.6 restaurée à l'identique |
+| Mise à niveau depuis la 1.2.10 publiée, et récupération | conformes (P1, P19) |
+| CI GitHub (Chromium) | commit `6b06940` : voir l'onglet Actions du dépôt |
+
+Limite : WebKit ne remplace pas un vrai iPhone ; l'app installée est à vérifier par l'utilisatrice après la publication.
+
 ## 000000000000000000000000. Meal Prep (`1.2.11-rc.1`, 2026-12-24)
 
 Suites complètes, sans relance, sur le build `1.2.11-rc.1-my1tpo81` : **Chromium 44/44 étapes, 838/838 vérifications** ; **WebKit 44/44, 837/837**. TypeScript OK.
