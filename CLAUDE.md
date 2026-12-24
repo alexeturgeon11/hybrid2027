@@ -150,6 +150,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
+- **V1.2.12 Copier pour Walmart** (WAL-01) : branche `amelioration/v1.2.12-copier-walmart`, développée en `1.2.12-rc.1`, **non publiée** : validation iPhone et autorisation explicite attendues (`docs/DECISIONS-FONCTIONNELLES.md` § 3 sexdecies).
 - **V1.2.11 Meal Prep** : mandat du 2026-12-24, branche `amelioration/v1.2.11-meal-prep`. MP-A1 à MP-A6 approuvés le 2026-12-24 ; développée en `1.2.11-rc.1`, **validée sur iPhone le 2026-12-24**, version stable `1.2.11` publiée le même jour (`ad97295`, `v1.2.11`) ; vérification de l'app installée en attente. **Priorité : l'utilisation quotidienne en conditions réelles ; aucun développement sans mandat** (`docs/DECISIONS-FONCTIONNELLES.md` § 3 quindecies ; récupération : `docs/PUBLICATION-GITHUB.md` § 5 sexies).
 - **V1.2.10 stable** : correctif visuel BUG-UI-002, branche `correctif/v1.2.10-affichage`, validé par l'utilisatrice sur iPhone le 2026-12-24, publiée le 2026-12-24 (`main`, commit `554f4f4`, étiquette `v1.2.10`). Application installée **validée par l'utilisatrice le 2026-12-24**. **BUG-UI-002 clos.**
 - **V1.2.9 stable** : publiée le 2026-12-23 (`main`, commit `4532540`, étiquette `v1.2.9`). Application installée **validée par l'utilisatrice le 2026-12-24** avec ses données réelles, sauf BUG-UI-002 (affichage). Rappel de pesée à voir le dimanche 27 décembre 2026.

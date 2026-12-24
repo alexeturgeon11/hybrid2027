@@ -226,4 +226,28 @@ export function groceryText(plan: NutritionPlanRecord, g: GroceryList): string {
   return out.join('\n');
 }
 
+/** Suite d'un nom qui décrit l'aliment (« en dés », « sans lactose ») plutôt qu'un autre aliment. */
+const DESCRIPTIVE = /^(en|de|sans|avec|au|aux|conserve|surgele|congele|cuit|cru|sec|seche)\b/;
+/** Noms à chercher pour une ligne : sans parenthèses ; « Poivron, épinards » donne deux aliments, « Thon, en conserve » un seul. */
+function shoppingNames(name: string): string[] {
+  const out: string[] = [];
+  for (const part of name.replace(/\([^)]*\)/g, ' ').replace(/(\d),(\d)/g, '$1.$2').split(/[,;\n]+/)) {
+    const t = part.replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    if (out.length && (DESCRIPTIVE.test(strip(t)) || (groceryCategory(t) === 'other' && !/^poivre\b/.test(strip(t))))) out[out.length - 1] += ` ${t}`;
+    else out.push(t.charAt(0).toLowerCase() + t.slice(1));
+  }
+  return out;
+}
+
+/**
+ * Liste à coller dans l'ajout rapide de Walmart (V1.2.12) : seulement les lignes non cochées, sans quantités, sans rayons,
+ * sans doublon, séparées par des virgules. Lecture seule : ne coche rien et n'envoie rien.
+ */
+export function walmartText(g: GroceryList): { text: string; count: number; skipped: number } {
+  const names = new Map<string, string>();
+  for (const l of g.lines) if (!l.checked) for (const n of shoppingNames(l.name)) { const k = ingredientKey(n) || n; if (!names.has(k)) names.set(k, n); }
+  return { text: [...names.values()].join(', '), count: names.size, skipped: g.lines.filter((l) => l.checked).length };
+}
+
 export type { ISODate };

@@ -231,6 +231,30 @@ await pg.locator('[data-grocery-copy]').click(); await pg.waitForTimeout(200);
 const copied = await pg.evaluate(() => window.__copied);
 ok('F11', 'Copier la liste (texte groupé par rayon, cases)', /^Épicerie — /.test(copied) && /Fruits et légumes/.test(copied) && /\[x\] Orzo/.test(copied) && /À compléter/.test(copied), `(${copied.split('\n').length} lignes)`);
 
+/* ============ F11b. Copier pour Walmart (V1.2.12) ============ */
+{
+  const before = JSON.stringify(await plan()); const g = (await plan()).grocery; const nChecked = g.lines.filter((l) => l.checked).length;
+  const wb = pg.locator('[data-grocery-walmart]'); await wb.scrollIntoViewIfNeeded(); await wb.click(); await pg.waitForTimeout(200);
+  const w = await pg.evaluate(() => window.__copied); const items = w.split(', ');
+  const toastOk = await pg.getByText(new RegExp(`${items.length} articles copiés · ${nChecked} déjà coché`)).count();
+  await pg.screenshot({ path: join(shots, `v1212-walmart${SFX}.png`) });
+  ok('F11b', '« Copier pour Walmart » : seulement le non coché, sans quantités ni rayons ; message exact ; liste inchangée',
+    nChecked >= 1 && !items.includes('orzo') && items.includes('quinoa') && !/\[|\n|—|\d+ (g|ml|kg)\b|Fruits et légumes/.test(w) && toastOk >= 1 && JSON.stringify(await plan()) === before, `(${items.length} articles, ${nChecked} coché)`);
+  // Cocher une ligne la retire de la copie suivante ; décocher la remet
+  const q = pg.locator('[data-grocery-line^="quinoa|"]'); await q.click(); await pg.waitForTimeout(300); await wb.click(); await pg.waitForTimeout(200);
+  const w2 = (await pg.evaluate(() => window.__copied)).split(', '); await q.click(); await pg.waitForTimeout(300); await wb.click(); await pg.waitForTimeout(200);
+  const w3 = await pg.evaluate(() => window.__copied);
+  // Presse-papiers refusé et méthode de secours impossible : message clair, aucun faux « copié »
+  await pg.waitForTimeout(3500);
+  await pg.evaluate(() => { window.__exec = document.execCommand; document.execCommand = () => false; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('refusé'); } }, configurable: true }); });
+  await wb.click(); await pg.waitForTimeout(200); const bad = await pg.getByText('Copie impossible ici').count(); const falseOk = await pg.getByText(/articles copiés/).count();
+  await pg.evaluate(() => { document.execCommand = window.__exec; });
+  ok('F11c', 'Copier pour Walmart : suit les cases cochées ; échec de copie annoncé', w2.length === items.length - 1 && !w2.includes('quinoa') && w3 === w && bad >= 1 && falseOk === 0);
+  const wide = []; for (const width of [320, 375, 430]) { await pg.setViewportSize({ width, height: 844 }); await pg.waitForTimeout(150); const o = await overflowX(); const b = await wb.boundingBox(); if (o > 0 || b.x < 0 || b.x + b.width > width || b.height < 40) wide.push(width); }
+  await pg.setViewportSize({ width: 390, height: 844 });
+  ok('F11d', 'Copier pour Walmart : bouton entier de 320 à 430 px, sans débordement', wide.length === 0, wide.join(','));
+}
+
 /* ============ F12. Bibliothèque réutilisée : recette ajoutée, planifiée depuis Recettes, sans doublon ============ */
 await menus('Recettes'); await pg.locator('[data-recipe="r-crevettes"]').click(); await pg.waitForSelector('[data-recipe-screen]');
 await pg.locator('[data-recipe-to-library]').click(); await pg.waitForSelector('[data-recipe-in-library]'); await h.back();

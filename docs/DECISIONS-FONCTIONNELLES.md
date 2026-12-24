@@ -584,6 +584,17 @@ Précisions données avec l'approbation : préserver les préparations réalisé
 | MP-I3 | Une préparation retirée peut être rétablie depuis Planification. |
 | MP-I4 | La démo utilise maintenant le nouveau menu fictif avec préparations. |
 
+## 3 sexdecies. Copier l'épicerie pour Walmart (V1.2.12, demande du 2026-12-24)
+
+**État : développé en `1.2.12-rc.1`, non publié.** Reste : validation sur iPhone et autorisation explicite de publier.
+
+| N° | Décision | Origine |
+|---|---|---|
+| WAL-01 | L'épicerie offre une copie pour l'ajout rapide de Walmart : **seulement ce qui manque** (lignes non cochées), **sans les quantités**. L'utilisatrice valide ensuite les produits dans Walmart. | Utilisatrice, après un essai concluant de 6 aliments en français dans l'app Walmart |
+
+Choix techniques : une seule case par aliment, « pas besoin de l'acheter » (aucun inventaire) ; parenthèses retirées ; « Poivron, épinards » donne deux aliments, « Thon, en conserve » un seul ; même aliment en deux unités copié une fois ; lecture seule, aucun envoi réseau.
+Limites : les quantités sont à vérifier dans Walmart ; la longueur maximale acceptée par Walmart n'est pas connue ; les repas sans ingrédients connus ne sont pas copiés.
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -641,4 +652,5 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-24 | **MP-A1 à MP-A6 approuvés** par l'utilisatrice, avec précisions. Développement de la V1.2.11 autorisé ; aucune publication avant la revue de ChatGPT, la validation sur iPhone et son autorisation explicite. Développée en `1.2.11-rc.1`. AF-05 consignée. | Validée |
 | 2026-12-24 | **V1.2.11-rc.1 validée sur iPhone** par l'utilisatrice (fonctionnel et visuel). **Publication de la V1.2.11 stable sur `main` autorisée**, après confirmation de sa sauvegarde complète. Aucune nouvelle fonctionnalité. | Validée |
 | 2026-12-24 | Sauvegarde complète confirmée par l'utilisatrice, **V1.2.11 publiée** (`ad97295`) et étiquette `v1.2.11` créée avec son accord. | Validée et exécutée |
+| 2026-12-24 | **WAL-01** : « Copier pour Walmart » demandé et développement en V1.2.12 autorisé par l'utilisatrice (§ 3 sexdecies). | Validée ; candidate à valider |
 | 2026-12-24 | **Priorité à l'utilisation quotidienne en conditions réelles.** Les améliorations futures restent au backlog (AF-01 à AF-05, V1.3.x), sans amorcer leur développement. | Validée |

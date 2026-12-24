@@ -178,6 +178,10 @@ Scénario testé avec la vraie 1.2.10 publiée (`e2e-v1211.mjs` P19).
 
 **Limites de la version de secours** : ses sauvegardes sont au format 1.5, sans les préparations ; y **restaurer** une sauvegarde ne touche pas aux préparations déjà enregistrées. Un menu importé pendant ce temps n'aura pas ses préparations tant qu'il n'est pas réimporté dans la 1.2.11.
 
+## 5 septies. Publier la V1.2.12
+
+Mêmes étapes que le § 5 sexies, avec `main` attendu à `ad97295`, cache `hybrid2027-1.2.12-` et étiquette `v1.2.12`. **Rien n'est autorisé à ce jour.** Base v11 et formats inchangés : le retour à la 1.2.11 (`git revert -m 1` de la fusion) est sans risque pour les données.
+
 ## 6. Points de vigilance
 
 - **Icône de l'écran d'accueil :** ne jamais la supprimer sans sauvegarde. La supprimer peut effacer les données associées.

@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { Banner, Icon, TopBar, toast, useData } from '../ui/kit';
 import { back, go } from '../nav';
 import { formatDayShort, todayISO } from '../logic/dates';
+import { copyText } from '../logic/export';
 import type { GroceryLine, NutritionPlanRecord, PlannedMealRecord } from '../types';
 import { GROCERY_CATEGORIES, GROCERY_CATEGORY_LABELS, NUTRITION_SOURCE_LABELS } from '../types';
 import { activeDatesOf, categoryLabel, fmtServings, fmtValue, mealsOfPlan } from '../logic/nutrition';
@@ -18,7 +19,7 @@ import {
   RecipeView, leftoverCandidates, libraryRecipes, menuRecipeView, preparationOf, recipeFromLibrary, replaceMealRecipe, scaledQuantity,
   setHouseholdServings, setLeftoverSource, setPreparedServings, wholeRecipeValues,
 } from '../logic/family';
-import { displayQty, unitFamily, computeGrocery, generateGrocery, groceryText, isStale, refreshGrocery, toggleGrocery } from '../logic/grocery';
+import { displayQty, unitFamily, computeGrocery, generateGrocery, groceryText, isStale, refreshGrocery, toggleGrocery, walmartText } from '../logic/grocery';
 import { MacroGrid, MealRow, RecipeLibraryLink, openAdd, recipeKinds, valuesToTotals } from './Nutrition';
 
 /* ------------------------------ Petits composants ------------------------------ */
@@ -297,6 +298,7 @@ export function GroceryView({ plan }: { plan: NutritionPlanRecord }) {
   }
   const done = g.lines.filter((l) => l.checked).length;
   const text = groceryText(plan, g);
+  const walmart = walmartText(g);
   return (
     <div data-grocery={plan.id} data-grocery-lines={g.lines.length} data-grocery-checked={done} data-grocery-stale={stale ? 'yes' : 'no'}>
       <p className="xs muted mb8">Menu : <b>{plan.name}</b> · liste du {new Date(g.refreshedAt || g.generatedAt).toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
@@ -323,6 +325,11 @@ export function GroceryView({ plan }: { plan: NutritionPlanRecord }) {
           }}><Icon name="download" /> PDF</button>
         </span>
       </div>
+      <button className="btn block mt8" data-grocery-walmart={walmart.count} disabled={!walmart.count} onClick={async () => {
+        const n = walmart.count, k = walmart.skipped;
+        toast(await copyText(walmart.text) ? `${n} article${n > 1 ? 's' : ''} copié${n > 1 ? 's' : ''}${k ? ` · ${k} déjà coché${k > 1 ? 's' : ''} laissé${k > 1 ? 's' : ''} de côté` : ''}` : 'Copie impossible ici : réessayez');
+      }}><Icon name="copy" /> Copier pour Walmart</button>
+      <p className="xs muted mt8" data-grocery-walmart-note>{walmart.count ? 'Seulement ce qui n’est pas coché, sans les quantités. Collez dans « Add grocery items fast », dans votre panier Walmart, puis vérifiez les produits et les quantités.' : 'Tout est coché : rien à copier pour Walmart.'}</p>
       {!inClaudePreview() && <p className="xs muted mt8" style={{ textAlign: 'right' }}><button className="small bold" style={{ color: 'var(--sage-d)', minHeight: 36 }} data-grocery-print-btn onClick={() => { try { window.print(); } catch { toast('Impression indisponible ici : utilisez « PDF » ou « Copier ».'); } }}>Imprimer avec le navigateur</button></p>}
       {g.removedOnRefresh?.length ? <p className="xs muted mt8" data-grocery-removed>Retirés à la dernière actualisation : {g.removedOnRefresh.join(', ')}.</p> : null}
       {GROCERY_CATEGORIES.map((c) => {

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.2.12-rc.1 — Copier l'épicerie pour Walmart
+Demande de l'utilisatrice du 2026-12-24 (WAL-01). **Candidate, non publiée.**
+- **Nutrition › Menus › Épicerie** : bouton **« Copier pour Walmart »**. Il copie seulement les aliments **non cochés**, **sans quantités**, séparés par des virgules, pour les coller dans « Add grocery items fast » du panier Walmart.
+- « Copier », « PDF » et l'impression ne changent pas.
+- Aucun changement de données, de contrat JSON, de base (v11) ni de sauvegarde (1.6). L'app n'envoie rien : c'est un copier-coller.
+
 ## 1.2.11 — Version stable : Meal Prep et organisation familiale
 **Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`, fonctionnel et visuel). **Publiée le 2026-12-24 (`main`, commit `ad97295`, étiquette `v1.2.11`)**, avec l'autorisation explicite de l'utilisatrice et sa sauvegarde complète confirmée.
 - Application **identique à la `1.2.11-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent. Aucune fonctionnalité ajoutée.

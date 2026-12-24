@@ -1,5 +1,17 @@
 # Validations manuelles
 
+## 25. Copier pour Walmart `1.2.12-rc.1`, environ 4 minutes
+
+> **Résultat : à consigner par l'utilisatrice.**
+
+Dans l'**aperçu**, sur l'iPhone, avec des données fictives.
+
+- [ ] ⚙︎ : la version est **1.2.12-rc.1**.
+- [ ] Nutrition › charger le menu de démonstration, puis Menus › Épicerie › Créer la liste d'épicerie.
+- [ ] Cocher trois aliments, puis « Copier pour Walmart » : le message donne le nombre d'articles copiés et laissés de côté.
+- [ ] Coller dans « Add grocery items fast » (panier Walmart) : les aliments cochés sont absents, aucune quantité. **Noter si toute la liste est acceptée.** « Cancel » pour ne rien ajouter.
+- [ ] « Copier » et « PDF » fonctionnent comme avant.
+
 ## 24. Meal Prep `1.2.11-rc.1`, environ 8 minutes
 
 > **Résultat : conforme**, validations fonctionnelles et visuelles de l'utilisatrice sur iPhone le 2026-12-24. La version stable `1.2.11` est la même application, au numéro près.
