@@ -1,7 +1,12 @@
 # Journal des versions
 
+## 1.2.11 — Version stable : Meal Prep et organisation familiale
+**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`, fonctionnel et visuel). Publication autorisée par l'utilisatrice le 2026-12-24, après confirmation de sa sauvegarde complète.
+- Application **identique à la `1.2.11-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent. Aucune fonctionnalité ajoutée.
+- Par rapport à la 1.2.10 : base v10 → **v11**, sauvegarde 1.5 → **1.6**, menu `nutritionPlan` 1.0 → **1.1**. Anciens menus et anciennes sauvegardes toujours acceptés. Retour arrière : `docs/PUBLICATION-GITHUB.md` § 5 sexies.
+
 ## 1.2.11-rc.1 — Meal Prep et organisation familiale
-Mandat du 2026-12-24 (MP-01 à MP-04, MP-A1 à MP-A6). **Candidate, non publiée.**
+Mandat du 2026-12-24 (MP-01 à MP-04, MP-A1 à MP-A6). Candidate, validée sur iPhone le 2026-12-24.
 - **Nutrition › Menus › Planification** (nouvelle pastille) : préparations de la semaine par journée et par bloc, avec durée, quantité, repas concernés, recette et conservation si le menu la fournit.
 - Cocher, annuler, déplacer une préparation ou un bloc, changer une quantité, retirer, rétablir, ajouter à la main (même sans menu).
 - **Aujourd'hui** : carte « Préparations culinaires », seulement s'il y en a ce jour-là. Une préparation non cochée reste à sa date, sans alerte ni report automatique.

@@ -1,4 +1,4 @@
-# Modèle de données — base v11 (V1.2.11, candidate) ; v10 en production (1.2.10)
+# Modèle de données — base v11 (V1.2.11)
 
 Toutes les données sont stockées **localement**, dans la base IndexedDB `hybrid2027` du navigateur (version 11 depuis la V1.2.11 : préparations `mealPreps` ; version 10 depuis la V1.2.6 : eau et suppléments ; version 9 depuis la V1.2.3 : bibliothèque `foodLibrary` ; version 8 depuis la V1.2.2 : photos de repas `foodPhotos` ; version 7 depuis la V1.2.1 : journal alimentaire `nutritionLogs`). Aucune donnée ne quitte l'appareil sans action explicite : sauvegarde ou export d'un bilan. Le code est dans `src/types.ts` (types) et `src/db.ts` (stores).
 

@@ -202,7 +202,7 @@ Raccourci depuis Nutrition ajouté en `1.2.3-rc.4` (« Envoyer ma semaine au coa
 - `src/logic/crossReport.ts` calcule l'état nutritionnel d'une journée, le type de jour (`dayType` : entraînement, repos prévu, indéterminé) et les tableaux du rapport. Il lit le journal existant (`dayJournal`, `logTotals`), les séances et les versions du programme et n'écrit rien.
 - `src/logic/export.ts` l'ajoute aux lignes de `crossAnalysis.daily`. Aucun store, aucun écran.
 
-## 4 undecies. Meal Prep (V1.2.11, `1.2.11-rc.1`, base v11)
+## 4 undecies. Meal Prep (V1.2.11, base v11)
 
 - Quatrième notion, à côté du menu importé, des repas planifiés et du journal : la **préparation** (`mealPreps`). Elle référence des repas et une recette ; elle n'écrit dans aucune des trois autres.
 - `src/logic/mealPrep.ts` : lecture et validation du contrat, fusion à l'import, comparaison avec le menu, actions. `src/logic/importNutrition.ts` écrit menu et préparations dans **la même transaction**.

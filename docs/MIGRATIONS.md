@@ -25,7 +25,7 @@
 | **1.2.8-rc.1** à **rc.3** | v10 (inchangée) | aucun ; sauvegarde 1.5 inchangée. Seul le bilan exporté change (1.12) | aucune |
 | **1.2.9** (et ses rc) | v10 (inchangée) | aucun ; sauvegarde 1.5 et bilan 1.12 inchangés | aucune |
 | **1.2.10** | v10 (inchangée) | aucun (affichage) | aucune |
-| **1.2.11-rc.1** | **v11** | `mealPreps` (préparations culinaires) ; menu 1.1 ; sauvegarde 1.6 | aucune : famille vide ajoutée, rien d'existant n'est lu ni réécrit. Migration directe depuis v1 à v10. Retour arrière : `PUBLICATION-GITHUB.md` § 5 sexies |
+| **1.2.11** | **v11** | `mealPreps` (préparations culinaires) ; menu 1.1 ; sauvegarde 1.6 | aucune : famille vide ajoutée, rien d'existant n'est lu ni réécrit. Migration directe depuis v1 à v10. Retour arrière : `PUBLICATION-GITHUB.md` § 5 sexies |
 
 **Retour arrière depuis la 1.2.1** (limites). La base v7 ne s'ouvre ni avec la 1.1.5 (v5) ni avec la 1.2.0 (v6) : ces versions passent en mode mémoire sans rien écrire. Pour revenir à la 1.1.5 : sauvegarde depuis la 1.2.1, suppression des données du site (ou réinstallation), installation de la 1.1.5, restauration de la sauvegarde. La 1.1.5 restaure Training et Wellness et **ignore** menus et journal (sections inconnues) ; une sauvegarde 1.2 restaurée dans une 1.2.0 perd le journal. Ces données ne sont reprises qu'en revenant à la 1.2.1 avec la même sauvegarde.
 

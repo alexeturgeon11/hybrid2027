@@ -2,7 +2,7 @@
 
 ## 24. Meal Prep `1.2.11-rc.1`, environ 8 minutes
 
-> **Résultat : à consigner par l'utilisatrice.**
+> **Résultat : conforme**, validations fonctionnelles et visuelles de l'utilisatrice sur iPhone le 2026-12-24. La version stable `1.2.11` est la même application, au numéro près.
 
 Dans l'**aperçu**, sur l'iPhone, avec des données fictives. Votre vraie application (1.2.10) n'est pas touchée.
 

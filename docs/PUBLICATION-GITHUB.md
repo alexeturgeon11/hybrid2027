@@ -159,7 +159,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 ## 5 sexies. Publier la V1.2.11 et récupérer en cas de problème
 
-**Rien n'est autorisé à ce jour.** Conditions : revue de ChatGPT, validation de la candidate sur iPhone, version stable `1.2.11` testée, puis **autorisation explicite de l'utilisatrice** pour la fusion et l'étiquette.
+**Fusion et publication autorisées par l'utilisatrice le 2026-12-24**, à condition que sa sauvegarde complète (étape 1) soit confirmée. Candidate validée sur iPhone le même jour. Version stable testée : `RAPPORT-TESTS.md`.
 
 1. **Utilisatrice** : sauvegarde complète depuis l'app installée (étape A du § 5 quater, version affichée 1.2.10), gardée au moins un mois.
 2. **Claude** : étape B du § 5 quater, avec `main` attendu à `554f4f4`, cache `hybrid2027-1.2.11-` et étiquette `v1.2.11`.

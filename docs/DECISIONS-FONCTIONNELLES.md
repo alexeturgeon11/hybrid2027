@@ -500,7 +500,7 @@ Numéro : l'utilisatrice l'a signalé comme BUG-UI-001, déjà utilisé en V1.2.
 
 ## 3 quindecies. Meal Prep et organisation familiale (V1.2.11, mandat du 2026-12-24)
 
-**État : développé en `1.2.11-rc.1`, non publié.** Arbitrages MP-A1 à MP-A6 approuvés par l'utilisatrice le 2026-12-24. Reste : revue de ChatGPT, validation sur iPhone, autorisation explicite de publier.
+**État : validé par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`), version stable `1.2.11` identique au numéro près. Arbitrages MP-A1 à MP-A6 approuvés le même jour. Publication autorisée par l'utilisatrice le 2026-12-24, après confirmation de sa sauvegarde complète.
 
 ### Décisions validées par l'utilisatrice
 
@@ -638,4 +638,6 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-24 | **Publication de la V1.2.10 autorisée** par l'utilisatrice (fusion dans `main`, GitHub Pages, étiquette `v1.2.10`). Publiée le même jour (`554f4f4`). | Validée et exécutée |
 | 2026-12-24 | **V1.2.10 validée en production** par l'utilisatrice dans son application installée. BUG-UI-002 clos. | Validée |
 | 2026-12-24 | Mandat **V1.2.11 « Meal Prep et organisation familiale »** (§ 3 quindecies) : MP-01 à MP-04 validées. Audit et analyse d'impacts faits ; arbitrages MP-A1 à MP-A6 soumis avant tout développement. | Analyse faite, arbitrages en attente |
-| 2026-12-24 | **MP-A1 à MP-A6 approuvés** par l'utilisatrice, avec précisions. Développement de la V1.2.11 autorisé ; aucune publication avant la revue de ChatGPT, la validation sur iPhone et son autorisation explicite. Développée en `1.2.11-rc.1`. AF-05 consignée. | Validée ; candidate à valider |
+| 2026-12-24 | **MP-A1 à MP-A6 approuvés** par l'utilisatrice, avec précisions. Développement de la V1.2.11 autorisé ; aucune publication avant la revue de ChatGPT, la validation sur iPhone et son autorisation explicite. Développée en `1.2.11-rc.1`. AF-05 consignée. | Validée |
+| 2026-12-24 | **V1.2.11-rc.1 validée sur iPhone** par l'utilisatrice (fonctionnel et visuel). **Publication de la V1.2.11 stable sur `main` autorisée**, après confirmation de sa sauvegarde complète. Aucune nouvelle fonctionnalité. | Validée |
+| 2026-12-24 | **Priorité à l'utilisation quotidienne en conditions réelles.** Les améliorations futures restent au backlog (AF-01 à AF-05, V1.3.x), sans amorcer leur développement. | Validée |
