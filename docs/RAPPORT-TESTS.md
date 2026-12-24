@@ -1,8 +1,16 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 00000000000000000000000. Version stable `1.2.10` (2026-12-24)
+
+Suites complètes sur le **build à publier** (`1.2.10-my1o3gm7`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41 étapes, 758/758 vérifications**. TypeScript et compilation OK. CI GitHub : en attente au moment du commit.
+
+- **Identique à la `1.2.10-rc.1` validée sur iPhone par l'utilisatrice le 2026-12-24**, une fois le numéro neutralisé (`index.html` et `sw.js`).
+- Par rapport à la 1.2.9 en production : aucun changement dans `schemas/`, `src/db.ts`, `src/logic/` ni `src/types.ts`.
+- `main` (`4532540`) entièrement contenue dans la branche.
+
 ## 0000000000000000000000. Correctif d'affichage BUG-UI-002 (`1.2.10-rc.1`, 2026-12-24)
 
-Suites complètes sur le **build livré exact** (`1.2.10-rc.1-my1n38pm`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41, 758/758**. TypeScript OK. CI GitHub : en attente au moment du commit.
+Suites complètes sur le **build livré exact** (`1.2.10-rc.1-my1n38pm`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41, 758/758**. TypeScript OK. CI GitHub du commit `86c7a33` : **réussie** ([exécution 51603666417](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51603666417)).
 
 - **Reproduit en 1.2.9** : à 390 px, avec des objectifs longs, la page mesure 884 px et le navigateur la dézoome.
 - **`e2e-affichage.mjs` (9)** : objectifs importés par l'interface, 7 largeurs de 320 à 430 px, police large comprise ; texte intégral, dans la carte ; objectifs courts inchangés ; aucun débordement masqué ; données identiques après réouverture ; profil de journée ; tous les onglets avec 609 textes allongés à 320 et 390 px. U5 remet l'ancien style et vérifie que le test détecte bien le défaut.

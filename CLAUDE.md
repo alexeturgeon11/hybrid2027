@@ -150,7 +150,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
-- **V1.2.10 (`1.2.10-rc.1`)** : correctif visuel BUG-UI-002, branche `correctif/v1.2.10-affichage`. En attente de la validation de l'aperçu, puis d'une autorisation de publication.
+- **V1.2.10 stable** : correctif visuel BUG-UI-002, branche `correctif/v1.2.10-affichage`, validé par l'utilisatrice sur iPhone le 2026-12-24. **Prête à publier, en attente de son autorisation explicite.**
 - **V1.2.9 stable** : publiée le 2026-12-23 (`main`, commit `4532540`, étiquette `v1.2.9`). Application installée **validée par l'utilisatrice le 2026-12-24** avec ses données réelles, sauf BUG-UI-002 (affichage). Rappel de pesée à voir le dimanche 27 décembre 2026.
 - **V1.1.7 stable** : publiée le 2026-12-22 (commit `c8e5a56`, branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (**BUG-IMPORT-001, clos**). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` créée le 2026-12-23. Intégrée à la branche Nutrition en `1.2.6-rc.2`.
 - **V1.1.6 stable** : publiée le 2026-12-20 (étiquette `v1.1.6`, branche `correctif/v1.1.6-persistance`) : persistance IndexedDB (BUG-NUT-001 : « The database connection is closing ») et icône du dimanche. Aperçu validé par l'utilisatrice sur son iPhone.

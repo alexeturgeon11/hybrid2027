@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.2.10 — Version stable : correctif d'affichage BUG-UI-002
+**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.10-rc.1`). **Prête à publier ; publication sur `main` soumise à son autorisation explicite.**
+- Application **identique à la `1.2.10-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent.
+- Aucun changement de données, de contrat JSON, de base (v10) ni de sauvegarde (1.5) par rapport à la 1.2.9.
+
 ## 1.2.10-rc.1 — Textes longs du programme : fin du débordement et du dézoom (BUG-UI-002)
 Signalé par l'utilisatrice en production le 2026-12-24 (sous le nom BUG-UI-001, déjà attribué à un défaut de la V1.2.4). **Candidate, non publiée.** Correctif visuel seulement : aucun changement de données, de contrat JSON, de base (v10) ni de sauvegarde (1.5).
 - **Programme › Planification** : les objectifs longs reviennent à la ligne dans leur pastille, en entier. La page garde la largeur de l'écran et n'est plus dézoomée. Les objectifs courts ne changent pas.

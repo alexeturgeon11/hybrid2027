@@ -1,6 +1,6 @@
 # Fonctionnalités — état réel (V1.2.9 stable, en production depuis le 2026-12-23)
 
-### Correctif d'affichage (`1.2.10-rc.1`, non publié)
+### Correctif d'affichage (`1.2.10` stable, validé le 2026-12-24, prêt à publier)
 - Objectifs longs du programme et profil de journée du menu : texte intégral sur plusieurs lignes, sans élargir la page.
 
 ### Consolidation finale (`1.2.9` stable, validée le 2026-12-23)

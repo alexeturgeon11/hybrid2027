@@ -2,6 +2,8 @@
 
 ## 23. Correctif d'affichage `1.2.10-rc.1` (BUG-UI-002), environ 3 minutes
 
+> **Résultat : conforme**, validé par l'utilisatrice sur iPhone le 2026-12-24. La version stable `1.2.10` est la même application, au numéro près.
+
 Dans l'**aperçu**, sur l'iPhone, avec des données fictives.
 
 - [ ] ⚙︎ : la version est **1.2.10-rc.1**.

@@ -1,5 +1,5 @@
-/* HYBRID 2027 — service worker (hors ligne). Build 1.2.10-rc.1-my1n38pm */
-const CACHE = 'hybrid2027-1.2.10-rc.1-my1n38pm';
+/* HYBRID 2027 — service worker (hors ligne). Build 1.2.10-my1o3gm7 */
+const CACHE = 'hybrid2027-1.2.10-my1o3gm7';
 const FILES = ["./","./index.html","./manifest.webmanifest","./icons/icon.svg","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png"];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
