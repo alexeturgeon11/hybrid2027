@@ -18,6 +18,8 @@ Suites complètes exécutées sur le **build à publier** (`1.2.9-my0s2xzv`), **
 | CI GitHub, commit `b33133c` | **Réussie** ([exécution 51467515520](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51467515520)) |
 | Vrai iPhone | **Validé par l'utilisatrice le 2026-12-23** (`1.2.9-rc.2`) |
 
+**Après la publication (2026-12-23)** : `index.html`, `sw.js`, manifeste et icônes en ligne identiques, octet pour octet, au commit `4532540`. Site réel ouvert dans Chromium et WebKit avec des profils vides : 1.2.9, base v10, service worker actif, relance hors ligne, aucune erreur ni requête externe.
+
 **Reste à voir en conditions réelles** : rappel de pesée le dimanche 27 décembre 2026 (non bloquant) ; mise à jour de l'app installée, seulement possible après la publication (`PUBLICATION-GITHUB.md` § 5 quater, C).
 
 ## 00000000000000000000. Annuler un démarrage accidentel (`1.2.9-rc.2`, 2026-12-23)

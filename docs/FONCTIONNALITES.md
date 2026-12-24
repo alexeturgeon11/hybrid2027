@@ -1,4 +1,4 @@
-# Fonctionnalités — état réel (V1.2.9 stable, prête à publier ; en production jusqu'à la publication : V1.1.7)
+# Fonctionnalités — état réel (V1.2.9 stable, en production depuis le 2026-12-23)
 
 ### Consolidation finale (`1.2.9` stable, validée le 2026-12-23)
 - Séance ouverte par erreur, sans saisie : « Annuler le démarrage » sur sa fiche, avec confirmation (`1.2.9-rc.2`).

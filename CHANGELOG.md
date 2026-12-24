@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## 1.2.9 — Version stable Nutrition et coaching intégré (V1.2)
-**Prête à être publiée ; publication sur `main` soumise à l'autorisation explicite de l'utilisatrice.** Validée fonctionnellement par l'utilisatrice sur iPhone le 2026-12-23 (`1.2.9-rc.2`).
+**Publiée le 2026-12-23 (`main`, commit `4532540`, étiquette `v1.2.9`), avec l'autorisation explicite de l'utilisatrice.** Validée fonctionnellement par l'utilisatrice sur iPhone le 2026-12-23 (`1.2.9-rc.2`).
 - Application **identique à la `1.2.9-rc.2` validée** : seuls le numéro de version et l'identifiant de build changent.
 - Par rapport à la 1.1.7 en production : menus et recettes, journal alimentaire, échanges d'analyse avec le coach IA, bibliothèque personnelle, organisation familiale, « J'ai faim », hydratation et suppléments, pesée hebdomadaire facultative, bilan consolidé 1.12 et ajustements fiabilisés. Détail dans les entrées 1.2.x ci-dessous.
 - Base v5 → **v10** (aucune donnée réécrite), sauvegarde 1.0 → **1.5** (1.0 à 1.4 toujours acceptées), bilan 1.6 → **1.12**. Programme et ajustement restent en 1.0.
