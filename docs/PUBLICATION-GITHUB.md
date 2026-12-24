@@ -148,7 +148,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 ### 5 quinquies. Publier le correctif `1.2.10`
 
-**Exécuté le 2026-12-24**, avec l'autorisation explicite de l'utilisatrice : fusion `554f4f4` (contenu identique au commit validé `d8fdd37`), fichiers en ligne identiques, étiquette `v1.2.10` envoyée. **Étape 3 : en attente de l'utilisatrice.**
+**Exécuté le 2026-12-24**, avec l'autorisation explicite de l'utilisatrice : fusion `554f4f4` (contenu identique au commit validé `d8fdd37`), fichiers en ligne identiques, étiquette `v1.2.10` envoyée. **Étape 3 : validée par l'utilisatrice le 2026-12-24**, tout est conforme dans son application installée.
 
 1. **Utilisatrice** : sauvegarde complète depuis l'app installée (étape A, version affichée 1.2.9).
 2. **Claude** : étape B, avec `main` attendu à `4532540`, branche `correctif/v1.2.10-affichage`, cache `hybrid2027-1.2.10-` et étiquette **`v1.2.10`** sur le commit de fusion.
