@@ -4,7 +4,7 @@
 
 Suites complètes, sans relance, sur le build `1.2.11-rc.1-my1tpo81` : **Chromium 44/44 étapes, 838/838 vérifications** ; **WebKit 44/44, 837/837**. TypeScript OK.
 
-Le build livré (`my1u2anu`) ajoute ensuite trois retouches visuelles de la fiche d'une préparation (alignement de deux champs, double point, hauteur d'un bouton). Relancés sur ce build, dans les deux moteurs : Meal Prep (23/23) et affichage (9/9). La CI GitHub rejoue toute la suite sur le commit livré.
+Le build livré (`my1u2anu`) ajoute ensuite trois retouches visuelles de la fiche d'une préparation (alignement de deux champs, double point, hauteur d'un bouton). Relancés sur ce build, dans les deux moteurs : Meal Prep (23/23) et affichage (9/9). Puis, sur ce même build livré : suite **WebKit complète 44/44, 837/837** en local, et suite **Chromium complète** par la CI GitHub du commit `97a24ab` : **réussie** ([exécution 51634518070](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51634518070) ; la CI ne lance que Chromium).
 
 - **`test-mealprep.ts`** (logique) : contrat 1.1 et 12 refus, menus 1.0, fusion sans doublon, protection des réalisées, suppression, sauvegardes 1.5 et 1.6. A révélé deux défauts, corrigés avant livraison : réimporter le même menu sans section `mealPrep` effaçait les préparations, et l'avertissement manquait à la restauration d'une sauvegarde 1.5.
 - **`e2e-v1211.mjs`** (parcours, P1 à P22) :
