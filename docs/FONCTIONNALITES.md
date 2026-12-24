@@ -1,5 +1,11 @@
 # Fonctionnalités — état réel (V1.2.10 stable, en production depuis le 2026-12-24)
 
+### Meal Prep (`1.2.11-rc.1`, branche `amelioration/v1.2.11-meal-prep`, non publié)
+- Nutrition › Menus › **Planification** : blocs et préparations quotidiennes proposés par le menu, ajout manuel, déplacement, quantité, retrait et rétablissement.
+- Carte dans **Aujourd'hui** les jours de préparation seulement ; même état que dans Planification.
+- Changement au menu : « À vérifier », puis Mettre à jour, Garder ou Retirer. Préparations terminées protégées.
+- **Limites** : une préparation manuelle n'alimente pas l'épicerie ; aucune durée de conservation calculée ; pas de rappel ni de notification.
+
 ### Correctif d'affichage (`1.2.10` stable, en production)
 - Objectifs longs du programme et profil de journée du menu : texte intégral sur plusieurs lignes, sans élargir la page.
 

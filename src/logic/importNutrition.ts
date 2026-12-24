@@ -1,5 +1,5 @@
 /**
- * Import du menu hebdomadaire — format hybrid2027.nutritionPlan (schéma 1.0).
+ * Import du menu hebdomadaire — format hybrid2027.nutritionPlan (schémas 1.0 et 1.1).
  *
  *  1. parseNutritionPlan : validation + normalisation (aucune écriture) ;
  *  2. analyzeNutritionImport : doublon exact, nouvelle version d'un même plan, chevauchements de périodes ;
@@ -15,12 +15,13 @@ import { DAY_PROFILES, MEAL_CATEGORIES } from '../types';
 import { getState, write } from '../db';
 import { diffDays, isValidISODate } from './dates';
 import { activeDatesOf, datesOf } from './nutrition';
+import { PrepMerge, mergePreps, parseMealPrep } from './mealPrep';
 
 export const NUTRITION_PLAN_FORMAT = 'hybrid2027.nutritionPlan';
 export const NUTRITION_PLAN_SCHEMA_VERSION = '1.0';
 export const MAX_PLAN_DAYS = 31;
 
-export interface NutritionParseStats { days: number; meals: number; snacks: number; recipes: number; datesWithoutMeals: ISODate[]; mealsWithoutValues: number; mealsPartialValues: number; householdMeals: number; leftoverMeals: number }
+export interface NutritionParseStats { days: number; meals: number; snacks: number; recipes: number; datesWithoutMeals: ISODate[]; mealsWithoutValues: number; mealsPartialValues: number; householdMeals: number; leftoverMeals: number; prepBlocks?: number; preps?: number }
 export interface NutritionParseResult { ok: boolean; errors: string[]; warnings: string[]; content?: NutritionPlanContent; schemaVersion?: string; hash?: string; stats?: NutritionParseStats }
 
 const SNACKS: MealCategory[] = ['snack_am', 'snack_pm', 'snack_evening'];
@@ -270,7 +271,11 @@ export function parseNutritionPlan(data: any): NutritionParseResult {
     }
   }
 
+  // Préparations culinaires (contrat 1.1, facultatif)
+  const mealPrep = parseMealPrep(p.mealPrep, { startDate, endDate, recipeIds: new Set(recipes.map((r) => r.id)), mealDates: new Map(days.flatMap((d) => d.meals.map((m) => [m.id, d.date] as [string, ISODate]))), errors, warnings });
+
   const stats: NutritionParseStats = {
+    ...(mealPrep ? { prepBlocks: mealPrep.blocks.length, preps: mealPrep.blocks.reduce((a, b) => a + b.tasks.length, 0) } : {}),
     days: days.length, meals: allMeals.length, snacks: allMeals.filter((m) => SNACKS.includes(m.category)).length, recipes: recipes.length,
     datesWithoutMeals: isValidISODate(startDate) && isValidISODate(endDate) && endDate >= startDate ? datesOf({ startDate, endDate }).filter((d) => !days.some((x) => x.date === d && x.meals.length)) : [],
     mealsWithoutValues: 0, mealsPartialValues: 0,
@@ -293,7 +298,7 @@ export function parseNutritionPlan(data: any): NutritionParseResult {
     ...(createdAt && !isNaN(Date.parse(createdAt)) ? { createdAt } : {}), startDate, endDate, goals: strList(p.goals),
     ...(str(p.notes) ? { notes: str(p.notes) } : {}),
     ...(p.sportContext && typeof p.sportContext === 'object' ? { sportContext: { ...(str(p.sportContext.programId) ? { programId: str(p.sportContext.programId) } : {}), ...(str(p.sportContext.summary) ? { summary: str(p.sportContext.summary) } : {}) } } : {}),
-    ...(members.length ? { household: { members } } : {}), ...(targets ? { targets } : {}), recipes, days,
+    ...(members.length ? { household: { members } } : {}), ...(targets ? { targets } : {}), recipes, days, ...(mealPrep ? { mealPrep } : {}),
   };
   return { ok: true, errors, warnings, content, schemaVersion: sv || NUTRITION_PLAN_SCHEMA_VERSION, hash: hashContent(content), stats };
 }
@@ -313,6 +318,8 @@ export interface NutritionConflict { record: NutritionPlanRecord; dates: ISODate
 export interface NutritionImportAnalysis {
   duplicate?: NutritionPlanRecord;          // contenu identique déjà importé : rien à faire
   previousVersion?: NutritionPlanRecord;    // même identifiant, contenu différent : nouvelle version (l'ancienne reste dans l'historique)
+  /** Mêmes repas et recettes que la version en vigueur : seules les préparations (et les textes du menu) changent. Mise à jour sur place, repas intacts (MP-T6). */
+  prepsOnly?: NutritionPlanRecord;
   conflicts: NutritionConflict[];           // autres menus actifs sur des jours communs
 }
 
@@ -321,12 +328,27 @@ export function analyzeNutritionImport(content: NutritionPlanContent, hash: stri
   const duplicate = plans.find((p) => p.planId === content.id && p.hash === hash);
   if (duplicate) return { duplicate, conflicts: [] };
   const previousVersion = plans.filter((p) => p.planId === content.id && !p.supersededBy).sort((a, b) => b.importSeq - a.importSeq)[0];
+  if (previousVersion) {
+    const { mealPrep: before, ...rest } = previousVersion.content;
+    // Même menu, sans section de préparation : rien à faire, les préparations en place sont conservées.
+    if (!content.mealPrep && before && hashContent(rest) === hash) return { duplicate: previousVersion, conflicts: [] };
+    if ((content.mealPrep || before) && hashContent(menuCore(content)) === hashContent(menuCore(previousVersion.content))) return { previousVersion, prepsOnly: previousVersion, conflicts: [] };
+  }
   const newDates = datesOf(content);
   const conflicts = plans
     .filter((p) => p.id !== previousVersion?.id && !p.supersededBy)
     .map((p) => ({ record: p, dates: activeDatesOf(p).filter((d) => newDates.includes(d)) }))
     .filter((c) => c.dates.length);
   return { previousVersion, conflicts };
+}
+
+/** Partie du menu dont dépendent les repas prévus. */
+const menuCore = (c: NutritionPlanContent) => ({ s: c.startDate, e: c.endDate, r: c.recipes, d: c.days, h: c.household });
+
+/** Effet d'un import sur les préparations, sans rien écrire (aperçu). */
+export function previewPreps(parsed: NutritionParseResult, an: NutritionImportAnalysis): PrepMerge {
+  const rec = { ...(an.prepsOnly || { id: 'preview', planId: parsed.content!.id, startDate: parsed.content!.startDate, endDate: parsed.content!.endDate, name: parsed.content!.name }), content: parsed.content! } as NutritionPlanRecord;
+  return mergePreps(rec, mealsFromContent(rec), '');
 }
 
 export type OverlapStrategy = 'replace' | 'keep';
@@ -340,6 +362,14 @@ export async function applyNutritionImport(parsed: NutritionParseResult, opts: {
   if (an.duplicate) { await restoreMissingMeals(an.duplicate.id, 'Réimport à l’identique : repas manquants rétablis'); return getState().nutritionPlans.find((p) => p.id === an.duplicate!.id)!; }
   const strategy: OverlapStrategy = opts.strategy || 'replace';
   const at = new Date().toISOString();
+  if (an.prepsOnly) {
+    const prev = an.prepsOnly;
+    const kept = c.mealPrep ? undefined : prev.content.mealPrep; // section absente du fichier : celle en place est conservée
+    const next: NutritionPlanRecord = { ...prev, name: c.name, hash: parsed.hash, schemaVersion: parsed.schemaVersion || prev.schemaVersion, content: JSON.parse(JSON.stringify(kept ? { ...c, mealPrep: kept } : c)), updatedAt: at, history: [...(prev.history || []), { at, change: kept ? 'Textes du menu mis à jour (repas et préparations inchangés)' : 'Préparations culinaires mises à jour (repas inchangés)' }] };
+    const pm = kept ? { put: [], del: [] } : mergePreps(next, mealsFromContent(next, at), at);
+    await write([{ store: 'nutritionPlans', put: [next] }, { store: 'mealPreps', put: pm.put, del: pm.del }]);
+    return next;
+  }
   const seq = Math.max(0, ...getState().nutritionPlans.filter((p) => p.planId === c.id).map((p) => p.importSeq)) + 1;
   const id = `${c.id}#${seq}`;
   const rec: NutritionPlanRecord = {
@@ -358,7 +388,8 @@ export async function applyNutritionImport(parsed: NutritionParseResult, opts: {
     for (const x of an.conflicts) others.push({ ...x.record, yields: [...(x.record.yields || []), { to: id, dates: x.dates, at }], updatedAt: at, history: [...(x.record.history || []), { at, change: `${x.dates.length} jour(s) remplacés par le menu « ${c.name} »` }] });
   }
   const meals = mealsFromContent(rec, at);
-  await write([{ store: 'nutritionPlans', put: [rec, ...others] }, { store: 'nutritionMeals', put: meals }]);
+  const pm = mergePreps(rec, meals, at);
+  await write([{ store: 'nutritionPlans', put: [rec, ...others] }, { store: 'nutritionMeals', put: meals }, { store: 'mealPreps', put: pm.put, del: pm.del }]);
   return rec;
 }
 

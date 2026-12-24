@@ -1,9 +1,9 @@
 /**
- * Menu de démonstration (V1.2.0) : l'exemple publié examples/exemple-menu-7-jours.json (données fictives),
+ * Menu de démonstration (V1.2.0) : l'exemple publié examples/exemple-menu-meal-prep.json (données fictives, préparations culinaires comprises),
  * recalé sur la semaine en cours. Marqué isDemo, il se supprime avec les autres données fictives
  * et n'écrase jamais un menu personnel (stratégie « garder l'ancien » sur les jours communs).
  */
-import example from '../../examples/exemple-menu-7-jours.json';
+import example from '../../examples/exemple-menu-meal-prep.json';
 import { addDays, diffDays, mondayOf, todayISO } from './dates';
 import { applyNutritionImport, parseNutritionPlan } from './importNutrition';
 import { getState } from '../db';
@@ -20,6 +20,7 @@ export function demoNutritionJSON(today = todayISO()): any {
   src.plan.startDate = sh(src.plan.startDate);
   src.plan.endDate = sh(src.plan.endDate);
   for (const d of src.plan.days) d.date = sh(d.date);
+  for (const b of src.plan.mealPrep.blocks) b.date = sh(b.date);
   delete src.createdAt;
   return src;
 }
@@ -33,5 +34,5 @@ export function currentDemoPlan(): NutritionPlanRecord | undefined {
 export async function loadNutritionDemo(): Promise<NutritionPlanRecord> {
   const parsed = parseNutritionPlan(demoNutritionJSON());
   if (!parsed.ok) throw new Error(`Menu de démonstration invalide : ${parsed.errors[0]}`);
-  return applyNutritionImport(parsed, { strategy: 'keep', isDemo: true, fileName: 'exemple-menu-7-jours.json' });
+  return applyNutritionImport(parsed, { strategy: 'keep', isDemo: true, fileName: 'exemple-menu-meal-prep.json' });
 }

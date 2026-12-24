@@ -18,6 +18,7 @@ import { extrasInRange, extrasOn, isRealizedLog } from '../logic/extra';
 import { AddWorkoutButton, ExtraRowItem } from './Extra';
 import type { SessionLog } from '../types';
 import { TodayNutritionLine } from './Nutrition';
+import { TodayPrepCard } from './MealPrep';
 import { HydrationCard, SupplementsCard } from './DailyIntake';
 import { WeighInReminder } from './Weight';
 
@@ -341,7 +342,7 @@ export function TodayScreen() {
     </>
   );
 
-  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} /><WeighInReminder today={today} /><TodayNutritionLine today={today} />{secondary}<DayChooser /></div>;
+  if (!prog || !ver) return <div className="screen today">{header}{banners}<NoProgramPlan today={today} /><Onboarding /><CheckinCards today={today} /><WeighInReminder today={today} /><TodayNutritionLine today={today} /><TodayPrepCard today={today} />{secondary}<DayChooser /></div>;
 
   const c = ver.content;
   const n = currentWeekNumber(c, today);
@@ -369,6 +370,7 @@ export function TodayScreen() {
       )}
       <CheckinCards today={today} /><WeighInReminder today={today} />
       <TodayNutritionLine today={today} />
+      <TodayPrepCard today={today} />
       {secondary}
       <DayChooser />
     </div>

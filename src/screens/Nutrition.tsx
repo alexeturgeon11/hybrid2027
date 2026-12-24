@@ -17,7 +17,8 @@ import {
 } from '../logic/nutrition';
 import { STATUS_SHORT, addSpontaneous, analysisStatus, canLog, isAnalyzable, confirmDay, confirmMeal, dayJournal, draftFor, getLog, logForMeal, logTotals, markNotEaten, saveLog, unconfirm } from '../logic/nutritionLog';
 import { parseJSONText } from '../logic/importProgram';
-import { NutritionParseResult, OverlapStrategy, analyzeNutritionImport, applyNutritionImport, missingMeals, parseNutritionPlan, restoreMissingMeals } from '../logic/importNutrition';
+import { NutritionParseResult, OverlapStrategy, analyzeNutritionImport, applyNutritionImport, missingMeals, parseNutritionPlan, previewPreps, restoreMissingMeals } from '../logic/importNutrition';
+import type { PrepMerge } from '../logic/mealPrep';
 import { DEMO_NUTRITION_PLAN_ID, loadNutritionDemo } from '../logic/nutritionDemo';
 import { AnalysisChip, AnalysisPanel, PhotoEdit, PhotoPicker, PhotoStrip, photoEditFor } from './NutritionAnalysis';
 import { analysisQueue } from '../logic/foodAnalysis';
@@ -26,6 +27,7 @@ import { HungryPill, HungrySheet } from './NutritionHungry';
 import { HydrationCard, SupplementsCard } from './DailyIntake';
 import { defaultCategory } from '../logic/hungry';
 import { addMenuRecipe, byId, libraryEntryForRecipe } from '../logic/foodLibrary';
+import { PlanningView, planDeleteText } from './MealPrep';
 import { FamilyPrepCard, GroceryView, RecipeTile, RecipesView, ReplaceEditor } from './NutritionFamily';
 import { libraryRecipes, preparationOf } from '../logic/family';
 export { RecipeScreen } from './NutritionFamily';
@@ -34,16 +36,16 @@ export { RecipeScreen } from './NutritionFamily';
 
 export type NutritionSpace = 'journal' | 'menus';
 /** V1.2.4 (NUT-04) : pastilles de Nutrition › Menus. */
-export type MenuPill = 'menu' | 'recipes' | 'grocery';
-const MENU_PILLS: [MenuPill, string][] = [['menu', 'Menu'], ['recipes', 'Recettes'], ['grocery', 'Épicerie']];
-let ns = { space: 'journal' as NutritionSpace, date: todayISO(), planId: undefined as string | undefined, menuView: 'menu' as MenuPill };
+export type MenuPill = 'menu' | 'planning' | 'recipes' | 'grocery';
+const MENU_PILLS: [MenuPill, string][] = [['menu', 'Menu'], ['planning', 'Planification'], ['recipes', 'Recettes'], ['grocery', 'Épicerie']];
+let ns = { space: 'journal' as NutritionSpace, date: todayISO(), planId: undefined as string | undefined, menuView: 'menu' as MenuPill, prepWeek: undefined as ISODate | undefined };
 const nl = new Set<() => void>(); let nrev = 0;
 const nemit = () => { nrev++; nl.forEach((f) => f()); };
 function useNS() { useSyncExternalStore((cb) => { nl.add(cb); return () => { nl.delete(cb); }; }, () => nrev); return ns; }
 const setNS = (p: Partial<typeof ns>) => { ns = { ...ns, ...p }; nemit(); };
 /** Ouvre l'onglet Nutrition sur un espace (raccourcis d'Aujourd'hui, de Coaching et de l'import). */
 export function openNutrition(space: NutritionSpace = 'journal', opts: { date?: ISODate; planId?: string; menuView?: MenuPill } = {}) {
-  ns = { ...ns, space, date: opts.date || (space === 'journal' ? todayISO() : ns.date), planId: opts.planId ?? ns.planId, menuView: opts.menuView || (space === 'menus' ? 'menu' : ns.menuView) }; nemit();
+  ns = { ...ns, space, date: opts.date || (space === 'journal' ? todayISO() : ns.date), planId: opts.planId ?? ns.planId, menuView: opts.menuView || (space === 'menus' ? 'menu' : ns.menuView), prepWeek: undefined }; nemit();
   resetTo('nutrition');
 }
 
@@ -361,14 +363,16 @@ function shownPlan(planId?: string): NutritionPlanRecord | undefined {
 function MenusSpace() {
   const data = useData();
   const s = useNS();
-  if (!data.nutritionPlans.length) return <NutritionEmpty />;
+  const has = data.nutritionPlans.length > 0;
   const plan = shownPlan(s.planId);
   return (
     <div data-menu-view={s.menuView}>
-      <div className="seg mb12" role="tablist" aria-label="Menu, recettes et épicerie" data-menu-pills>
+      <div className="seg menu4 mb12" role="tablist" aria-label="Menu, planification, recettes et épicerie" data-menu-pills>
         {MENU_PILLS.map(([k, l]) => <button key={k} role="tab" aria-selected={s.menuView === k} className={s.menuView === k ? 'on' : ''} data-menu-pill={k} onClick={() => { setNS({ menuView: k }); window.scrollTo(0, 0); }}>{l}</button>)}
       </div>
-      {s.menuView === 'menu' && <MenuView />}
+      {!has && s.menuView !== 'planning' && <NutritionEmpty />}
+      {has && s.menuView === 'menu' && <MenuView />}
+      {s.menuView === 'planning' && <PlanningView plan={plan} week={s.prepWeek} onWeek={(d) => setNS({ prepWeek: d })} />}
       {s.menuView === 'recipes' && plan && <RecipesView plan={plan} />}
       {s.menuView === 'grocery' && plan && <GroceryView plan={plan} />}
     </div>
@@ -403,7 +407,7 @@ function MenuView() {
   const plan = shownPlan(s.planId);
   void data;
   if (!plan) return null;
-  const setPid = (id: string | undefined) => setNS({ planId: id });
+  const setPid = (id: string | undefined) => setNS({ planId: id, prepWeek: undefined });
   const phase = planPhase(plan, today);
   const meals = mealsOfPlan(plan.id);
   const removed = mealsOfPlan(plan.id, true).filter((m) => m.removed);
@@ -477,7 +481,7 @@ function MenuView() {
           </div>
         ))}
         <button className="btn sm danger mt12" onClick={async () => {
-          if (!(await confirmDialog(`Supprimer le menu « ${plan.name} » ?`, 'Le menu et ses repas prévus seront supprimés de cet appareil. Les repas déjà notés dans le journal sont conservés. Les jours que d’autres menus lui avaient laissés leur seront rendus. Vos données d’entraînement et de Wellness ne sont pas touchées.', { ok: 'Supprimer', danger: true }))) return;
+          if (!(await confirmDialog(`Supprimer le menu « ${plan.name} » ?`, 'Le menu et ses repas prévus seront supprimés de cet appareil. Les repas déjà notés dans le journal sont conservés. Les jours que d’autres menus lui avaient laissés leur seront rendus. Vos données d’entraînement et de Wellness ne sont pas touchées.' + planDeleteText(plan, data.mealPreps, plans.find((p) => p.supersededBy === plan.id)), { ok: 'Supprimer', danger: true }))) return;
           await deletePlan(plan.id); setPid(undefined); toast('Menu supprimé');
         }}><Icon name="trash" /> Supprimer ce menu</button>
       </div>
@@ -960,8 +964,25 @@ export function valuesToTotals(v: Recipe['perServing']): Totals {
 
 /* ------------------------------ Import du menu (Coaching) ------------------------------ */
 
+/** Effet d'une réimportation sur les préparations (MP-A3), avant de confirmer. */
+function PrepMergeNote({ pm }: { pm: PrepMerge }) {
+  const names = pm.kept.map((r) => r.name);
+  return (
+    <div className="card tight" data-import-preps-merge data-kept={pm.kept.length} data-added={pm.added} data-replaced={pm.updated} data-deleted={pm.del.length}>
+      <div className="small bold">Vos préparations culinaires</div>
+      {pm.absent ? <p className="small muted mt8">Ce fichier n’en contient pas : celles déjà planifiées sont conservées.</p> : (
+        <>
+          <p className="small muted mt8">{pm.added} nouvelle(s) · {pm.updated} mise(s) à jour · {pm.del.length} retirée(s) du menu.</p>
+          {names.length > 0 && <p className="small muted mt8">Conservées sans doublon (terminées ou modifiées par vous) : {names.slice(0, 6).join(', ')}{names.length > 6 ? ` et ${names.length - 6} autre(s)` : ''}.</p>}
+          {pm.deduped.length > 0 && <p className="small muted mt8">Déjà ajoutées par vous, donc non répétées : {pm.deduped.join(', ')}.</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function ImportNutritionScreen() {
-  useData();
+  const data = useData();
   const [text, setText] = useState('');
   const [fileName, setFileName] = useState<string | undefined>(undefined);
   const [res, setRes] = useState<NutritionParseResult | null>(null);
@@ -976,6 +997,7 @@ export function ImportNutritionScreen() {
   };
   const an = res?.ok && res.content && res.hash ? analyzeNutritionImport(res.content, res.hash) : undefined;
   const c = res?.content;
+  const pm = res?.ok && an && !an.duplicate ? previewPreps(res, an) : undefined;
   const confirm = async () => {
     if (!res?.ok || !c) return;
     setBusy(true);
@@ -992,7 +1014,7 @@ export function ImportNutritionScreen() {
       <p className="muted small">Fichier JSON préparé par votre coach IA (format <span className="code">hybrid2027.nutritionPlan</span>). Le fichier est vérifié et présenté avant tout enregistrement ; rien n’est modifié tant que vous n’avez pas confirmé.</p>
       <div className="stack mt12">
         <FilePick accept=".json,application/json,text/plain" label="Choisir un fichier JSON" onStart={() => { setText(''); setFileName(undefined); setRes(null); setParseErr(null); }} onText={(t, n) => { setText(t); setFileName(n); validate(t); }} />
-        <textarea className="code" placeholder='{ "format": "hybrid2027.nutritionPlan", "schemaVersion": "1.0", "plan": { … } }' value={text} onChange={(e: any) => { setText(e.target.value); setFileName(undefined); }} />
+        <textarea className="code" placeholder='{ "format": "hybrid2027.nutritionPlan", "schemaVersion": "1.1", "plan": { … } }' value={text} onChange={(e: any) => { setText(e.target.value); setFileName(undefined); }} />
         <button className="btn sm primary" disabled={!text.trim()} onClick={() => validate()}>Vérifier</button>
       </div>
       {parseErr && <div className="mt16" data-import-error><Banner kind="err">{parseErr}</Banner></div>}
@@ -1009,6 +1031,7 @@ export function ImportNutritionScreen() {
               <div className="stat"><div className="v" data-preview-recipes>{res.stats!.recipes}</div><div className="l">recettes</div></div>
             </div>
             <p className="xs muted mt12">Dont {res.stats!.snacks} collation(s) · {res.stats!.householdMeals} repas familial(aux) · {res.stats!.leftoverMeals} repas liés à des restants · données manquantes : <b data-preview-missing>{res.stats!.mealsWithoutValues}</b> repas sans valeurs, {res.stats!.mealsPartialValues} partiellement renseigné(s).</p>
+            {!!res.stats!.preps && <p className="xs muted mt8" data-preview-preps={res.stats!.preps}>Préparations culinaires : <b>{res.stats!.preps}</b> en {res.stats!.prepBlocks} bloc(s), à cocher dans Planification.</p>}
             <p className="xs muted mt8">Tous les repas seront enregistrés comme <b>prévus</b> : aucun ne sera considéré comme consommé.</p>
           </div>
           {res.warnings.length > 0 && <Banner kind="warn"><b>{res.warnings.length} remarque(s)</b><ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{res.warnings.slice(0, 8).map((w) => <li key={w}>{w}</li>)}</ul></Banner>}
@@ -1017,7 +1040,9 @@ export function ImportNutritionScreen() {
               <button className="btn block mt12" onClick={() => openNutrition('menus', { planId: an.duplicate!.id })}>Voir ce menu</button></div>
           ) : (
             <>
-              {an.previousVersion && <div data-import-newversion><Banner>Une version précédente de ce menu existe (version {an.previousVersion.importSeq}). Elle sera conservée dans l’historique et remplacée par celle-ci ; ses modifications restent consultables.</Banner></div>}
+              {an.prepsOnly && <div data-import-prepsonly><Banner>Mêmes repas et recettes que le menu en place : seuls les textes du menu et les préparations culinaires sont mis à jour. Vos repas déplacés ou modifiés ne changent pas.</Banner></div>}
+              {pm && an.previousVersion && data.mealPreps.length > 0 && <PrepMergeNote pm={pm} />}
+              {an.previousVersion && !an.prepsOnly && <div data-import-newversion><Banner>Une version précédente de ce menu existe (version {an.previousVersion.importSeq}). Elle sera conservée dans l’historique et remplacée par celle-ci ; ses modifications restent consultables.</Banner></div>}
               {an.conflicts.length > 0 && (
                 <div className="card tight" data-import-conflicts>
                   <div className="small bold">Chevauchement avec {an.conflicts.length} menu(s) existant(s)</div>

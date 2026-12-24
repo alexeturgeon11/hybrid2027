@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.2.11-rc.1 — Meal Prep et organisation familiale
+Mandat du 2026-12-24 (MP-01 à MP-04, MP-A1 à MP-A6). **Candidate, non publiée.**
+- **Nutrition › Menus › Planification** (nouvelle pastille) : préparations de la semaine par journée et par bloc, avec durée, quantité, repas concernés, recette et conservation si le menu la fournit.
+- Cocher, annuler, déplacer une préparation ou un bloc, changer une quantité, retirer, rétablir, ajouter à la main (même sans menu).
+- **Aujourd'hui** : carte « Préparations culinaires », seulement s'il y en a ce jour-là. Une préparation non cochée reste à sa date, sans alerte ni report automatique.
+- **Menu modifié** : les préparations touchées sont étiquetées « À vérifier ». Rien ne change sans votre choix ; les préparations terminées ne bougent jamais.
+- **Contrat** `hybrid2027.nutritionPlan` **1.1** : section facultative `mealPrep`. Les menus 1.0 s'importent comme avant. Nouvel exemple `examples/exemple-menu-meal-prep.json`, aussi utilisé par la démo.
+- **Données** : base v10 → **v11** (famille `mealPreps`, simple ajout), sauvegarde 1.5 → **1.6** (1.0 à 1.5 acceptées).
+- Aucun effet sur l'épicerie, les macros, le journal, le bilan, l'adhérence ou la Readiness.
+- Limite : une préparation ajoutée à la main n'ajoute rien à l'épicerie (AF-05).
+
 ## 1.2.10 — Version stable : correctif d'affichage BUG-UI-002
 **Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.10-rc.1`). **Publiée le 2026-12-24 (`main`, commit `554f4f4`, étiquette `v1.2.10`), avec son autorisation explicite.**
 - Application **identique à la `1.2.10-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent.

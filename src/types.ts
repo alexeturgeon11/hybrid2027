@@ -763,6 +763,7 @@ export interface NutritionPlanContent {
   targets?: NutritionTargets;
   recipes: Recipe[];
   days: PlanDay[];
+  mealPrep?: MealPrepContent;     // contrat 1.1 (V1.2.11) ; absent = aucune consigne de préparation
 }
 
 /** Store nutritionPlans : un import = un enregistrement (historique conservé, jamais écrasé). */
@@ -787,6 +788,59 @@ export interface NutritionPlanRecord {
   grocery?: GroceryList;
   isDemo?: boolean;
   updatedAt: ISODateTime;
+}
+
+/* ----------------------------- Meal Prep (v1.2.11) ----------------------------- */
+
+export type PrepType = 'recipe' | 'portion' | 'family_batch' | 'ingredients' | 'leftovers' | 'thaw' | 'other';
+export const PREP_TYPES: PrepType[] = ['recipe', 'portion', 'family_batch', 'ingredients', 'leftovers', 'thaw', 'other'];
+export const PREP_TYPE_LABELS: Record<PrepType, string> = {
+  recipe: 'Recette complète', portion: 'Portion individuelle', family_batch: 'Lot familial', ingredients: 'Ingrédients à préparer', leftovers: 'Restants à portionner', thaw: 'Décongélation', other: 'Autre tâche',
+};
+export type PrepBlockKind = 'main' | 'daily';
+/** Conservation, en texte fourni par le menu ou l'utilisatrice. Jamais déduite par l'application. */
+export interface PrepStorage { refrigeration?: string; freezing?: string; thawing?: string; duration?: string; notes?: string }
+/** Préparation telle qu'importée. */
+export interface MealPrepTask {
+  id: string; name: string; type: PrepType;
+  quantity?: number | null; unit?: string; minutes?: number;
+  recipeId?: string; mealIds?: string[]; forDates?: ISODate[];
+  instructions?: string[]; storage?: PrepStorage; optional?: boolean;
+}
+export interface MealPrepBlock { id: string; date: ISODate; title: string; kind: PrepBlockKind; totalMinutes?: number; notes?: string; tasks: MealPrepTask[] }
+export interface MealPrepContent { blocks: MealPrepBlock[] }
+
+/** Repas concerné, tel qu'il était à l'import ou à la dernière décision : sert à constater un changement au menu. */
+export interface PrepLink {
+  key: string; name: string; date: ISODate; category?: MealCategory;
+  recipe?: string; recipeName?: string; recipeVersion?: number;
+  prepared: number; served: number; leftoverOf?: string; gone?: boolean;
+}
+export interface PrepSource { date: ISODate; block: PrepBlockRef; task: MealPrepTask }
+export interface PrepBlockRef { id: string; title: string; kind: PrepBlockKind; size: number; totalMinutes?: number; notes?: string }
+
+/** Store mealPreps (base v11) : préparation planifiée. Jamais une consommation ; aucune valeur nutritionnelle. */
+export interface MealPrepRecord {
+  id: string;                    // `prep:<menu>#<n>:<préparation>` ou identifiant généré (ajout manuel)
+  origin: 'import' | 'manual';
+  planId?: string; planName?: string; taskId?: string;
+  aliases?: string[];            // identifiants donnés à la même préparation par une version suivante du menu
+  period?: { start: ISODate; end: ISODate };
+  date: ISODate; order: number; block?: PrepBlockRef;
+  name: string; type: PrepType; quantity: number | null; unit?: string; minutes?: number;
+  recipeId?: string; recipePlanId?: string; libraryId?: string; recipeName?: string;
+  links: PrepLink[]; forDates?: ISODate[];
+  instructions: string[]; storage?: PrepStorage; optional?: boolean;
+  done?: { at: ISODateTime };
+  removed?: boolean;             // retirée (rétablissable)
+  edited?: ('date' | 'quantity' | 'removed' | 'kept')[]; // décisions de l'utilisatrice : protègent la préparation à la réimportation
+  source?: PrepSource;           // contenu importé d'origine
+  incoming?: PrepSource;         // version différente proposée par un menu réimporté, en attente de décision
+  dropped?: boolean;             // absente de la dernière version du menu, en attente de décision
+  keptAnyway?: boolean;          // gardée même si ses journées relèvent d'un autre menu
+  changes: { at: ISODateTime; kind: 'import' | 'add' | 'done' | 'undone' | 'move' | 'quantity' | 'remove' | 'restore' | 'update' | 'keep' | 'plan'; detail: string }[];
+  isDemo?: boolean;
+  createdAt: ISODateTime; updatedAt: ISODateTime;
 }
 
 /* ----------------------------- Organisation familiale (v1.2.4) ----------------------------- */

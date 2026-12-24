@@ -25,6 +25,7 @@ const sc110 = { ...sc('historique/weekly-report-1.10.schema.json'), $id: 'weekly
 ajv.addSchema(sc110, 'weekly-report-1.10');
 const sc111 = { ...sc('historique/weekly-report-1.11.schema.json'), $id: 'weekly-report-1.11' };
 ajv.addSchema(sc111, 'weekly-report-1.11');
+ajv.addSchema({ ...sc('historique/nutrition-plan-1.0.schema.json'), $id: 'nutrition-plan-1.0' }, 'nutrition-plan-1.0');
 let bad = false;
 const chk = (f: string, s: string) => { const ok = ajv.validate(s, j(f)); console.log(`${ok ? "✅" : "❌"} schéma  ${f} → ${s}`); if (!ok) { bad = true; console.log(ajv.errors); } };
 chk('exemple-programme-1-semaine.json', 'program.schema.json');
@@ -60,6 +61,9 @@ chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report.schema.json');
 chk('historique/exemple-bilan-complet-v1.5.json', 'weekly-report-1.5');
 // V1.2.0 : menu hebdomadaire (hybrid2027.nutritionPlan 1.0)
 chk('exemple-menu-7-jours.json', 'nutrition-plan.schema.json');
+// V1.2.11 : menu 1.1 (préparations culinaires, section facultative). Un menu 1.0 reste valide selon le schéma courant ET selon le schéma 1.0 figé.
+chk('exemple-menu-meal-prep.json', 'nutrition-plan.schema.json');
+chk('exemple-menu-7-jours.json', 'nutrition-plan-1.0');
 // V1.2.2 : demande et résultat d'analyse alimentaire
 chk('exemple-demande-analyse.json', 'food-analysis-request.schema.json');
 chk('exemple-resultat-analyse.json', 'food-analysis-result.schema.json');
@@ -71,9 +75,11 @@ const a = parseAdjustment(j('exemple-ajustement-semaine-2.json'), v.content!, 1)
 console.log(`${a.ok ? '✅' : '❌'} app     ajustement : ${a.errors.length} erreur(s)`, a.errors, a.warnings);
 const n = parseNutritionPlan(j('exemple-menu-7-jours.json'));
 console.log(`${n.ok ? '✅' : '❌'} app     menu : ${n.errors.length} erreur(s), ${n.warnings.length} remarque(s), ${n.stats?.days} journées, ${n.stats?.meals} repas, ${n.stats?.recipes} recettes`, n.errors, n.warnings);
+const np = parseNutritionPlan(j('exemple-menu-meal-prep.json'));
+console.log(`${np.ok ? '✅' : '❌'} app     menu 1.1 : ${np.errors.length} erreur(s), ${np.stats?.preps} préparations en ${np.stats?.prepBlocks} blocs`, np.errors);
 const fr = parseAnalysisResult(j('exemple-resultat-analyse.json'));
 console.log(`${fr.ok ? '✅' : '❌'} app     résultat d’analyse : ${fr.errors.length} erreur(s), ${fr.lines.length} repas (${fr.lines.filter((l) => l.status === 'needs_info').length} à préciser)`, fr.errors);
 const fl = parseFoodLibrary(j('exemple-bibliotheque.json'));
 console.log(`${fl.ok ? '✅' : '❌'} app     bibliothèque : ${fl.errors.length} erreur(s), ${fl.lines.length} entrées (${[...new Set(fl.lines.map((l) => l.draft.type))].join(', ')})`, fl.errors);
-if (!v.ok || !a.ok || !n.ok || !fr.ok || !fl.ok) bad = true;
+if (!v.ok || !a.ok || !n.ok || !np.ok || !fr.ok || !fl.ok) bad = true;
 process.exit(bad ? 1 : 0);

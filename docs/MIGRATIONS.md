@@ -1,4 +1,4 @@
-# Migrations — de la V1.0 à la V1.2.9
+# Migrations — de la V1.0 à la V1.2.11
 
 ## Principe
 
@@ -24,6 +24,8 @@
 | **1.2.7-rc.1** | v10 (inchangée) | aucun store ; champs facultatifs `weekly` (bodycomp) et `settings.weighIn` ; sauvegarde 1.5 inchangée | aucune : les mesures existantes, sans `weekly`, deviennent les données historiques |
 | **1.2.8-rc.1** à **rc.3** | v10 (inchangée) | aucun ; sauvegarde 1.5 inchangée. Seul le bilan exporté change (1.12) | aucune |
 | **1.2.9** (et ses rc) | v10 (inchangée) | aucun ; sauvegarde 1.5 et bilan 1.12 inchangés | aucune |
+| **1.2.10** | v10 (inchangée) | aucun (affichage) | aucune |
+| **1.2.11-rc.1** | **v11** | `mealPreps` (préparations culinaires) ; menu 1.1 ; sauvegarde 1.6 | aucune : famille vide ajoutée, rien d'existant n'est lu ni réécrit. Migration directe depuis v1 à v10. Retour arrière : `PUBLICATION-GITHUB.md` § 5 sexies |
 
 **Retour arrière depuis la 1.2.1** (limites). La base v7 ne s'ouvre ni avec la 1.1.5 (v5) ni avec la 1.2.0 (v6) : ces versions passent en mode mémoire sans rien écrire. Pour revenir à la 1.1.5 : sauvegarde depuis la 1.2.1, suppression des données du site (ou réinstallation), installation de la 1.1.5, restauration de la sauvegarde. La 1.1.5 restaure Training et Wellness et **ignore** menus et journal (sections inconnues) ; une sauvegarde 1.2 restaurée dans une 1.2.0 perd le journal. Ces données ne sont reprises qu'en revenant à la 1.2.1 avec la même sauvegarde.
 
@@ -31,7 +33,7 @@
 
 Une version plus ancienne de l'application ne peut pas ouvrir une base d'une version plus récente : le navigateur refuse, et l'application passe en mode mémoire sans rien écrire. Pour revenir en arrière, il faut restaurer une sauvegarde (voir `SAUVEGARDE-RESTAURATION.md`).
 
-## Production actuelle : de la 1.1.7 (v5) à la V1.2 (v10)
+## Production : de la 1.1.7 (v5) à la V1.2 (v10)
 
 `main` publie la **1.2.10** (`554f4f4`, base **v10**, sans migration depuis la 1.2.9) ; la 1.2.9 (`4532540`) date du 2026-12-23 ; avant, la 1.1.7 (`c8e5a56`, base v5). La V1.2 fait passer la base de v5 à v10 en une fois : 8 familles Nutrition sont ajoutées, vides, et rien d'existant n'est réécrit.
 
@@ -52,7 +54,7 @@ Une seule chose peut changer d'elle-même : les questions d'un bilan **sans aucu
 
 ## Sauvegardes
 
-- Format `hybrid2027.backup`. Schéma 1.0 jusqu'à la RC4 ; **1.1** depuis la V1.2.0 (sections facultatives `nutritionPlans` et `nutritionMeals`) ; **1.2** depuis la V1.2.1 (section facultative `nutritionLogs`, absente = journal vide) ; **1.4** depuis la V1.2.3 (section facultative `foodLibrary`, absente = bibliothèque vide) ; **1.5** depuis la V1.2.6 (sections facultatives `hydrationLogs`, `supplements`, `supplementLogs`, absentes = vides ; avertissement si la restauration en efface) ; **1.3** depuis la V1.2.2 (section facultative `foodPhotos` ; une sauvegarde « sans photos » porte `photosExcluded` et se restaure avec les repas, les photos manquantes étant signalées). Les sauvegardes 1.0 et 1.1 se restaurent dans la 1.2.1. Une sauvegarde 1.0 se restaure dans la 1.2.0 (Nutrition vide). Une RC4 accepte une sauvegarde 1.1 mais en ignore les sections Nutrition : restaurer avec la 1.2.0 ou plus récente.
+- Format `hybrid2027.backup`. Schéma 1.0 jusqu'à la RC4 ; **1.1** depuis la V1.2.0 (sections facultatives `nutritionPlans` et `nutritionMeals`) ; **1.2** depuis la V1.2.1 (section facultative `nutritionLogs`, absente = journal vide) ; **1.4** depuis la V1.2.3 (section facultative `foodLibrary`, absente = bibliothèque vide) ; **1.5** depuis la V1.2.6 (sections facultatives `hydrationLogs`, `supplements`, `supplementLogs`, absentes = vides ; avertissement si la restauration en efface) ; **1.6** depuis la V1.2.11 (section facultative `mealPreps`, même règle) ; **1.3** depuis la V1.2.2 (section facultative `foodPhotos` ; une sauvegarde « sans photos » porte `photosExcluded` et se restaure avec les repas, les photos manquantes étant signalées). Les sauvegardes 1.0 et 1.1 se restaurent dans la 1.2.1. Une sauvegarde 1.0 se restaure dans la 1.2.0 (Nutrition vide). Une RC4 accepte une sauvegarde 1.1 mais en ignore les sections Nutrition : restaurer avec la 1.2.0 ou plus récente.
 - Une sauvegarde de n'importe quelle version depuis la V1.0 se restaure. Les stores absents deviennent des listes vides.
 - RC1 : avant de restaurer, l'application contrôle l'intégrité.
   - Enregistrement sans identifiant : écarté.
@@ -82,6 +84,8 @@ Une seule chose peut changer d'elle-même : les questions d'un bilan **sans aucu
 | 1.2.7-rc.1 (v10) | 1.2.8 (v10) | `e2e-v128.mjs` C13 (`tests/fixtures/build-1.2.7-rc.1.zip`) |
 | **1.1.7 publiée (v5)** | **courante (v10)** | `e2e-migration.mjs` M1 à M9 (`tests/fixtures/build-1.1.7.zip`, identique au fichier servi en ligne) |
 | 1.2.1-rc.1, 1.2.2-rc.1, 1.2.3-rc.4, 1.2.5-rc.2, 1.2.6-rc.2, 1.2.7-rc.1 | courante (v10) | `e2e-migration.mjs` M11 |
+| **1.2.10 publiée (v10)** | **1.2.11 (v11)** | `e2e-v1211.mjs` P1 ; récupération P19 (`tests/fixtures/build-1.2.10.zip`, issue de `554f4f4`) |
+| sauvegarde 1.5 de la 1.2.10 | 1.2.11 (1.6) | `e2e-v1211.mjs` P18, `test-mealprep.ts` |
 | sauvegardes 1.0 à 1.4 avec mesures corporelles | 1.2.7 | `test-poids.ts`, `e2e-v127.mjs` W17 |
 | sauvegardes 1.1 et 1.2 | 1.2.1 | `e2e-v121.mjs` J17 |
 | sauvegarde 1.0 | courante | `e2e-v111` à `e2e-v114` (restauration de `tests/fixtures/sauvegarde-v1.0-demo.json`) |

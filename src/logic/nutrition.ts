@@ -14,6 +14,8 @@ import type {
 import { MEAL_CATEGORIES, MEAL_CATEGORY_LABELS } from '../types';
 import { getState, write } from '../db';
 import { addDays, formatDayShort, todayISO, uid } from './dates';
+import { prepsOnPlanDelete } from './mealPrep';
+import { mealsFromContent } from './importNutrition';
 
 export type MacroKey = 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG';
 export const MACROS: MacroKey[] = ['kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG'];
@@ -126,7 +128,10 @@ export async function deletePlan(id: string) {
   const s = getState();
   const others = s.nutritionPlans.filter((p) => p.id !== id && ((p.yields || []).some((y) => y.to === id) || p.supersededBy === id));
   const at = new Date().toISOString();
+  const plan = s.nutritionPlans.find((p) => p.id === id);
+  const back = s.nutritionPlans.find((p) => p.supersededBy === id);
   await write([
+    ...(plan ? [prepsOnPlanDelete(plan, back, back ? mealsFromContent(back) : [], at).op] : []),
     { store: 'nutritionPlans', del: [id], put: others.map((p) => { const n: NutritionPlanRecord = { ...p, yields: (p.yields || []).filter((y) => y.to !== id), updatedAt: at, history: [...(p.history || []), { at, change: 'Jours rendus : le menu prioritaire a été supprimé' }] }; if (n.supersededBy === id) delete n.supersededBy; return n; }) },
     { store: 'nutritionMeals', del: s.nutritionMeals.filter((m) => m.planRecordId === id).map((m) => m.id) },
   ]);

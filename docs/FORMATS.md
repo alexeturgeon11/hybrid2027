@@ -7,8 +7,8 @@
 | `hybrid2027.program` | Coach → app (programme initial ou complet) | `schemas/program.schema.json` | `examples/program-12-semaines.json` |
 | `hybrid2027.weeklyReport` | App → coach (bilan) | `schemas/weekly-report.schema.json` | `examples/exemple-bilan-v1.6-supplementaires.json` (+ `.md`), bilan 1.6 actuel |
 | `hybrid2027.adjustment` | Coach → app (ajustement) | `schemas/adjustment.schema.json` | `examples/exemple-ajustement-demo.json` (suit la démo de l'app) ; `examples/adjustment-semaine-2.json` (suit `program-12-semaines.json`) ; `examples/exemple-ajustement-semaine-2.json` (suit `exemple-programme-1-semaine.json`) |
-| `hybrid2027.nutritionPlan` | Coach → app (menu de la semaine, V1.2.0) | `schemas/nutrition-plan.schema.json` | `examples/exemple-menu-7-jours.json` |
-| `hybrid2027.backup` | Sauvegarde complète (schéma 1.1 depuis la V1.2.0) | interne (structure des stores) | produit par ⚙︎ → Sauvegarde |
+| `hybrid2027.nutritionPlan` | Coach → app (menu de la semaine ; **1.1** depuis la V1.2.11, 1.0 toujours acceptée) | `schemas/nutrition-plan.schema.json` | `examples/exemple-menu-meal-prep.json` (1.1, avec préparations) ; `examples/exemple-menu-7-jours.json` (1.0) |
+| `hybrid2027.backup` | Sauvegarde complète (schéma 1.6 depuis la V1.2.11) | interne (structure des stores) | produit par ⚙︎ → Sauvegarde |
 
 Les schémas suivent JSON Schema 2020-12. Les exemples sont validés par `npm test` (étape « Contrats JSON »). Exemples de bilan : `examples/exemple-bilan-v1.6-supplementaires.json` (1.6, avec entraînements supplémentaires) et `examples/historique/exemple-bilan-complet-v1.5.json` (1.5 complet).
 
@@ -129,12 +129,15 @@ Priorités : énergie au quotidien, santé, récupération. Pas de restriction c
 Mes séances de la semaine : [lundi 18 h Endurance & Stability, mardi 17 h 30 Strength & Power, jeudi 6 h 30 Hybrid CrossFit, samedi course longue].
 Foyer : [moi + partenaire + enfant]. Préférences : [repas simples, ≤ 30 min, méditerranéen, riches en protéines et légumes]. À éviter : [...].
 Prévois des recettes de plusieurs portions et des restants pour les dîners.
+Planifie aussi mes préparations culinaires : [2 ou 3] blocs dans la semaine, idéalement [dimanche et mercredi], de [60] minutes au plus, et de petites préparations la veille au besoin (smoothie, overnight oats, portionner les restants, décongeler). Je pourrai les déplacer.
 
-Réponds UNIQUEMENT avec un bloc de code JSON au format « hybrid2027.nutritionPlan » version 1.0 :
-- enveloppe : { "format": "hybrid2027.nutritionPlan", "schemaVersion": "1.0", "createdAt": "…", "plan": { … } }
+Réponds UNIQUEMENT avec un bloc de code JSON au format « hybrid2027.nutritionPlan » version 1.1 :
+- enveloppe : { "format": "hybrid2027.nutritionPlan", "schemaVersion": "1.1", "createdAt": "…", "plan": { … } }
 - plan : id (stable, ex. menu-2027-s01), name, version, startDate, endDate, goals[], notes, valuesSource ("ai_estimate"), household { members [{ id, label, isUser }] }, targets { source: "coach", daily, byProfile { rest, endurance, strength, crossfit, hyrox } }, recipes[], days[]
 - recette : id, name, servings (portions préparées), prepMin, cookMin, ingredients [{ name, quantity, unit }], instructions[], perServing { kcal, proteinG, carbsG, fatG, fiberG, source }, storage
 - journée : date, profile (rest|endurance|strength|crossfit|hyrox|competition|custom), training, meals[]
 - repas : id unique, category (breakfast = déjeuner, snack_am, lunch = dîner, snack_pm, dinner = souper, snack_evening, pre_workout, during_workout, post_workout, other), time "HH:MM", name, recipeId + personalServings (MA portion, fractions permises) OU items [{ name, quantity, unit, values }] OU values ; household { servingsServed, portions [{ memberId, servings }], leftoverServings, leftoverFor [ids] } ; leftoverFrom (id du repas d'origine)
+- plan.mealPrep { blocks [{ id, date, title, kind (main = bloc principal, daily = petite préparation), totalMinutes, notes, tasks [{ id, name, type (recipe|portion|family_batch|ingredients|leftovers|thaw|other), quantity, unit, minutes, recipeId, mealIds [ids des repas concernés], instructions[], storage { refrigeration, freezing, thawing, duration }, optional }] }] }
+Préparations : date entre 7 jours avant startDate et endDate, et avant le repas concerné ; ids uniques dans tout le menu, à garder identiques si tu renvoies une version modifiée ; recipeId et mealIds doivent exister dans ce menu ; relie toujours une préparation à ses repas, car l'épicerie se calcule sur les repas ; la quantité préparée correspond aux portions de ces repas ; conservation : seulement ce que tu sais, sinon omets le champ.
 Les valeurs d'un repas concernent MA portion seulement, jamais la recette entière. Une valeur inconnue = null, jamais 0. N'invente aucune valeur.
 ```

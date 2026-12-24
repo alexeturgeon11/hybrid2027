@@ -37,8 +37,8 @@ L'app n'appelle aucune IA directement. Le coaching passe par des copier-coller a
 | `hybrid2027.program` | 1.0 | `schemas/program.schema.json` | |
 | `hybrid2027.adjustment` | 1.0 | `schemas/adjustment.schema.json` | |
 | `hybrid2027.weeklyReport` | 1.6 (production) · 1.12 (V1.2 : section `nutrition`, suivi des analyses, bilan avec ou sans programme, `modules`, `notApplicable`, `hydration`, `supplements`, `weeklyWeight`, données croisées par jour ; 1.10 à 1.12 viennent après 1.9) | `schemas/weekly-report.schema.json` | schémas 1.5 à 1.11 figés dans `schemas/historique/` |
-| `hybrid2027.backup` | 1.0 (production) · 1.5 (V1.2, journal, photos, bibliothèque, eau, suppléments) | aucun schéma, structure des stores | 1.0 à 1.4 restent acceptées |
-| `hybrid2027.nutritionPlan` | 1.0 | `schemas/nutrition-plan.schema.json` | depuis la V1.2 |
+| `hybrid2027.backup` | 1.0 (production) · 1.5 (V1.2, journal, photos, bibliothèque, eau, suppléments) · 1.6 (V1.2.11, préparations) | aucun schéma, structure des stores | les versions précédentes restent acceptées |
+| `hybrid2027.nutritionPlan` | 1.0 (production) · 1.1 (V1.2.11 : préparations `mealPrep`, facultatives ; 1.0 toujours acceptée) | `schemas/nutrition-plan.schema.json` | depuis la V1.2 |
 | `hybrid2027.foodAnalysisRequest` / `foodAnalysisResult` | 1.0 | `schemas/food-analysis-request.schema.json`, `food-analysis-result.schema.json` | depuis la V1.2 (V1.2.2) |
 | `hybrid2027.foodLibrary` | 1.0 | `schemas/food-library.schema.json` | depuis la V1.2 (V1.2.3) |
 
@@ -144,13 +144,13 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 - **React 19 + TypeScript**, compilé par esbuild en un seul `index.html`.
 - **Build** (Node.js v26 installé sur le laptop) : `npm install`, `npm run build` (vers `dist/`), `npm run deploy:root` (copie à la racine). `npm run dev` sert l'app sur http://localhost:5173. Tests : `npm test` et `npm run typecheck`.
 - Dans le shell bash de Claude Code, `node` n'est pas dans le PATH : passer par PowerShell après avoir rechargé le PATH.
-- **IndexedDB**, base `hybrid2027` : v5 en production, v10 depuis la V1.2 (journal `nutritionLogs`, photos `foodPhotos`, bibliothèque `foodLibrary`, eau `hydrationLogs`, suppléments `supplements` et `supplementLogs`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
+- **IndexedDB**, base `hybrid2027` : v5 en production, v10 depuis la V1.2, v11 depuis la V1.2.11 (préparations `mealPreps`) (journal `nutritionLogs`, photos `foodPhotos`, bibliothèque `foodLibrary`, eau `hydrationLogs`, suppléments `supplements` et `supplementLogs`). Voir `docs/MODELE-DONNEES.md` et `docs/MIGRATIONS.md`.
 - Le service worker ne s'active qu'en HTTPS. En local (http), l'app marche, mais pas le mode hors ligne.
 - **Aperçu** pour l'utilisatrice : artefact Claude (DEV-03). Pas de téléchargement, pas de service worker.
 
 ## Points ouverts
 
-- **V1.2.11 Meal Prep** : mandat du 2026-12-24, branche `amelioration/v1.2.11-meal-prep`. Analyse faite, arbitrages MP-A1 à MP-A6 à valider avant le développement (`docs/DECISIONS-FONCTIONNELLES.md` § 3 quindecies).
+- **V1.2.11 Meal Prep** : mandat du 2026-12-24, branche `amelioration/v1.2.11-meal-prep`. MP-A1 à MP-A6 approuvés le 2026-12-24 ; développée en `1.2.11-rc.1`, **non publiée** : revue de ChatGPT, validation iPhone et autorisation explicite attendues (`docs/DECISIONS-FONCTIONNELLES.md` § 3 quindecies ; récupération : `docs/PUBLICATION-GITHUB.md` § 5 sexies).
 - **V1.2.10 stable** : correctif visuel BUG-UI-002, branche `correctif/v1.2.10-affichage`, validé par l'utilisatrice sur iPhone le 2026-12-24, publiée le 2026-12-24 (`main`, commit `554f4f4`, étiquette `v1.2.10`). Application installée **validée par l'utilisatrice le 2026-12-24**. **BUG-UI-002 clos.**
 - **V1.2.9 stable** : publiée le 2026-12-23 (`main`, commit `4532540`, étiquette `v1.2.9`). Application installée **validée par l'utilisatrice le 2026-12-24** avec ses données réelles, sauf BUG-UI-002 (affichage). Rappel de pesée à voir le dimanche 27 décembre 2026.
 - **V1.1.7 stable** : publiée le 2026-12-22 (commit `c8e5a56`, branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (**BUG-IMPORT-001, clos**). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` créée le 2026-12-23. Intégrée à la branche Nutrition en `1.2.6-rc.2`.

@@ -1,5 +1,5 @@
 /**
- * Tests de la V1.2.6 — Hydratation et suppléments (14 critères du mandat, migrations v9 → v10 et v5 → v10).
+ * Tests de la V1.2.6 — Hydratation et suppléments (14 critères du mandat, migrations v9 → v11 et v5 → v11).
  *   node scripts/build.mjs && node scripts/e2e-v126.mjs <build 1.2.5-rc.2> <build 1.1.5>
  * Chromium par défaut, WebKit avec PW_ENGINE=webkit. Émulation iPhone, chemin GitHub Pages /hybrid2027/. Horloge simulée. Données FICTIVES seulement.
  */
@@ -168,7 +168,7 @@ await settings(); const bk = await dl(pg.getByRole('button', { name: 'Sauvegarde
 const restore = async (p) => { await settings(); await pg.locator('input[type=file]').setInputFiles(p); await pg.getByRole('button', { name: /^Restaurer \(remplace/ }).waitFor(); const w = await pg.locator('[data-restore-warnings]').innerText().catch(() => ''); await pg.getByRole('button', { name: /^Restaurer \(remplace/ }).click(); await pg.locator('.sheet').getByRole('button', { name: 'Restaurer', exact: true }).click(); await pg.waitForSelector('.tabbar'); await wait(400); return w; };
 const old = JSON.parse(bk.text); old.schemaVersion = '1.4'; for (const k of ['hydrationLogs', 'supplements', 'supplementLogs']) delete old.data[k]; delete old.data.settings.hydration; const op = join(tmp, 'ancienne-1.4.json'); writeFileSync(op, JSON.stringify(old));
 const warn = await restore(op); const empty = [await shown(), await pg.locator('[data-supplements]').count(), await list()].join(); const np = join(tmp, 'actuelle-1.5.json'); writeFileSync(np, bk.text); const warn2 = await restore(np);
-ok('H15', 'Sauvegarde 1.5 restaurée à l’identique ; une 1.4 est acceptée, avec avertissement avant d’effacer l’eau et les suppléments', bj.schemaVersion === '1.5' && /ni hydratation ni suppléments/.test(warn) && empty === 'none,0,250,500,750' && !/ni hydratation/.test(warn2) && await all() === s15);
+ok('H15', 'Sauvegarde 1.6 restaurée à l’identique ; une 1.4 est acceptée, avec avertissement avant d’effacer l’eau et les suppléments', bj.schemaVersion === '1.6' && /ni hydratation ni suppléments/.test(warn) && empty === 'none,0,250,500,750' && !/ni hydratation/.test(warn2) && await all() === s15);
 /* H16 tailles */
 const views = {};
 for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
@@ -203,7 +203,7 @@ for (const [n, dir, v, label] of [['H18', OLD9, 9, '1.2.5-rc.2'], ['H19', OLD5, 
   const m1 = await meta(); const diff = []; for (const s of ST) if (s !== 'readiness' && JSON.stringify(await idb(s)) !== bef[s]) diff.push(s);
   await today(); await pg.locator('[data-water-add="250"]').click(); await wait(300); const works = await shown();
   let prog = true; if (v === 9) { await tab('Coaching'); await pg.getByRole('button', { name: 'Semaine suivante' }).click(); await wait(); await pg.getByRole('button', { name: /EXPORTER MON BILAN/ }).click(); await pg.getByRole('button', { name: 'JSON', exact: true }).waitFor(); const p = await files(); prog = !invalid(p.j) && !!p.j.program && p.j.hydration?.summary.daysDocumented === 1 && p.j.modules.nutrition.status === 'data'; }
-  ok(n, `Migration depuis la ${label} (base v${v} → v10) : données identiques, eau utilisable${v === 9 ? ', bilan avec programme valide' : ''}`, m0.v === v && m1.v === 10 && ['hydrationLogs', 'supplements', 'supplementLogs'].every((s) => m1.stores.includes(s)) && !diff.length && works === '250' && loaded && ready && filled.length >= 6 && prog, `(${filled.length} sections remplies${diff.length ? ', différences : ' + diff.join(', ') : ''})`);
+  ok(n, `Migration depuis la ${label} (base v${v} → v11) : données identiques, eau utilisable${v === 9 ? ', bilan avec programme valide' : ''}`, m0.v === v && m1.v === 11 && ['hydrationLogs', 'supplements', 'supplementLogs'].every((s) => m1.stores.includes(s)) && !diff.length && works === '250' && loaded && ready && filled.length >= 6 && prog, `(${filled.length} sections remplies${diff.length ? ', différences : ' + diff.join(', ') : ''})`);
   await ctx.close();
 }
 ok('H20', 'Aucune requête externe, aucune erreur JavaScript', !external.length && !errs.length, `(${[...external, ...errs].slice(0, 3).join(' | ')})`);

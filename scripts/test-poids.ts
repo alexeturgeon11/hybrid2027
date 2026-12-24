@@ -60,7 +60,7 @@ const before = rd(); await saveWeighIn(day, 190, { replace: true }); const after
 const snap = () => JSON.stringify([[...getState().bodycomp].sort((a, b) => a.id.localeCompare(b.id)), getState().settings.weighIn]);
 const s0 = snap(); const bk = JSON.parse(JSON.stringify(buildBackup())); await wipeAll(); const wiped = getState().bodycomp.length === 0 && !getState().settings.weighIn;
 const ck = checkBackup(bk); await restoreBackup(ck.data!);
-ok('Sauvegarde 1.5 : pesées, historique et rappel ignoré restaurés à l’identique', bk.schemaVersion === '1.5' && ck.ok && wiped && snap() === s0 && !weighInReminderDue(SUN));
+ok('Sauvegarde 1.6 : pesées, historique et rappel ignoré restaurés à l’identique', bk.schemaVersion === '1.6' && ck.ok && wiped && snap() === s0 && !weighInReminderDue(SUN));
 for (const v of ['1.0', '1.1', '1.2', '1.3', '1.4']) {
   const old = { format: 'hybrid2027.backup', schemaVersion: v, exportedAt: '2026-12-01T12:00:00Z', data: { programs: [], versions: [], logs: [], bodycomp: [{ id: 'bc-1', date: '2026-11-01', weightKg: 61.2, bodyFatPct: 22.5, source: 'csv' }] } };
   const c = checkBackup(old); await restoreBackup(c.data!);
