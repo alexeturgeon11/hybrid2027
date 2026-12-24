@@ -3,7 +3,7 @@
 Application personnelle d'entraînement hybride (CrossFit, HYROX, course), de Wellness et de coaching par un IA externe.
 Progressive Web App **locale** : React + TypeScript, stockage IndexedDB dans le navigateur, fonctionnement hors ligne, aucun serveur, aucun compte, aucune télémétrie.
 
-**Version : V1.1 Training & Wellness — version stable `1.2.9`.** Elle consolide la V1.0, les incréments 1.1.1 à 1.1.4, les décisions de la RC3, la correction « Entraînements supplémentaires » (RC4) et le correctif « sauna » (RC5).
+**Version : V1.1 Training & Wellness — version stable `1.2.10`.** Elle consolide la V1.0, les incréments 1.1.1 à 1.1.4, les décisions de la RC3, la correction « Entraînements supplémentaires » (RC4) et le correctif « sauna » (RC5).
 
 > **Branche `amelioration/nutrition-v1.2.0` (`1.2.9` stable, publiée le 2026-12-23)** : la V1.1.7 stable + les blocs « Nutrition quotidienne » (V1.2.0 + V1.2.1 : menus, journal alimentaire, navigation à 5 onglets) et « Nutrition intelligente » (V1.2.2 + V1.2.3 : repas décrits ou photographiés, échanges d'analyse avec le coach IA, bibliothèque personnelle d'aliments, produits, recettes et repas habituels), puis l'organisation familiale (V1.2.4), « J'ai faim » (V1.2.5), l'hydratation et les suppléments (V1.2.6), le suivi corporel simplifié (V1.2.7) et le bilan consolidé (V1.2.8). Voir `docs/ROADMAP.md`.
 

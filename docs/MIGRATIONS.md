@@ -33,7 +33,7 @@ Une version plus ancienne de l'application ne peut pas ouvrir une base d'une ver
 
 ## Production actuelle : de la 1.1.7 (v5) à la V1.2 (v10)
 
-`main` publie la **1.2.9** (`4532540`, base **v10**) depuis le 2026-12-23 ; avant, la 1.1.7 (`c8e5a56`, base v5). La V1.2 fait passer la base de v5 à v10 en une fois : 8 familles Nutrition sont ajoutées, vides, et rien d'existant n'est réécrit.
+`main` publie la **1.2.10** (`554f4f4`, base **v10**, sans migration depuis la 1.2.9) ; la 1.2.9 (`4532540`) date du 2026-12-23 ; avant, la 1.1.7 (`c8e5a56`, base v5). La V1.2 fait passer la base de v5 à v10 en une fois : 8 familles Nutrition sont ajoutées, vides, et rien d'existant n'est réécrit.
 
 Vérifié avec la build publiée et des données fictives dans les 17 familles (séances faites, modifiées, sautées, en cours et supplémentaires, check-ins, symptômes, consultations, prescriptions, restrictions, récupération, références, mesures, versions du programme, préférences) :
 
