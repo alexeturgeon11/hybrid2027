@@ -104,7 +104,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 ## 5 quater. Plan de déploiement de la `1.2.9` stable (Nutrition)
 
-**Exécuté le 2026-12-23**, avec l'autorisation explicite de l'utilisatrice, sa sauvegarde vérifiée et la revue finale favorable de ChatGPT. Étapes A et B faites : fusion `4532540` (contenu identique au commit validé `aac9ed9`), fichiers en ligne identiques à ceux du commit, étiquette `v1.2.9` envoyée. **Étape C : en attente de l'utilisatrice.** L'étape D reste la référence en cas de problème.
+**Exécuté le 2026-12-23**, avec l'autorisation explicite de l'utilisatrice, sa sauvegarde vérifiée et la revue finale favorable de ChatGPT. Étapes A et B faites : fusion `4532540` (contenu identique au commit validé `aac9ed9`), fichiers en ligne identiques à ceux du commit, étiquette `v1.2.9` envoyée. **Étape C : validée par l'utilisatrice le 2026-12-24** sur son iPhone, avec ses données réelles ; un seul défaut, visuel (BUG-UI-002, corrigé en `1.2.10-rc.1`). L'étape D reste la référence en cas de problème.
 
 - À publier : version stable **`1.2.9`** (CF-08), branche `amelioration/nutrition-v1.2.0`. Même application que la `1.2.9-rc.2` validée sur iPhone le 2026-12-23, au numéro près.
 - `main` au 2026-12-23 : `c8e5a56` (1.1.7, étiquette `v1.1.7`), entièrement contenue dans la branche : fusion sans conflit.

@@ -1,3 +1,14 @@
+# Validations manuelles
+
+## 23. Correctif d'affichage `1.2.10-rc.1` (BUG-UI-002), environ 3 minutes
+
+Dans l'**aperçu**, sur l'iPhone, avec des données fictives.
+
+- [ ] ⚙︎ : la version est **1.2.10-rc.1**.
+- [ ] Programme › Mes programmes › créer un programme. Dans « Objectifs », écrire une longue phrase sans virgule, une virgule, puis un mot court.
+- [ ] Programme › Planification : la phrase est entière, sur plusieurs lignes, dans la carte ; la page n'est pas dézoomée et ne glisse pas de gauche à droite.
+- [ ] Aujourd'hui, Nutrition, Wellness et Coaching ont leur apparence habituelle.
+
 # Parcours final unique — V1.2.9 (`1.2.9-rc.2`)
 
 ## 22. Validation avant publication, environ 15 à 20 minutes

@@ -156,7 +156,7 @@ function RestrictionPill({ sessions, today }: { sessions: Session[]; today: stri
   if (!act.length) return null;
   const n = sessions.flatMap((s) => s.blocks.flatMap((b) => b.exercises)).filter((e) => restrictionWarnings({ name: e.name, category: e.category }, today).length).length;
   return (
-    <button className="chip yellow mt8" style={{ minHeight: 36, padding: '6px 12px' }} data-restriction-pill onClick={() => (sessions.length === 1 ? go({ name: 'session', sessionId: sessions[0].id }) : (setCareTab('restrictions'), openWellness('care', today)))}>
+    <button className="chip free yellow mt8" style={{ minHeight: 36, padding: '6px 12px' }} data-restriction-pill onClick={() => (sessions.length === 1 ? go({ name: 'session', sessionId: sessions[0].id }) : (setCareTab('restrictions'), openWellness('care', today)))}>
       <Icon name="warn" size={14} /> {act.length} restriction{act.length > 1 ? 's' : ''} active{act.length > 1 ? 's' : ''}{n ? ` · ${n} exercice${n > 1 ? 's' : ''} concerné${n > 1 ? 's' : ''}` : ''} ›
     </button>
   );
