@@ -2,7 +2,9 @@
 
 ## 00000000000000000000000. Version stable `1.2.10` (2026-12-24)
 
-Suites complètes sur le **build à publier** (`1.2.10-my1o3gm7`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41 étapes, 758/758 vérifications**. TypeScript et compilation OK. CI GitHub : en attente au moment du commit.
+Suites complètes sur le **build à publier** (`1.2.10-my1o3gm7`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41 étapes, 758/758 vérifications**. TypeScript et compilation OK. CI GitHub du commit `d8fdd37` : **réussie** ([exécution 51608081876](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51608081876)).
+
+**Après la publication (2026-12-24)** : fichiers en ligne identiques, octet pour octet, au commit `554f4f4`. Site réel ouvert dans Chromium et WebKit avec des profils vides : 1.2.10, base v10, objectif long sur plusieurs lignes sans débordement, relance hors ligne, aucune erreur ni requête externe.
 
 - **Identique à la `1.2.10-rc.1` validée sur iPhone par l'utilisatrice le 2026-12-24**, une fois le numéro neutralisé (`index.html` et `sw.js`).
 - Par rapport à la 1.2.9 en production : aucun changement dans `schemas/`, `src/db.ts`, `src/logic/` ni `src/types.ts`.

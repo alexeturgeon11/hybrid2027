@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## 1.2.10 — Version stable : correctif d'affichage BUG-UI-002
-**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.10-rc.1`). **Prête à publier ; publication sur `main` soumise à son autorisation explicite.**
+**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.10-rc.1`). **Publiée le 2026-12-24 (`main`, commit `554f4f4`, étiquette `v1.2.10`), avec son autorisation explicite.**
 - Application **identique à la `1.2.10-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent.
 - Aucun changement de données, de contrat JSON, de base (v10) ni de sauvegarde (1.5) par rapport à la 1.2.9.
 
