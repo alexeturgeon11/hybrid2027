@@ -150,6 +150,7 @@ Plus de ZIP documentaire systématique : seulement en dépannage, si ChatGPT ne 
 
 ## Points ouverts
 
+- **V1.2.11 Meal Prep** : mandat du 2026-12-24, branche `amelioration/v1.2.11-meal-prep`. Analyse faite, arbitrages MP-A1 à MP-A6 à valider avant le développement (`docs/DECISIONS-FONCTIONNELLES.md` § 3 quindecies).
 - **V1.2.10 stable** : correctif visuel BUG-UI-002, branche `correctif/v1.2.10-affichage`, validé par l'utilisatrice sur iPhone le 2026-12-24, publiée le 2026-12-24 (`main`, commit `554f4f4`, étiquette `v1.2.10`). Application installée **validée par l'utilisatrice le 2026-12-24**. **BUG-UI-002 clos.**
 - **V1.2.9 stable** : publiée le 2026-12-23 (`main`, commit `4532540`, étiquette `v1.2.9`). Application installée **validée par l'utilisatrice le 2026-12-24** avec ses données réelles, sauf BUG-UI-002 (affichage). Rappel de pesée à voir le dimanche 27 décembre 2026.
 - **V1.1.7 stable** : publiée le 2026-12-22 (commit `c8e5a56`, branche `correctif/v1.1.7-importations`) : restauration atomique, lectures de fichiers fiables (**BUG-IMPORT-001, clos**). Aperçu validé par l'utilisatrice sur son iPhone. Étiquette `v1.1.7` créée le 2026-12-23. Intégrée à la branche Nutrition en `1.2.6-rc.2`.
