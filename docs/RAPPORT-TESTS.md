@@ -12,7 +12,7 @@ Build publié : `1.2.11-my1xv9fe`. Code source, schémas et exemples identiques 
 | Anciens menus 1.0 | acceptés, sans champ ajouté ; menu 1.0 déjà en place complété sans déplacer les repas (`test-mealprep.ts`) |
 | Sauvegardes 1.0 à 1.5 | acceptées ; 1.5 de la vraie 1.2.10 restaurée (`e2e-v1211.mjs` P18) ; 1.6 restaurée à l'identique |
 | Mise à niveau depuis la 1.2.10 publiée, et récupération | conformes (P1, P19) |
-| CI GitHub (Chromium) | commit `6b06940` : voir l'onglet Actions du dépôt |
+| CI GitHub (Chromium) | commit `6b06940` : **réussie** ([exécution 51651781797](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51651781797)) |
 
 Limite : WebKit ne remplace pas un vrai iPhone ; l'app installée est à vérifier par l'utilisatrice après la publication.
 
