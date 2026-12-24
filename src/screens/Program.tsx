@@ -76,7 +76,7 @@ function ProgramPlanning({ tabs }: { tabs: any }) {
         </div>
         <p className="muted small mt8">{formatShort(c.startDate)} → {c.endDate ? formatShort(c.endDate) : '—'} · {allWeeks(c).length} semaines · {c.phases.length} phase(s)</p>
         <button className="row mt12 small" style={{ color: 'var(--sage-d)', fontWeight: 600 }} onClick={() => go({ name: 'versions' })}><Icon name="history" size={18} /> Version {ver.version} · {versionsOf(prog.id).length} version(s) — historique</button>
-        {c.goals.length > 0 && <div className="toggle-chips mt12">{c.goals.map((g) => <span key={g} className="chip">{g}</span>)}</div>}
+        {c.goals.length > 0 && <div className="toggle-chips mt12" data-goals>{c.goals.map((g) => <span key={g} className="chip free">{g}</span>)}</div>}
         {(c.generalInstructions || c.progressionCriteria?.length) && (
           <details className="mt12">
             <summary className="small bold" style={{ color: 'var(--ink-2)' }}>Instructions & critères de progression ›</summary>

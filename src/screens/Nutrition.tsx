@@ -214,7 +214,7 @@ function JournalView({ date }: { date: ISODate }) {
       {plan && (
         <div className="row wrap mt8" style={{ gap: 6 }} data-day-plan={plan.id}>
           <span className="xs muted">Menu <b style={{ color: 'var(--ink-2)' }}>{plan.name}</b></span>
-          {prof && <span className="chip" data-day-profile>{prof}</span>}
+          {prof && <span className="chip free" data-day-profile>{prof}</span>}
           {day?.training && <span className="xs muted">{day.training}</span>}
         </div>
       )}

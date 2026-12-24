@@ -104,7 +104,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 ## 5 quater. Plan de déploiement de la `1.2.9` stable (Nutrition)
 
-**Préparé, non exécuté.** Rien n'est fait sur `main` avant l'autorisation explicite de l'utilisatrice.
+**Exécuté le 2026-12-23**, avec l'autorisation explicite de l'utilisatrice, sa sauvegarde vérifiée et la revue finale favorable de ChatGPT. Étapes A et B faites : fusion `4532540` (contenu identique au commit validé `aac9ed9`), fichiers en ligne identiques à ceux du commit, étiquette `v1.2.9` envoyée. **Étape C : validée par l'utilisatrice le 2026-12-24** sur son iPhone, avec ses données réelles ; un seul défaut, visuel (BUG-UI-002, corrigé en `1.2.10-rc.1`). L'étape D reste la référence en cas de problème.
 
 - À publier : version stable **`1.2.9`** (CF-08), branche `amelioration/nutrition-v1.2.0`. Même application que la `1.2.9-rc.2` validée sur iPhone le 2026-12-23, au numéro près.
 - `main` au 2026-12-23 : `c8e5a56` (1.1.7, étiquette `v1.1.7`), entièrement contenue dans la branche : fusion sans conflit.
@@ -139,12 +139,21 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 | L'ancienne version s'affiche encore | Fermer l'app, attendre 10 minutes, rouvrir. |
 | Bandeau « Stockage persistant indisponible » | Ne rien saisir (ce serait perdu à la fermeture). Fermer et rouvrir l'app. Les données enregistrées sont intactes. |
 | Défaut limité | Garder la 1.2.9 et publier un correctif `1.2.10`. **Réponse normale.** |
-| App inutilisable | **Version de secours** : à partir de `v1.1.7`, changer seulement `DB_VERSION` de 5 à 10 dans `src/db.ts` et la version (`1.2.10-secours`), rebuild, tests, publication avec autorisation. Training & Wellness reviennent avec toutes les données, y compris celles saisies en 1.2.9 ; Nutrition est masquée mais conservée. Scénario testé (`e2e-migration.mjs` M7 et M8). |
+| App inutilisable | **Version de secours** : à partir de `v1.1.7`, changer seulement `DB_VERSION` de 5 à 10 dans `src/db.ts` et la version (`1.2.11-secours`), rebuild, tests, publication avec autorisation. Training & Wellness reviennent avec toutes les données, y compris celles saisies en 1.2.9 ; Nutrition est masquée mais conservée. Scénario testé (`e2e-migration.mjs` M7 et M8). |
 | Données absentes ou abîmées | ⚙︎ › Restaurer une sauvegarde › fichier de l'étape A ou C. |
 
 **À ne pas faire :** un `git revert` seul. Il remettrait en ligne la 1.1.7 d'origine, incapable de lire la base v10 : écran vide et bandeau rouge. Rien ne serait effacé, mais une saisie faite dans cet état serait perdue.
 
 **Limites du retour arrière** : la base ne redescend jamais de v10 à v5. Dans la version de secours, Nutrition n'est pas visible et ses données ne figurent pas dans les sauvegardes faites depuis cette version.
+
+### 5 quinquies. Publier le correctif `1.2.10`
+
+**Préparé, non exécuté** : autorisation explicite de l'utilisatrice requise (fusion, GitHub Pages, étiquette `v1.2.10`).
+
+1. **Utilisatrice** : sauvegarde complète depuis l'app installée (étape A, version affichée 1.2.9).
+2. **Claude** : étape B, avec `main` attendu à `4532540`, branche `correctif/v1.2.10-affichage`, cache `hybrid2027-1.2.10-` et étiquette **`v1.2.10`** sur le commit de fusion.
+3. **Utilisatrice, 10 minutes après** : ⚙︎ affiche **1.2.10** ; données présentes ; Programme › Planification affiche vos objectifs en entier, sans dézoom.
+4. **Retour arrière** : republier la 1.2.9 suffit et ne présente pas de risque pour les données (même base v10, mêmes formats). Le tableau D reste valable pour les autres cas.
 
 **Étiquettes** : `v1.2.9` à l'étape B4, pas avant. `v1.1.7` : créée et envoyée le 2026-12-23 sur `c8e5a56`, avec l'accord de l'utilisatrice. Les versions candidates n'ont pas d'étiquette.
 

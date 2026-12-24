@@ -1,7 +1,19 @@
 # Journal des versions
 
+## 1.2.10 — Version stable : correctif d'affichage BUG-UI-002
+**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.10-rc.1`). **Prête à publier ; publication sur `main` soumise à son autorisation explicite.**
+- Application **identique à la `1.2.10-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent.
+- Aucun changement de données, de contrat JSON, de base (v10) ni de sauvegarde (1.5) par rapport à la 1.2.9.
+
+## 1.2.10-rc.1 — Textes longs du programme : fin du débordement et du dézoom (BUG-UI-002)
+Signalé par l'utilisatrice en production le 2026-12-24 (sous le nom BUG-UI-001, déjà attribué à un défaut de la V1.2.4). **Candidate, non publiée.** Correctif visuel seulement : aucun changement de données, de contrat JSON, de base (v10) ni de sauvegarde (1.5).
+- **Programme › Planification** : les objectifs longs reviennent à la ligne dans leur pastille, en entier. La page garde la largeur de l'écran et n'est plus dézoomée. Les objectifs courts ne changent pas.
+- **Cause** : toutes les pastilles interdisaient le retour à la ligne. Celles qui affichent un texte libre ont maintenant leur propre style ; les statuts courts restent sur une ligne.
+- **Composants similaires corrigés** : profil de journée du menu (Nutrition), pastille « restriction active » (Aujourd'hui, 3 px à 320 px), onglets de Programme (320 px avec une police large).
+- Nouveau test `e2e-affichage.mjs` : 7 largeurs de 320 à 430 px, Chromium et WebKit.
+
 ## 1.2.9 — Version stable Nutrition et coaching intégré (V1.2)
-**Prête à être publiée ; publication sur `main` soumise à l'autorisation explicite de l'utilisatrice.** Validée fonctionnellement par l'utilisatrice sur iPhone le 2026-12-23 (`1.2.9-rc.2`).
+**Publiée le 2026-12-23 (`main`, commit `4532540`, étiquette `v1.2.9`), avec l'autorisation explicite de l'utilisatrice.** Validée fonctionnellement par l'utilisatrice sur iPhone le 2026-12-23 (`1.2.9-rc.2`).
 - Application **identique à la `1.2.9-rc.2` validée** : seuls le numéro de version et l'identifiant de build changent.
 - Par rapport à la 1.1.7 en production : menus et recettes, journal alimentaire, échanges d'analyse avec le coach IA, bibliothèque personnelle, organisation familiale, « J'ai faim », hydratation et suppléments, pesée hebdomadaire facultative, bilan consolidé 1.12 et ajustements fiabilisés. Détail dans les entrées 1.2.x ci-dessous.
 - Base v5 → **v10** (aucune donnée réécrite), sauvegarde 1.0 → **1.5** (1.0 à 1.4 toujours acceptées), bilan 1.6 → **1.12**. Programme et ajustement restent en 1.0.

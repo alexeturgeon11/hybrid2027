@@ -487,6 +487,17 @@ Mandat : stabiliser, protéger les données et préparer la publication, sans no
 
 **Closes le 2026-12-23** : l'utilisatrice a terminé ses validations sur iPhone (`VALIDATION-MANUELLE-V1.2.0.md` § 22) et validé la `1.2.9-rc.2` sur le plan fonctionnel. Une seule vérification reste, **en conditions réelles le dimanche 27 décembre 2026, sans bloquer la publication** : le rappel de pesée. Le rappel de pesée un **vrai dimanche** reste **non réalisé** tant qu'il n'a pas été vu ; on ne change pas la date de l'iPhone pour le contourner.
 
+## 3 quaterdecies. BUG-UI-002 : débordement des objectifs du programme (V1.2.10, mandat du 2026-12-24)
+
+Numéro : l'utilisatrice l'a signalé comme BUG-UI-001, déjà utilisé en V1.2.4 (OF-19). Consigné sous **BUG-UI-002** pour éviter la confusion.
+
+| N° | Choix technique (DEV-07) | Raison |
+|---|---|---|
+| UI-01 | Style `.chip.free` pour les pastilles à **texte libre**, au lieu de changer toutes les pastilles. | Les statuts courts (« À venir », « Complété ») ne doivent pas se couper à côté d'un long titre. |
+| UI-02 | Aucun `overflow: hidden` ajouté ; un test le vérifie. | Corriger la cause, sans cacher de texte. |
+| UI-03 | Audit de toute l'app avec 625 textes fictifs allongés : avant correction, seules les pastilles d'objectifs élargissaient la page. Corrigés aussi : profil de journée, pastille de restriction, onglets de Programme à 320 px. | Demande de vérifier les composants similaires. |
+| UI-04 | Un mot de plus de 60 lettres **sans espace** dans un nom de séance, d'exercice ou de menu peut encore dépasser à 320 px. Non corrigé. | Cas artificiel ; le corriger toucherait tous les écrans déjà validés. |
+
 ## 3 bis. Améliorations futures (consignées, non planifiées)
 
 Elles ne sont rattachées à aucun incrément. Chacune demande une validation de l'utilisatrice avant tout développement.
@@ -534,3 +545,6 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-23 | Revue documentaire de la V1.2.9 par ChatGPT **favorable**, sous réserve de la validation finale sur iPhone. **CF-08** (version stable `1.2.9`) et **CF-09** (exemple fictif) approuvés ; étiquette **`v1.1.7`** autorisée, créée sur `c8e5a56` et envoyée. Après la validation iPhone : commit stable, puis suites complètes. Aucune publication sur `main` autorisée. | Validée |
 | 2026-12-23 | **CF-10** demandé par l'utilisatrice pendant la validation finale : annuler un démarrage accidentel depuis la fiche de la séance. Correctif ergonomique de la V1.2.9, sans élargissement du périmètre. Développé en `1.2.9-rc.2`. Aucune publication sur `main`. | Validée |
 | 2026-12-23 | **`1.2.9-rc.2` validée sur le plan fonctionnel** par l'utilisatrice, validations iPhone terminées, annulation du démarrage comprise ; données de démonstration approuvées (CF-11). Préparation de la version stable `1.2.9` demandée. Rappel de pesée : vérification réelle le 27 décembre, non bloquante. L'étiquette `v1.2.9` sera créée au moment de la publication autorisée. **Aucune publication sur `main` sans autorisation explicite** ; V1.3.x et améliorations futures non commencées. | Validée |
+| 2026-12-23 | **Publication de la V1.2.9 autorisée** par l'utilisatrice (fusion dans `main`, GitHub Pages, étiquette `v1.2.9`), après la revue finale favorable de ChatGPT sur `aac9ed9` et une sauvegarde complète vérifiée. Publiée le même jour (`4532540`). V1.3.x et améliorations futures non commencées. | Validée et exécutée |
+| 2026-12-24 | **V1.2.9 validée en production** par l'utilisatrice, sur son iPhone et avec ses données réelles, sauf un défaut d'affichage. Mandat V1.2.10 limité à ce correctif visuel (BUG-UI-002) ; aperçu à valider avant publication. | Validée ; correctif en cours |
+| 2026-12-24 | **Correctif BUG-UI-002 validé** par l'utilisatrice sur iPhone (`1.2.10-rc.1`). Version stable `1.2.10` à préparer ; publication soumise à son autorisation finale. V1.3.x et améliorations futures non commencées. | Validée |

@@ -1,5 +1,23 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 00000000000000000000000. Version stable `1.2.10` (2026-12-24)
+
+Suites complètes sur le **build à publier** (`1.2.10-my1o3gm7`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41 étapes, 758/758 vérifications**. TypeScript et compilation OK. CI GitHub : en attente au moment du commit.
+
+- **Identique à la `1.2.10-rc.1` validée sur iPhone par l'utilisatrice le 2026-12-24**, une fois le numéro neutralisé (`index.html` et `sw.js`).
+- Par rapport à la 1.2.9 en production : aucun changement dans `schemas/`, `src/db.ts`, `src/logic/` ni `src/types.ts`.
+- `main` (`4532540`) entièrement contenue dans la branche.
+
+## 0000000000000000000000. Correctif d'affichage BUG-UI-002 (`1.2.10-rc.1`, 2026-12-24)
+
+Suites complètes sur le **build livré exact** (`1.2.10-rc.1-my1n38pm`), sans relance : **Chromium 41/41 étapes, 759/759 vérifications** ; **WebKit 41/41, 758/758**. TypeScript OK. CI GitHub du commit `86c7a33` : **réussie** ([exécution 51603666417](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51603666417)).
+
+- **Reproduit en 1.2.9** : à 390 px, avec des objectifs longs, la page mesure 884 px et le navigateur la dézoome.
+- **`e2e-affichage.mjs` (9)** : objectifs importés par l'interface, 7 largeurs de 320 à 430 px, police large comprise ; texte intégral, dans la carte ; objectifs courts inchangés ; aucun débordement masqué ; données identiques après réouverture ; profil de journée ; tous les onglets avec 609 textes allongés à 320 et 390 px. U5 remet l'ancien style et vérifie que le test détecte bien le défaut.
+- **Pourquoi les anciens tests ne le voyaient pas** : objectifs courts dans la démo ; de plus, certains comparaient la page à `innerWidth`, qui grandit avec elle quand le téléphone dézoome. Le nouveau test compare à la largeur demandée.
+- **Audit complémentaire** (hors suite, WebKit, 320 px, 625 textes allongés, 236 états) : aucun débordement après correction.
+- **Limite** : UI-04 (`DECISIONS-FONCTIONNELLES.md` § 3 quaterdecies). WebKit ne remplace pas un vrai iPhone (DEV-06).
+
 ## 000000000000000000000. Version stable `1.2.9` : validation technique finale (2026-12-23)
 
 Suites complètes exécutées sur le **build à publier** (`1.2.9-my0s2xzv`), **sans aucune relance**. Comparé à la `1.2.9-rc.2` validée sur iPhone, ce build est identique une fois le numéro de version neutralisé (`index.html` et `sw.js`).
@@ -17,6 +35,8 @@ Suites complètes exécutées sur le **build à publier** (`1.2.9-my0s2xzv`), **
 | Synchronisation avec `main` | `c8e5a56` entièrement contenue dans la branche, fusion sans conflit |
 | CI GitHub, commit `b33133c` | **Réussie** ([exécution 51467515520](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51467515520)) |
 | Vrai iPhone | **Validé par l'utilisatrice le 2026-12-23** (`1.2.9-rc.2`) |
+
+**Après la publication (2026-12-23)** : `index.html`, `sw.js`, manifeste et icônes en ligne identiques, octet pour octet, au commit `4532540`. Site réel ouvert dans Chromium et WebKit avec des profils vides : 1.2.9, base v10, service worker actif, relance hors ligne, aucune erreur ni requête externe.
 
 **Reste à voir en conditions réelles** : rappel de pesée le dimanche 27 décembre 2026 (non bloquant) ; mise à jour de l'app installée, seulement possible après la publication (`PUBLICATION-GITHUB.md` § 5 quater, C).
 

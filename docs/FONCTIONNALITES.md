@@ -1,4 +1,7 @@
-# Fonctionnalités — état réel (V1.2.9 stable, prête à publier ; en production jusqu'à la publication : V1.1.7)
+# Fonctionnalités — état réel (V1.2.9 stable, en production depuis le 2026-12-23)
+
+### Correctif d'affichage (`1.2.10` stable, validé le 2026-12-24, prêt à publier)
+- Objectifs longs du programme et profil de journée du menu : texte intégral sur plusieurs lignes, sans élargir la page.
 
 ### Consolidation finale (`1.2.9` stable, validée le 2026-12-23)
 - Séance ouverte par erreur, sans saisie : « Annuler le démarrage » sur sa fiche, avec confirmation (`1.2.9-rc.2`).

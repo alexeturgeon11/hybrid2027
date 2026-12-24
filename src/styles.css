@@ -127,6 +127,8 @@ a { color: var(--sage-d); }
 
 /* Puces */
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--sage-xl); color: var(--ink-2); white-space: nowrap; }
+/* Texte libre (objectifs, profil de journée) : revient à la ligne en entier au lieu d'élargir la page. Les statuts courts restent sur une ligne. */
+.chip.free { max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; border-radius: 18px; text-align: left; }
 .chip.upcoming { background: #EEECE7; color: var(--ink-2); }
 .chip.in_progress { background: var(--yellow-l); color: #8C6A16; }
 .chip.completed { background: var(--green-l); color: #3E6E43; }
@@ -402,7 +404,7 @@ details > summary::-webkit-details-marker { display: none; }
 /* V1.2.1 — Navigation et journal alimentaire */
 .wtabs.three { grid-template-columns: repeat(3, 1fr); }
 .wtabs.two { grid-template-columns: repeat(2, 1fr); }
-@media (max-width: 350px) { .wtabs:not(.two):not(.three) { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 350px) { .wtabs:not(.two):not(.three) { grid-template-columns: repeat(2, 1fr); } .wtabs.three { grid-template-columns: repeat(3, auto); } .wtabs.three button { padding-left: 2px; padding-right: 2px; } } /* 320 px : la largeur suit les mots */
 .seg.four button { padding: 6px 3px; font-size: 12.5px; line-height: 1.15; }
 .meal-when { width: 46px; }
 .meal-cat { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.25; }
