@@ -1,5 +1,9 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 0000000000000000000000000000. Version stable `1.2.12` (2026-12-25)
+
+Build `1.2.12-my30ln7w`. `index.html` identique à la `1.2.12-rc.2` validée, au numéro près (comparaison directe). Suites complètes, sans relance : **Chromium 44/44 étapes, 852/852 vérifications** ; **WebKit 44/44, 851/851**. TypeScript OK.
+
 ## 000000000000000000000000000. Copie pour Walmart en parties de 15 (`1.2.12-rc.2`, 2026-12-25)
 
 Build `1.2.12-rc.2-my2zpcvb`. Suites complètes, sans relance : **Chromium 44/44 étapes, 852/852 vérifications** ; **WebKit 44/44, 851/851**. TypeScript OK. La CI GitHub (Chromium) se consulte sur la branche.

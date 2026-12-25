@@ -586,7 +586,7 @@ Précisions données avec l'approbation : préserver les préparations réalisé
 
 ## 3 sexdecies. Copier l'épicerie pour Walmart (V1.2.12, demande du 2026-12-24)
 
-**État : développé en `1.2.12-rc.1`, copie en parties en `1.2.12-rc.2`, non publié.** Reste : validation sur iPhone et autorisation explicite de publier.
+**État : développé en `1.2.12-rc.1`, copie en parties en `1.2.12-rc.2`, validé par l'utilisatrice le 2026-12-25 ; version stable `1.2.12` préparée, non publiée.** Reste : autorisation explicite de publier.
 
 | N° | Décision | Origine |
 |---|---|---|
@@ -654,5 +654,5 @@ Elles ne sont rattachées à aucun incrément. Chacune demande une validation de
 | 2026-12-24 | **V1.2.11-rc.1 validée sur iPhone** par l'utilisatrice (fonctionnel et visuel). **Publication de la V1.2.11 stable sur `main` autorisée**, après confirmation de sa sauvegarde complète. Aucune nouvelle fonctionnalité. | Validée |
 | 2026-12-24 | Sauvegarde complète confirmée par l'utilisatrice, **V1.2.11 publiée** (`ad97295`) et étiquette `v1.2.11` créée avec son accord. | Validée et exécutée |
 | 2026-12-24 | **WAL-01** : « Copier pour Walmart » demandé et développement en V1.2.12 autorisé par l'utilisatrice (§ 3 sexdecies). | Validée ; candidate à valider |
-| 2026-12-25 | **WAL-02** : limite de 15 aliments par collage constatée par l'utilisatrice ; copie en parties de 15 (§ 3 sexdecies). | Candidate à valider |
+| 2026-12-25 | **WAL-02** : limite de 15 aliments par collage constatée par l'utilisatrice ; copie en parties de 15 (§ 3 sexdecies). **WAL-01 et WAL-02 validées** le même jour. | Validée ; publication à autoriser |
 | 2026-12-24 | **Priorité à l'utilisation quotidienne en conditions réelles.** Les améliorations futures restent au backlog (AF-01 à AF-05, V1.3.x), sans amorcer leur développement. | Validée |

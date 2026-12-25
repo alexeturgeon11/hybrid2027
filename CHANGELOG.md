@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.2.12 — Version stable : copier l'épicerie pour Walmart
+**Validée par l'utilisatrice le 2026-12-25** (`1.2.12-rc.2`, copie en parties essayée dans l'app Walmart). **Prête à publier, non publiée** : autorisation explicite attendue.
+- Application **identique à la `1.2.12-rc.2` validée** : seuls le numéro de version et l'identifiant de build changent.
+- Par rapport à la 1.2.11 : bouton « Copier pour Walmart » (WAL-01), en parties de 15 aliments (WAL-02). Base v11, sauvegarde 1.6 et contrats JSON inchangés.
+
 ## 1.2.12-rc.2 — Copie pour Walmart en parties de 15
 Essai de l'utilisatrice du 2026-12-25 : Walmart ne propose que les **15 premiers** aliments collés et ignore les autres sans avertir (WAL-02). **Candidate, non publiée.**
 - La liste est divisée en parties de 15 aliments au plus : « Copier pour Walmart · 1 de 4 », puis 2 de 4… Une liste de 15 aliments ou moins garde un seul bouton.

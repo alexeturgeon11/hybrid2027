@@ -2,7 +2,7 @@
 
 ## 25. Copier pour Walmart `1.2.12-rc.2`, environ 4 minutes
 
-> **Résultat : à consigner par l'utilisatrice.** Constat sur la `1.2.12-rc.1` (2026-12-25) : Walmart ne propose que les 15 premiers aliments ; corrigé en `1.2.12-rc.2`.
+> **Résultat : conforme** (« les tests fonctionnent »), utilisatrice, 2026-12-25, `1.2.12-rc.2`. Constat précédent sur la `1.2.12-rc.1` (2026-12-25) : Walmart ne propose que les 15 premiers aliments ; corrigé en `1.2.12-rc.2`.
 
 Dans l'**aperçu**, sur l'iPhone, avec des données fictives.
 
