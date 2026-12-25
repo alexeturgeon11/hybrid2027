@@ -1,6 +1,6 @@
-# Fonctionnalités — état réel (V1.2.11 stable, en production depuis le 2026-12-24)
+# Fonctionnalités — état réel (V1.2.12 stable, en production depuis le 2026-12-25)
 
-### Copier pour Walmart (`1.2.12`, validé, non publié)
+### Copier pour Walmart (`1.2.12` stable)
 - Épicerie : copie des aliments non cochés, sans quantités, à coller dans l'ajout rapide du panier Walmart, en parties de 15 aliments (limite de Walmart), avec progression retenue.
 
 ### Meal Prep (`1.2.11` stable)

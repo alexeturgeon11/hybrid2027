@@ -2,7 +2,7 @@
 
 ## 0000000000000000000000000000. Version stable `1.2.12` (2026-12-25)
 
-Build `1.2.12-my30ln7w`. `index.html` identique à la `1.2.12-rc.2` validée, au numéro près (comparaison directe). Suites complètes, sans relance : **Chromium 44/44 étapes, 852/852 vérifications** ; **WebKit 44/44, 851/851**. TypeScript OK.
+Build `1.2.12-my30ln7w`. `index.html` identique à la `1.2.12-rc.2` validée, au numéro près (comparaison directe). Suites complètes, sans relance : **Chromium 44/44 étapes, 852/852 vérifications** ; **WebKit 44/44, 851/851**. TypeScript OK. CI GitHub (Chromium) du commit `24114c6` : **réussie** ([exécution](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51792231267)).
 
 ## 000000000000000000000000000. Copie pour Walmart en parties de 15 (`1.2.12-rc.2`, 2026-12-25)
 

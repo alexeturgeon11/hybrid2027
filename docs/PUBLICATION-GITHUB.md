@@ -180,7 +180,7 @@ Scénario testé avec la vraie 1.2.10 publiée (`e2e-v1211.mjs` P19).
 
 ## 5 septies. Publier la V1.2.12
 
-Mêmes étapes que le § 5 sexies, avec `main` attendu à `ad97295`, cache `hybrid2027-1.2.12-` et étiquette `v1.2.12`. **Rien n'est autorisé à ce jour.** Base v11 et formats inchangés : le retour à la 1.2.11 (`git revert -m 1` de la fusion) est sans risque pour les données.
+Mêmes étapes que le § 5 sexies, avec `main` attendu à `ad97295`, cache `hybrid2027-1.2.12-` et étiquette `v1.2.12`. **Exécuté le 2026-12-25**, avec l'autorisation explicite de l'utilisatrice et sa sauvegarde confirmée : fusion `0b76017` (contenu identique au commit `24114c6`), fichiers en ligne identiques, étiquette `v1.2.12` envoyée. Vérification de l'app installée : en attente de l'utilisatrice. Base v11 et formats inchangés : le retour à la 1.2.11 (`git revert -m 1` de la fusion) est sans risque pour les données.
 
 ## 6. Points de vigilance
 
