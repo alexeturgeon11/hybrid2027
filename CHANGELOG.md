@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.2.12-rc.2 — Copie pour Walmart en parties de 15
+Essai de l'utilisatrice du 2026-12-25 : Walmart ne propose que les **15 premiers** aliments collés et ignore les autres sans avertir (WAL-02). **Candidate, non publiée.**
+- La liste est divisée en parties de 15 aliments au plus : « Copier pour Walmart · 1 de 4 », puis 2 de 4… Une liste de 15 aliments ou moins garde un seul bouton.
+- La progression est retenue sur l'appareil, même si l'iPhone recharge l'app pendant le passage dans Walmart. Cocher un aliment entre deux parties n'en fait perdre aucun autre.
+- « Recopier la partie… », « Reprendre au début » et « Recommencer la copie Walmart ».
+- Aucun changement de données, de contrat JSON, de base (v11) ni de sauvegarde (1.6).
+
 ## 1.2.12-rc.1 — Copier l'épicerie pour Walmart
 Demande de l'utilisatrice du 2026-12-24 (WAL-01). **Candidate, non publiée.**
 - **Nutrition › Menus › Épicerie** : bouton **« Copier pour Walmart »**. Il copie seulement les aliments **non cochés**, **sans quantités**, séparés par des virgules, pour les coller dans « Add grocery items fast » du panier Walmart.
