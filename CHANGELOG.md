@@ -1,7 +1,25 @@
 # Journal des versions
 
+## 1.2.12 — Version stable : copier l'épicerie pour Walmart
+**Validée par l'utilisatrice le 2026-12-25** (`1.2.12-rc.2`, copie en parties essayée dans l'app Walmart). **Prête à publier, non publiée** : autorisation explicite attendue.
+- Application **identique à la `1.2.12-rc.2` validée** : seuls le numéro de version et l'identifiant de build changent.
+- Par rapport à la 1.2.11 : bouton « Copier pour Walmart » (WAL-01), en parties de 15 aliments (WAL-02). Base v11, sauvegarde 1.6 et contrats JSON inchangés.
+
+## 1.2.12-rc.2 — Copie pour Walmart en parties de 15
+Essai de l'utilisatrice du 2026-12-25 : Walmart ne propose que les **15 premiers** aliments collés et ignore les autres sans avertir (WAL-02). **Candidate, non publiée.**
+- La liste est divisée en parties de 15 aliments au plus : « Copier pour Walmart · 1 de 4 », puis 2 de 4… Une liste de 15 aliments ou moins garde un seul bouton.
+- La progression est retenue sur l'appareil, même si l'iPhone recharge l'app pendant le passage dans Walmart. Cocher un aliment entre deux parties n'en fait perdre aucun autre.
+- « Recopier la partie… », « Reprendre au début » et « Recommencer la copie Walmart ».
+- Aucun changement de données, de contrat JSON, de base (v11) ni de sauvegarde (1.6).
+
+## 1.2.12-rc.1 — Copier l'épicerie pour Walmart
+Demande de l'utilisatrice du 2026-12-24 (WAL-01). **Candidate, non publiée.**
+- **Nutrition › Menus › Épicerie** : bouton **« Copier pour Walmart »**. Il copie seulement les aliments **non cochés**, **sans quantités**, séparés par des virgules, pour les coller dans « Add grocery items fast » du panier Walmart.
+- « Copier », « PDF » et l'impression ne changent pas.
+- Aucun changement de données, de contrat JSON, de base (v11) ni de sauvegarde (1.6). L'app n'envoie rien : c'est un copier-coller.
+
 ## 1.2.11 — Version stable : Meal Prep et organisation familiale
-**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`, fonctionnel et visuel). Publication autorisée par l'utilisatrice le 2026-12-24, après confirmation de sa sauvegarde complète.
+**Validée par l'utilisatrice sur iPhone le 2026-12-24** (`1.2.11-rc.1`, fonctionnel et visuel). **Publiée le 2026-12-24 (`main`, commit `ad97295`, étiquette `v1.2.11`)**, avec l'autorisation explicite de l'utilisatrice et sa sauvegarde complète confirmée.
 - Application **identique à la `1.2.11-rc.1` validée** : seuls le numéro de version et l'identifiant de build changent. Aucune fonctionnalité ajoutée.
 - Par rapport à la 1.2.10 : base v10 → **v11**, sauvegarde 1.5 → **1.6**, menu `nutritionPlan` 1.0 → **1.1**. Anciens menus et anciennes sauvegardes toujours acceptés. Retour arrière : `docs/PUBLICATION-GITHUB.md` § 5 sexies.
 

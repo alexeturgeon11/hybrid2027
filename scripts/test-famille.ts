@@ -13,7 +13,7 @@ import { addMenuRecipe, saveEntry } from '../src/logic/foodLibrary';
 import {
   leftoverSourceOf, menuRecipeView, preparationOf, replaceMealRecipe, scaledQuantity, setHouseholdServings, setLeftoverSource, setPreparedServings, wholeRecipeValues,
 } from '../src/logic/family';
-import { computeGrocery, consolidate, displayQty, generateGrocery, groceryCategory, ingredientKey, isStale, refreshGrocery, toggleGrocery, unitFamily } from '../src/logic/grocery';
+import { computeGrocery, consolidate, displayQty, generateGrocery, groceryCategory, ingredientKey, isStale, refreshGrocery, toggleGrocery, unitFamily, walmartParts } from '../src/logic/grocery';
 import { buildBackup, checkBackup } from '../src/logic/backup';
 import { addDays, diffDays, mondayOf, todayISO } from '../src/logic/dates';
 
@@ -132,6 +132,35 @@ const bk = buildBackup(); const ck = checkBackup(JSON.parse(JSON.stringify(bk)))
 const restoredPlan = ck.data!.nutritionPlans.find((p: any) => p.id === plan0.id);
 const restoredMeal = ck.data!.nutritionMeals.find((m: any) => m.id === M('d1-sou').id);
 ok('Sauvegarde et restauration : liste d’épicerie, cases cochées, rendements et restants conservés', bk.schemaVersion === '1.6' && ck.ok && restoredPlan.grocery.lines.length === P().grocery!.lines.length && restoredPlan.grocery.lines.filter((l: any) => l.checked).length === P().grocery!.lines.filter((l) => l.checked).length && restoredMeal.preparedServings === 8 && ck.data!.nutritionMeals.find((m: any) => m.id === M('d4-din').id).leftoverFrom === 'd3-sou');
+
+/* 7. Copier pour Walmart (V1.2.12) */
+{
+  const L = (name: string, checked = false, key = name) => ({ key, name, quantity: 240, unit: 'g', family: 'mass', display: '240 g', category: 'other', sources: [], checked }) as any;
+  const G = (lines: any[]) => ({ generatedAt: '', hash: '', lines, incomplete: [], leftoverMeals: 0 }) as any;
+  const J = (g: any) => { const r = walmartParts(g); return { text: r.parts.map((p) => p.text).join(', '), count: r.total, skipped: r.skipped }; };
+  const W = (...lines: any[]) => J(G(lines));
+  const a = W(L('Orzo'), L('Quinoa', true), L('Courgettes'), L('Œufs'));
+  ok('Walmart : seulement les lignes non cochées, sans quantités, séparées par des virgules', a.text === 'orzo, courgettes, œufs' && a.count === 3 && a.skipped === 1, `(${a.text})`);
+  const b = W(L('Lait 3,25 %'), L('Tomates (en dés)'), L('Thon, en conserve'), L('Fromage, râpé'), L('Poivron, épinards et feta'), L('Sel, poivre'));
+  ok('Walmart : parenthèses retirées, aucune virgule trompeuse, aucun aliment perdu', b.text === 'lait 3.25 %, tomates, thon en conserve, fromage râpé, poivron, épinards et feta, sel, poivre', `(${b.text})`);
+  const c = W(L('Citron', false, 'citron|count'), L('Citrons', false, 'citron|mass'), L('Yogourt', true, 'y|count'), L('Yogourt', false, 'y|mass'));
+  ok('Walmart : même aliment en deux unités copié une fois ; gardé si une des lignes manque encore', c.text === 'citron, yogourt' && c.count === 2, `(${c.text})`);
+  const d = W(L('Orzo', true)), e = W();
+  ok('Walmart : tout coché ou liste vide : rien à copier', d.text === '' && d.count === 0 && d.skipped === 1 && e.count === 0);
+  const before = JSON.stringify(P()); const real = J(P().grocery!); const unchecked = P().grocery!.lines.filter((l) => !l.checked);
+  ok('Walmart : vraie liste du menu exemple, aucune donnée modifiée', JSON.stringify(P()) === before && real.count > 10 && real.count >= unchecked.length - 5 && !/\[|\]|—|\n|\(|\d+ (g|ml|kg)\b/.test(real.text), `(${real.count} articles, ${real.text.length} caractères : ${real.text})`);
+  // Walmart ne garde que 15 aliments par collage
+  const N = (n: number) => Array.from({ length: n }, (_, i) => L(`Bo${String.fromCharCode(97 + (i % 26))}${i > 25 ? "o" : "i"}la`));
+  const sizes = (n: number) => walmartParts(G(N(n))).parts.map((p) => p.count).join('+');
+  ok('Walmart : parties de 15 au plus (15, 16, 25)', sizes(15) === '15' && sizes(16) === '15+1' && sizes(25) === '15+10', `(${sizes(15)} ; ${sizes(16)} ; ${sizes(25)})`);
+  const et = walmartParts(G([...N(14), L('Épinards et feta'), L('Orzo')])).parts;
+  ok('Walmart : « épinards et feta » compte pour deux, jamais plus de 15', et.length === 2 && et[0].count === 14 && et[1].text === 'épinards et feta, orzo');
+  const rp = walmartParts(P().grocery!);
+  ok('Walmart : vraie liste, chaque aliment dans une seule partie', new Set(rp.parts.flatMap((p) => p.keys)).size === rp.total && rp.parts.reduce((t, p) => t + p.count, 0) === rp.total && rp.parts.every((p) => p.count <= 15), `(${rp.parts.map((p) => p.count).join('+')})`);
+  const lines = N(32), p1 = walmartParts(G(lines)).parts[0]; lines[0].checked = true; lines[20].checked = true;
+  const rest = walmartParts(G(lines), p1.keys).parts;
+  ok('Walmart : cocher entre deux parties ne fait perdre ni répéter aucun aliment', rest.map((p) => p.count).join('+') === '15+1' && !rest.some((p) => p.keys.some((k) => p1.keys.includes(k))));
+}
 
 console.log(`\n${failed ? `${failed} échec(s)` : 'Tous les tests de l’organisation familiale sont réussis'}`);
 process.exit(failed ? 1 : 0);

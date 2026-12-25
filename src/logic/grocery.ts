@@ -226,4 +226,42 @@ export function groceryText(plan: NutritionPlanRecord, g: GroceryList): string {
   return out.join('\n');
 }
 
+/** Suite d'un nom qui décrit l'aliment (« en dés », « sans lactose ») plutôt qu'un autre aliment. */
+const DESCRIPTIVE = /^(en|de|sans|avec|au|aux|conserve|surgele|congele|cuit|cru|sec|seche)\b/;
+/** Noms à chercher pour une ligne : sans parenthèses ; « Poivron, épinards » donne deux aliments, « Thon, en conserve » un seul. */
+function shoppingNames(name: string): string[] {
+  const out: string[] = [];
+  for (const part of name.replace(/\([^)]*\)/g, ' ').replace(/(\d),(\d)/g, '$1.$2').split(/[,;\n]+/)) {
+    const t = part.replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    if (out.length && (DESCRIPTIVE.test(strip(t)) || (groceryCategory(t) === 'other' && !/^poivre\b/.test(strip(t))))) out[out.length - 1] += ` ${t}`;
+    else out.push(t.charAt(0).toLowerCase() + t.slice(1));
+  }
+  return out;
+}
+
+/** Walmart ne garde que les 15 premiers aliments d'une liste collée et ignore les autres sans avertir (constaté le 2026-12-25). */
+export const WALMART_MAX = 15;
+/** « Épinards et feta » peut donner deux produits : compté pour deux, afin de ne jamais dépasser la limite. */
+const walmartWeight = (name: string) => name.split(/\s+et\s+/).length;
+
+export interface WalmartPart { text: string; count: number; keys: string[] }
+/**
+ * Listes à coller dans l'ajout rapide de Walmart (V1.2.12) : seulement les lignes non cochées, sans quantités, sans rayons,
+ * sans doublon, séparées par des virgules, en parties de 15 aliments au plus. `sent` : aliments déjà copiés, à ne pas reprendre.
+ * Lecture seule : ne coche rien et n'envoie rien.
+ */
+export function walmartParts(g: GroceryList, sent: string[] = []): { parts: WalmartPart[]; total: number; skipped: number } {
+  const names = new Map<string, string>();
+  for (const l of g.lines) if (!l.checked) for (const n of shoppingNames(l.name)) { const k = ingredientKey(n) || n; if (!names.has(k)) names.set(k, n); }
+  const done = new Set(sent), parts: { keys: string[]; names: string[]; weight: number }[] = [];
+  for (const [k, n] of names) {
+    if (done.has(k)) continue;
+    const w = walmartWeight(n); let p = parts[parts.length - 1];
+    if (!p || p.weight + w > WALMART_MAX) parts.push(p = { keys: [], names: [], weight: 0 });
+    p.keys.push(k); p.names.push(n); p.weight += w;
+  }
+  return { parts: parts.map((p) => ({ text: p.names.join(', '), count: p.names.length, keys: p.keys })), total: names.size, skipped: g.lines.filter((l) => l.checked).length };
+}
+
 export type { ISODate };

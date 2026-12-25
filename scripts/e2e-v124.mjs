@@ -231,6 +231,43 @@ await pg.locator('[data-grocery-copy]').click(); await pg.waitForTimeout(200);
 const copied = await pg.evaluate(() => window.__copied);
 ok('F11', 'Copier la liste (texte groupé par rayon, cases)', /^Épicerie — /.test(copied) && /Fruits et légumes/.test(copied) && /\[x\] Orzo/.test(copied) && /À compléter/.test(copied), `(${copied.split('\n').length} lignes)`);
 
+/* ============ F11b. Copier pour Walmart, en parties de 15 (V1.2.12) ============ */
+{
+  const before = JSON.stringify(await plan()); const g = (await plan()).grocery; const nChecked = g.lines.filter((l) => l.checked).length;
+  const wb = pg.locator('[data-grocery-walmart]'), clip = async () => (await pg.evaluate(() => window.__copied)).split(', ');
+  const box = pg.locator('[data-walmart-parts]'), sent = async () => Number(await box.getAttribute('data-walmart-sent'));
+  const setClip = (okay) => pg.evaluate((o) => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { if (!o) throw new Error('refusé'); window.__copied = t; } }, configurable: true }), okay);
+  await wb.scrollIntoViewIfNeeded(); const total = Number(await wb.getAttribute('data-grocery-walmart')), parts = Number(await box.getAttribute('data-walmart-parts'));
+  const label1 = await wb.innerText(); await wb.click(); await pg.waitForTimeout(200);
+  const p1 = await clip(); const toastOk = await pg.getByText(`Partie 1 de ${parts} : ${p1.length} aliments copiés`).count(); const label2 = await wb.innerText();
+  await pg.screenshot({ path: join(shots, `v1212-walmart${SFX}.png`) });
+  ok('F11b', '« Copier pour Walmart » : partie 1 de 15 au plus, message exact, partie suivante proposée, liste inchangée',
+    nChecked >= 1 && parts >= 3 && p1.length <= 15 && toastOk >= 1 && label1.includes(`1 de ${parts}`) && label2.includes(`2 de ${parts}`) && JSON.stringify(await plan()) === before, `(${total} aliments en ${parts} parties)`);
+  // Échec de copie : annoncé, la partie n'est pas considérée comme copiée
+  await pg.waitForTimeout(3500); await pg.evaluate(() => { window.__exec = document.execCommand; document.execCommand = () => false; }); await setClip(false);
+  await wb.click(); await pg.waitForTimeout(200); const bad = await pg.getByText('Copie impossible ici').count(); const falseOk = await pg.getByText(/aliments copiés/).count(); const stay = await sent();
+  await pg.evaluate(() => { document.execCommand = window.__exec; }); await setClip(true);
+  ok('F11c', 'Copie Walmart refusée : annoncée, même partie proposée de nouveau', bad >= 1 && falseOk === 0 && stay === 1 && (await wb.innerText()).includes(`2 de ${parts}`));
+  // Cocher un aliment déjà copié, recharger l'app (retour de Walmart), puis copier le reste
+  const q = pg.locator('[data-grocery-line^="quinoa|"]'); const early = p1.includes('quinoa'); await q.click(); await pg.waitForTimeout(300);
+  await pg.reload(); await pg.waitForSelector('.tabbar'); await pg.waitForTimeout(500); await menus('Épicerie'); await wb.waitFor(); await setClip(true); const kept = await sent();
+  await wb.click(); await pg.waitForTimeout(200); const p2 = await clip(); await pg.locator('[data-walmart-again]').click(); await pg.waitForTimeout(200); const again = await clip();
+  const got = [p1, p2]; while (!/Recommencer/.test(await wb.innerText()) && got.length < 12) { await wb.click(); await pg.waitForTimeout(200); got.push(await clip()); }
+  const flat = got.flat(), endNote = await pg.locator('[data-grocery-walmart-note]').innerText();
+  ok('F11d', 'Walmart : parties retenues après rechargement ; tous les aliments copiés une seule fois, sans coché ni quantité',
+    kept === 1 && again.join() === p2.join() && got.every((x) => x.length <= 15) && new Set(flat).size === flat.length && flat.length === total - (early ? 0 : 1) && !flat.includes('orzo') && !/\[|\n|—|\d+ (g|ml|kg)\b|Fruits et légumes/.test(flat.join()) && /parties sont copiées/.test(endNote), `(${got.map((x) => x.length).join('+')})`);
+  await q.click(); await pg.waitForTimeout(300); // décoché : une partie de plus seulement s'il n'avait pas été copié
+  if (/Recommencer/.test(await wb.innerText())) { await wb.click(); await pg.waitForTimeout(200); } 
+  const restarted = await sent(); await pg.locator('[data-walmart-reset], [data-walmart-again]').last().waitFor();
+  if (await pg.locator('[data-walmart-reset]').count()) { await pg.locator('[data-walmart-reset]').click(); await pg.waitForTimeout(200); }
+  const checks = (ls) => ls.map((l) => `${l.key}:${!!l.checked}`).join(); const sameChecks = checks((await plan()).grocery.lines) === checks(g.lines);
+  ok('F11e', 'Walmart : recommencer et reprendre au début', restarted >= 1 && await sent() === 0 && (await wb.innerText()).includes(`1 de ${parts}`) && sameChecks, `(${restarted} partie(s), ${await sent()}, ${await wb.innerText()}, cases identiques : ${sameChecks})`);
+  await wb.click(); await pg.waitForTimeout(200);
+  const wide = []; for (const width of [320, 375, 430]) { await pg.setViewportSize({ width, height: 844 }); await pg.waitForTimeout(150); const o = await overflowX(); for (const l of [wb, pg.locator('[data-walmart-again]'), pg.locator('[data-walmart-reset]')]) { const b = await l.boundingBox(); if (o > 0 || b.x < 0 || b.x + b.width > width || b.height < 36) wide.push(width); } }
+  await pg.setViewportSize({ width: 390, height: 844 });
+  ok('F11f', 'Copier pour Walmart : boutons entiers de 320 à 430 px, sans débordement', wide.length === 0, wide.join(','));
+}
+
 /* ============ F12. Bibliothèque réutilisée : recette ajoutée, planifiée depuis Recettes, sans doublon ============ */
 await menus('Recettes'); await pg.locator('[data-recipe="r-crevettes"]').click(); await pg.waitForSelector('[data-recipe-screen]');
 await pg.locator('[data-recipe-to-library]').click(); await pg.waitForSelector('[data-recipe-in-library]'); await h.back();

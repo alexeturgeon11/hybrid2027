@@ -11,14 +11,15 @@ import { createPortal } from 'react-dom';
 import { Banner, Icon, TopBar, toast, useData } from '../ui/kit';
 import { back, go } from '../nav';
 import { formatDayShort, todayISO } from '../logic/dates';
-import type { GroceryLine, NutritionPlanRecord, PlannedMealRecord } from '../types';
+import { copyText } from '../logic/export';
+import type { GroceryLine, GroceryList, NutritionPlanRecord, PlannedMealRecord } from '../types';
 import { GROCERY_CATEGORIES, GROCERY_CATEGORY_LABELS, NUTRITION_SOURCE_LABELS } from '../types';
 import { activeDatesOf, categoryLabel, fmtServings, fmtValue, mealsOfPlan } from '../logic/nutrition';
 import {
   RecipeView, leftoverCandidates, libraryRecipes, menuRecipeView, preparationOf, recipeFromLibrary, replaceMealRecipe, scaledQuantity,
   setHouseholdServings, setLeftoverSource, setPreparedServings, wholeRecipeValues,
 } from '../logic/family';
-import { displayQty, unitFamily, computeGrocery, generateGrocery, groceryText, isStale, refreshGrocery, toggleGrocery } from '../logic/grocery';
+import { displayQty, unitFamily, computeGrocery, generateGrocery, groceryText, isStale, refreshGrocery, toggleGrocery, walmartParts, WALMART_MAX, type WalmartPart } from '../logic/grocery';
 import { MacroGrid, MealRow, RecipeLibraryLink, openAdd, recipeKinds, valuesToTotals } from './Nutrition';
 
 /* ------------------------------ Petits composants ------------------------------ */
@@ -275,6 +276,42 @@ export function RecipeScreen({ planRecordId, recipeId, libraryId, mealId }: { pl
 
 /* ------------------------------ Pastille Épicerie ------------------------------ */
 
+/**
+ * Copie pour Walmart en parties de 15 aliments. Les parties déjà copiées sont retenues sur l'appareil (préférence, hors base et
+ * sauvegarde) : iOS peut recharger l'app pendant le passage dans Walmart, et cocher un aliment entre deux parties n'en fait perdre aucun.
+ */
+const WALMART_KEY = 'h27-walmart';
+function WalmartCopy({ id, g }: { id: string; g: GroceryList }) {
+  const [sent, setSent] = useState<WalmartPart[]>(() => { try { const s = JSON.parse(localStorage.getItem(WALMART_KEY) || ''); return s.id === id && Array.isArray(s.sent) ? s.sent : []; } catch { return []; } });
+  const save = (next: WalmartPart[]) => { setSent(next); try { localStorage.setItem(WALMART_KEY, JSON.stringify({ id, sent: next })); } catch { /* copie possible sans mémoire */ } };
+  const w = walmartParts(g, sent.flatMap((p) => p.keys));
+  const over = sent.length > 0 && !w.parts.length;
+  const all = sent.length + w.parts.length, n = sent.length + 1;
+  const copy = async (p: WalmartPart, no: number, of: number, done: () => void) => {
+    if (!await copyText(p.text)) { toast('Copie impossible ici : réessayez'); return; }
+    done(); toast(`${of > 1 ? `Partie ${no} de ${of} : ` : ''}${p.count} aliment${p.count > 1 ? 's' : ''} copié${p.count > 1 ? 's' : ''}`);
+  };
+  const last = sent[sent.length - 1];
+  return (
+    <div data-walmart-sent={sent.length} data-walmart-parts={all}>
+      <button className="btn block mt8" data-grocery-walmart={w.total} disabled={!w.total} onClick={() => {
+        const from = over ? [] : sent; const parts = over ? walmartParts(g).parts : w.parts;
+        void copy(parts[0], from.length + 1, from.length + parts.length, () => save([...from, parts[0]]));
+      }}><Icon name="copy" /> {over && w.total ? 'Recommencer la copie Walmart' : `Copier pour Walmart${all > 1 && w.total ? ` · ${n} de ${all}` : ''}`}</button>
+      <p className="xs muted mt8" data-grocery-walmart-note>{!w.total ? 'Tout est coché : rien à copier pour Walmart.'
+        : over ? `${sent.length > 1 ? `Les ${sent.length} parties sont copiées.` : 'La liste est copiée.'} Vérifiez les produits et les quantités dans Walmart.`
+          : all > 1 ? `Walmart garde ${WALMART_MAX} aliments à la fois : la liste est en ${all} parties. Collez chaque partie dans « Add grocery items fast », ajoutez-la au panier, puis revenez copier la suivante.`
+            : 'Seulement ce qui n’est pas coché, sans les quantités. Collez dans « Add grocery items fast », dans votre panier Walmart, puis vérifiez les produits et les quantités.'}</p>
+      {last && w.total > 0 && (
+        <p className="row wrap" style={{ gap: 16 }}>
+          <button className="small bold" style={{ color: 'var(--sage-d)', minHeight: 36 }} data-walmart-again onClick={() => void copy(last, sent.length, all, () => {})}>{all > 1 ? `Recopier la partie ${sent.length}` : 'Recopier'}</button>
+          {!over && <button className="small bold" style={{ color: 'var(--sage-d)', minHeight: 36 }} data-walmart-reset onClick={() => save([])}>Reprendre au début</button>}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function GroceryView({ plan }: { plan: NutritionPlanRecord }) {
   useData();
   useEffect(() => { prepareFileSave(); }, []);
@@ -323,6 +360,7 @@ export function GroceryView({ plan }: { plan: NutritionPlanRecord }) {
           }}><Icon name="download" /> PDF</button>
         </span>
       </div>
+      <WalmartCopy key={`${plan.id}|${g.generatedAt}`} id={`${plan.id}|${g.generatedAt}`} g={g} />
       {!inClaudePreview() && <p className="xs muted mt8" style={{ textAlign: 'right' }}><button className="small bold" style={{ color: 'var(--sage-d)', minHeight: 36 }} data-grocery-print-btn onClick={() => { try { window.print(); } catch { toast('Impression indisponible ici : utilisez « PDF » ou « Copier ».'); } }}>Imprimer avec le navigateur</button></p>}
       {g.removedOnRefresh?.length ? <p className="xs muted mt8" data-grocery-removed>Retirés à la dernière actualisation : {g.removedOnRefresh.join(', ')}.</p> : null}
       {GROCERY_CATEGORIES.map((c) => {

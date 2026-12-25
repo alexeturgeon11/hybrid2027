@@ -159,7 +159,7 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 
 ## 5 sexies. Publier la V1.2.11 et récupérer en cas de problème
 
-**Fusion et publication autorisées par l'utilisatrice le 2026-12-24**, à condition que sa sauvegarde complète (étape 1) soit confirmée. Candidate validée sur iPhone le même jour. Version stable testée : `RAPPORT-TESTS.md`.
+**Exécuté le 2026-12-24**, avec l'autorisation explicite de l'utilisatrice et sa sauvegarde confirmée : fusion `ad97295` (contenu identique au commit `c44bdb8`), fichiers en ligne identiques, étiquette `v1.2.11` envoyée. **Étape 3 : en attente de l'utilisatrice.** Candidate validée sur iPhone le même jour. Version stable testée : `RAPPORT-TESTS.md`.
 
 1. **Utilisatrice** : sauvegarde complète depuis l'app installée (étape A du § 5 quater, version affichée 1.2.10), gardée au moins un mois.
 2. **Claude** : étape B du § 5 quater, avec `main` attendu à `554f4f4`, cache `hybrid2027-1.2.11-` et étiquette `v1.2.11`.
@@ -177,6 +177,10 @@ Branche : `correctif/v1.1.7-importations`, créée à partir de `main` (`2aeff67
 Scénario testé avec la vraie 1.2.10 publiée (`e2e-v1211.mjs` P19).
 
 **Limites de la version de secours** : ses sauvegardes sont au format 1.5, sans les préparations ; y **restaurer** une sauvegarde ne touche pas aux préparations déjà enregistrées. Un menu importé pendant ce temps n'aura pas ses préparations tant qu'il n'est pas réimporté dans la 1.2.11.
+
+## 5 septies. Publier la V1.2.12
+
+Mêmes étapes que le § 5 sexies, avec `main` attendu à `ad97295`, cache `hybrid2027-1.2.12-` et étiquette `v1.2.12`. **Rien n'est autorisé à ce jour.** Base v11 et formats inchangés : le retour à la 1.2.11 (`git revert -m 1` de la fusion) est sans risque pour les données.
 
 ## 6. Points de vigilance
 
