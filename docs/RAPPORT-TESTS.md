@@ -1,5 +1,13 @@
 # Rapport de tests consolidé — V1.1 Training & Wellness RC4 (`1.1.5-rc.4`), complété pour la RC5, le bloc Nutrition quotidienne (`1.2.1-rc.1`) et le bloc Nutrition intelligente (`1.2.3-rc.4`)
 
+## 000000000000000000000000000. Copie pour Walmart en parties de 15 (`1.2.12-rc.2`, 2026-12-25)
+
+Build `1.2.12-rc.2-my2zpcvb`. Suites complètes, sans relance : **Chromium 44/44 étapes, 852/852 vérifications** ; **WebKit 44/44, 851/851**. TypeScript OK. La CI GitHub (Chromium) se consulte sur la branche.
+
+Six vérifications ajoutées : parties de 15 au plus, « épinards et feta » compté pour deux, aucun aliment perdu ni répété (y compris après une case cochée ou un rechargement de l'app), copie refusée sans avancer, recommencer. Pendant la mise au point, trois vérifications nouvelles ont échoué à cause du test lui-même (noms fictifs fusionnés par la règle du singulier, comparaison d'une case absente et d'une case décochée) : tests corrigés, application inchangée.
+
+Constat dans l'app Walmart par l'utilisatrice : 20 et 25 aliments acceptés, 15 proposés. Non testé automatiquement : l'app Walmart elle-même.
+
 ## 00000000000000000000000000. Copier pour Walmart (`1.2.12-rc.1`, 2026-12-24)
 
 Build `1.2.12-rc.1-my23nzvs`. Suites complètes, sans relance : **Chromium 44/44 étapes, 846/846 vérifications** ; **WebKit 44/44, 845/845**. TypeScript OK. CI GitHub (Chromium) du commit `85dc2ac` : **réussie** ([exécution](https://github.com/alexeturgeon11/hybrid2027/actions/runs/51673860848)).
